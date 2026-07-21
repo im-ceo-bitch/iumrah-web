@@ -70,7 +70,7 @@ function getAgencySubdomain(host: string) {
   return subdomain;
 }
 
-export function proxy(request: NextRequest) {
+export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = getHost(request);
   const agencySubdomain = getAgencySubdomain(host);
