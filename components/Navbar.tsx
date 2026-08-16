@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   languageNames,
   supportedLanguages,
@@ -17,8 +17,43 @@ type NavbarProps = {
   dictionary: Dictionary;
 };
 
-function resolveTheme(choice: ThemeChoice) {
+const THEME_STORAGE_KEY = "iumrah-theme";
+const THEME_EVENT = "iumrah-theme-change";
+
+function isThemeChoice(value: string | null): value is ThemeChoice {
+  return value === "light" || value === "dark" || value === "system";
+}
+
+function getStoredTheme(): ThemeChoice {
+  if (typeof window === "undefined") return "system";
+  const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+  return isThemeChoice(saved) ? saved : "system";
+}
+
+function subscribeToTheme(onStoreChange: () => void) {
+  if (typeof window === "undefined") return () => undefined;
+
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === THEME_STORAGE_KEY) onStoreChange();
+  };
+  const handleThemeChange = () => onStoreChange();
+
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener(THEME_EVENT, handleThemeChange);
+
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener(THEME_EVENT, handleThemeChange);
+  };
+}
+
+function getServerTheme(): ThemeChoice {
+  return "system";
+}
+
+function resolveTheme(choice: ThemeChoice): "light" | "dark" {
   if (choice !== "system") return choice;
+  if (typeof window === "undefined") return "light";
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
@@ -32,42 +67,41 @@ function IconMenu({ close = false }: { close?: boolean }) {
 
 export function Navbar({ lang, dictionary }: NavbarProps) {
   const [open, setOpen] = useState(false);
-  const [theme, setTheme] = useState<ThemeChoice>("system");
+  const theme = useSyncExternalStore(subscribeToTheme, getStoredTheme, getServerTheme);
   const router = useRouter();
   const pathname = usePathname();
 
   useEffect(() => {
-    const saved = (localStorage.getItem("iumrah-theme") as ThemeChoice | null) ?? "system";
-    setTheme(saved);
-    document.documentElement.dataset.theme = resolveTheme(saved);
+    const applyTheme = () => {
+      document.documentElement.dataset.theme = resolveTheme(theme);
+    };
+
+    applyTheme();
+
+    if (theme !== "system") return;
 
     const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const sync = () => {
-      const current = (localStorage.getItem("iumrah-theme") as ThemeChoice | null) ?? "system";
-      if (current === "system") document.documentElement.dataset.theme = resolveTheme("system");
-    };
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
+    media.addEventListener("change", applyTheme);
+    return () => media.removeEventListener("change", applyTheme);
+  }, [theme]);
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    return () => {
+      document.body.style.overflow = "";
+    };
   }, [open]);
 
-  const langHref = useMemo(() => {
+  const getLanguageHref = (next: Language) => {
     const parts = pathname.split("/").filter(Boolean);
-    return (next: Language) => {
-      if (parts.length === 0) return `/${next}`;
-      parts[0] = next;
-      return `/${parts.join("/")}`;
-    };
-  }, [pathname]);
+    if (parts.length === 0) return `/${next}`;
+    return `/${[next, ...parts.slice(1)].join("/")}`;
+  };
 
   const chooseTheme = (choice: ThemeChoice) => {
-    setTheme(choice);
-    localStorage.setItem("iumrah-theme", choice);
+    window.localStorage.setItem(THEME_STORAGE_KEY, choice);
     document.documentElement.dataset.theme = resolveTheme(choice);
+    window.dispatchEvent(new Event(THEME_EVENT));
   };
 
   return (
@@ -126,7 +160,7 @@ export function Navbar({ lang, dictionary }: NavbarProps) {
                   type="button"
                   className={item === lang ? "active" : ""}
                   onClick={() => {
-                    router.push(langHref(item));
+                    router.push(getLanguageHref(item));
                     setOpen(false);
                   }}
                 >
