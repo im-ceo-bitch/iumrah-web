@@ -1,6 +1,6 @@
 name: Apply iumrah-update.zip
 
-on:
+"on":
   push:
     branches:
       - main
