@@ -18,6 +18,7 @@ permissions:
 jobs:
   apply-update:
     name: Verify and apply update ZIP
+    if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -248,5 +249,5 @@ jobs:
           echo "Verified staged changes:"
           git diff --cached --stat
 
-          git commit -m "Apply verified iumrah update"
+          git commit -m "Apply verified iumrah update [skip ci]"
           git push origin "HEAD:${GITHUB_REF_NAME}"
