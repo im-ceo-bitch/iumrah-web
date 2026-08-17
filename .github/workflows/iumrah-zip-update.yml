@@ -389,7 +389,37 @@ jobs:
           fi
 
           git commit -m "$MSG"
-          git push origin HEAD:main
+
+          # The update may take a minute to verify/build. During that time main can
+          # advance (for example, another ZIP upload arrives). Never force-push.
+          # Rebase the already-verified commit onto the latest main and retry the
+          # push so a harmless race does not discard a successful build.
+          for attempt in 1 2 3; do
+            echo "Push attempt ${attempt}/3"
+            git fetch origin main
+
+            if ! git merge-base --is-ancestor origin/main HEAD; then
+              echo "origin/main advanced while this update was being verified; rebasing verified commit."
+              if ! git rebase origin/main; then
+                git rebase --abort || true
+                echo "Verified update conflicts with newer main. Refusing to overwrite remote work."
+                exit 1
+              fi
+            fi
+
+            if git push origin HEAD:main; then
+              echo "Verified update pushed to main."
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              echo "main advanced again during push; retrying after a short delay."
+              sleep 2
+            fi
+          done
+
+          echo "Unable to push verified update after 3 race-safe attempts."
+          exit 1
 
       - name: Remove rejected ZIP from main
         if: ${{ failure() && steps.detect.outputs.zip != '' }}
@@ -397,23 +427,63 @@ jobs:
         env:
           UPDATE_ZIP: ${{ steps.detect.outputs.zip }}
         run: |
-          set +e
+          set -euo pipefail
 
-          git reset --hard "$GITHUB_SHA"
+          git config user.name "iumrah-update-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Compare the ZIP from the triggering commit with the ZIP currently on
+          # main. If the user has already uploaded a newer ZIP under the same name,
+          # never delete that newer file.
+          ORIGINAL_BLOB="$(git rev-parse "${GITHUB_SHA}:${UPDATE_ZIP}" 2>/dev/null || true)"
+
+          git fetch origin main
+          git reset --hard origin/main
           git clean -fd
 
-          if [ -n "$UPDATE_ZIP" ] && [ -f "$UPDATE_ZIP" ]; then
-            rm -f "$UPDATE_ZIP"
+          CURRENT_BLOB="$(git rev-parse "origin/main:${UPDATE_ZIP}" 2>/dev/null || true)"
 
-            git config user.name "iumrah-update-bot"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-
-            git add -A -- "$UPDATE_ZIP"
-
-            if ! git diff --cached --quiet; then
-              git commit -m "Remove rejected iumrah ZIP update: ${UPDATE_ZIP}"
-              git push origin HEAD:main
-            fi
+          if [ -z "$CURRENT_BLOB" ]; then
+            echo "Rejected ZIP is already absent from current main; nothing to clean up."
+            exit 0
           fi
 
-          echo "Rejected update was not applied to source files."
+          if [ -z "$ORIGINAL_BLOB" ] || [ "$CURRENT_BLOB" != "$ORIGINAL_BLOB" ]; then
+            echo "A newer/different ZIP now exists at ${UPDATE_ZIP}; leaving it untouched."
+            exit 0
+          fi
+
+          rm -f "$UPDATE_ZIP"
+          git add -A -- "$UPDATE_ZIP"
+
+          if git diff --cached --quiet; then
+            echo "Rejected ZIP is already absent; nothing to commit."
+            exit 0
+          fi
+
+          git commit -m "Remove rejected iumrah ZIP update: ${UPDATE_ZIP}"
+
+          for attempt in 1 2 3; do
+            echo "Cleanup push attempt ${attempt}/3"
+            git fetch origin main
+
+            if ! git merge-base --is-ancestor origin/main HEAD; then
+              if ! git rebase origin/main; then
+                git rebase --abort || true
+                echo "Cleanup commit conflicts with newer main; leaving remote state untouched."
+                exit 1
+              fi
+            fi
+
+            if git push origin HEAD:main; then
+              echo "Rejected ZIP removed from main."
+              exit 0
+            fi
+
+            if [ "$attempt" -lt 3 ]; then
+              sleep 2
+            fi
+          done
+
+          echo "Unable to push rejected-ZIP cleanup after 3 attempts."
+          exit 1
