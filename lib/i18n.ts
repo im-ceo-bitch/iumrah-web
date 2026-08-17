@@ -46,6 +46,7 @@ export type Dictionary = {
     hotel5: string;
     build: string;
     searching: string;
+    error: string;
   };
   picker: {
     datesTitle: string;
@@ -169,6 +170,7 @@ const dictionaries: Record<Language, Dictionary> = {
       hotel5: "5★",
       build: "Собрать мою Умру",
       searching: "Собираем варианты…",
+      error: "Не удалось собрать пакет. Попробуйте ещё раз.",
     },
     picker: {
       datesTitle: "Когда?",
@@ -291,6 +293,7 @@ const dictionaries: Record<Language, Dictionary> = {
       hotel5: "5★",
       build: "Umramni tuzish",
       searching: "Variantlar tuzilmoqda…",
+      error: "Paketni tuzib bo‘lmadi. Qayta urinib ko‘ring.",
     },
     picker: {
       datesTitle: "Qachon?",
@@ -413,6 +416,7 @@ const dictionaries: Record<Language, Dictionary> = {
       hotel5: "5★",
       build: "Умрамни тузиш",
       searching: "Вариантлар тузилмоқда…",
+      error: "Пакетни тузиб бўлмади. Қайта уриниб кўринг.",
     },
     picker: {
       datesTitle: "Қачон?",
@@ -535,6 +539,7 @@ const dictionaries: Record<Language, Dictionary> = {
       hotel5: "5★",
       build: "Build my Umrah",
       searching: "Building options…",
+      error: "We couldn’t build the package. Please try again.",
     },
     picker: {
       datesTitle: "When?",

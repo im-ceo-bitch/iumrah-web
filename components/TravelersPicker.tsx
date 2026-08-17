@@ -98,9 +98,8 @@ export function TravelersPicker({ open, dictionary: d, counts, onChange, onClose
           >
             {d.picker.reset}
           </button>
-          <button type="button" className="apple-primary-button compact" onClick={onClose}>
+          <button type="button" className="ios-primary-action ios-primary-action--compact" onClick={onClose}>
             {d.picker.done}
-            <CupertinoIcon name="check" size={18} />
           </button>
         </div>
       </section>

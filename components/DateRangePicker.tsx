@@ -234,7 +234,7 @@ export function DateRangePicker({
           </button>
           <button
             type="button"
-            className="apple-primary-button compact"
+            className="ios-primary-action ios-primary-action--compact"
             disabled={!canApply}
             onClick={() => {
               if (!canApply) return;
@@ -243,7 +243,6 @@ export function DateRangePicker({
             }}
           >
             {d.picker.applyDates}
-            <CupertinoIcon name="chevronRight" size={17} />
           </button>
         </div>
       </section>

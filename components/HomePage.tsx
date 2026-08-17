@@ -6,7 +6,6 @@ import { DateRangePicker } from "@/components/DateRangePicker";
 import { TravelersPicker, type TravelerCounts } from "@/components/TravelersPicker";
 import type { Dictionary, Language } from "@/lib/i18n";
 import {
-  generateJourney,
   optionDeltaPerPilgrim,
   pricePackage,
   type GeneratedJourney,
@@ -65,6 +64,7 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
   const [journey, setJourney] = useState<GeneratedJourney | null>(null);
   const [selections, setSelections] = useState<Record<PlanId, PackageSelections> | null>(null);
   const [loading, setLoading] = useState(false);
+  const [generationError, setGenerationError] = useState(false);
   const [activePlan, setActivePlan] = useState<PlanId>("comfort");
   const [sheet, setSheet] = useState<SheetType>(null);
   const [searchPanel, setSearchPanel] = useState<SearchPanel>(null);
@@ -107,17 +107,30 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
     setSelections(null);
   };
 
-  const generate = () => {
+  const generate = async () => {
     setLoading(true);
-    const nextJourney = generateJourney(currentInput());
+    setGenerationError(false);
 
-    window.setTimeout(() => {
+    try {
+      const response = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(currentInput()),
+      });
+
+      if (!response.ok) throw new Error(`Generate failed: ${response.status}`);
+
+      const payload = (await response.json()) as { journey: GeneratedJourney };
+      const nextJourney = payload.journey;
       setJourney(nextJourney);
       setSelections(selectionsFromJourney(nextJourney));
       setActivePlan("comfort");
-      setLoading(false);
       window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
-    }, 320);
+    } catch {
+      setGenerationError(true);
+    } finally {
+      setLoading(false);
+    }
   };
 
   const currentSelections = journey && selections ? selections[activePlan] : null;
@@ -248,10 +261,11 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
             </div>
           </div>
 
-          <button type="button" className="apple-primary-button builder-action" onClick={generate} disabled={loading}>
+          <button type="button" className="ios-primary-action builder-action" onClick={generate} disabled={loading}>
+            {loading ? <span className="apple-spinner" aria-hidden="true" /> : null}
             <span>{loading ? d.form.searching : d.form.build}</span>
-            {loading ? <span className="apple-spinner" aria-hidden="true" /> : <CupertinoIcon name="arrowRight" size={17} />}
           </button>
+          {generationError ? <p className="generator-error" role="alert">{d.form.error}</p> : null}
           <p className="builder-note">{d.hero.note}</p>
         </div>
       </section>
@@ -352,8 +366,8 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
               ))}
             </div>
 
-            <button type="button" className="apple-primary-button package-cta">
-              <span>{d.result.select}</span><CupertinoIcon name="arrowRight" size={17} />
+            <button type="button" className="ios-primary-action package-cta">
+              <span>{d.result.select}</span>
             </button>
           </article>
         </section>
@@ -478,8 +492,8 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
 
           <div className="sheet-price-bar">
             <div><small>{d.result.total}</small><strong>{currentQuote ? formatMoney(currentQuote.totalPrice) : "—"}</strong></div>
-            <button type="button" className="apple-primary-button compact" onClick={() => setSheet(null)}>
-              {d.customize.close}<CupertinoIcon name="check" size={15} />
+            <button type="button" className="ios-primary-action ios-primary-action--compact" onClick={() => setSheet(null)}>
+              {d.customize.close}
             </button>
           </div>
         </div>

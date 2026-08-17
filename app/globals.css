@@ -936,3 +936,103 @@ html[data-theme="dark"] {
   overscroll-behavior: contain;
   scroll-padding-bottom: 82px;
 }
+
+/* iumrah iOS action controls — compact, text-first, no web-pill decoration */
+:root {
+  --ios-action-bg: #111113;
+  --ios-action-fg: #ffffff;
+  --ios-action-pressed: #2c2c2e;
+}
+html[data-theme="dark"] {
+  --ios-action-bg: #f5f5f7;
+  --ios-action-fg: #111113;
+  --ios-action-pressed: #d1d1d6;
+}
+
+.ios-primary-action {
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ios-action-bg);
+  color: var(--ios-action-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  box-shadow: none;
+  cursor: pointer;
+  transition: transform 120ms ease, opacity 120ms ease, background-color 120ms ease;
+}
+.ios-primary-action:active {
+  transform: scale(0.982);
+  background: var(--ios-action-pressed);
+}
+.ios-primary-action:disabled {
+  cursor: default;
+  opacity: 0.42;
+  transform: none;
+}
+.ios-primary-action--compact {
+  min-height: 42px;
+  min-width: 108px;
+  padding: 0 16px;
+  border-radius: 14px;
+  font-size: 14px;
+}
+.builder-action,
+.package-cta { width: 100%; }
+.generator-error {
+  margin: 9px 7px 0;
+  color: #ff3b30;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.round-menu-button,
+.cupertino-circle-button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  box-shadow: none;
+}
+.cupertino-icon-button {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.panel-reset-button {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.panel-reset-button:active { opacity: 0.55; }
+.native-segmented,
+.segmented,
+.calendar-mode-control {
+  padding: 2px;
+  border-radius: 10px;
+}
+.native-segmented button,
+.segmented button,
+.calendar-mode-control button {
+  min-height: 32px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 560;
+}
+.plan-segmented button { min-height: 44px; }
+.sheet-price-bar,
+.panel-action-bar { min-height: 58px; }
+@media (max-width: 390px) {
+  .ios-primary-action { min-height: 44px; border-radius: 15px; }
+  .ios-primary-action--compact { min-height: 40px; border-radius: 13px; }
+}
