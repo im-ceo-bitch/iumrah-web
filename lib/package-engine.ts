@@ -1,8 +1,7 @@
 import {
-  flightOptions,
-  madinahOptions,
-  makkahOptions,
+  defaultCandidateCatalog,
   planOrder,
+  type CandidateCatalog,
   type FlightId,
   type HotelPreference,
   type MadinahHotelId,
@@ -50,11 +49,21 @@ export type PackageQuote = {
   breakdown: PriceBreakdown;
 };
 
+export type JourneySearchMeta = {
+  mode: "LIVE" | "MOCK";
+  model?: string;
+  observedAt?: string;
+  sourceCount: number;
+};
+
 export type GeneratedJourney = {
   input: TripInput;
   originCode: string;
   destinationCode: "JED";
+  returnOriginCode: "MED";
   generatedAt: string;
+  catalog: CandidateCatalog;
+  search: JourneySearchMeta;
   packages: Record<PlanId, PackageQuote>;
 };
 
@@ -123,12 +132,12 @@ function parseIso(value: string) {
   return Date.UTC(year, month - 1, day);
 }
 
-function numberOfNights(startDate: string, endDate: string) {
+export function numberOfNights(startDate: string, endDate: string) {
   const milliseconds = parseIso(endDate) - parseIso(startDate);
   return Math.max(2, Math.round(milliseconds / 86_400_000));
 }
 
-function splitNights(total: number) {
+export function splitNights(total: number) {
   if (total <= 3) return { makkah: Math.max(1, total - 1), madinah: 1 };
   const makkah = Math.max(2, Math.ceil(total * 0.58));
   return { makkah, madinah: Math.max(1, total - makkah) };
@@ -163,19 +172,21 @@ function deriveOriginCode(from: string) {
   return letters.length === 3 ? letters : "TAS";
 }
 
-function eligibleHotelIds<T extends string>(
-  entries: Array<[T, { stars: number }]>,
-  preference: HotelPreference,
-) {
+function eligibleHotelIds<T extends string>(entries: Array<[T, { stars: number }]>, preference: HotelPreference) {
   if (preference !== "5") return entries.map(([id]) => id);
   return entries.filter(([, hotel]) => hotel.stars === 5).map(([id]) => id);
 }
 
-function buildBreakdown(input: TripInput, planId: PlanId, selections: PackageSelections): PriceBreakdown {
+function buildBreakdown(
+  input: TripInput,
+  planId: PlanId,
+  selections: PackageSelections,
+  catalog: CandidateCatalog,
+): PriceBreakdown {
   const rule = planRules[planId];
-  const flight = flightOptions[selections.flight];
-  const makkah = makkahOptions[selections.makkah];
-  const madinah = madinahOptions[selections.madinah];
+  const flight = catalog.flightOptions[selections.flight];
+  const makkah = catalog.makkahOptions[selections.makkah];
+  const madinah = catalog.madinahOptions[selections.madinah];
   const totalNights = numberOfNights(input.startDate, input.endDate);
   const nights = splitNights(totalNights);
   const travelers = input.travelers;
@@ -183,11 +194,12 @@ function buildBreakdown(input: TripInput, planId: PlanId, selections: PackageSel
   const totalTravelers = allTravelers(input);
 
   const flightCost =
-    flight.adultFare * travelers.adults +
-    flight.adultFare * flight.childFactor * travelers.children +
-    flight.infantFare * travelers.infants;
-  const makkahHotel = makkah.roomNight * travelers.rooms * nights.makkah;
-  const madinahHotel = madinah.roomNight * travelers.rooms * nights.madinah;
+    flight.groupFareTotal ??
+    (flight.adultFare * travelers.adults +
+      flight.adultFare * flight.childFactor * travelers.children +
+      flight.infantFare * travelers.infants);
+  const makkahHotel = makkah.stayTotal ?? makkah.roomNight * travelers.rooms * nights.makkah;
+  const madinahHotel = madinah.stayTotal ?? madinah.roomNight * travelers.rooms * nights.madinah;
   const transfers = rule.transferBase + rule.transferPerTraveler * serviceTravelers;
   const guide = rule.guideBase + rule.guidePerTraveler * serviceTravelers;
   const voiceGuide = 10 * (travelers.adults + travelers.children);
@@ -213,8 +225,13 @@ function totalFromBreakdown(breakdown: PriceBreakdown) {
   return Object.values(breakdown).reduce((sum, value) => sum + value, 0);
 }
 
-export function pricePackage(input: TripInput, planId: PlanId, selections: PackageSelections): PackageQuote {
-  const breakdown = buildBreakdown(input, planId, selections);
+export function pricePackage(
+  input: TripInput,
+  planId: PlanId,
+  selections: PackageSelections,
+  catalog: CandidateCatalog = defaultCandidateCatalog,
+): PackageQuote {
+  const breakdown = buildBreakdown(input, planId, selections, catalog);
   const totalPrice = Math.round(totalFromBreakdown(breakdown));
   const totalPilgrims = Math.max(1, allTravelers(input));
   const totalNights = numberOfNights(input.startDate, input.endDate);
@@ -243,11 +260,12 @@ function selectionScore(
   selections: PackageSelections,
   minPrice: number,
   maxPrice: number,
+  catalog: CandidateCatalog,
 ) {
   const rule = planRules[planId];
-  const flight = flightOptions[selections.flight];
-  const makkah = makkahOptions[selections.makkah];
-  const madinah = madinahOptions[selections.madinah];
+  const flight = catalog.flightOptions[selections.flight];
+  const makkah = catalog.makkahOptions[selections.makkah];
+  const madinah = catalog.madinahOptions[selections.madinah];
   const averageDistance = (makkah.distance + madinah.distance) / 2;
   const averageRating = (makkah.rating + madinah.rating) / 2;
   const priceScore = 1 - normalize(quote.totalPrice, minPrice, maxPrice);
@@ -265,14 +283,14 @@ function selectionScore(
   );
 }
 
-function rankPlan(input: TripInput, planId: PlanId) {
-  const flightIds = Object.keys(flightOptions) as FlightId[];
+function rankPlan(input: TripInput, planId: PlanId, catalog: CandidateCatalog) {
+  const flightIds = Object.keys(catalog.flightOptions) as FlightId[];
   const makkahIds = eligibleHotelIds(
-    Object.entries(makkahOptions) as Array<[MakkahHotelId, (typeof makkahOptions)[MakkahHotelId]]>,
+    Object.entries(catalog.makkahOptions) as Array<[MakkahHotelId, (typeof catalog.makkahOptions)[MakkahHotelId]]>,
     input.hotelPreference,
   );
   const madinahIds = eligibleHotelIds(
-    Object.entries(madinahOptions) as Array<[MadinahHotelId, (typeof madinahOptions)[MadinahHotelId]]>,
+    Object.entries(catalog.madinahOptions) as Array<[MadinahHotelId, (typeof catalog.madinahOptions)[MadinahHotelId]]>,
     input.hotelPreference,
   );
 
@@ -280,7 +298,7 @@ function rankPlan(input: TripInput, planId: PlanId) {
   for (const flight of flightIds) {
     for (const makkah of makkahIds) {
       for (const madinah of madinahIds) {
-        quotes.push(pricePackage(input, planId, { flight, makkah, madinah }));
+        quotes.push(pricePackage(input, planId, { flight, makkah, madinah }, catalog));
       }
     }
   }
@@ -290,23 +308,32 @@ function rankPlan(input: TripInput, planId: PlanId) {
   const maxPrice = Math.max(...prices);
 
   return quotes.sort((a, b) => {
-    const bScore = selectionScore(planId, b, b.selections, minPrice, maxPrice);
-    const aScore = selectionScore(planId, a, a.selections, minPrice, maxPrice);
+    const bScore = selectionScore(planId, b, b.selections, minPrice, maxPrice, catalog);
+    const aScore = selectionScore(planId, a, a.selections, minPrice, maxPrice, catalog);
     if (bScore !== aScore) return bScore - aScore;
     return a.totalPrice - b.totalPrice;
   })[0];
 }
 
-export function generateJourney(input: TripInput): GeneratedJourney {
+export function generateJourney(
+  input: TripInput,
+  catalog: CandidateCatalog = defaultCandidateCatalog,
+  search: JourneySearchMeta = { mode: "MOCK", sourceCount: 0 },
+): GeneratedJourney {
   const packages = Object.fromEntries(
-    planOrder.map((planId) => [planId, rankPlan(input, planId)]),
+    planOrder.map((planId) => [planId, rankPlan(input, planId, catalog)]),
   ) as Record<PlanId, PackageQuote>;
+
+  const preferredFlight = catalog.flightOptions.recommended ?? catalog.flightOptions.cheapest;
 
   return {
     input,
-    originCode: deriveOriginCode(input.from),
+    originCode: preferredFlight.originCode ?? deriveOriginCode(input.from),
     destinationCode: "JED",
+    returnOriginCode: "MED",
     generatedAt: new Date().toISOString(),
+    catalog,
+    search,
     packages,
   };
 }
@@ -317,6 +344,7 @@ export function optionDeltaPerPilgrim(
   baseline: PackageSelections,
   kind: "flight" | "makkah" | "madinah",
   optionId: string,
+  catalog: CandidateCatalog = defaultCandidateCatalog,
 ) {
   const next: PackageSelections = {
     ...baseline,
@@ -324,7 +352,7 @@ export function optionDeltaPerPilgrim(
     ...(kind === "makkah" ? { makkah: optionId as MakkahHotelId } : {}),
     ...(kind === "madinah" ? { madinah: optionId as MadinahHotelId } : {}),
   };
-  const baselinePrice = pricePackage(input, planId, baseline).perPilgrim;
-  const nextPrice = pricePackage(input, planId, next).perPilgrim;
+  const baselinePrice = pricePackage(input, planId, baseline, catalog).perPilgrim;
+  const nextPrice = pricePackage(input, planId, next, catalog).perPilgrim;
   return nextPrice - baselinePrice;
 }

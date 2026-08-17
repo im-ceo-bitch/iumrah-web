@@ -1,8 +1,15 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextResponse } from "next/server";
+import { GeminiSearchError, DEFAULT_GEMINI_MODEL, searchVerifiedCandidateCatalog } from "@/lib/gemini-search";
 import { generateJourney, type TripInput } from "@/lib/package-engine";
 import type { HotelPreference } from "@/lib/packages";
 
 const hotelPreferences: HotelPreference[] = ["any", "4+", "5"];
+
+type SearchEnv = {
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL?: string;
+};
 
 function isIntegerInRange(value: unknown, min: number, max: number) {
   return typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
@@ -34,6 +41,21 @@ function isTripInput(value: unknown): value is TripInput {
   );
 }
 
+function serverSearchEnv(): SearchEnv {
+  let cloudflareEnv: SearchEnv = {};
+
+  try {
+    cloudflareEnv = getCloudflareContext().env as unknown as SearchEnv;
+  } catch {
+    // `next dev` can run without Cloudflare bindings; process.env is the local fallback.
+  }
+
+  return {
+    GEMINI_API_KEY: cloudflareEnv.GEMINI_API_KEY ?? process.env.GEMINI_API_KEY,
+    GEMINI_MODEL: cloudflareEnv.GEMINI_MODEL ?? process.env.GEMINI_MODEL,
+  };
+}
+
 export async function POST(request: Request) {
   try {
     const body: unknown = await request.json();
@@ -42,13 +64,37 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "INVALID_TRIP_INPUT" }, { status: 400 });
     }
 
-    const journey = generateJourney({ ...body, from: body.from.trim() });
+    const input: TripInput = { ...body, from: body.from.trim() };
+    const env = serverSearchEnv();
+    const apiKey = env.GEMINI_API_KEY?.trim();
+
+    if (!apiKey) {
+      return NextResponse.json(
+        { error: "SEARCH_NOT_CONFIGURED" },
+        { status: 503, headers: { "Cache-Control": "no-store, max-age=0" } },
+      );
+    }
+
+    const model = env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
+    const { catalog, meta } = await searchVerifiedCandidateCatalog(input, apiKey, model);
+    const journey = generateJourney(input, catalog, meta);
 
     return NextResponse.json(
       { journey },
       { status: 200, headers: { "Cache-Control": "no-store, max-age=0" } },
     );
-  } catch {
-    return NextResponse.json({ error: "GENERATION_FAILED" }, { status: 500 });
+  } catch (error) {
+    if (error instanceof GeminiSearchError) {
+      const status = error.code === "INSUFFICIENT_EVIDENCE" ? 422 : 502;
+      return NextResponse.json(
+        { error: error.code },
+        { status, headers: { "Cache-Control": "no-store, max-age=0" } },
+      );
+    }
+
+    return NextResponse.json(
+      { error: "GENERATION_FAILED" },
+      { status: 500, headers: { "Cache-Control": "no-store, max-age=0" } },
+    );
   }
 }

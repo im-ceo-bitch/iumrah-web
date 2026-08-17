@@ -95,6 +95,8 @@ export type Dictionary = {
     nights: string;
     fromHaram: string;
     fromNabawi: string;
+    currentFound: string;
+    sources: string;
   };
   plans: {
     economy: string;
@@ -169,7 +171,7 @@ const dictionaries: Record<Language, Dictionary> = {
       hotel4: "4★ и выше",
       hotel5: "5★",
       build: "Собрать мою Умру",
-      searching: "Собираем варианты…",
+      searching: "Ищем актуальные рейсы и отели…",
       error: "Не удалось собрать пакет. Попробуйте ещё раз.",
     },
     picker: {
@@ -219,6 +221,8 @@ const dictionaries: Record<Language, Dictionary> = {
       nights: "ночей",
       fromHaram: "от Харама",
       fromNabawi: "от Набави",
+      currentFound: "Актуальная цена найдена iumrah",
+      sources: "источников",
     },
     plans: {
       economy: "Economy",
@@ -292,7 +296,7 @@ const dictionaries: Record<Language, Dictionary> = {
       hotel4: "4★ va yuqori",
       hotel5: "5★",
       build: "Umramni tuzish",
-      searching: "Variantlar tuzilmoqda…",
+      searching: "Joriy parvozlar va mehmonxonalar izlanmoqda…",
       error: "Paketni tuzib bo‘lmadi. Qayta urinib ko‘ring.",
     },
     picker: {
@@ -342,6 +346,8 @@ const dictionaries: Record<Language, Dictionary> = {
       nights: "kecha",
       fromHaram: "Haramdan",
       fromNabawi: "Nabaviydan",
+      currentFound: "Joriy narx iumrah tomonidan topildi",
+      sources: "manba",
     },
     plans: {
       economy: "Economy",
@@ -415,7 +421,7 @@ const dictionaries: Record<Language, Dictionary> = {
       hotel4: "4★ ва юқори",
       hotel5: "5★",
       build: "Умрамни тузиш",
-      searching: "Вариантлар тузилмоқда…",
+      searching: "Жорий парвозлар ва меҳмонхоналар изланмоқда…",
       error: "Пакетни тузиб бўлмади. Қайта уриниб кўринг.",
     },
     picker: {
@@ -465,6 +471,8 @@ const dictionaries: Record<Language, Dictionary> = {
       nights: "кеча",
       fromHaram: "Ҳарамдан",
       fromNabawi: "Набавийдан",
+      currentFound: "Жорий нарх iumrah томонидан топилди",
+      sources: "манба",
     },
     plans: {
       economy: "Economy",
@@ -538,7 +546,7 @@ const dictionaries: Record<Language, Dictionary> = {
       hotel4: "4★ and above",
       hotel5: "5★",
       build: "Build my Umrah",
-      searching: "Building options…",
+      searching: "Searching current flights and hotels…",
       error: "We couldn’t build the package. Please try again.",
     },
     picker: {
@@ -588,6 +596,8 @@ const dictionaries: Record<Language, Dictionary> = {
       nights: "nights",
       fromHaram: "from Haram",
       fromNabawi: "from Nabawi",
+      currentFound: "Current price found by iumrah",
+      sources: "sources",
     },
     plans: {
       economy: "Economy",
