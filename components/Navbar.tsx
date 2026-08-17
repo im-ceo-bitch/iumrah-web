@@ -79,8 +79,16 @@ export function Navbar({ lang, dictionary }: NavbarProps) {
 
   useEffect(() => {
     document.body.style.overflow = open ? "hidden" : "";
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+
+    if (open) window.addEventListener("keydown", handleKeyDown);
+
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [open]);
 
@@ -125,6 +133,8 @@ export function Navbar({ lang, dictionary }: NavbarProps) {
             className="round-menu-button"
             onClick={() => setOpen(true)}
             aria-label="Open menu"
+            aria-expanded={open}
+            aria-controls="iumrah-navigation"
           >
             <CupertinoIcon name="menu" size={23} />
           </button>
@@ -133,7 +143,7 @@ export function Navbar({ lang, dictionary }: NavbarProps) {
 
       <div className={`menu-overlay ${open ? "is-open" : ""}`} aria-hidden={!open}>
         <button className="menu-backdrop" onClick={() => setOpen(false)} aria-label="Close menu" />
-        <aside className="menu-sheet" aria-label="Navigation">
+        <aside id="iumrah-navigation" className="menu-sheet" role="dialog" aria-modal="true" aria-label="Navigation">
           <div className="menu-sheet__header">
             <Image src="/iumrah-logo-wide.png" alt="iumrah Project" width={846} height={326} className="menu-logo" />
             <button type="button" className="round-menu-button" onClick={() => setOpen(false)} aria-label="Close menu">
@@ -142,10 +152,10 @@ export function Navbar({ lang, dictionary }: NavbarProps) {
           </div>
 
           <nav className="menu-links">
-            <a href="#build" onClick={() => setOpen(false)}><span>01</span>{dictionary.nav.build}<CupertinoIcon name="chevronRight" size={18} /></a>
-            <a href="#how" onClick={() => setOpen(false)}><span>02</span>{dictionary.nav.how}<CupertinoIcon name="chevronRight" size={18} /></a>
-            <a href="#packages" onClick={() => setOpen(false)}><span>03</span>{dictionary.nav.packages}<CupertinoIcon name="chevronRight" size={18} /></a>
-            <a href="#care" onClick={() => setOpen(false)}><span>04</span>{dictionary.nav.care}<CupertinoIcon name="chevronRight" size={18} /></a>
+            <a href="#build" onClick={() => setOpen(false)}><span className="menu-link-icon"><CupertinoIcon name="route" size={18} /></span>{dictionary.nav.build}<CupertinoIcon name="chevronRight" size={17} /></a>
+            <a href="#how" onClick={() => setOpen(false)}><span className="menu-link-icon"><CupertinoIcon name="checkCircle" size={18} /></span>{dictionary.nav.how}<CupertinoIcon name="chevronRight" size={17} /></a>
+            <a href="#packages" onClick={() => setOpen(false)}><span className="menu-link-icon"><CupertinoIcon name="document" size={18} /></span>{dictionary.nav.packages}<CupertinoIcon name="chevronRight" size={17} /></a>
+            <a href="#care" onClick={() => setOpen(false)}><span className="menu-link-icon"><CupertinoIcon name="message" size={18} /></span>{dictionary.nav.care}<CupertinoIcon name="chevronRight" size={17} /></a>
           </nav>
 
           <div className="menu-control-card">

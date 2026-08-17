@@ -36,7 +36,7 @@ type Props = SVGProps<SVGSVGElement> & {
 const common = {
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 1.72,
+  strokeWidth: 1.85,
   strokeLinecap: "round" as const,
   strokeLinejoin: "round" as const,
 };

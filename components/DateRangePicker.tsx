@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import type { Dictionary, Language } from "@/lib/i18n";
 import { CupertinoIcon } from "@/components/CupertinoIcon";
 
@@ -76,6 +76,17 @@ export function DateRangePicker({
   const currentMonth = useMemo(() => monthFromIso(todayIso), [todayIso]);
   const locale = lang === "ru" ? "ru-RU" : lang.startsWith("uz") ? "uz-UZ" : "en-US";
 
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
   const weekdayLabels = useMemo(() => {
     const monday = new Date(2026, 0, 5, 12, 0, 0);
     return Array.from({ length: 7 }, (_, index) =>
@@ -84,6 +95,13 @@ export function DateRangePicker({
       ),
     );
   }, [locale]);
+
+  const selectedSummary = useMemo(() => {
+    const formatter = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
+    if (!draftStart) return d.picker.selectDates;
+    if (!draftEnd) return `${formatter.format(fromIso(draftStart))} — …`;
+    return `${formatter.format(fromIso(draftStart))} — ${formatter.format(fromIso(draftEnd))}`;
+  }, [d.picker.selectDates, draftEnd, draftStart, locale]);
 
   const chooseDate = (iso: string) => {
     if (iso < todayIso) return;
@@ -172,11 +190,24 @@ export function DateRangePicker({
           </button>
         </div>
 
-        <div className="calendar-mode-control" role="group" aria-label={d.picker.flexible}>
-          <button type="button" className={draftFlexible === 0 ? "active" : ""} onClick={() => setDraftFlexible(0)}>
+        <div className="date-selection-summary" aria-live="polite">
+          <span className="native-icon blue"><CupertinoIcon name="calendar" size={18} /></span>
+          <span>
+            <small>{d.picker.selectedDates}</small>
+            <strong>{selectedSummary}</strong>
+          </span>
+        </div>
+
+        <div
+          className="calendar-mode-control"
+          role="group"
+          aria-label={d.picker.flexible}
+          style={{ "--segment-index": draftFlexible === 0 ? 0 : 1 } as CSSProperties}
+        >
+          <button type="button" aria-pressed={draftFlexible === 0} className={draftFlexible === 0 ? "active" : ""} onClick={() => setDraftFlexible(0)}>
             {d.picker.exactDates}
           </button>
-          <button type="button" className={draftFlexible > 0 ? "active" : ""} onClick={() => setDraftFlexible(draftFlexible === 0 ? 1 : draftFlexible)}>
+          <button type="button" aria-pressed={draftFlexible > 0} className={draftFlexible > 0 ? "active" : ""} onClick={() => setDraftFlexible(draftFlexible === 0 ? 1 : draftFlexible)}>
             {d.picker.flexible}
           </button>
         </div>
@@ -213,6 +244,7 @@ export function DateRangePicker({
               type="button"
               key={days}
               className={draftFlexible === days ? "active" : ""}
+              aria-pressed={draftFlexible === days}
               onClick={() => setDraftFlexible(days)}
             >
               {days === 0 ? d.picker.exactDates : days === 1 ? d.picker.plusMinusOne : d.picker.plusMinusTwo}
@@ -234,7 +266,7 @@ export function DateRangePicker({
           </button>
           <button
             type="button"
-            className="ios-primary-action ios-primary-action--compact"
+            className="apple-primary-button compact"
             disabled={!canApply}
             onClick={() => {
               if (!canApply) return;
@@ -243,6 +275,7 @@ export function DateRangePicker({
             }}
           >
             {d.picker.applyDates}
+            <CupertinoIcon name="chevronRight" size={17} />
           </button>
         </div>
       </section>

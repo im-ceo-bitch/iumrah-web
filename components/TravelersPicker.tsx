@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import type { Dictionary } from "@/lib/i18n";
 import { CupertinoIcon } from "@/components/CupertinoIcon";
 
@@ -21,6 +22,18 @@ type Props = {
 type CountKey = keyof TravelerCounts;
 
 export function TravelersPicker({ open, dictionary: d, counts, onChange, onClose }: Props) {
+  useEffect(() => {
+    if (!open) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [open, onClose]);
+
+  const totalPilgrims = counts.adults + counts.children + counts.infants;
+
   const rows: Array<{
     key: CountKey;
     title: string;
@@ -52,6 +65,14 @@ export function TravelersPicker({ open, dictionary: d, counts, onChange, onClose
           <button type="button" className="cupertino-circle-button" onClick={onClose} aria-label="Close">
             <CupertinoIcon name="close" size={22} />
           </button>
+        </div>
+
+        <div className="traveler-summary" aria-live="polite">
+          <span className="traveler-summary-icon"><CupertinoIcon name="people" size={20} /></span>
+          <span>
+            <strong>{totalPilgrims}</strong>
+            <small>{d.picker.travelers} · {counts.rooms} {d.picker.room}</small>
+          </span>
         </div>
 
         <div className="traveler-list">
@@ -98,8 +119,9 @@ export function TravelersPicker({ open, dictionary: d, counts, onChange, onClose
           >
             {d.picker.reset}
           </button>
-          <button type="button" className="ios-primary-action ios-primary-action--compact" onClick={onClose}>
+          <button type="button" className="apple-primary-button compact" onClick={onClose}>
             {d.picker.done}
+            <CupertinoIcon name="check" size={18} />
           </button>
         </div>
       </section>
