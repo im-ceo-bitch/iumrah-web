@@ -18,7 +18,15 @@ export type CupertinoIconName =
   | "display"
   | "plus"
   | "minus"
-  | "search";
+  | "search"
+  | "arrowRight"
+  | "checkCircle"
+  | "kaaba"
+  | "mosque"
+  | "route"
+  | "message"
+  | "document"
+  | "car";
 
 type Props = SVGProps<SVGSVGElement> & {
   name: CupertinoIconName;
@@ -114,6 +122,55 @@ export function CupertinoIcon({ name, size = 22, ...props }: Props) {
       <>
         <circle cx="10.7" cy="10.7" r="6.2" />
         <path d="m15.4 15.4 4.1 4.1" />
+      </>
+    ),
+    arrowRight: (
+      <>
+        <path d="M5 12h14" />
+        <path d="m14 7 5 5-5 5" />
+      </>
+    ),
+    checkCircle: (
+      <>
+        <circle cx="12" cy="12" r="8.25" />
+        <path d="m8.3 12.1 2.35 2.35 5.05-5.05" />
+      </>
+    ),
+    kaaba: (
+      <>
+        <path d="M5.3 7.5 12 4l6.7 3.5v9L12 20l-6.7-3.5v-9Z" />
+        <path d="m5.3 7.5 6.7 3.6 6.7-3.6M12 11.1V20M8.1 6.1l7.2 3.8" />
+      </>
+    ),
+    mosque: (
+      <>
+        <path d="M5 20v-8.2M19 20v-8.2M8.5 20v-6.4h7V20M3 20h18" />
+        <path d="M6.7 11.8c.4-2.65 2.55-4.4 5.3-4.4s4.9 1.75 5.3 4.4" />
+        <path d="M12 7.4V4.2M10.8 4.2h2.4" />
+      </>
+    ),
+    route: (
+      <>
+        <circle cx="6" cy="17.5" r="2.2" />
+        <circle cx="18" cy="6.5" r="2.2" />
+        <path d="M8.2 17.5h2.7c2 0 2.1-2.3 2.1-3.5s.2-3.6 2.8-3.6H18" />
+      </>
+    ),
+    message: (
+      <>
+        <path d="M4.3 5.7A3 3 0 0 1 7.3 3h9.4a3 3 0 0 1 3 3v6.3a3 3 0 0 1-3 3H11l-4.7 3v-3H7.3a3 3 0 0 1-3-3V5.7Z" />
+      </>
+    ),
+    document: (
+      <>
+        <path d="M7 3.5h6.4L18 8v12.5H7V3.5Z" />
+        <path d="M13.4 3.5V8H18M9.5 12h6M9.5 15h6" />
+      </>
+    ),
+    car: (
+      <>
+        <path d="M5 15.5h14l-1.4-5.1a2 2 0 0 0-1.9-1.4H8.3a2 2 0 0 0-1.9 1.4L5 15.5Z" />
+        <path d="M4 15.5v3h2.2v-1.2h11.6v1.2H20v-3M7.5 14h.01M16.5 14h.01" />
       </>
     ),
   };

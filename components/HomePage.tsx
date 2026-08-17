@@ -89,7 +89,7 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
       setGenerated(true);
       setLoading(false);
       window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
-    }, 520);
+    }, 460);
   };
 
   const currentSelections = selections[activePlan];
@@ -143,19 +143,22 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
           <p className="hero-subtitle">{d.hero.subtitle}</p>
         </div>
 
-        <div className="builder-card">
-          <div className="builder-card__head">
+        <div className="builder-shell">
+          <div className="builder-header">
             <div>
-              <p className="eyebrow">IUMRAH · PERSONAL PACKAGE</p>
+              <span className="native-label">IUMRAH</span>
               <h2>{d.form.title}</h2>
             </div>
-            <span className="builder-mark" aria-hidden="true"><i /><i /></span>
+            <span className="builder-status" aria-label="Ready">
+              <span className="status-dot" />
+              Ready
+            </span>
           </div>
 
-          <div className="search-composer">
-            <label className="composer-row composer-origin">
-              <span className="composer-icon"><CupertinoIcon name="location" size={21} /></span>
-              <span className="composer-copy">
+          <div className="native-group search-group">
+            <label className="native-row origin-row">
+              <span className="native-icon"><CupertinoIcon name="location" size={19} /></span>
+              <span className="native-row-copy">
                 <small>{d.form.from}</small>
                 <input
                   value={from}
@@ -166,31 +169,31 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
               </span>
             </label>
 
-            <button type="button" className="composer-row" onClick={() => setSearchPanel("dates")}>
-              <span className="composer-icon"><CupertinoIcon name="calendar" size={21} /></span>
-              <span className="composer-copy">
+            <button type="button" className="native-row" onClick={() => setSearchPanel("dates")}>
+              <span className="native-icon"><CupertinoIcon name="calendar" size={19} /></span>
+              <span className="native-row-copy">
                 <small>{d.form.dates}</small>
                 <strong>{dateLabel || d.picker.selectDates}</strong>
               </span>
-              <CupertinoIcon className="composer-chevron" name="chevronRight" size={18} />
+              <CupertinoIcon className="row-chevron" name="chevronRight" size={16} />
             </button>
 
-            <button type="button" className="composer-row" onClick={() => setSearchPanel("travelers")}>
-              <span className="composer-icon"><CupertinoIcon name="people" size={21} /></span>
-              <span className="composer-copy">
+            <button type="button" className="native-row" onClick={() => setSearchPanel("travelers")}>
+              <span className="native-icon"><CupertinoIcon name="people" size={19} /></span>
+              <span className="native-row-copy">
                 <small>{d.form.pilgrims}</small>
                 <strong>{travelerLabel}</strong>
               </span>
-              <CupertinoIcon className="composer-chevron" name="chevronRight" size={18} />
+              <CupertinoIcon className="row-chevron" name="chevronRight" size={16} />
             </button>
           </div>
 
-          <div className="hotel-preference">
-            <div className="hotel-preference__label">
-              <CupertinoIcon name="hotel" size={18} />
+          <div className="preference-block">
+            <div className="preference-title">
               <span>{d.form.hotel}</span>
+              <CupertinoIcon name="hotel" size={16} />
             </div>
-            <div className="hotel-choice" role="group" aria-label={d.form.hotel}>
+            <div className="native-segmented" role="group" aria-label={d.form.hotel}>
               {[
                 ["any", d.form.hotelAny],
                 ["4+", d.form.hotel4],
@@ -210,7 +213,7 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
 
           <button type="button" className="apple-primary-button builder-action" onClick={generate} disabled={loading}>
             <span>{loading ? d.form.searching : d.form.build}</span>
-            {loading ? <span className="apple-spinner" aria-hidden="true" /> : <CupertinoIcon name="arrowUpRight" size={19} />}
+            {loading ? <span className="apple-spinner" aria-hidden="true" /> : <CupertinoIcon name="arrowRight" size={18} />}
           </button>
           <p className="builder-note">{d.hero.note}</p>
         </div>
@@ -224,91 +227,122 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
             <p>{d.result.subtitle}</p>
           </div>
 
-          <div className="journey-summary-pill">
-            <div><small>{from || d.form.fromPlaceholder}</small><strong>TAS → JED</strong></div>
-            <i />
-            <div><small>{dateLabel}</small><strong>{travelerLabel}</strong></div>
+          <div className="journey-route-card">
+            <div className="route-card-top">
+              <div>
+                <span>{from || d.form.fromPlaceholder}</span>
+                <strong>TAS → JED</strong>
+              </div>
+              <span className="route-date">{dateLabel}</span>
+            </div>
+            <div className="route-track" aria-hidden="true">
+              <span className="route-node active"><CupertinoIcon name="plane" size={15} /></span>
+              <i />
+              <span className="route-node"><CupertinoIcon name="kaaba" size={15} /></span>
+              <i />
+              <span className="route-node"><CupertinoIcon name="mosque" size={15} /></span>
+            </div>
+            <div className="route-labels"><span>{d.result.flight}</span><span>{d.result.makkah}</span><span>{d.result.madinah}</span></div>
           </div>
 
-          <div className="plan-tabs">
+          <div className="plan-tabs native-segmented plan-segmented">
             {(Object.keys(plans) as PlanId[]).map((planId) => {
               const price = priceFor(planId, selections[planId]);
               const active = planId === activePlan;
               return (
                 <button key={planId} type="button" className={active ? "active" : ""} onClick={() => setActivePlan(planId)}>
-                  {planId === "comfort" && <span className="recommend-dot" />}
-                  <small>{d.plans[planId]}</small><strong>{formatMoney(price)}</strong>
+                  <span>{d.plans[planId]}</span>
+                  <small>{formatMoney(price)}</small>
                 </button>
               );
             })}
           </div>
 
-          <article className={`package-detail package-${activePlan}`}>
-            <div className="package-detail__top">
-              <div>
-                <div className="package-label-row">
-                  <p className="eyebrow">{d.plans[activePlan].toUpperCase()}</p>
-                  {activePlan === "comfort" && <span className="recommended-badge">{d.result.recommended}</span>}
-                </div>
-                <h3>{formatMoney(currentPrice)} <small>{d.result.perPilgrim}</small></h3>
-                <p>{activePlanDescription}</p>
+          <article className="package-card">
+            <div className="package-balance">
+              <div className="package-balance-top">
+                <span>{d.plans[activePlan]}</span>
+                {activePlan === "comfort" ? <em>{d.result.recommended}</em> : <span className="package-dots">•••</span>}
               </div>
-              <div className="package-total">
-                <span>{d.result.total}</span>
-                <strong>{formatMoney(currentPrice * totalPilgrims)}</strong>
+              <div className="package-price-line">
+                <strong>{formatMoney(currentPrice)}</strong>
+                <span>{d.result.perPilgrim}</span>
+                <CupertinoIcon name="arrowUpRight" size={22} />
               </div>
+              <p>{activePlanDescription}</p>
             </div>
 
-            <div className="package-components">
-              <button type="button" className="component-row" onClick={() => setSheet("flight")}>
-                <span className="component-icon"><CupertinoIcon name="plane" size={21} /></span>
-                <span className="component-copy"><small>{d.result.flight}</small><strong>{currentFlight.name}</strong><em>{currentFlight.route} · {currentFlight.stops === 0 ? d.result.direct : d.result.oneStop}</em></span>
-                <span className="component-change">{d.result.change}<CupertinoIcon name="chevronRight" size={16} /></span>
+            <div className="package-total-native">
+              <span>{d.result.total}</span>
+              <strong>{formatMoney(currentPrice * totalPilgrims)}</strong>
+            </div>
+
+            <div className="native-group package-list">
+              <button type="button" className="native-row component-row" onClick={() => setSheet("flight")}>
+                <span className="native-icon"><CupertinoIcon name="plane" size={19} /></span>
+                <span className="native-row-copy"><small>{d.result.flight}</small><strong>{currentFlight.name}</strong><em>{currentFlight.route} · {currentFlight.stops === 0 ? d.result.direct : d.result.oneStop}</em></span>
+                <CupertinoIcon className="row-chevron" name="chevronRight" size={16} />
               </button>
 
-              <button type="button" className="component-row" onClick={() => setSheet("makkah")}>
-                <span className="component-icon"><CupertinoIcon name="building" size={21} /></span>
-                <span className="component-copy"><small>{d.result.makkah} · 5 {d.result.nights}</small><strong>{currentMakkah.name}</strong><em>{currentMakkah.stars}★ · {currentMakkah.rating} · {currentMakkah.distance} m {d.result.fromHaram}</em></span>
-                <span className="component-change">{d.result.change}<CupertinoIcon name="chevronRight" size={16} /></span>
+              <button type="button" className="native-row component-row" onClick={() => setSheet("makkah")}>
+                <span className="native-icon"><CupertinoIcon name="building" size={19} /></span>
+                <span className="native-row-copy"><small>{d.result.makkah} · 5 {d.result.nights}</small><strong>{currentMakkah.name}</strong><em>{currentMakkah.rating} · {currentMakkah.distance} m {d.result.fromHaram}</em></span>
+                <CupertinoIcon className="row-chevron" name="chevronRight" size={16} />
               </button>
 
-              <button type="button" className="component-row" onClick={() => setSheet("madinah")}>
-                <span className="component-icon"><CupertinoIcon name="building" size={21} /></span>
-                <span className="component-copy"><small>{d.result.madinah} · 4 {d.result.nights}</small><strong>{currentMadinah.name}</strong><em>{currentMadinah.stars}★ · {currentMadinah.rating} · {currentMadinah.distance} m {d.result.fromNabawi}</em></span>
-                <span className="component-change">{d.result.change}<CupertinoIcon name="chevronRight" size={16} /></span>
+              <button type="button" className="native-row component-row" onClick={() => setSheet("madinah")}>
+                <span className="native-icon"><CupertinoIcon name="building" size={19} /></span>
+                <span className="native-row-copy"><small>{d.result.madinah} · 4 {d.result.nights}</small><strong>{currentMadinah.name}</strong><em>{currentMadinah.rating} · {currentMadinah.distance} m {d.result.fromNabawi}</em></span>
+                <CupertinoIcon className="row-chevron" name="chevronRight" size={16} />
               </button>
             </div>
 
-            <div className="included-grid">
+            <div className="service-strip">
               {[d.result.transfer, d.result.guide, d.result.voice, d.result.esim, d.result.care].map((item) => (
-                <div key={item}><span className="check-icon"><CupertinoIcon name="check" size={12} /></span><span>{item}</span></div>
+                <span key={item}><CupertinoIcon name="checkCircle" size={15} />{item}</span>
               ))}
             </div>
 
             <button type="button" className="apple-primary-button package-cta">
-              <span>{d.result.select}</span><CupertinoIcon name="arrowUpRight" size={18} />
+              <span>{d.result.select}</span><CupertinoIcon name="arrowRight" size={18} />
             </button>
           </article>
         </section>
       )}
 
-      <section className="editorial-section" id="how">
-        <div className="editorial-card dark-card">
-          <p className="eyebrow light">{d.story.eyebrow}</p>
-          <h2>{d.story.title}</h2>
+      <section className="experience-section" id="how">
+        <article className="experience-card experience-dark">
+          <div className="experience-head">
+            <div>
+              <p className="eyebrow light">{d.story.eyebrow}</p>
+              <h2>{d.story.title}</h2>
+            </div>
+            <span className="experience-icon"><CupertinoIcon name="route" size={21} /></span>
+          </div>
           <p>{d.story.text}</p>
-          <div className="editorial-chips"><span>{d.story.chip1}</span><span>{d.story.chip2}</span><span>{d.story.chip3}</span></div>
-          <div className="giant-watermark">01</div>
-        </div>
+          <div className="mini-status-track">
+            <span className="mini-node active"><CupertinoIcon name="plane" size={14} /></span><i />
+            <span className="mini-node active"><CupertinoIcon name="kaaba" size={14} /></span><i />
+            <span className="mini-node"><CupertinoIcon name="mosque" size={14} /></span>
+          </div>
+          <div className="mini-status-labels"><span>{d.story.chip1}</span><span>{d.result.makkah}</span><span>{d.result.madinah}</span></div>
+        </article>
 
-        <div className="editorial-card care-card" id="care">
-          <div className="care-glow" />
-          <p className="eyebrow light">{d.care.eyebrow}</p>
-          <h2>{d.care.title}</h2>
+        <article className="experience-card care-native-card" id="care">
+          <div className="experience-head">
+            <div>
+              <p className="eyebrow">{d.care.eyebrow}</p>
+              <h2>{d.care.title}</h2>
+            </div>
+            <span className="experience-icon light"><CupertinoIcon name="message" size={21} /></span>
+          </div>
           <p>{d.care.text}</p>
-          <span className="care-badge"><CupertinoIcon name="check" size={14} /> {d.care.badge}</span>
-          <div className="giant-watermark">24</div>
-        </div>
+          <div className="care-list native-group">
+            <div className="native-row static-row"><span className="native-icon blue"><CupertinoIcon name="document" size={18} /></span><span className="native-row-copy"><strong>{d.result.flight}</strong><small>{d.story.chip1}</small></span><CupertinoIcon className="row-chevron" name="check" size={16} /></div>
+            <div className="native-row static-row"><span className="native-icon green"><CupertinoIcon name="car" size={18} /></span><span className="native-row-copy"><strong>{d.result.transfer}</strong><small>{d.care.badge}</small></span><CupertinoIcon className="row-chevron" name="check" size={16} /></div>
+            <div className="native-row static-row"><span className="native-icon purple"><CupertinoIcon name="message" size={18} /></span><span className="native-row-copy"><strong>{d.result.care}</strong><small>{d.result.guide} · {d.result.voice}</small></span><CupertinoIcon className="row-chevron" name="chevronRight" size={16} /></div>
+          </div>
+        </article>
       </section>
 
       <section className="trust-section">
@@ -360,7 +394,7 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
               <h3>{sheet === "flight" ? d.customize.flightTitle : sheet === "makkah" ? d.customize.makkahTitle : d.customize.madinahTitle}</h3>
             </div>
             <button type="button" className="cupertino-circle-button" onClick={() => setSheet(null)} aria-label="Close">
-              <CupertinoIcon name="close" size={21} />
+              <CupertinoIcon name="close" size={19} />
             </button>
           </div>
 
@@ -393,7 +427,7 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
           <div className="sheet-price-bar">
             <div><small>{d.result.total}</small><strong>{formatMoney(priceFor(activePlan, selections[activePlan]) * totalPilgrims)}</strong></div>
             <button type="button" className="apple-primary-button compact" onClick={() => setSheet(null)}>
-              {d.customize.close}<CupertinoIcon name="check" size={17} />
+              {d.customize.close}<CupertinoIcon name="check" size={16} />
             </button>
           </div>
         </div>
