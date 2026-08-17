@@ -47,6 +47,30 @@ export type Dictionary = {
     build: string;
     searching: string;
   };
+  picker: {
+    datesTitle: string;
+    datesHint: string;
+    exactDates: string;
+    flexible: string;
+    plusMinusOne: string;
+    plusMinusTwo: string;
+    applyDates: string;
+    travelersTitle: string;
+    adults: string;
+    adultsHint: string;
+    children: string;
+    childrenHint: string;
+    infants: string;
+    infantsHint: string;
+    rooms: string;
+    roomsHint: string;
+    done: string;
+    reset: string;
+    selectedDates: string;
+    selectDates: string;
+    travelers: string;
+    room: string;
+  };
   result: {
     eyebrow: string;
     title: string;
@@ -146,6 +170,30 @@ const dictionaries: Record<Language, Dictionary> = {
       build: "Собрать мою Умру",
       searching: "Собираем варианты…",
     },
+    picker: {
+      datesTitle: "Когда?",
+      datesHint: "Выберите даты поездки",
+      exactDates: "Точные даты",
+      flexible: "Гибко",
+      plusMinusOne: "± 1 день",
+      plusMinusTwo: "± 2 дня",
+      applyDates: "Готово",
+      travelersTitle: "Кто едет?",
+      adults: "Взрослые",
+      adultsHint: "От 13 лет",
+      children: "Дети",
+      childrenHint: "Возраст от 2 до 12",
+      infants: "Младенцы",
+      infantsHint: "Младше 2 лет",
+      rooms: "Комнаты",
+      roomsHint: "Для размещения в отелях",
+      done: "Готово",
+      reset: "Сбросить",
+      selectedDates: "Выбранные даты",
+      selectDates: "Указать даты",
+      travelers: "паломников",
+      room: "комн.",
+    },
     result: {
       eyebrow: "ВАША УМРА",
       title: "Три варианта. Один маршрут.",
@@ -207,7 +255,7 @@ const dictionaries: Record<Language, Dictionary> = {
       eyebrow: "СОЗДАНО ДЛЯ САМОСТОЯТЕЛЬНОЙ УМРЫ",
       title: "Вы контролируете поездку. iumrah собирает сложное.",
       text:
-        "Beta v1 показывает UX будущей платформы. Реальные цены и availability будут подтверждаться перед бронированием.",
+        "Итоговая доступность и стоимость выбранных компонентов проверяются перед подтверждением.",
     },
     footer: { line: "Personal Umrah package platform" },
   },
@@ -243,6 +291,30 @@ const dictionaries: Record<Language, Dictionary> = {
       hotel5: "5★",
       build: "Umramni tuzish",
       searching: "Variantlar tuzilmoqda…",
+    },
+    picker: {
+      datesTitle: "Qachon?",
+      datesHint: "Safar sanalarini tanlang",
+      exactDates: "Aniq sanalar",
+      flexible: "Moslashuvchan",
+      plusMinusOne: "± 1 kun",
+      plusMinusTwo: "± 2 kun",
+      applyDates: "Tayyor",
+      travelersTitle: "Kim boradi?",
+      adults: "Kattalar",
+      adultsHint: "13 yoshdan",
+      children: "Bolalar",
+      childrenHint: "2 yoshdan 12 yoshgacha",
+      infants: "Chaqaloqlar",
+      infantsHint: "2 yoshgacha",
+      rooms: "Xonalar",
+      roomsHint: "Mehmonxonada joylashish uchun",
+      done: "Tayyor",
+      reset: "Tozalash",
+      selectedDates: "Tanlangan sanalar",
+      selectDates: "Sanalarni tanlash",
+      travelers: "ziyoratchi",
+      room: "xona",
     },
     result: {
       eyebrow: "SIZNING UMRANGIZ",
@@ -305,7 +377,7 @@ const dictionaries: Record<Language, Dictionary> = {
       eyebrow: "MUSTAQIL UMRA UCHUN YARATILGAN",
       title: "Safarni siz boshqarasiz. Murakkab qismini iumrah yig‘adi.",
       text:
-        "Beta v1 kelajak platformasining UX’ini ko‘rsatadi. Haqiqiy narx va availability bron qilishdan oldin tasdiqlanadi.",
+        "Tanlangan komponentlarning yakuniy mavjudligi va narxi tasdiqlashdan oldin tekshiriladi.",
     },
     footer: { line: "Personal Umrah package platform" },
   },
@@ -341,6 +413,30 @@ const dictionaries: Record<Language, Dictionary> = {
       hotel5: "5★",
       build: "Умрамни тузиш",
       searching: "Вариантлар тузилмоқда…",
+    },
+    picker: {
+      datesTitle: "Қачон?",
+      datesHint: "Сафар саналарини танланг",
+      exactDates: "Аниқ саналар",
+      flexible: "Мослашувчан",
+      plusMinusOne: "± 1 кун",
+      plusMinusTwo: "± 2 кун",
+      applyDates: "Тайёр",
+      travelersTitle: "Ким боради?",
+      adults: "Катталар",
+      adultsHint: "13 ёшдан",
+      children: "Болалар",
+      childrenHint: "2 ёшдан 12 ёшгача",
+      infants: "Чақалоқлар",
+      infantsHint: "2 ёшгача",
+      rooms: "Хоналар",
+      roomsHint: "Меҳмонхонада жойлашиш учун",
+      done: "Тайёр",
+      reset: "Тозалаш",
+      selectedDates: "Танланган саналар",
+      selectDates: "Саналарни танлаш",
+      travelers: "зиёратчи",
+      room: "хона",
     },
     result: {
       eyebrow: "СИЗНИНГ УМРАНГИЗ",
@@ -403,7 +499,7 @@ const dictionaries: Record<Language, Dictionary> = {
       eyebrow: "МУСТАҚИЛ УМРА УЧУН ЯРАТИЛГАН",
       title: "Сафарни сиз бошқарасиз. Мураккаб қисмини iumrah йиғади.",
       text:
-        "Beta v1 келажак платформасининг UX’ини кўрсатади. Ҳақиқий нарх ва availability брон қилишдан олдин тасдиқланади.",
+        "Танланган компонентларнинг якуний мавжудлиги ва нархи тасдиқлашдан олдин текширилади.",
     },
     footer: { line: "Personal Umrah package platform" },
   },
@@ -439,6 +535,30 @@ const dictionaries: Record<Language, Dictionary> = {
       hotel5: "5★",
       build: "Build my Umrah",
       searching: "Building options…",
+    },
+    picker: {
+      datesTitle: "When?",
+      datesHint: "Choose your travel dates",
+      exactDates: "Exact dates",
+      flexible: "Flexible",
+      plusMinusOne: "± 1 day",
+      plusMinusTwo: "± 2 days",
+      applyDates: "Done",
+      travelersTitle: "Who is going?",
+      adults: "Adults",
+      adultsHint: "Age 13+",
+      children: "Children",
+      childrenHint: "Ages 2 to 12",
+      infants: "Infants",
+      infantsHint: "Under 2",
+      rooms: "Rooms",
+      roomsHint: "For hotel accommodation",
+      done: "Done",
+      reset: "Reset",
+      selectedDates: "Selected dates",
+      selectDates: "Choose dates",
+      travelers: "pilgrims",
+      room: "rooms",
     },
     result: {
       eyebrow: "YOUR UMRAH",
@@ -501,7 +621,7 @@ const dictionaries: Record<Language, Dictionary> = {
       eyebrow: "BUILT FOR INDEPENDENT UMRAH",
       title: "You control the journey. iumrah assembles the complexity.",
       text:
-        "Beta v1 demonstrates the future platform UX. Live price and availability will be verified before booking.",
+        "Final availability and price for selected components are verified before confirmation.",
     },
     footer: { line: "Personal Umrah package platform" },
   },

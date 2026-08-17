@@ -1,6 +1,9 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { CupertinoIcon } from "@/components/CupertinoIcon";
+import { DateRangePicker } from "@/components/DateRangePicker";
+import { TravelersPicker, type TravelerCounts } from "@/components/TravelersPicker";
 import type { Dictionary, Language } from "@/lib/i18n";
 import {
   flightOptions,
@@ -22,38 +25,35 @@ type HomePageProps = {
 };
 
 type SheetType = "flight" | "makkah" | "madinah" | null;
+type SearchPanel = "dates" | "travelers" | null;
 
-const today = new Date();
-const defaultStart = new Date(today.getFullYear(), today.getMonth() + 1, 12).toISOString().slice(0, 10);
-const defaultEnd = new Date(today.getFullYear(), today.getMonth() + 1, 21).toISOString().slice(0, 10);
-
-function ArrowIcon() {
-  return <span className="arrow-icon" aria-hidden="true">↗</span>;
+function pad(value: number) {
+  return String(value).padStart(2, "0");
 }
 
-function PlaneIcon() {
-  return <span className="line-icon" aria-hidden="true">✈</span>;
+function offsetIsoDate(days: number) {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + days);
+  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
 }
 
-function HotelIcon() {
-  return <span className="line-icon" aria-hidden="true">⌂</span>;
-}
-
-function CheckIcon() {
-  return <span className="check-icon" aria-hidden="true">✓</span>;
+function parseIso(value: string) {
+  const [year, month, day] = value.split("-").map(Number);
+  return new Date(year, month - 1, day, 12, 0, 0);
 }
 
 export function HomePage({ lang, dictionary: d }: HomePageProps) {
   const [from, setFrom] = useState("Tashkent");
-  const [startDate, setStartDate] = useState(defaultStart);
-  const [endDate, setEndDate] = useState(defaultEnd);
-  const [pilgrims, setPilgrims] = useState(2);
-  const [rooms, setRooms] = useState(1);
+  const [startDate, setStartDate] = useState(() => offsetIsoDate(7));
+  const [endDate, setEndDate] = useState(() => offsetIsoDate(12));
+  const [flexibleDays, setFlexibleDays] = useState<0 | 1 | 2>(0);
+  const [travelers, setTravelers] = useState<TravelerCounts>({ adults: 2, children: 0, infants: 0, rooms: 1 });
   const [hotelLevel, setHotelLevel] = useState("4+");
   const [generated, setGenerated] = useState(false);
   const [loading, setLoading] = useState(false);
   const [activePlan, setActivePlan] = useState<PlanId>("comfort");
   const [sheet, setSheet] = useState<SheetType>(null);
+  const [searchPanel, setSearchPanel] = useState<SearchPanel>(null);
   const [selections, setSelections] = useState<Record<PlanId, PackageSelections>>({
     economy: { ...plans.economy.initial },
     comfort: { ...plans.comfort.initial },
@@ -61,21 +61,35 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
   });
   const resultsRef = useRef<HTMLElement | null>(null);
 
+  const totalPilgrims = travelers.adults + travelers.children + travelers.infants;
+
+  useEffect(() => {
+    const locked = Boolean(searchPanel || sheet);
+    document.body.style.overflow = locked ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [searchPanel, sheet]);
+
   const dateLabel = useMemo(() => {
-    const start = new Date(`${startDate}T12:00:00`);
-    const end = new Date(`${endDate}T12:00:00`);
     const locale = lang === "ru" ? "ru-RU" : lang.startsWith("uz") ? "uz-UZ" : "en-US";
     const formatter = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
-    return `${formatter.format(start)} — ${formatter.format(end)}`;
-  }, [startDate, endDate, lang]);
+    const suffix = flexibleDays ? ` · ±${flexibleDays}` : "";
+    return `${formatter.format(parseIso(startDate))} — ${formatter.format(parseIso(endDate))}${suffix}`;
+  }, [startDate, endDate, flexibleDays, lang]);
+
+  const travelerLabel = useMemo(
+    () => `${totalPilgrims} ${d.picker.travelers} · ${travelers.rooms} ${d.picker.room}`,
+    [d.picker.room, d.picker.travelers, totalPilgrims, travelers.rooms],
+  );
 
   const generate = () => {
     setLoading(true);
     window.setTimeout(() => {
       setGenerated(true);
       setLoading(false);
-      window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
-    }, 650);
+      window.setTimeout(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+    }, 520);
   };
 
   const currentSelections = selections[activePlan];
@@ -132,53 +146,71 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
         <div className="builder-card">
           <div className="builder-card__head">
             <div>
-              <p className="eyebrow light">IUMRAH · BETA</p>
+              <p className="eyebrow">IUMRAH · PERSONAL PACKAGE</p>
               <h2>{d.form.title}</h2>
             </div>
-            <span className="builder-orbit" aria-hidden="true"><i /><i /></span>
+            <span className="builder-mark" aria-hidden="true"><i /><i /></span>
           </div>
 
-          <div className="builder-fields">
-            <label className="field-card field-wide">
-              <span>{d.form.from}</span>
-              <div className="field-input-row"><span className="field-symbol">⌖</span><input value={from} onChange={(event) => setFrom(event.target.value)} placeholder={d.form.fromPlaceholder} /></div>
+          <div className="search-composer">
+            <label className="composer-row composer-origin">
+              <span className="composer-icon"><CupertinoIcon name="location" size={21} /></span>
+              <span className="composer-copy">
+                <small>{d.form.from}</small>
+                <input
+                  value={from}
+                  onChange={(event) => setFrom(event.target.value)}
+                  placeholder={d.form.fromPlaceholder}
+                  aria-label={d.form.from}
+                />
+              </span>
             </label>
 
-            <label className="field-card field-wide date-field">
-              <span>{d.form.dates}</span>
-              <div className="date-pair">
-                <input type="date" value={startDate} onChange={(event) => setStartDate(event.target.value)} />
-                <b>→</b>
-                <input type="date" value={endDate} min={startDate} onChange={(event) => setEndDate(event.target.value)} />
-              </div>
-            </label>
+            <button type="button" className="composer-row" onClick={() => setSearchPanel("dates")}>
+              <span className="composer-icon"><CupertinoIcon name="calendar" size={21} /></span>
+              <span className="composer-copy">
+                <small>{d.form.dates}</small>
+                <strong>{dateLabel || d.picker.selectDates}</strong>
+              </span>
+              <CupertinoIcon className="composer-chevron" name="chevronRight" size={18} />
+            </button>
 
-            <label className="field-card compact-field">
-              <span>{d.form.pilgrims}</span>
-              <select value={pilgrims} onChange={(event) => setPilgrims(Number(event.target.value))}>
-                {[1,2,3,4,5,6,7,8].map((count) => <option key={count} value={count}>{count}</option>)}
-              </select>
-            </label>
+            <button type="button" className="composer-row" onClick={() => setSearchPanel("travelers")}>
+              <span className="composer-icon"><CupertinoIcon name="people" size={21} /></span>
+              <span className="composer-copy">
+                <small>{d.form.pilgrims}</small>
+                <strong>{travelerLabel}</strong>
+              </span>
+              <CupertinoIcon className="composer-chevron" name="chevronRight" size={18} />
+            </button>
+          </div>
 
-            <label className="field-card compact-field">
-              <span>{d.form.rooms}</span>
-              <select value={rooms} onChange={(event) => setRooms(Number(event.target.value))}>
-                {[1,2,3,4].map((count) => <option key={count} value={count}>{count}</option>)}
-              </select>
-            </label>
-
-            <label className="field-card field-wide">
+          <div className="hotel-preference">
+            <div className="hotel-preference__label">
+              <CupertinoIcon name="hotel" size={18} />
               <span>{d.form.hotel}</span>
-              <select value={hotelLevel} onChange={(event) => setHotelLevel(event.target.value)}>
-                <option value="any">{d.form.hotelAny}</option>
-                <option value="4+">{d.form.hotel4}</option>
-                <option value="5">{d.form.hotel5}</option>
-              </select>
-            </label>
+            </div>
+            <div className="hotel-choice" role="group" aria-label={d.form.hotel}>
+              {[
+                ["any", d.form.hotelAny],
+                ["4+", d.form.hotel4],
+                ["5", d.form.hotel5],
+              ].map(([value, label]) => (
+                <button
+                  type="button"
+                  key={value}
+                  className={hotelLevel === value ? "active" : ""}
+                  onClick={() => setHotelLevel(value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <button type="button" className="primary-action" onClick={generate} disabled={loading}>
-            <span>{loading ? d.form.searching : d.form.build}</span><span className="primary-action__icon">→</span>
+          <button type="button" className="apple-primary-button builder-action" onClick={generate} disabled={loading}>
+            <span>{loading ? d.form.searching : d.form.build}</span>
+            {loading ? <span className="apple-spinner" aria-hidden="true" /> : <CupertinoIcon name="arrowUpRight" size={19} />}
           </button>
           <p className="builder-note">{d.hero.note}</p>
         </div>
@@ -195,18 +227,17 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
           <div className="journey-summary-pill">
             <div><small>{from || d.form.fromPlaceholder}</small><strong>TAS → JED</strong></div>
             <i />
-            <div><small>{dateLabel}</small><strong>{pilgrims} · {d.form.pilgrims}</strong></div>
+            <div><small>{dateLabel}</small><strong>{travelerLabel}</strong></div>
           </div>
 
           <div className="plan-tabs">
             {(Object.keys(plans) as PlanId[]).map((planId) => {
               const price = priceFor(planId, selections[planId]);
               const active = planId === activePlan;
-              const title = d.plans[planId];
               return (
                 <button key={planId} type="button" className={active ? "active" : ""} onClick={() => setActivePlan(planId)}>
                   {planId === "comfort" && <span className="recommend-dot" />}
-                  <small>{title}</small><strong>{formatMoney(price)}</strong>
+                  <small>{d.plans[planId]}</small><strong>{formatMoney(price)}</strong>
                 </button>
               );
             })}
@@ -216,7 +247,7 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
             <div className="package-detail__top">
               <div>
                 <div className="package-label-row">
-                  <p className="eyebrow light">{d.plans[activePlan].toUpperCase()}</p>
+                  <p className="eyebrow">{d.plans[activePlan].toUpperCase()}</p>
                   {activePlan === "comfort" && <span className="recommended-badge">{d.result.recommended}</span>}
                 </div>
                 <h3>{formatMoney(currentPrice)} <small>{d.result.perPilgrim}</small></h3>
@@ -224,37 +255,39 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
               </div>
               <div className="package-total">
                 <span>{d.result.total}</span>
-                <strong>{formatMoney(currentPrice * pilgrims)}</strong>
+                <strong>{formatMoney(currentPrice * totalPilgrims)}</strong>
               </div>
             </div>
 
             <div className="package-components">
               <button type="button" className="component-row" onClick={() => setSheet("flight")}>
-                <span className="component-icon"><PlaneIcon /></span>
+                <span className="component-icon"><CupertinoIcon name="plane" size={21} /></span>
                 <span className="component-copy"><small>{d.result.flight}</small><strong>{currentFlight.name}</strong><em>{currentFlight.route} · {currentFlight.stops === 0 ? d.result.direct : d.result.oneStop}</em></span>
-                <span className="component-change">{d.result.change}<b>›</b></span>
+                <span className="component-change">{d.result.change}<CupertinoIcon name="chevronRight" size={16} /></span>
               </button>
 
               <button type="button" className="component-row" onClick={() => setSheet("makkah")}>
-                <span className="component-icon"><HotelIcon /></span>
+                <span className="component-icon"><CupertinoIcon name="building" size={21} /></span>
                 <span className="component-copy"><small>{d.result.makkah} · 5 {d.result.nights}</small><strong>{currentMakkah.name}</strong><em>{currentMakkah.stars}★ · {currentMakkah.rating} · {currentMakkah.distance} m {d.result.fromHaram}</em></span>
-                <span className="component-change">{d.result.change}<b>›</b></span>
+                <span className="component-change">{d.result.change}<CupertinoIcon name="chevronRight" size={16} /></span>
               </button>
 
               <button type="button" className="component-row" onClick={() => setSheet("madinah")}>
-                <span className="component-icon"><HotelIcon /></span>
+                <span className="component-icon"><CupertinoIcon name="building" size={21} /></span>
                 <span className="component-copy"><small>{d.result.madinah} · 4 {d.result.nights}</small><strong>{currentMadinah.name}</strong><em>{currentMadinah.stars}★ · {currentMadinah.rating} · {currentMadinah.distance} m {d.result.fromNabawi}</em></span>
-                <span className="component-change">{d.result.change}<b>›</b></span>
+                <span className="component-change">{d.result.change}<CupertinoIcon name="chevronRight" size={16} /></span>
               </button>
             </div>
 
             <div className="included-grid">
               {[d.result.transfer, d.result.guide, d.result.voice, d.result.esim, d.result.care].map((item) => (
-                <div key={item}><CheckIcon /><span>{item}</span></div>
+                <div key={item}><span className="check-icon"><CupertinoIcon name="check" size={12} /></span><span>{item}</span></div>
               ))}
             </div>
 
-            <button type="button" className="package-cta"><span>{d.result.selected}</span><ArrowIcon /></button>
+            <button type="button" className="apple-primary-button package-cta">
+              <span>{d.result.select}</span><CupertinoIcon name="arrowUpRight" size={18} />
+            </button>
           </article>
         </section>
       )}
@@ -273,7 +306,7 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
           <p className="eyebrow light">{d.care.eyebrow}</p>
           <h2>{d.care.title}</h2>
           <p>{d.care.text}</p>
-          <span className="care-badge">✦ {d.care.badge}</span>
+          <span className="care-badge"><CupertinoIcon name="check" size={14} /> {d.care.badge}</span>
           <div className="giant-watermark">24</div>
         </div>
       </section>
@@ -293,6 +326,30 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
         <span>© 2026 iumrah Project</span>
       </footer>
 
+      <DateRangePicker
+        key={`${searchPanel === "dates" ? "open" : "closed"}-${startDate}-${endDate}-${flexibleDays}`}
+        open={searchPanel === "dates"}
+        lang={lang}
+        dictionary={d}
+        startDate={startDate}
+        endDate={endDate}
+        flexibleDays={flexibleDays}
+        onApply={(nextStart, nextEnd, nextFlexible) => {
+          setStartDate(nextStart);
+          setEndDate(nextEnd);
+          setFlexibleDays(nextFlexible);
+        }}
+        onClose={() => setSearchPanel(null)}
+      />
+
+      <TravelersPicker
+        open={searchPanel === "travelers"}
+        dictionary={d}
+        counts={travelers}
+        onChange={setTravelers}
+        onClose={() => setSearchPanel(null)}
+      />
+
       <div className={`bottom-sheet-layer ${sheet ? "is-open" : ""}`} aria-hidden={!sheet}>
         <button type="button" className="sheet-backdrop" onClick={() => setSheet(null)} aria-label="Close" />
         <div className="bottom-sheet">
@@ -302,7 +359,9 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
               <p className="eyebrow">CUSTOMIZE</p>
               <h3>{sheet === "flight" ? d.customize.flightTitle : sheet === "makkah" ? d.customize.makkahTitle : d.customize.madinahTitle}</h3>
             </div>
-            <button type="button" onClick={() => setSheet(null)}>×</button>
+            <button type="button" className="cupertino-circle-button" onClick={() => setSheet(null)} aria-label="Close">
+              <CupertinoIcon name="close" size={21} />
+            </button>
           </div>
 
           <div className="option-list">
@@ -332,8 +391,10 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
           </div>
 
           <div className="sheet-price-bar">
-            <div><small>{d.result.total}</small><strong>{formatMoney(priceFor(activePlan, selections[activePlan]) * pilgrims)}</strong></div>
-            <button type="button" onClick={() => setSheet(null)}>{d.customize.close}</button>
+            <div><small>{d.result.total}</small><strong>{formatMoney(priceFor(activePlan, selections[activePlan]) * totalPilgrims)}</strong></div>
+            <button type="button" className="apple-primary-button compact" onClick={() => setSheet(null)}>
+              {d.customize.close}<CupertinoIcon name="check" size={17} />
+            </button>
           </div>
         </div>
       </div>

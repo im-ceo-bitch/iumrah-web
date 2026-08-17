@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { CupertinoIcon } from "@/components/CupertinoIcon";
 import {
   languageNames,
   supportedLanguages,
@@ -57,14 +58,6 @@ function resolveTheme(choice: ThemeChoice): "light" | "dark" {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-function IconMenu({ close = false }: { close?: boolean }) {
-  return close ? (
-    <span className="menu-close-icon" aria-hidden="true">×</span>
-  ) : (
-    <span className="menu-lines" aria-hidden="true"><i /><i /><i /></span>
-  );
-}
-
 export function Navbar({ lang, dictionary }: NavbarProps) {
   const [open, setOpen] = useState(false);
   const theme = useSyncExternalStore(subscribeToTheme, getStoredTheme, getServerTheme);
@@ -73,11 +66,10 @@ export function Navbar({ lang, dictionary }: NavbarProps) {
 
   useEffect(() => {
     const applyTheme = () => {
-      document.documentElement.dataset.theme = resolveTheme(theme);
+      document.documentElement.setAttribute("data-theme", resolveTheme(theme));
     };
 
     applyTheme();
-
     if (theme !== "system") return;
 
     const media = window.matchMedia("(prefers-color-scheme: dark)");
@@ -100,9 +92,14 @@ export function Navbar({ lang, dictionary }: NavbarProps) {
 
   const chooseTheme = (choice: ThemeChoice) => {
     window.localStorage.setItem(THEME_STORAGE_KEY, choice);
-    document.documentElement.dataset.theme = resolveTheme(choice);
     window.dispatchEvent(new Event(THEME_EVENT));
   };
+
+  const themeOptions: Array<{ id: ThemeChoice; icon: "sun" | "display" | "moon"; label: string }> = [
+    { id: "light", icon: "sun", label: dictionary.nav.light },
+    { id: "system", icon: "display", label: dictionary.nav.system },
+    { id: "dark", icon: "moon", label: dictionary.nav.dark },
+  ];
 
   return (
     <>
@@ -129,7 +126,7 @@ export function Navbar({ lang, dictionary }: NavbarProps) {
             onClick={() => setOpen(true)}
             aria-label="Open menu"
           >
-            <IconMenu />
+            <CupertinoIcon name="menu" size={23} />
           </button>
         </div>
       </header>
@@ -140,15 +137,15 @@ export function Navbar({ lang, dictionary }: NavbarProps) {
           <div className="menu-sheet__header">
             <Image src="/iumrah-logo-wide.png" alt="iumrah Project" width={846} height={326} className="menu-logo" />
             <button type="button" className="round-menu-button" onClick={() => setOpen(false)} aria-label="Close menu">
-              <IconMenu close />
+              <CupertinoIcon name="close" size={23} />
             </button>
           </div>
 
           <nav className="menu-links">
-            <a href="#build" onClick={() => setOpen(false)}><span>01</span>{dictionary.nav.build}<b>›</b></a>
-            <a href="#how" onClick={() => setOpen(false)}><span>02</span>{dictionary.nav.how}<b>›</b></a>
-            <a href="#packages" onClick={() => setOpen(false)}><span>03</span>{dictionary.nav.packages}<b>›</b></a>
-            <a href="#care" onClick={() => setOpen(false)}><span>04</span>{dictionary.nav.care}<b>›</b></a>
+            <a href="#build" onClick={() => setOpen(false)}><span>01</span>{dictionary.nav.build}<CupertinoIcon name="chevronRight" size={18} /></a>
+            <a href="#how" onClick={() => setOpen(false)}><span>02</span>{dictionary.nav.how}<CupertinoIcon name="chevronRight" size={18} /></a>
+            <a href="#packages" onClick={() => setOpen(false)}><span>03</span>{dictionary.nav.packages}<CupertinoIcon name="chevronRight" size={18} /></a>
+            <a href="#care" onClick={() => setOpen(false)}><span>04</span>{dictionary.nav.care}<CupertinoIcon name="chevronRight" size={18} /></a>
           </nav>
 
           <div className="menu-control-card">
@@ -171,15 +168,18 @@ export function Navbar({ lang, dictionary }: NavbarProps) {
 
             <p>{dictionary.nav.appearance}</p>
             <div className="segmented three theme-segment">
-              <button type="button" className={theme === "light" ? "active" : ""} onClick={() => chooseTheme("light")}>
-                <span aria-hidden="true">☀</span><small>{dictionary.nav.light}</small>
-              </button>
-              <button type="button" className={theme === "system" ? "active" : ""} onClick={() => chooseTheme("system")}>
-                <span aria-hidden="true">▣</span><small>{dictionary.nav.system}</small>
-              </button>
-              <button type="button" className={theme === "dark" ? "active" : ""} onClick={() => chooseTheme("dark")}>
-                <span aria-hidden="true">☾</span><small>{dictionary.nav.dark}</small>
-              </button>
+              {themeOptions.map((option) => (
+                <button
+                  type="button"
+                  key={option.id}
+                  className={theme === option.id ? "active" : ""}
+                  onClick={() => chooseTheme(option.id)}
+                  aria-label={option.label}
+                >
+                  <CupertinoIcon name={option.icon} size={18} />
+                  <small>{option.label}</small>
+                </button>
+              ))}
             </div>
           </div>
         </aside>
