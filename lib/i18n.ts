@@ -47,6 +47,11 @@ export type Dictionary = {
     build: string;
     searching: string;
     error: string;
+    errorBilling: string;
+    errorAuth: string;
+    errorRate: string;
+    errorTimeout: string;
+    errorEvidence: string;
   };
   picker: {
     datesTitle: string;
@@ -172,7 +177,12 @@ const dictionaries: Record<Language, Dictionary> = {
       hotel5: "5★",
       build: "Собрать мою Умру",
       searching: "Ищем актуальные рейсы и отели…",
-      error: "Не удалось собрать пакет. Попробуйте ещё раз.",
+      error: "Не удалось выполнить поиск. Попробуйте ещё раз.",
+      errorBilling: "Для поиска актуальных цен нужно включить billing для Gemini API.",
+      errorAuth: "Gemini API key не принят. Проверьте ключ в Cloudflare.",
+      errorRate: "Поиск временно перегружен. Попробуйте через минуту.",
+      errorTimeout: "Поиск занял слишком много времени. Попробуйте ещё раз.",
+      errorEvidence: "Не нашли достаточно подтверждённых цен на эти даты. Попробуйте другие даты.",
     },
     picker: {
       datesTitle: "Когда?",
@@ -297,7 +307,12 @@ const dictionaries: Record<Language, Dictionary> = {
       hotel5: "5★",
       build: "Umramni tuzish",
       searching: "Joriy parvozlar va mehmonxonalar izlanmoqda…",
-      error: "Paketni tuzib bo‘lmadi. Qayta urinib ko‘ring.",
+      error: "Qidiruvni bajarib bo‘lmadi. Qayta urinib ko‘ring.",
+      errorBilling: "Joriy narxlarni qidirish uchun Gemini API billing-ni yoqing.",
+      errorAuth: "Gemini API kaliti qabul qilinmadi. Cloudflare’dagi kalitni tekshiring.",
+      errorRate: "Qidiruv vaqtincha band. Bir daqiqadan so‘ng urinib ko‘ring.",
+      errorTimeout: "Qidiruv juda uzoq davom etdi. Qayta urinib ko‘ring.",
+      errorEvidence: "Bu sanalar uchun yetarli tasdiqlangan narx topilmadi. Boshqa sanalarni sinab ko‘ring.",
     },
     picker: {
       datesTitle: "Qachon?",
@@ -422,7 +437,12 @@ const dictionaries: Record<Language, Dictionary> = {
       hotel5: "5★",
       build: "Умрамни тузиш",
       searching: "Жорий парвозлар ва меҳмонхоналар изланмоқда…",
-      error: "Пакетни тузиб бўлмади. Қайта уриниб кўринг.",
+      error: "Қидирувни бажариб бўлмади. Қайта уриниб кўринг.",
+      errorBilling: "Жорий нархларни қидириш учун Gemini API billing-ни ёқинг.",
+      errorAuth: "Gemini API калити қабул қилинмади. Cloudflare’даги калитни текширинг.",
+      errorRate: "Қидирув вақтинча банд. Бир дақиқадан сўнг уриниб кўринг.",
+      errorTimeout: "Қидирув жуда узоқ давом этди. Қайта уриниб кўринг.",
+      errorEvidence: "Бу саналар учун етарли тасдиқланган нарх топилмади. Бошқа саналарни синаб кўринг.",
     },
     picker: {
       datesTitle: "Қачон?",
@@ -547,7 +567,12 @@ const dictionaries: Record<Language, Dictionary> = {
       hotel5: "5★",
       build: "Build my Umrah",
       searching: "Searching current flights and hotels…",
-      error: "We couldn’t build the package. Please try again.",
+      error: "We couldn’t complete the search. Please try again.",
+      errorBilling: "Enable billing for the Gemini API to search current public prices.",
+      errorAuth: "The Gemini API key was not accepted. Check the Cloudflare secret.",
+      errorRate: "Search is temporarily busy. Try again in a minute.",
+      errorTimeout: "The search took too long. Please try again.",
+      errorEvidence: "We couldn’t find enough verified prices for these dates. Try different dates.",
     },
     picker: {
       datesTitle: "When?",

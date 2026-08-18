@@ -10,7 +10,7 @@ import type {
 
 const INTERACTIONS_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 export const DEFAULT_GEMINI_MODEL = "gemini-3.7-flash";
-const REQUEST_TIMEOUT_MS = 28_000;
+const REQUEST_TIMEOUT_MS = 45_000;
 
 const knownUzbekistanCarriers = [
   "Uzbekistan Airways",
@@ -36,7 +36,14 @@ const uzbekistanAirportCodes = new Set([
 export class GeminiSearchError extends Error {
   constructor(
     message: string,
-    readonly code: "GEMINI_UNAVAILABLE" | "GEMINI_FAILED" | "INSUFFICIENT_EVIDENCE",
+    readonly code:
+      | "GEMINI_UNAVAILABLE"
+      | "GEMINI_FAILED"
+      | "GEMINI_AUTH_FAILED"
+      | "GEMINI_RATE_LIMITED"
+      | "GEMINI_TIMEOUT"
+      | "GROUNDING_BILLING_REQUIRED"
+      | "INSUFFICIENT_EVIDENCE",
   ) {
     super(message);
     this.name = "GeminiSearchError";
@@ -52,6 +59,10 @@ type InteractionStep = {
       type?: string;
       url?: string;
       title?: string;
+      start_index?: number;
+      end_index?: number;
+      startIndex?: number;
+      endIndex?: number;
     }>;
   }>;
 };
@@ -61,9 +72,16 @@ type InteractionResponse = {
   steps?: InteractionStep[];
 };
 
+type CitationAnnotation = {
+  url: string;
+  startIndex?: number;
+  endIndex?: number;
+};
+
 type GroundedResult<T> = {
   data: T;
-  citations: string[];
+  citations: CitationAnnotation[];
+  outputText: string;
 };
 
 type CarrierDiscovery = {
@@ -234,16 +252,41 @@ function textFromInteraction(payload: InteractionResponse) {
 }
 
 function citationsFromInteraction(payload: InteractionResponse) {
-  const urls = new Set<string>();
+  const citations: CitationAnnotation[] = [];
+  const seen = new Set<string>();
+
   for (const step of payload.steps ?? []) {
     if (step.type !== "model_output") continue;
     for (const block of step.content ?? []) {
       for (const annotation of block.annotations ?? []) {
-        if (annotation.type === "url_citation" && typeof annotation.url === "string") urls.add(annotation.url);
+        if (annotation.type !== "url_citation" || typeof annotation.url !== "string") continue;
+        const startIndex = annotation.start_index ?? annotation.startIndex;
+        const endIndex = annotation.end_index ?? annotation.endIndex;
+        const key = `${annotation.url}|${startIndex ?? ""}|${endIndex ?? ""}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        citations.push({ url: annotation.url, startIndex, endIndex });
       }
     }
   }
-  return [...urls];
+
+  return citations;
+}
+
+function geminiFailureCode(status: number, message: string): GeminiSearchError["code"] {
+  const normalized = message.toLowerCase();
+
+  if (status === 429) return "GEMINI_RATE_LIMITED";
+  if (status === 401) return "GEMINI_AUTH_FAILED";
+  if (
+    (status === 400 || status === 403) &&
+    /(billing|paid tier|payment|google search.*not available|grounding.*not available|enable billing)/i.test(normalized)
+  ) {
+    return "GROUNDING_BILLING_REQUIRED";
+  }
+  if (status === 403) return "GEMINI_AUTH_FAILED";
+  if (status >= 500) return "GEMINI_UNAVAILABLE";
+  return "GEMINI_FAILED";
 }
 
 async function groundedStructuredSearch<T>(
@@ -277,7 +320,14 @@ async function groundedStructuredSearch<T>(
     });
 
     if (!response.ok) {
-      throw new GeminiSearchError(`Gemini HTTP ${response.status}`, "GEMINI_FAILED");
+      const errorBody = await response.text();
+      const code = geminiFailureCode(response.status, errorBody);
+      console.error("iumrah.gemini.request_failed", {
+        status: response.status,
+        code,
+        model,
+      });
+      throw new GeminiSearchError(`Gemini HTTP ${response.status}`, code);
     }
 
     const payload = (await response.json()) as InteractionResponse;
@@ -291,9 +341,17 @@ async function groundedStructuredSearch<T>(
       throw new GeminiSearchError("Gemini returned invalid structured output", "GEMINI_FAILED");
     }
 
-    return { data, citations: citationsFromInteraction(payload) };
+    return { data, citations: citationsFromInteraction(payload), outputText: text };
   } catch (error) {
     if (error instanceof GeminiSearchError) throw error;
+    if (error instanceof DOMException && error.name === "AbortError") {
+      console.error("iumrah.gemini.timeout", { model, timeoutMs: REQUEST_TIMEOUT_MS });
+      throw new GeminiSearchError("Gemini request timed out", "GEMINI_TIMEOUT");
+    }
+    console.error("iumrah.gemini.network_failed", {
+      model,
+      error: error instanceof Error ? error.name : "unknown",
+    });
     throw new GeminiSearchError("Gemini request failed", "GEMINI_FAILED");
   } finally {
     clearTimeout(timer);
@@ -323,20 +381,33 @@ function canonicalEvidenceUrl(value: string) {
   }
 }
 
-function evidenceConfidence(sourceUrl: string, citations: string[]) {
+function candidateEvidence(sourceUrl: string, result: GroundedResult<unknown>) {
   const source = canonicalEvidenceUrl(sourceUrl);
   if (!source) return null;
+
+  let sourceHost: string | null = null;
   try {
     const parsed = new URL(sourceUrl);
     if ((parsed.pathname === "" || parsed.pathname === "/") && !parsed.search) return null;
+    sourceHost = normalizeHost(sourceUrl);
   } catch {
     return null;
   }
 
-  for (const citation of citations) {
-    const cited = canonicalEvidenceUrl(citation);
-    if (cited && cited === source) return 0.98;
-  }
+  const exact = result.citations.find((citation) => canonicalEvidenceUrl(citation.url) === source);
+  if (exact) return { url: exact.url, confidence: 0.98 };
+
+  const sourceIndex = result.outputText.indexOf(sourceUrl);
+  const nearby = result.citations.find((citation) => {
+    if (normalizeHost(citation.url) !== sourceHost) return false;
+    if (sourceIndex < 0 || citation.startIndex === undefined || citation.endIndex === undefined) return false;
+    return citation.startIndex <= sourceIndex + sourceUrl.length + 300 && citation.endIndex >= sourceIndex - 300;
+  });
+  if (nearby) return { url: nearby.url, confidence: 0.92 };
+
+  const sameHost = result.citations.find((citation) => normalizeHost(citation.url) === sourceHost);
+  if (sameHost) return { url: sameHost.url, confidence: 0.86 };
+
   return null;
 }
 
@@ -504,10 +575,10 @@ function normalizeFlights(
     const returnArrival = normalizeTime(raw.returnArrival);
     if (!outboundDeparture || !outboundArrival || !returnDeparture || !returnArrival) continue;
 
-    const outboundConfidence = evidenceConfidence(raw.outboundSourceUrl, result.citations);
-    const returnConfidence = evidenceConfidence(raw.returnSourceUrl, result.citations);
-    if (outboundConfidence === null || returnConfidence === null) continue;
-    const confidence = Math.min(outboundConfidence, returnConfidence);
+    const outboundEvidence = candidateEvidence(raw.outboundSourceUrl, result);
+    const returnEvidence = candidateEvidence(raw.returnSourceUrl, result);
+    if (!outboundEvidence || !returnEvidence) continue;
+    const confidence = Math.min(outboundEvidence.confidence, returnEvidence.confidence);
 
     const observedFare = raw.outboundPriceUsd + raw.returnPriceUsd;
     const groupFareTotal =
@@ -543,8 +614,8 @@ function normalizeFlights(
       infantFare: 0,
       groupFareTotal: Math.round(groupFareTotal),
       convenience,
-      sourceUrl: raw.outboundSourceUrl,
-      sourceUrls: uniqueStrings([raw.outboundSourceUrl, raw.returnSourceUrl]),
+      sourceUrl: outboundEvidence.url,
+      sourceUrls: uniqueStrings([outboundEvidence.url, returnEvidence.url]),
       observedAt,
       evidenceStatus: "GROUNDED",
       confidence,
@@ -555,8 +626,8 @@ function normalizeFlights(
 }
 
 function selectFlightCatalog(candidates: ReturnType<typeof normalizeFlights>) {
-  if (candidates.length < 3) {
-    throw new GeminiSearchError("Fewer than three verified flight candidates", "INSUFFICIENT_EVIDENCE");
+  if (candidates.length < 1) {
+    throw new GeminiSearchError("No verified flight candidates", "INSUFFICIENT_EVIDENCE");
   }
 
   const byPrice = [...candidates].sort((a, b) => (a.groupFareTotal ?? a.adultFare) - (b.groupFareTotal ?? b.adultFare));
@@ -620,8 +691,9 @@ function normalizeHotels<Id extends string>(
     if (!Number.isInteger(raw.reviews) || raw.reviews < 0) continue;
     if (!Number.isInteger(raw.distanceMeters) || raw.distanceMeters < 0 || raw.distanceMeters > 20_000) continue;
 
-    const confidence = evidenceConfidence(raw.sourceUrl, result.citations);
-    if (confidence === null) continue;
+    const evidence = candidateEvidence(raw.sourceUrl, result);
+    if (!evidence) continue;
+    const confidence = evidence.confidence;
 
     const stayTotal =
       raw.priceBasis === "TOTAL_STAY" ? raw.priceUsd : raw.priceUsd * input.travelers.rooms * nights;
@@ -641,7 +713,7 @@ function normalizeHotels<Id extends string>(
       stayTotal: Math.round(stayTotal),
       latitude: typeof raw.latitude === "number" ? raw.latitude : undefined,
       longitude: typeof raw.longitude === "number" ? raw.longitude : undefined,
-      sourceUrl: raw.sourceUrl,
+      sourceUrl: evidence.url,
       observedAt,
       evidenceStatus: "GROUNDED",
       confidence,
@@ -654,8 +726,8 @@ function normalizeHotels<Id extends string>(
 function selectHotelCatalog<Id extends MakkahHotelId | MadinahHotelId>(
   candidates: Array<Omit<HotelCandidate<Id>, "id" | "tier">>,
 ) {
-  if (candidates.length < 4) {
-    throw new GeminiSearchError("Fewer than four verified hotel candidates", "INSUFFICIENT_EVIDENCE");
+  if (candidates.length < 1) {
+    throw new GeminiSearchError("No verified hotel candidates", "INSUFFICIENT_EVIDENCE");
   }
 
   const price = (candidate: (typeof candidates)[number]) => candidate.stayTotal ?? candidate.roomNight;

@@ -85,13 +85,26 @@ export async function POST(request: Request) {
     );
   } catch (error) {
     if (error instanceof GeminiSearchError) {
-      const status = error.code === "INSUFFICIENT_EVIDENCE" ? 422 : 502;
+      const statusByCode: Record<GeminiSearchError["code"], number> = {
+        GEMINI_UNAVAILABLE: 503,
+        GEMINI_FAILED: 502,
+        GEMINI_AUTH_FAILED: 502,
+        GEMINI_RATE_LIMITED: 429,
+        GEMINI_TIMEOUT: 504,
+        GROUNDING_BILLING_REQUIRED: 402,
+        INSUFFICIENT_EVIDENCE: 422,
+      };
+
+      console.error("iumrah.generate.search_failed", { code: error.code });
       return NextResponse.json(
         { error: error.code },
-        { status, headers: { "Cache-Control": "no-store, max-age=0" } },
+        { status: statusByCode[error.code], headers: { "Cache-Control": "no-store, max-age=0" } },
       );
     }
 
+    console.error("iumrah.generate.unexpected_failure", {
+      error: error instanceof Error ? error.name : "unknown",
+    });
     return NextResponse.json(
       { error: "GENERATION_FAILED" },
       { status: 500, headers: { "Cache-Control": "no-store, max-age=0" } },

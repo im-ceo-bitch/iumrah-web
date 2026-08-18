@@ -3,7 +3,9 @@
   "name": "iumrah-web",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-07-20",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
@@ -13,5 +15,14 @@
       "pattern": "iumrah.app/*",
       "zone_name": "iumrah.app"
     }
-  ]
+  ],
+  "secrets": {
+    "required": [
+      "GEMINI_API_KEY"
+    ]
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
 }

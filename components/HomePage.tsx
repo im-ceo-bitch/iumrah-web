@@ -61,7 +61,7 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
   const [journey, setJourney] = useState<GeneratedJourney | null>(null);
   const [selections, setSelections] = useState<Record<PlanId, PackageSelections> | null>(null);
   const [loading, setLoading] = useState(false);
-  const [generationError, setGenerationError] = useState(false);
+  const [generationError, setGenerationError] = useState<string | null>(null);
   const [activePlan, setActivePlan] = useState<PlanId>("comfort");
   const [sheet, setSheet] = useState<SheetType>(null);
   const [searchPanel, setSearchPanel] = useState<SearchPanel>(null);
@@ -106,7 +106,7 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
 
   const generate = async () => {
     setLoading(true);
-    setGenerationError(false);
+    setGenerationError(null);
 
     try {
       const response = await fetch("/api/generate", {
@@ -115,7 +115,11 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
         body: JSON.stringify(currentInput()),
       });
 
-      if (!response.ok) throw new Error(`Generate failed: ${response.status}`);
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => ({}))) as { error?: string };
+        setGenerationError(payload.error ?? "GENERATION_FAILED");
+        return;
+      }
 
       const payload = (await response.json()) as { journey: GeneratedJourney };
       const nextJourney = payload.journey;
@@ -127,9 +131,27 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
         resultsRef.current?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
       }, 80);
     } catch {
-      setGenerationError(true);
+      setGenerationError("GENERATION_FAILED");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const generationErrorMessage = () => {
+    switch (generationError) {
+      case "GROUNDING_BILLING_REQUIRED":
+        return d.form.errorBilling;
+      case "GEMINI_AUTH_FAILED":
+      case "SEARCH_NOT_CONFIGURED":
+        return d.form.errorAuth;
+      case "GEMINI_RATE_LIMITED":
+        return d.form.errorRate;
+      case "GEMINI_TIMEOUT":
+        return d.form.errorTimeout;
+      case "INSUFFICIENT_EVIDENCE":
+        return d.form.errorEvidence;
+      default:
+        return d.form.error;
     }
   };
 
@@ -176,16 +198,32 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
         ? d.plans.comfortText
         : d.plans.signatureText;
 
+  const uniqueFlightOptions = journey
+    ? (Object.entries(journey.catalog.flightOptions) as Array<[FlightId, (typeof journey.catalog.flightOptions)[FlightId]]>).filter(
+        ([, option], index, entries) =>
+          entries.findIndex(([, candidate]) =>
+            candidate.name === option.name &&
+            candidate.departure === option.departure &&
+            candidate.returnDeparture === option.returnDeparture &&
+            (candidate.groupFareTotal ?? candidate.adultFare) === (option.groupFareTotal ?? option.adultFare),
+          ) === index,
+      )
+    : [];
+
   const filteredMakkahOptions = journey
-    ? (Object.entries(journey.catalog.makkahOptions).filter(([, option]) =>
-        journey.input.hotelPreference === "5" ? option.stars === 5 : true,
-      ) as Array<[MakkahHotelId, (typeof journey.catalog.makkahOptions)[MakkahHotelId]]>)
+    ? ((Object.entries(journey.catalog.makkahOptions) as Array<[MakkahHotelId, (typeof journey.catalog.makkahOptions)[MakkahHotelId]]>)
+        .filter(([, option]) => (journey.input.hotelPreference === "5" ? option.stars === 5 : true))
+        .filter(([, option], index, entries) =>
+          entries.findIndex(([, candidate]) => candidate.name === option.name && (candidate.stayTotal ?? candidate.roomNight) === (option.stayTotal ?? option.roomNight)) === index,
+        ))
     : [];
 
   const filteredMadinahOptions = journey
-    ? (Object.entries(journey.catalog.madinahOptions).filter(([, option]) =>
-        journey.input.hotelPreference === "5" ? option.stars === 5 : true,
-      ) as Array<[MadinahHotelId, (typeof journey.catalog.madinahOptions)[MadinahHotelId]]>)
+    ? ((Object.entries(journey.catalog.madinahOptions) as Array<[MadinahHotelId, (typeof journey.catalog.madinahOptions)[MadinahHotelId]]>)
+        .filter(([, option]) => (journey.input.hotelPreference === "5" ? option.stars === 5 : true))
+        .filter(([, option], index, entries) =>
+          entries.findIndex(([, candidate]) => candidate.name === option.name && (candidate.stayTotal ?? candidate.roomNight) === (option.stayTotal ?? option.roomNight)) === index,
+        ))
     : [];
 
   return (
@@ -271,7 +309,7 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
             {loading ? <span className="apple-spinner" aria-hidden="true" /> : null}
             <span>{loading ? d.form.searching : d.form.build}</span>
           </button>
-          {generationError ? <p className="generator-error" role="alert">{d.form.error}</p> : null}
+          {generationError ? <p className="generator-error" role="alert">{generationErrorMessage()}</p> : null}
           <p className="builder-note">{d.hero.note}</p>
         </div>
       </section>
@@ -478,7 +516,7 @@ export function HomePage({ lang, dictionary: d }: HomePageProps) {
           </div>
 
           <div className="option-list">
-            {sheet === "flight" && journey && (Object.entries(journey.catalog.flightOptions) as Array<[FlightId, (typeof journey.catalog.flightOptions)[FlightId]]>).map(([id, option]) => (
+            {sheet === "flight" && journey && uniqueFlightOptions.map(([id, option]) => (
               <button key={id} type="button" className={currentSelections?.flight === id ? "option-card active" : "option-card"} onClick={() => updateSelection("flight", id)}>
                 <span className="option-radio" />
                 <span className="option-main"><small>{journey.originCode} → JED · MED → {journey.originCode}</small><strong>{option.name}</strong><em>{option.departure} — {option.arrival} · {option.stops === 0 && (option.returnStops ?? 0) === 0 ? d.result.direct : d.result.oneStop}</em>{option.evidenceStatus === "GROUNDED" ? <span className="evidence-note">{d.result.currentFound}</span> : null}</span>
