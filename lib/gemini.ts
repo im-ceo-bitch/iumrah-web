@@ -11,7 +11,7 @@ import { buildEstimatedCatalog } from "@/lib/estimate-catalog";
 import { originCode, researchTrip, type TavilySource } from "@/lib/tavily";
 
 export const GEMINI_MODEL = "gemini-3.7-flash";
-const REQUEST_TIMEOUT_MS = 12_000;
+const REQUEST_TIMEOUT_MS = 18_000;
 const GENERATE_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 export type GeminiErrorCode =
@@ -235,7 +235,7 @@ function promptFor(input: TripInput, sources: TavilySource[]) {
       `[${source.id}] kind=${source.kind}`,
       `title=${source.title}`,
       `url=${source.url}`,
-      `text=${source.content.slice(0, 1_800)}`,
+      `text=${source.content.slice(0, 3_000)}`,
     ].join("\n"))
     .join("\n\n");
 
@@ -513,14 +513,23 @@ export async function probeGemini(apiKey: string): Promise<GeminiProbe> {
   return { ok: response.ok, model: GEMINI_MODEL, httpStatus: response.status, ...(response.ok ? {} : { apiStatus }) };
 }
 
+function topUpCandidates<T extends { id: string }>(found: T[], estimates: T[]) {
+  const result = [...found];
+  for (const estimate of estimates) {
+    if (result.length >= 3) break;
+    if (!result.some((item) => item.id === estimate.id)) result.push(estimate);
+  }
+  return result.slice(0, 3);
+}
+
 export async function searchTrip(input: TripInput, geminiApiKey?: string, tavilyApiKey?: string): Promise<SearchCatalog> {
   const estimate = buildEstimatedCatalog(input);
   const geminiKey = geminiApiKey?.trim();
   const tavilyKey = tavilyApiKey?.trim();
 
-  // A usable package is more important than a dead-end error. Gemini is
-  // required to structure the search evidence. Tavily can run either with the
-  // account key or through its documented free keyless search mode.
+  // Always return a usable package, but preserve every verified candidate that
+  // public search actually found. Missing categories are topped up with clearly
+  // marked planning estimates instead of discarding the successful search data.
   if (!geminiKey) {
     return {
       ...estimate,
@@ -531,24 +540,35 @@ export async function searchTrip(input: TripInput, geminiApiKey?: string, tavily
   try {
     const research = await researchTrip(input, tavilyKey);
     if (!research.sources.length) {
-      return { ...estimate, pricingNote: "Planning estimate — public search returned no usable travel sources." };
+      return { ...estimate, searchQueries: research.queries, pricingNote: "Planning estimate — public search returned no usable travel sources." };
     }
 
     const rawText = await generateStructured(input, research.sources, geminiKey);
     const parsed = parseModelJson(input, rawText, research.sources);
-    if (!parsed.flights.length || !parsed.makkahHotels.length || !parsed.madinahHotels.length) {
+    const foundCount = parsed.flights.length + parsed.makkahHotels.length + parsed.madinahHotels.length;
+
+    if (foundCount === 0) {
       return {
         ...estimate,
         searchQueries: research.queries,
-        pricingNote: "Planning estimate — live search did not return enough complete prices for every part of the trip.",
+        pricingNote: "Planning estimate — search ran, but no price could be verified strongly enough to publish as a live option.",
       };
     }
 
+    const flights = topUpCandidates(parsed.flights, estimate.flights);
+    const makkahHotels = topUpCandidates(parsed.makkahHotels, estimate.makkahHotels);
+    const madinahHotels = topUpCandidates(parsed.madinahHotels, estimate.madinahHotels);
+    const allCategoriesFullySearched = parsed.flights.length >= 3 && parsed.makkahHotels.length >= 3 && parsed.madinahHotels.length >= 3;
+
     return {
       originCode: originCode(input.from),
-      pricingMode: "search",
-      pricingNote: "Public-search prices found for this route. Recheck final supplier price before payment.",
-      ...parsed,
+      pricingMode: allCategoriesFullySearched ? "search" : "mixed",
+      pricingNote: allCategoriesFullySearched
+        ? "Public-search prices found for this route. Recheck final supplier price before payment."
+        : "Search results are shown first; any missing options are filled with clearly marked planning estimates.",
+      flights,
+      makkahHotels,
+      madinahHotels,
       searchQueries: research.queries,
     };
   } catch (error) {

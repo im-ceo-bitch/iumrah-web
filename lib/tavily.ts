@@ -3,8 +3,8 @@ import { splitStay } from "@/lib/package-engine";
 
 const TAVILY_SEARCH_URL = "https://api.tavily.com/search";
 const TAVILY_USAGE_URL = "https://api.tavily.com/usage";
-const REQUEST_TIMEOUT_MS = 8_000;
-const MAX_RESULTS_PER_QUERY = 7;
+const REQUEST_TIMEOUT_MS = 12_000;
+const MAX_RESULTS_PER_QUERY = 5;
 
 export type TavilySourceKind =
   | "outbound-flight"
@@ -52,6 +52,7 @@ type TavilyResult = {
   title?: string;
   url?: string;
   content?: string;
+  raw_content?: string | null;
   score?: number;
 };
 
@@ -114,19 +115,19 @@ function searchSpecs(input: TripInput): SearchSpec[] {
   return [
     {
       kind: "outbound-flight",
-      query: `${origin} JED flight ${input.startDate}${flexible} fare price USD SAR airline`,
+      query: `${origin} to JED flight ${input.startDate}${flexible} ticket fare price USD SAR airline Skyscanner Trip.com Kayak Expedia`,
     },
     {
       kind: "return-flight",
-      query: `MED ${origin} flight ${input.endDate}${flexible} fare price USD SAR airline`,
+      query: `MED to ${origin} flight ${input.endDate}${flexible} ticket fare price USD SAR airline Skyscanner Trip.com Kayak Expedia`,
     },
     {
       kind: "makkah-hotel",
-      query: `Makkah ${hotelRule(input)} ${stay.makkahCheckIn} ${stay.makkahCheckOut} hotel price USD SAR one room`,
+      query: `Makkah ${hotelRule(input)} ${stay.makkahCheckIn} ${stay.makkahCheckOut} one room hotel price USD SAR Booking.com Agoda Trip.com`,
     },
     {
       kind: "madinah-hotel",
-      query: `Madinah ${hotelRule(input)} ${stay.madinahCheckIn} ${stay.madinahCheckOut} hotel price USD SAR one room`,
+      query: `Madinah ${hotelRule(input)} ${stay.madinahCheckIn} ${stay.madinahCheckOut} one room hotel price USD SAR Booking.com Agoda Trip.com`,
     },
   ];
 }
@@ -181,7 +182,7 @@ async function runSearch(spec: SearchSpec, apiKey?: string) {
         search_depth: "basic",
         max_results: MAX_RESULTS_PER_QUERY,
         include_answer: false,
-        include_raw_content: false,
+        include_raw_content: true,
         include_images: false,
         auto_parameters: false,
         include_usage: true,
@@ -223,7 +224,9 @@ async function runSearch(spec: SearchSpec, apiKey?: string) {
 function normalizeResult(result: TavilyResult) {
   const title = result.title?.trim();
   const url = result.url?.trim();
-  const content = result.content?.trim();
+  const snippet = result.content?.trim() ?? "";
+  const raw = result.raw_content?.trim() ?? "";
+  const content = [snippet, raw].filter(Boolean).join("\n\n").trim();
   if (!title || !url || !content) return null;
   try {
     const parsed = new URL(url);
@@ -234,7 +237,7 @@ function normalizeResult(result: TavilyResult) {
   return {
     title,
     url,
-    content: content.slice(0, 2_800),
+    content: content.slice(0, 6_000),
     score: typeof result.score === "number" && Number.isFinite(result.score) ? result.score : null,
   };
 }

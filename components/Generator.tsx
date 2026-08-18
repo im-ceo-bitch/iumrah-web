@@ -1,7 +1,17 @@
 "use client";
 
 import { useState, type ChangeEvent } from "react";
-import type { GeneratedJourney, HotelPreference, Language, PlanId, Travelers, TripInput } from "@/lib/domain";
+import type {
+  Currency,
+  GeneratedJourney,
+  HotelCandidate,
+  HotelPreference,
+  Language,
+  PackageSelection,
+  PlanId,
+  Travelers,
+  TripInput,
+} from "@/lib/domain";
 import type { Copy } from "@/lib/i18n";
 import { BedIcon, CalendarIcon, CheckIcon, ChevronIcon, PeopleIcon, PinIcon, PlaneIcon, SparkIcon } from "@/components/Icons";
 import { DateSheet } from "@/components/DateSheet";
@@ -17,6 +27,7 @@ const initialDate = new Date();
 initialDate.setUTCDate(initialDate.getUTCDate() + 10);
 const INITIAL_START = initialDate.toISOString().slice(0, 10);
 const INITIAL_END = addDays(INITIAL_START, 7);
+const SAR_PER_USD = 3.75;
 
 function money(value: number) {
   return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
@@ -34,6 +45,18 @@ function humanDate(iso: string, lang: Language) {
   }
 }
 
+function toUsd(amount: number, currency: Currency) {
+  return currency === "USD" ? amount : amount / SAR_PER_USD;
+}
+
+function hotelPriceUsd(hotel: HotelCandidate) {
+  return toUsd(hotel.totalPrice, hotel.currency);
+}
+
+function planLabel(id: PlanId, text: Copy) {
+  return id === "economy" ? text.economy : id === "comfort" ? text.comfort : text.signature;
+}
+
 export function Generator({ lang, text }: { lang: Language; text: Copy }) {
   const [input, setInput] = useState<TripInput>({
     from: "Tashkent",
@@ -48,6 +71,7 @@ export function Generator({ lang, text }: { lang: Language; text: Copy }) {
   const [loading, setLoading] = useState(false);
   const [journey, setJourney] = useState<GeneratedJourney | null>(null);
   const [activePlan, setActivePlan] = useState<PlanId>("comfort");
+  const [customSelection, setCustomSelection] = useState<PackageSelection | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const count = input.travelers.adults + input.travelers.children + input.travelers.infants;
@@ -66,6 +90,7 @@ export function Generator({ lang, text }: { lang: Language; text: Copy }) {
     setLoading(true);
     setError(null);
     setJourney(null);
+    setCustomSelection(null);
 
     try {
       const response = await fetch("/api/generate", {
@@ -78,6 +103,7 @@ export function Generator({ lang, text }: { lang: Language; text: Copy }) {
 
       setJourney(data.journey);
       setActivePlan("comfort");
+      setCustomSelection(data.journey.plans.comfort.selection);
       requestAnimationFrame(() =>
         document.getElementById("results")?.scrollIntoView({
           behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
@@ -91,10 +117,50 @@ export function Generator({ lang, text }: { lang: Language; text: Copy }) {
     }
   }
 
-  const selected = journey?.plans[activePlan];
-  const selectedFlight = selected ? journey?.catalog.flights.find((x) => x.id === selected.selection.flightId) : null;
-  const selectedMakkah = selected ? journey?.catalog.makkahHotels.find((x) => x.id === selected.selection.makkahHotelId) : null;
-  const selectedMadinah = selected ? journey?.catalog.madinahHotels.find((x) => x.id === selected.selection.madinahHotelId) : null;
+  const selectedPlan = journey?.plans[activePlan];
+  const selection = customSelection ?? selectedPlan?.selection ?? null;
+  const selectedFlight = selection ? journey?.catalog.flights.find((item) => item.id === selection.flightId) ?? null : null;
+  const selectedMakkah = selection ? journey?.catalog.makkahHotels.find((item) => item.id === selection.makkahHotelId) ?? null : null;
+  const selectedMadinah = selection ? journey?.catalog.madinahHotels.find((item) => item.id === selection.madinahHotelId) ?? null : null;
+
+  const selectedFlightUsd = selectedFlight
+    ? toUsd(selectedFlight.outboundPrice, selectedFlight.outboundCurrency) + toUsd(selectedFlight.returnPrice, selectedFlight.returnCurrency)
+    : 0;
+  const selectedMakkahUsd = selectedMakkah ? hotelPriceUsd(selectedMakkah) : 0;
+  const selectedMadinahUsd = selectedMadinah ? hotelPriceUsd(selectedMadinah) : 0;
+
+  const dynamicBreakdown = selectedPlan && selectedFlight && selectedMakkah && selectedMadinah
+    ? {
+        ...selectedPlan.breakdown,
+        flight: Math.round(selectedFlightUsd * Math.max(1, count)),
+        makkah: Math.round(selectedMakkahUsd * input.travelers.rooms),
+        madinah: Math.round(selectedMadinahUsd * input.travelers.rooms),
+      }
+    : selectedPlan?.breakdown ?? null;
+  const dynamicTotal = dynamicBreakdown ? Math.round(Object.values(dynamicBreakdown).reduce((sum, value) => sum + value, 0)) : 0;
+  const dynamicPerPilgrim = dynamicTotal ? Math.round(dynamicTotal / Math.max(1, count)) : 0;
+  const hasCustomSelection = Boolean(selectedPlan && selection && (
+    selection.flightId !== selectedPlan.selection.flightId ||
+    selection.makkahHotelId !== selectedPlan.selection.makkahHotelId ||
+    selection.madinahHotelId !== selectedPlan.selection.madinahHotelId
+  ));
+
+  const searchModeLabel = journey?.catalog.pricingMode === "search"
+    ? text.liveResults
+    : journey?.catalog.pricingMode === "mixed"
+      ? text.mixedResults
+      : text.estimateResults;
+
+  function selectPlan(id: PlanId) {
+    if (!journey) return;
+    setActivePlan(id);
+    setCustomSelection(journey.plans[id].selection);
+  }
+
+  function chooseOption(part: keyof PackageSelection, id: string) {
+    if (!journey || !selectedPlan) return;
+    setCustomSelection((current) => ({ ...(current ?? selectedPlan.selection), [part]: id }));
+  }
 
   return <>
     <section id="build" className="builder-card">
@@ -110,18 +176,77 @@ export function Generator({ lang, text }: { lang: Language; text: Copy }) {
       <p className="builder-note">{text.noGroup}</p>
     </section>
 
-    {journey && selected && <section id="results" className="results-section">
+    {journey && selectedPlan && selection && <section id="results" className="results-section">
       <div className="section-heading"><p className="eyebrow">IUMRAH JOURNEY</p><h2>{text.results}</h2></div>
-      <div className="plan-tabs">{planIds.map((id) => <button key={id} type="button" className={activePlan === id ? "active" : ""} onClick={() => setActivePlan(id)}><span>{id === "economy" ? text.economy : id === "comfort" ? text.comfort : text.signature}</span><strong>{money(journey.plans[id].perPilgrimUsd)}</strong></button>)}</div>
+      <div className="plan-tabs">{planIds.map((id) => <button key={id} type="button" className={activePlan === id ? "active" : ""} onClick={() => selectPlan(id)}><span>{planLabel(id, text)}</span><strong>{money(journey.plans[id].perPilgrimUsd)}</strong></button>)}</div>
+
       <article className="journey-card">
-        <div className="price-hero"><div><p>{activePlan === "economy" ? text.economy : activePlan === "comfort" ? text.comfort : text.signature}</p><strong>{money(selected.perPilgrimUsd)}</strong><span>{text.perPilgrim}</span></div><div className="total-pill">{money(selected.totalUsd)} · {text.total}</div></div>
+        <div className="price-hero"><div><p>{hasCustomSelection ? text.customized : planLabel(activePlan, text)}</p><strong>{money(dynamicPerPilgrim)}</strong><span>{text.perPilgrim}</span></div><div className="total-pill">{money(dynamicTotal)} · {text.total}</div></div>
+
+        <div className="research-state" data-mode={journey.catalog.pricingMode}>
+          <span className="research-dot" />
+          <div><strong>{searchModeLabel}</strong><small>{text.swipeOptions}</small></div>
+        </div>
+
+        <div className="option-explorer">
+          <div className="option-group">
+            <div className="option-heading"><div><span className="color-icon blue"><PlaneIcon /></span><div><small>{text.flight}</small><strong>{text.chooseFlight}</strong></div></div><span>{journey.catalog.flights.length}</span></div>
+            <div className="option-rail" role="list">
+              {journey.catalog.flights.map((flight) => {
+                const isSelected = selection.flightId === flight.id;
+                const flightUsd = toUsd(flight.outboundPrice, flight.outboundCurrency) + toUsd(flight.returnPrice, flight.returnCurrency);
+                const verified = flight.evidence.length > 0;
+                const stops = flight.outboundStops + flight.returnStops;
+                return <button key={flight.id} className={`travel-option${isSelected ? " selected" : ""}`} type="button" role="listitem" aria-pressed={isSelected} onClick={() => chooseOption("flightId", flight.id)}>
+                  <div className="travel-option-top"><span className={`source-badge ${verified ? "verified" : "estimate"}`}>{verified ? text.found : text.estimate}</span>{isSelected && <span className="mini-check"><CheckIcon /></span>}</div>
+                  <strong>{flight.airline}</strong>
+                  <span>{flight.outboundOrigin} → JED · MED → {flight.returnDestination}</span>
+                  <div className="option-price"><b>{money(flightUsd)}</b><small>{stops === 0 ? text.direct : `${stops} ${text.stops}`}</small></div>
+                </button>;
+              })}
+            </div>
+          </div>
+
+          <div className="option-group">
+            <div className="option-heading"><div><span className="color-icon purple"><BedIcon /></span><div><small>{text.makkah}</small><strong>{text.chooseMakkah}</strong></div></div><span>{journey.catalog.makkahHotels.length}</span></div>
+            <div className="option-rail" role="list">
+              {journey.catalog.makkahHotels.map((hotel) => {
+                const isSelected = selection.makkahHotelId === hotel.id;
+                const verified = hotel.evidence.length > 0;
+                return <button key={hotel.id} className={`travel-option hotel-option${isSelected ? " selected" : ""}`} type="button" role="listitem" aria-pressed={isSelected} onClick={() => chooseOption("makkahHotelId", hotel.id)}>
+                  <div className="travel-option-top"><span className={`source-badge ${verified ? "verified" : "estimate"}`}>{verified ? text.found : text.estimate}</span>{isSelected && <span className="mini-check"><CheckIcon /></span>}</div>
+                  <strong>{hotel.name}</strong>
+                  <span>{hotel.stars}★{hotel.rating ? ` · ${hotel.rating.toFixed(1)}` : ""}{hotel.distanceMeters ? ` · ${hotel.distanceMeters} m` : ""}</span>
+                  <div className="option-price"><b>{money(hotelPriceUsd(hotel))}</b><small>{text.stayTotal}</small></div>
+                </button>;
+              })}
+            </div>
+          </div>
+
+          <div className="option-group">
+            <div className="option-heading"><div><span className="color-icon orange"><BedIcon /></span><div><small>{text.madinah}</small><strong>{text.chooseMadinah}</strong></div></div><span>{journey.catalog.madinahHotels.length}</span></div>
+            <div className="option-rail" role="list">
+              {journey.catalog.madinahHotels.map((hotel) => {
+                const isSelected = selection.madinahHotelId === hotel.id;
+                const verified = hotel.evidence.length > 0;
+                return <button key={hotel.id} className={`travel-option hotel-option${isSelected ? " selected" : ""}`} type="button" role="listitem" aria-pressed={isSelected} onClick={() => chooseOption("madinahHotelId", hotel.id)}>
+                  <div className="travel-option-top"><span className={`source-badge ${verified ? "verified" : "estimate"}`}>{verified ? text.found : text.estimate}</span>{isSelected && <span className="mini-check"><CheckIcon /></span>}</div>
+                  <strong>{hotel.name}</strong>
+                  <span>{hotel.stars}★{hotel.rating ? ` · ${hotel.rating.toFixed(1)}` : ""}{hotel.distanceMeters ? ` · ${hotel.distanceMeters} m` : ""}</span>
+                  <div className="option-price"><b>{money(hotelPriceUsd(hotel))}</b><small>{text.stayTotal}</small></div>
+                </button>;
+              })}
+            </div>
+          </div>
+        </div>
+
         <div className="journey-list">
           <div className="journey-row"><span className="color-icon blue"><PlaneIcon /></span><div><small>{text.flight}</small><strong>{selectedFlight?.airline ?? "—"}</strong><span>{selectedFlight?.outboundOrigin} → JED · MED → {selectedFlight?.returnDestination}</span></div><CheckIcon /></div>
           <div className="journey-row"><span className="color-icon purple"><BedIcon /></span><div><small>{text.makkah}</small><strong>{selectedMakkah?.name ?? "—"}</strong><span>{selectedMakkah?.stars}★{selectedMakkah?.distanceMeters ? ` · ${selectedMakkah.distanceMeters} m` : ""}</span></div><CheckIcon /></div>
           <div className="journey-row"><span className="color-icon orange"><BedIcon /></span><div><small>{text.madinah}</small><strong>{selectedMadinah?.name ?? "—"}</strong><span>{selectedMadinah?.stars}★{selectedMadinah?.distanceMeters ? ` · ${selectedMadinah.distanceMeters} m` : ""}</span></div><CheckIcon /></div>
         </div>
         <div className="included-strip"><span>Transfer</span><span>Voice Guide</span><span>eSIM</span><span>Care</span></div>
-        {journey.catalog.pricingMode !== "estimate" && <details className="sources"><summary>{text.sources}</summary><div>{[...(selectedFlight?.evidence ?? []), ...(selectedMakkah?.evidence ?? []), ...(selectedMadinah?.evidence ?? [])].slice(0, 8).map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer"><span>{source.title}</span><small>{text.verified}</small></a>)}</div></details>}
+        {[...(selectedFlight?.evidence ?? []), ...(selectedMakkah?.evidence ?? []), ...(selectedMadinah?.evidence ?? [])].length > 0 && <details className="sources"><summary>{text.sources}</summary><div>{[...(selectedFlight?.evidence ?? []), ...(selectedMakkah?.evidence ?? []), ...(selectedMadinah?.evidence ?? [])].slice(0, 8).map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer"><span>{source.title}</span><small>{text.verified}</small></a>)}</div></details>}
       </article>
     </section>}
 

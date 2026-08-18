@@ -60,7 +60,7 @@ export type HotelCandidate = {
   evidence: SourceEvidence[];
 };
 
-export type PricingMode = "live" | "search" | "estimate";
+export type PricingMode = "live" | "search" | "mixed" | "estimate";
 
 export type SearchCatalog = {
   originCode: string;

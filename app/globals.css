@@ -1102,3 +1102,137 @@ footer img { width: 122px; }
   .portal-tab.active, .portal-reset { color: #242427; }
   .portal-summary-row span, .portal-tab:not(.active), .portal-traveler-row > div:first-child span { color: #737377; }
 }
+
+/* Search option explorer — keeps the restored iumrah shell and adds a swipeable travel portal inside results. */
+.research-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 30px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-soft) 72%, transparent);
+}
+.research-state > div { min-width: 0; display: grid; gap: 2px; }
+.research-state strong { font-size: 13px; font-weight: 720; letter-spacing: -0.015em; }
+.research-state small { color: var(--muted); font-size: 11px; line-height: 1.35; }
+.research-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--green) 14%, transparent);
+}
+.research-state[data-mode="mixed"] .research-dot { background: #f0a43b; box-shadow: 0 0 0 5px rgba(240,164,59,.14); }
+.research-state[data-mode="estimate"] .research-dot { background: var(--muted); box-shadow: 0 0 0 5px color-mix(in srgb, var(--muted) 12%, transparent); }
+.option-explorer { padding: 10px 0 2px; }
+.option-group { padding: 18px 0 20px; border-bottom: 1px solid var(--line); }
+.option-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 30px 14px;
+}
+.option-heading > div { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.option-heading > div > div { min-width: 0; display: grid; gap: 1px; }
+.option-heading small { color: var(--muted); font-size: 11px; font-weight: 650; }
+.option-heading strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; letter-spacing: -0.025em; }
+.option-heading > span {
+  flex: none;
+  min-width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 720;
+}
+.option-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(238px, 44%);
+  gap: 10px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 30px;
+  padding: 2px 30px 7px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.option-rail::-webkit-scrollbar { display: none; }
+.travel-option {
+  scroll-snap-align: start;
+  min-height: 166px;
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface-solid);
+  color: var(--text);
+  text-align: left;
+  box-shadow: 0 5px 18px rgba(0,0,0,.045);
+  cursor: pointer;
+  transition: transform 150ms var(--ease-out), border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.travel-option:active { transform: scale(.985); }
+.travel-option.selected {
+  border-color: color-mix(in srgb, var(--text) 55%, var(--line));
+  background: color-mix(in srgb, var(--surface-solid) 88%, var(--surface-soft));
+  box-shadow: 0 9px 24px rgba(0,0,0,.075), inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
+}
+.travel-option-top { min-height: 24px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.source-badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 24px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 760;
+  letter-spacing: .02em;
+}
+.source-badge.verified { color: #238451; background: rgba(47,171,102,.12); }
+.source-badge.estimate { color: var(--muted); background: var(--surface-soft); }
+.mini-check {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--text);
+  color: var(--surface-solid);
+}
+.mini-check svg { width: 14px; height: 14px; }
+.travel-option > strong {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 16px;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.travel-option > span { color: var(--muted); font-size: 12px; line-height: 1.35; }
+.option-price { margin-top: auto; padding-top: 6px; display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+.option-price b { font-size: 22px; letter-spacing: -0.045em; }
+.option-price small { max-width: 90px; color: var(--muted); font-size: 10px; line-height: 1.2; text-align: right; }
+
+@media (max-width: 640px) {
+  .research-state { padding: 14px 22px; }
+  .option-heading { padding-left: 22px; padding-right: 22px; }
+  .option-rail {
+    grid-auto-columns: minmax(230px, 82%);
+    scroll-padding-inline: 22px;
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+  .travel-option { min-height: 158px; border-radius: 20px; }
+}
