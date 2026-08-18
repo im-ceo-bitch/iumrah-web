@@ -12,9 +12,9 @@ export const copy = {
     travelerTitle: "Кто едет?", adults: "Взрослые", children: "Дети", infants: "Младенцы", rooms: "Комнаты", adultSub: "13 лет и старше", childSub: "2–12 лет", infantSub: "До 2 лет",
     results: "Ваши варианты", economy: "Economy", comfort: "Comfort", signature: "Signature", perPilgrim: "за паломника", total: "итого",
     flight: "Перелёт", makkah: "Мекка", madinah: "Медина", included: "В пакете", sources: "Источники", verified: "Цена найдена в публичном источнике",
-    errorAuth: "Gemini API-ключ не работает или не имеет доступа к поиску.", errorRate: "Лимит поиска временно исчерпан. Попробуйте позже.", errorEvidence: "Для этих дат не нашли достаточно подтверждённых публичных цен. Попробуйте другие даты.", errorGeneric: "Поиск сейчас недоступен. Попробуйте ещё раз.",
+    errorAuth: "Gemini API-ключ не работает.", errorSearchAuth: "Ключ веб-поиска не работает. Без ключа iumrah попробует бесплатный keyless-режим.", errorRate: "Лимит бесплатного поиска временно исчерпан. Попробуйте позже.", errorEvidence: "Для этих дат не нашли достаточно подтверждённых публичных цен. Попробуйте другие даты.", errorGeneric: "Поиск сейчас недоступен. Попробуйте ещё раз.",
     howEyebrow: "ОДНА ЛОГИКА", howTitle: "Не тур. Ваш маршрут.", howText: "iumrah сначала находит публичные варианты, затем собственный Package Engine формирует Economy, Comfort и Signature. AI не управляет маржой и итоговой арифметикой.",
-    feature1: "Актуальный поиск", feature1Text: "Gemini + Google Search ищет публичные цены на выбранные даты.", feature2: "Свой Package Engine", feature2Text: "Рейтинг и цена пакета рассчитываются нашим серверным кодом.", feature3: "iumrah Care", feature3Text: "Трансферы, Voice Guide, eSIM и поддержка уже встроены в Journey.",
+    feature1: "Актуальный поиск", feature1Text: "Веб-поиск находит публичные варианты, а AI только структурирует данные из найденных источников.", feature2: "Свой Package Engine", feature2Text: "Рейтинг и цена пакета рассчитываются нашим серверным кодом.", feature3: "iumrah Care", feature3Text: "Трансферы, Voice Guide, eSIM и поддержка уже встроены в Journey.",
   },
   uz: {
     navBuild: "Umra tuzish", navHow: "Qanday ishlaydi", navLanguage: "Til",
@@ -24,9 +24,9 @@ export const copy = {
     dateTitle: "Qachon borasiz?", start: "Boshlanish", end: "Tugash", exact: "Aniq sanalar", flexible1: "±1 kun", flexible2: "±2 kun", done: "Tayyor",
     travelerTitle: "Kim boradi?", adults: "Kattalar", children: "Bolalar", infants: "Chaqaloqlar", rooms: "Xonalar", adultSub: "13 yoshdan", childSub: "2–12 yosh", infantSub: "2 yoshgacha",
     results: "Variantlaringiz", economy: "Economy", comfort: "Comfort", signature: "Signature", perPilgrim: "ziyoratchiga", total: "jami", flight: "Parvoz", makkah: "Makka", madinah: "Madina", included: "Paketda", sources: "Manbalar", verified: "Narx ochiq manbadan topildi",
-    errorAuth: "Gemini API kaliti ishlamayapti yoki qidiruvga ruxsati yo‘q.", errorRate: "Qidiruv limiti vaqtincha tugadi. Keyinroq urinib ko‘ring.", errorEvidence: "Bu sanalar uchun yetarli tasdiqlangan narx topilmadi. Boshqa sanalarni sinab ko‘ring.", errorGeneric: "Qidiruv hozir ishlamayapti. Qayta urinib ko‘ring.",
+    errorAuth: "Gemini API kaliti ishlamayapti.", errorSearchAuth: "Veb-qidiruv kaliti ishlamayapti. Kalitsiz iumrah bepul keyless rejimini sinaydi.", errorRate: "Bepul qidiruv limiti vaqtincha tugadi. Keyinroq urinib ko‘ring.", errorEvidence: "Bu sanalar uchun yetarli tasdiqlangan narx topilmadi. Boshqa sanalarni sinab ko‘ring.", errorGeneric: "Qidiruv hozir ishlamayapti. Qayta urinib ko‘ring.",
     howEyebrow: "BITTA MANTIQ", howTitle: "Tur emas. Sizning yo‘lingiz.", howText: "iumrah avval ochiq variantlarni topadi, keyin o‘z Package Engine’i Economy, Comfort va Signature’ni tuzadi. AI marja va yakuniy hisobni boshqarmaydi.",
-    feature1: "Dolzarb qidiruv", feature1Text: "Gemini + Google Search tanlangan sanalarga ochiq narxlarni qidiradi.", feature2: "O‘z Package Engine", feature2Text: "Reyting va paket narxi server kodimizda hisoblanadi.", feature3: "iumrah Care", feature3Text: "Transferlar, Voice Guide, eSIM va yordam Journey ichiga kiritilgan.",
+    feature1: "Dolzarb qidiruv", feature1Text: "Veb-qidiruv ochiq variantlarni topadi, AI esa faqat topilgan manbalardagi ma’lumotni tuzadi.", feature2: "O‘z Package Engine", feature2Text: "Reyting va paket narxi server kodimizda hisoblanadi.", feature3: "iumrah Care", feature3Text: "Transferlar, Voice Guide, eSIM va yordam Journey ichiga kiritilgan.",
   },
   "uz-cyrl": {
     navBuild: "Умра тузиш", navHow: "Қандай ишлайди", navLanguage: "Тил",
@@ -36,9 +36,9 @@ export const copy = {
     dateTitle: "Қачон борасиз?", start: "Бошланиш", end: "Тугаш", exact: "Аниқ саналар", flexible1: "±1 кун", flexible2: "±2 кун", done: "Тайёр",
     travelerTitle: "Ким боради?", adults: "Катталар", children: "Болалар", infants: "Чақалоқлар", rooms: "Хоналар", adultSub: "13 ёшдан", childSub: "2–12 ёш", infantSub: "2 ёшгача",
     results: "Вариантларингиз", economy: "Economy", comfort: "Comfort", signature: "Signature", perPilgrim: "зиёратчига", total: "жами", flight: "Парвоз", makkah: "Макка", madinah: "Мадина", included: "Пакетда", sources: "Манбалар", verified: "Нарх очиқ манбадан топилди",
-    errorAuth: "Gemini API калити ишламаяпти ёки қидирувга рухсати йўқ.", errorRate: "Қидирув лимити вақтинча тугади. Кейинроқ уриниб кўринг.", errorEvidence: "Бу саналар учун етарли тасдиқланган нарх топилмади. Бошқа саналарни синаб кўринг.", errorGeneric: "Қидирув ҳозир ишламаяпти. Қайта уриниб кўринг.",
+    errorAuth: "Gemini API калити ишламаяпти.", errorSearchAuth: "Веб-қидирув калити ишламаяпти. Калитсиз iumrah бепул keyless режимини синаб кўради.", errorRate: "Бепул қидирув лимити вақтинча тугади. Кейинроқ уриниб кўринг.", errorEvidence: "Бу саналар учун етарли тасдиқланган нарх топилмади. Бошқа саналарни синаб кўринг.", errorGeneric: "Қидирув ҳозир ишламаяпти. Қайта уриниб кўринг.",
     howEyebrow: "БИТТА МАНТИҚ", howTitle: "Тур эмас. Сизнинг йўлингиз.", howText: "iumrah аввал очиқ вариантларни топади, кейин ўз Package Engine’и Economy, Comfort ва Signature’ни тузади. AI маржа ва якуний ҳисобни бошқармайди.",
-    feature1: "Долзарб қидирув", feature1Text: "Gemini + Google Search танланган саналарга очиқ нархларни қидиради.", feature2: "Ўз Package Engine", feature2Text: "Рейтинг ва пакет нархи сервер кодимизда ҳисобланади.", feature3: "iumrah Care", feature3Text: "Трансферлар, Voice Guide, eSIM ва ёрдам Journey ичига киритилган.",
+    feature1: "Долзарб қидирув", feature1Text: "Веб-қидирув очиқ вариантларни топади, AI эса фақат топилган манбалардаги маълумотни тузади.", feature2: "Ўз Package Engine", feature2Text: "Рейтинг ва пакет нархи сервер кодимизда ҳисобланади.", feature3: "iumrah Care", feature3Text: "Трансферлар, Voice Guide, eSIM ва ёрдам Journey ичига киритилган.",
   },
   en: {
     navBuild: "Build Umrah", navHow: "How it works", navLanguage: "Language",
@@ -48,9 +48,9 @@ export const copy = {
     dateTitle: "When do you want to go?", start: "Start", end: "End", exact: "Exact dates", flexible1: "±1 day", flexible2: "±2 days", done: "Done",
     travelerTitle: "Who is going?", adults: "Adults", children: "Children", infants: "Infants", rooms: "Rooms", adultSub: "Age 13+", childSub: "Age 2–12", infantSub: "Under 2",
     results: "Your options", economy: "Economy", comfort: "Comfort", signature: "Signature", perPilgrim: "per pilgrim", total: "total", flight: "Flight", makkah: "Makkah", madinah: "Madinah", included: "Included", sources: "Sources", verified: "Price found in a public source",
-    errorAuth: "The Gemini API key is invalid or does not have search access.", errorRate: "Search is temporarily rate-limited. Please try again later.", errorEvidence: "We could not find enough verified public prices for these dates. Try different dates.", errorGeneric: "Search is unavailable right now. Please try again.",
+    errorAuth: "The Gemini API key is invalid.", errorSearchAuth: "The web-search key is invalid. Without a key, iumrah will try the free keyless mode.", errorRate: "The free search limit is temporarily exhausted. Please try again later.", errorEvidence: "We could not find enough verified public prices for these dates. Try different dates.", errorGeneric: "Search is unavailable right now. Please try again.",
     howEyebrow: "ONE LOGIC", howTitle: "Not a tour. Your route.", howText: "iumrah first finds public options, then our own Package Engine builds Economy, Comfort and Signature. AI never controls margins or final arithmetic.",
-    feature1: "Current search", feature1Text: "Gemini + Google Search finds public prices for your selected dates.", feature2: "Our Package Engine", feature2Text: "Ranking and package pricing are calculated by our server code.", feature3: "iumrah Care", feature3Text: "Transfers, Voice Guide, eSIM and support are built into the Journey.",
+    feature1: "Current search", feature1Text: "Web search finds public options, while AI only structures data from the retrieved sources.", feature2: "Our Package Engine", feature2Text: "Ranking and package pricing are calculated by our server code.", feature3: "iumrah Care", feature3Text: "Transfers, Voice Guide, eSIM and support are built into the Journey.",
   },
 } as const;
 

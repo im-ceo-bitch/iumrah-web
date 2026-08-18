@@ -6,11 +6,12 @@ import type {
   SourceEvidence,
   TripInput,
 } from "@/lib/domain";
-import { splitStay } from "@/lib/package-engine";
+import { numberOfNights, splitStay } from "@/lib/package-engine";
+import { originCode, researchTrip, type TavilySource } from "@/lib/tavily";
 
 export const GEMINI_MODEL = "gemini-3.7-flash";
-const INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
-const REQUEST_TIMEOUT_MS = 45_000;
+const REQUEST_TIMEOUT_MS = 40_000;
+const GENERATE_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 export type GeminiErrorCode =
   | "GEMINI_AUTH"
@@ -32,34 +33,52 @@ export class GeminiSearchError extends Error {
   }
 }
 
-type UrlCitation = {
-  type?: string;
-  url?: string;
-  title?: string;
-  start_index?: number;
-  end_index?: number;
-};
-
-type TextBlock = {
-  type?: string;
-  text?: string;
-  annotations?: UrlCitation[];
-};
-
-type InteractionStep = {
-  type?: string;
-  content?: TextBlock[];
-  arguments?: { queries?: string[] };
-};
-
-type InteractionResponse = {
-  id?: string;
-  status?: string;
-  steps?: InteractionStep[];
-};
-
 type GoogleError = {
   error?: { code?: number; message?: string; status?: string };
+};
+
+type GeminiTransport = {
+  candidates?: Array<{
+    finishReason?: string;
+    content?: { parts?: Array<{ text?: string }> };
+  }>;
+};
+
+type ParsedFlight = {
+  airline?: string;
+  outboundOrigin?: string;
+  outboundDestination?: string;
+  outboundDate?: string;
+  outboundPrice?: number;
+  outboundCurrency?: string;
+  returnOrigin?: string;
+  returnDestination?: string;
+  returnDate?: string;
+  returnPrice?: number;
+  returnCurrency?: string;
+  outboundStops?: number;
+  returnStops?: number;
+  outboundSourceIds?: string[];
+  returnSourceIds?: string[];
+};
+
+type ParsedHotel = {
+  name?: string;
+  stars?: number;
+  rating?: number;
+  distanceMeters?: number;
+  checkIn?: string;
+  checkOut?: string;
+  price?: number;
+  priceBasis?: "TOTAL_STAY" | "PER_NIGHT";
+  currency?: string;
+  sourceIds?: string[];
+};
+
+type ParsedCatalog = {
+  flights?: ParsedFlight[];
+  makkahHotels?: ParsedHotel[];
+  madinahHotels?: ParsedHotel[];
 };
 
 export type GeminiProbe = {
@@ -69,50 +88,105 @@ export type GeminiProbe = {
   apiStatus?: string;
 };
 
-function originCode(from: string) {
-  const value = from.trim().toLowerCase();
-  const known: Record<string, string> = {
-    tashkent: "TAS",
-    toshkent: "TAS",
-    "ташкент": "TAS",
-    samarkand: "SKD",
-    samarqand: "SKD",
-    "самарканд": "SKD",
-    almaty: "ALA",
-    "алматы": "ALA",
-    dubai: "DXB",
-    "дубай": "DXB",
-  };
-  return known[value] ?? from.trim().toUpperCase().slice(0, 3);
+const currencySchema = { type: "STRING", enum: ["USD", "SAR"] } as const;
+const sourceIdsSchema = { type: "ARRAY", items: { type: "STRING" } } as const;
+
+const RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    flights: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          airline: { type: "STRING" },
+          outboundOrigin: { type: "STRING" },
+          outboundDestination: { type: "STRING" },
+          outboundDate: { type: "STRING" },
+          outboundPrice: { type: "NUMBER" },
+          outboundCurrency: currencySchema,
+          returnOrigin: { type: "STRING" },
+          returnDestination: { type: "STRING" },
+          returnDate: { type: "STRING" },
+          returnPrice: { type: "NUMBER" },
+          returnCurrency: currencySchema,
+          outboundStops: { type: "INTEGER" },
+          returnStops: { type: "INTEGER" },
+          outboundSourceIds: sourceIdsSchema,
+          returnSourceIds: sourceIdsSchema,
+        },
+        required: [
+          "airline",
+          "outboundOrigin",
+          "outboundDestination",
+          "outboundDate",
+          "outboundPrice",
+          "outboundCurrency",
+          "returnOrigin",
+          "returnDestination",
+          "returnDate",
+          "returnPrice",
+          "returnCurrency",
+          "outboundStops",
+          "returnStops",
+          "outboundSourceIds",
+          "returnSourceIds",
+        ],
+      },
+    },
+    makkahHotels: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          name: { type: "STRING" },
+          stars: { type: "INTEGER" },
+          rating: { type: "NUMBER" },
+          distanceMeters: { type: "NUMBER" },
+          checkIn: { type: "STRING" },
+          checkOut: { type: "STRING" },
+          price: { type: "NUMBER" },
+          priceBasis: { type: "STRING", enum: ["TOTAL_STAY", "PER_NIGHT"] },
+          currency: currencySchema,
+          sourceIds: sourceIdsSchema,
+        },
+        required: ["name", "stars", "rating", "distanceMeters", "checkIn", "checkOut", "price", "priceBasis", "currency", "sourceIds"],
+      },
+    },
+    madinahHotels: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          name: { type: "STRING" },
+          stars: { type: "INTEGER" },
+          rating: { type: "NUMBER" },
+          distanceMeters: { type: "NUMBER" },
+          checkIn: { type: "STRING" },
+          checkOut: { type: "STRING" },
+          price: { type: "NUMBER" },
+          priceBasis: { type: "STRING", enum: ["TOTAL_STAY", "PER_NIGHT"] },
+          currency: currencySchema,
+          sourceIds: sourceIdsSchema,
+        },
+        required: ["name", "stars", "rating", "distanceMeters", "checkIn", "checkOut", "price", "priceBasis", "currency", "sourceIds"],
+      },
+    },
+  },
+  required: ["flights", "makkahHotels", "madinahHotels"],
+} as const;
+
+function asCurrency(value: unknown): Currency | null {
+  return value === "USD" || value === "SAR" ? value : null;
 }
 
-function promptFor(input: TripInput) {
-  const stay = splitStay(input);
-  const origin = originCode(input.from);
-  const hotelRule = input.hotelPreference === "5" ? "5-star only" : input.hotelPreference === "4+" ? "4-star or 5-star" : "3-star or better";
+function finite(value: unknown) {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
 
-  return `You are the live public-web research layer for iumrah. Use Google Search before answering. Find CURRENT PUBLICLY VISIBLE PRICES only. Never estimate, infer, average, or invent missing prices.
-
-Trip:
-- Origin city: ${input.from} (${origin})
-- Outbound flight: ${origin} to JED on ${input.startDate}
-- Return flight: MED to ${origin} on ${input.endDate}
-- Makkah hotel: ${stay.makkahCheckIn} to ${stay.makkahCheckOut}
-- Madinah hotel: ${stay.madinahCheckIn} to ${stay.madinahCheckOut}
-- Rooms: ${input.travelers.rooms}
-- Hotel preference: ${hotelRule}
-
-For Uzbekistan origins, explicitly check Uzbekistan Airways, Centrum Air, Qanot Sharq, Air Samarkand and any other relevant carriers.
-For hotels, prefer official hotel pages and reputable public booking pages. Use USD or SAR only.
-
-Return ONLY candidate lines, no markdown and no explanation. Every candidate line must be supported by inline Google Search citations. Omit a candidate if the exact requested date(s) and a public price cannot be supported. Maximum 3 candidates per category.
-
-Exact line formats:
-FLIGHT|airline|outboundOrigin|outboundDestination|outboundDate|outboundPrice|USD_or_SAR|returnOrigin|returnDestination|returnDate|returnPrice|USD_or_SAR|outboundStops|returnStops
-MAKKAH|hotelName|stars|rating_or_0|distanceMeters_or_0|checkIn|checkOut|totalStayPrice|USD_or_SAR
-MADINAH|hotelName|stars|rating_or_0|distanceMeters_or_0|checkIn|checkOut|totalStayPrice|USD_or_SAR
-
-Hotel price must be TOTAL STAY PRICE for ONE ROOM across that city's entire stay, not nightly price. Flight prices are per adult for each leg.`;
+function integer(value: unknown) {
+  const number = finite(value);
+  return number === null ? null : Math.round(number);
 }
 
 function safeGoogleError(rawBody: string) {
@@ -136,178 +210,354 @@ function classifyHttp(status: number, body: string): GeminiErrorCode {
   return "GEMINI_HTTP";
 }
 
-function asCurrency(value: string): Currency | null {
-  return value === "USD" || value === "SAR" ? value : null;
-}
-
-function finite(value: string) {
-  const number = Number(value);
-  return Number.isFinite(number) ? number : null;
-}
-
-function evidenceFromBlock(block: TextBlock, lineStart: number, lineEnd: number): SourceEvidence[] {
-  const observedAt = new Date().toISOString();
-  const citations = (block.annotations ?? []).filter((annotation) => annotation.type === "url_citation" && Boolean(annotation.url));
-  const overlapping = citations.filter((annotation) => {
-    const start = annotation.start_index;
-    const end = annotation.end_index;
-    if (typeof start !== "number" || typeof end !== "number") return false;
-    return start < lineEnd && end > lineStart;
-  });
-  const selected = overlapping.length ? overlapping : citations;
-  const unique = new Map<string, SourceEvidence>();
-
-  for (const citation of selected) {
-    if (!citation.url) continue;
-    let title = citation.title?.trim() || "Public source";
-    if (!citation.title?.trim()) {
-      try { title = new URL(citation.url).hostname; } catch { title = "Public source"; }
-    }
-    unique.set(citation.url, { url: citation.url, title, observedAt });
-  }
-  return [...unique.values()];
-}
-
-function parseTextBlock(block: TextBlock, flights: FlightCandidate[], makkahHotels: HotelCandidate[], madinahHotels: HotelCandidate[]) {
-  const text = block.text ?? "";
-  let cursor = 0;
-
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    const foundAt = text.indexOf(rawLine, cursor);
-    const start = Math.max(foundAt, 0);
-    const end = start + rawLine.length;
-    cursor = end + 1;
-    if (!line) continue;
-
-    const parts = line.split("|").map((item) => item.trim());
-    const evidence = evidenceFromBlock(block, start, end);
-    if (!evidence.length) continue;
-
-    if (parts[0] === "FLIGHT" && parts.length === 14) {
-      const outboundPrice = finite(parts[5]);
-      const outboundCurrency = asCurrency(parts[6]);
-      const returnPrice = finite(parts[10]);
-      const returnCurrency = asCurrency(parts[11]);
-      const outboundStops = finite(parts[12]);
-      const returnStops = finite(parts[13]);
-      if (outboundPrice === null || outboundPrice <= 0 || returnPrice === null || returnPrice <= 0 || !outboundCurrency || !returnCurrency || outboundStops === null || returnStops === null) continue;
-      flights.push({
-        id: `flight-${flights.length + 1}`,
-        airline: parts[1], outboundOrigin: parts[2], outboundDestination: parts[3], outboundDate: parts[4],
-        outboundPrice, outboundCurrency,
-        returnOrigin: parts[7], returnDestination: parts[8], returnDate: parts[9], returnPrice, returnCurrency,
-        outboundStops: Math.max(0, Math.round(outboundStops)), returnStops: Math.max(0, Math.round(returnStops)), evidence,
-      });
-      continue;
-    }
-
-    if ((parts[0] === "MAKKAH" || parts[0] === "MADINAH") && parts.length === 9) {
-      const starsNumber = finite(parts[2]);
-      const ratingNumber = finite(parts[3]);
-      const distanceNumber = finite(parts[4]);
-      const totalPrice = finite(parts[7]);
-      const currency = asCurrency(parts[8]);
-      const stars = starsNumber === 3 || starsNumber === 4 || starsNumber === 5 ? starsNumber : null;
-      if (!stars || totalPrice === null || totalPrice <= 0 || !currency) continue;
-      const city = parts[0] === "MAKKAH" ? "makkah" : "madinah";
-      const item: HotelCandidate = {
-        id: `${city}-${city === "makkah" ? makkahHotels.length + 1 : madinahHotels.length + 1}`,
-        city, name: parts[1], stars,
-        rating: ratingNumber && ratingNumber > 0 ? ratingNumber : null,
-        distanceMeters: distanceNumber && distanceNumber > 0 ? Math.round(distanceNumber) : null,
-        checkIn: parts[5], checkOut: parts[6], totalPrice, currency, evidence,
-      };
-      if (city === "makkah") makkahHotels.push(item); else madinahHotels.push(item);
-    }
-  }
-}
-
-function validateCatalog(input: TripInput, parsed: Pick<SearchCatalog, "flights" | "makkahHotels" | "madinahHotels">) {
-  const origin = originCode(input.from);
-  const stay = splitStay(input);
-  const minimumStars = input.hotelPreference === "5" ? 5 : input.hotelPreference === "4+" ? 4 : 3;
-  const flights = parsed.flights.filter((item) => item.outboundOrigin.toUpperCase() === origin && item.outboundDestination.toUpperCase() === "JED" && item.outboundDate === input.startDate && item.returnOrigin.toUpperCase() === "MED" && item.returnDestination.toUpperCase() === origin && item.returnDate === input.endDate);
-  const makkahHotels = parsed.makkahHotels.filter((item) => item.stars >= minimumStars && item.checkIn === stay.makkahCheckIn && item.checkOut === stay.makkahCheckOut);
-  const madinahHotels = parsed.madinahHotels.filter((item) => item.stars >= minimumStars && item.checkIn === stay.madinahCheckIn && item.checkOut === stay.madinahCheckOut);
-  return { flights, makkahHotels, madinahHotels };
-}
-
 async function fetchWithTimeout(url: string, init: RequestInit) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
     return await fetch(url, { ...init, signal: controller.signal });
   } catch (error) {
-    if (error instanceof Error && error.name === "AbortError") throw new GeminiSearchError("GEMINI_TIMEOUT", "Gemini request timed out", { stage: "fetch" });
+    if (error instanceof Error && error.name === "AbortError") {
+      throw new GeminiSearchError("GEMINI_TIMEOUT", "Gemini request timed out", { stage: "fetch" });
+    }
     throw error;
   } finally {
     clearTimeout(timeout);
   }
 }
 
+function promptFor(input: TripInput, sources: TavilySource[]) {
+  const stay = splitStay(input);
+  const origin = originCode(input.from);
+  const minimumStars = input.hotelPreference === "5" ? 5 : input.hotelPreference === "4+" ? 4 : 3;
+  const sourceText = sources
+    .map((source) => [
+      `[${source.id}] kind=${source.kind}`,
+      `title=${source.title}`,
+      `url=${source.url}`,
+      `text=${source.content.slice(0, 1_800)}`,
+    ].join("\n"))
+    .join("\n\n");
+
+  return `You are the evidence parser for iumrah. You DO NOT have permission to browse, search, call tools, estimate, or invent data. Use only the Tavily search excerpts supplied below.
+
+Trip requirements:
+- Origin: ${input.from} (${origin})
+- Outbound: ${origin} -> JED on ${input.startDate}
+- Return: MED -> ${origin} on ${input.endDate}
+- Makkah hotel: ${stay.makkahCheckIn} -> ${stay.makkahCheckOut}
+- Madinah hotel: ${stay.madinahCheckIn} -> ${stay.madinahCheckOut}
+- Minimum hotel stars: ${minimumStars}
+- Rooms requested by user: ${input.travelers.rooms}; hotel candidate price must still describe ONE ROOM
+
+Strict evidence rules:
+1. Return a candidate only when its requested date and public price are explicit in the supplied source excerpt(s). Never infer a missing price or date.
+2. Every source ID must be copied from the supplied [S...] identifiers. Never output a URL yourself.
+3. Outbound flight source IDs must come from kind=outbound-flight. Return flight source IDs must come from kind=return-flight.
+4. Flight prices are per adult, one leg. If outbound and return airlines differ, write airline as "Outbound Airline / Return Airline".
+5. For hotels, priceBasis=TOTAL_STAY only when the source explicitly gives the whole-stay one-room price. Use PER_NIGHT only when the source explicitly gives a nightly one-room price for the requested stay/dates. Do not multiply prices yourself.
+6. rating and distanceMeters may be 0 when the source does not state them. Do not invent them.
+7. stars must be 3, 4, or 5 and must satisfy the requested minimum.
+8. Maximum 3 candidates per category. Empty arrays are correct when evidence is insufficient.
+
+Tavily sources:
+${sourceText || "NO SOURCES"}`;
+}
+
+function sourceMap(sources: TavilySource[]) {
+  return new Map(sources.map((source) => [source.id, source] as const));
+}
+
+function normalizeDigits(value: string) {
+  return value.replace(/[\s,._'’]/g, "");
+}
+
+function escapeRegExp(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function sourceMentionsAmount(source: TavilySource, amount: number) {
+  if (!Number.isFinite(amount) || amount <= 0) return false;
+  const rounded = Math.round(amount);
+  const haystack = normalizeDigits(source.content.toLowerCase());
+  const variants = new Set([String(amount), amount.toFixed(2), String(rounded)]);
+  return [...variants].some((variant) => {
+    const needle = normalizeDigits(variant.toLowerCase());
+    if (!needle) return false;
+    return new RegExp(`(^|\\D)${escapeRegExp(needle)}(\\D|$)`).test(haystack);
+  });
+}
+
+function compactText(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, "");
+}
+
+function sourceMentionsDate(source: TavilySource, iso: string) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return false;
+  const [, year, month, day] = match;
+  const monthIndex = Number(month) - 1;
+  const shortMonths = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+  const longMonths = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+  const d = String(Number(day));
+  const m = String(Number(month));
+  const variants = [
+    iso,
+    `${day}/${month}/${year}`,
+    `${month}/${day}/${year}`,
+    `${d}/${m}/${year}`,
+    `${m}/${d}/${year}`,
+    `${d} ${shortMonths[monthIndex]} ${year}`,
+    `${shortMonths[monthIndex]} ${d} ${year}`,
+    `${d} ${longMonths[monthIndex]} ${year}`,
+    `${longMonths[monthIndex]} ${d} ${year}`,
+  ];
+  const haystack = compactText(source.content);
+  return variants.some((variant) => haystack.includes(compactText(variant)));
+}
+
+function validSources(
+  ids: unknown,
+  sources: Map<string, TavilySource>,
+  kind: TavilySource["kind"],
+  amount: number,
+  dates: string[],
+) {
+  if (!Array.isArray(ids)) return [];
+  const result: TavilySource[] = [];
+  const seen = new Set<string>();
+  for (const id of ids) {
+    if (typeof id !== "string" || seen.has(id)) continue;
+    const source = sources.get(id);
+    if (!source || source.kind !== kind || !sourceMentionsAmount(source, amount)) continue;
+    if (!dates.every((date) => sourceMentionsDate(source, date))) continue;
+    seen.add(id);
+    result.push(source);
+  }
+  return result;
+}
+
+function evidence(sources: TavilySource[]): SourceEvidence[] {
+  const observedAt = new Date().toISOString();
+  const unique = new Map<string, SourceEvidence>();
+  for (const source of sources) {
+    unique.set(source.url, { url: source.url, title: source.title, observedAt });
+  }
+  return [...unique.values()];
+}
+
+function parseFlights(input: TripInput, items: ParsedFlight[], sources: Map<string, TavilySource>) {
+  const origin = originCode(input.from);
+  const flights: FlightCandidate[] = [];
+
+  for (const item of items.slice(0, 8)) {
+    const outboundPrice = finite(item.outboundPrice);
+    const returnPrice = finite(item.returnPrice);
+    const outboundCurrency = asCurrency(item.outboundCurrency);
+    const returnCurrency = asCurrency(item.returnCurrency);
+    const outboundStops = integer(item.outboundStops);
+    const returnStops = integer(item.returnStops);
+    if (
+      !item.airline?.trim() ||
+      item.outboundOrigin?.toUpperCase() !== origin ||
+      item.outboundDestination?.toUpperCase() !== "JED" ||
+      item.outboundDate !== input.startDate ||
+      item.returnOrigin?.toUpperCase() !== "MED" ||
+      item.returnDestination?.toUpperCase() !== origin ||
+      item.returnDate !== input.endDate ||
+      outboundPrice === null || outboundPrice <= 0 ||
+      returnPrice === null || returnPrice <= 0 ||
+      !outboundCurrency || !returnCurrency ||
+      outboundStops === null || returnStops === null
+    ) continue;
+
+    const outboundEvidence = validSources(item.outboundSourceIds, sources, "outbound-flight", outboundPrice, [input.startDate]);
+    const returnEvidence = validSources(item.returnSourceIds, sources, "return-flight", returnPrice, [input.endDate]);
+    if (!outboundEvidence.length || !returnEvidence.length) continue;
+
+    flights.push({
+      id: `flight-${flights.length + 1}`,
+      airline: item.airline.trim(),
+      outboundOrigin: origin,
+      outboundDestination: "JED",
+      outboundDate: input.startDate,
+      outboundPrice,
+      outboundCurrency,
+      returnOrigin: "MED",
+      returnDestination: origin,
+      returnDate: input.endDate,
+      returnPrice,
+      returnCurrency,
+      outboundStops: Math.max(0, outboundStops),
+      returnStops: Math.max(0, returnStops),
+      evidence: evidence([...outboundEvidence, ...returnEvidence]),
+    });
+    if (flights.length === 3) break;
+  }
+
+  return flights;
+}
+
+function parseHotels(
+  input: TripInput,
+  city: "makkah" | "madinah",
+  items: ParsedHotel[],
+  sources: Map<string, TavilySource>,
+) {
+  const stay = splitStay(input);
+  const checkIn = city === "makkah" ? stay.makkahCheckIn : stay.madinahCheckIn;
+  const checkOut = city === "makkah" ? stay.makkahCheckOut : stay.madinahCheckOut;
+  const minimumStars = input.hotelPreference === "5" ? 5 : input.hotelPreference === "4+" ? 4 : 3;
+  const sourceKind = city === "makkah" ? "makkah-hotel" : "madinah-hotel";
+  const hotels: HotelCandidate[] = [];
+
+  for (const item of items.slice(0, 8)) {
+    const starsNumber = integer(item.stars);
+    const ratingNumber = finite(item.rating);
+    const distanceNumber = finite(item.distanceMeters);
+    const quotedPrice = finite(item.price);
+    const currency = asCurrency(item.currency);
+    const stars = starsNumber === 3 || starsNumber === 4 || starsNumber === 5 ? starsNumber : null;
+    if (
+      !item.name?.trim() || !stars || stars < minimumStars ||
+      item.checkIn !== checkIn || item.checkOut !== checkOut ||
+      quotedPrice === null || quotedPrice <= 0 || !currency ||
+      (item.priceBasis !== "TOTAL_STAY" && item.priceBasis !== "PER_NIGHT")
+    ) continue;
+
+    const matchedSources = validSources(item.sourceIds, sources, sourceKind, quotedPrice, [checkIn, checkOut]);
+    if (!matchedSources.length) continue;
+
+    const totalPrice = item.priceBasis === "PER_NIGHT"
+      ? quotedPrice * numberOfNights(checkIn, checkOut)
+      : quotedPrice;
+    if (!Number.isFinite(totalPrice) || totalPrice <= 0) continue;
+
+    hotels.push({
+      id: `${city}-${hotels.length + 1}`,
+      city,
+      name: item.name.trim(),
+      stars,
+      rating: ratingNumber !== null && ratingNumber > 0 ? ratingNumber : null,
+      distanceMeters: distanceNumber !== null && distanceNumber > 0 ? Math.round(distanceNumber) : null,
+      checkIn,
+      checkOut,
+      totalPrice,
+      currency,
+      evidence: evidence(matchedSources),
+    });
+    if (hotels.length === 3) break;
+  }
+
+  return hotels;
+}
+
+function parseModelJson(input: TripInput, rawText: string, sources: TavilySource[]) {
+  let parsed: ParsedCatalog;
+  try {
+    parsed = JSON.parse(rawText) as ParsedCatalog;
+  } catch {
+    throw new GeminiSearchError("GEMINI_RESPONSE", "Gemini returned invalid structured JSON", {
+      stage: "model_json",
+      responsePreview: rawText.slice(0, 220),
+    });
+  }
+
+  const byId = sourceMap(sources);
+  const flights = parseFlights(input, Array.isArray(parsed.flights) ? parsed.flights : [], byId);
+  const makkahHotels = parseHotels(input, "makkah", Array.isArray(parsed.makkahHotels) ? parsed.makkahHotels : [], byId);
+  const madinahHotels = parseHotels(input, "madinah", Array.isArray(parsed.madinahHotels) ? parsed.madinahHotels : [], byId);
+  return { flights, makkahHotels, madinahHotels };
+}
+
+async function generateStructured(input: TripInput, sources: TavilySource[], apiKey: string) {
+  let response: Response;
+  try {
+    response = await fetchWithTimeout(GENERATE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text: promptFor(input, sources) }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: RESPONSE_SCHEMA,
+          temperature: 0,
+          maxOutputTokens: 4096,
+        },
+      }),
+    });
+  } catch (error) {
+    if (error instanceof GeminiSearchError) throw error;
+    throw new GeminiSearchError("GEMINI_HTTP", "Could not reach Gemini", {
+      stage: "generate_fetch",
+      name: error instanceof Error ? error.name : "unknown",
+    });
+  }
+
+  const rawBody = await response.text();
+  if (!response.ok) {
+    const google = safeGoogleError(rawBody);
+    throw new GeminiSearchError(classifyHttp(response.status, rawBody), "Gemini parsing request failed", {
+      stage: "generate_http",
+      httpStatus: response.status,
+      apiStatus: google.apiStatus,
+      apiMessage: google.apiMessage,
+    });
+  }
+
+  let payload: GeminiTransport;
+  try {
+    payload = JSON.parse(rawBody) as GeminiTransport;
+  } catch {
+    throw new GeminiSearchError("GEMINI_RESPONSE", "Gemini returned invalid JSON transport", {
+      stage: "transport_parse",
+      responsePreview: rawBody.slice(0, 220),
+    });
+  }
+
+  const text = payload.candidates?.[0]?.content?.parts
+    ?.map((part) => part.text ?? "")
+    .join("")
+    .trim();
+  if (!text) {
+    throw new GeminiSearchError("GEMINI_RESPONSE", "Gemini returned no structured output", {
+      stage: "model_output",
+      finishReason: payload.candidates?.[0]?.finishReason ?? "unknown",
+    });
+  }
+  return text;
+}
+
 export async function probeGemini(apiKey: string): Promise<GeminiProbe> {
-  const response = await fetchWithTimeout(INTERACTIONS_URL, {
+  const response = await fetchWithTimeout(GENERATE_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-    body: JSON.stringify({ model: GEMINI_MODEL, input: "Reply exactly: OK", store: false }),
+    body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "Reply exactly: OK" }] }] }),
   });
   const rawBody = await response.text();
   const { apiStatus } = safeGoogleError(rawBody);
   return { ok: response.ok, model: GEMINI_MODEL, httpStatus: response.status, ...(response.ok ? {} : { apiStatus }) };
 }
 
-export async function searchTrip(input: TripInput, apiKey: string): Promise<SearchCatalog> {
-  let response: Response;
-  try {
-    response = await fetchWithTimeout(INTERACTIONS_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({ model: GEMINI_MODEL, input: promptFor(input), tools: [{ type: "google_search" }], generation_config: { thinking_level: "low" }, store: false }),
-    });
-  } catch (error) {
-    if (error instanceof GeminiSearchError) throw error;
-    throw new GeminiSearchError("GEMINI_HTTP", "Could not reach Gemini", { stage: "interaction_fetch", name: error instanceof Error ? error.name : "unknown" });
-  }
+export async function searchTrip(input: TripInput, geminiApiKey: string, tavilyApiKey?: string): Promise<SearchCatalog> {
+  const research = await researchTrip(input, tavilyApiKey);
+  const rawText = await generateStructured(input, research.sources, geminiApiKey);
+  const parsed = parseModelJson(input, rawText, research.sources);
 
-  const rawBody = await response.text();
-  if (!response.ok) {
-    const google = safeGoogleError(rawBody);
-    throw new GeminiSearchError(classifyHttp(response.status, rawBody), "Gemini interaction failed", {
-      stage: "interaction_http", httpStatus: response.status, apiStatus: google.apiStatus, apiMessage: google.apiMessage,
-    });
-  }
-
-  let payload: InteractionResponse;
-  try { payload = JSON.parse(rawBody) as InteractionResponse; }
-  catch { throw new GeminiSearchError("GEMINI_RESPONSE", "Gemini returned invalid JSON transport", { stage: "interaction_parse", responsePreview: rawBody.slice(0, 240) }); }
-
-  const flights: FlightCandidate[] = [];
-  const makkahHotels: HotelCandidate[] = [];
-  const madinahHotels: HotelCandidate[] = [];
-  const searchQueries: string[] = [];
-  let modelBlocks = 0;
-
-  for (const step of payload.steps ?? []) {
-    if (step.type === "google_search_call") {
-      for (const query of step.arguments?.queries ?? []) if (typeof query === "string" && query.trim()) searchQueries.push(query.trim());
-      continue;
-    }
-    if (step.type !== "model_output") continue;
-    for (const block of step.content ?? []) {
-      if (block.type !== "text" || !block.text?.trim()) continue;
-      modelBlocks += 1;
-      parseTextBlock(block, flights, makkahHotels, madinahHotels);
-    }
-  }
-
-  if (!modelBlocks) throw new GeminiSearchError("GEMINI_RESPONSE", "Gemini returned no model output", { stage: "interaction_output", interactionStatus: payload.status ?? "unknown", interactionId: payload.id ?? "unknown" });
-  const parsed = validateCatalog(input, { flights, makkahHotels, madinahHotels });
   if (!parsed.flights.length || !parsed.makkahHotels.length || !parsed.madinahHotels.length) {
-    throw new GeminiSearchError("NO_VERIFIED_RESULTS", "Grounded search returned incomplete verified candidates", {
-      stage: "evidence_validation", flights: parsed.flights.length, makkah: parsed.makkahHotels.length, madinah: parsed.madinahHotels.length,
-      rawFlights: flights.length, rawMakkah: makkahHotels.length, rawMadinah: madinahHotels.length, interactionId: payload.id ?? "unknown",
+    throw new GeminiSearchError("NO_VERIFIED_RESULTS", "Search pipeline returned incomplete source-verified candidates", {
+      stage: "evidence_validation",
+      flights: parsed.flights.length,
+      makkah: parsed.makkahHotels.length,
+      madinah: parsed.madinahHotels.length,
+      sourceCount: research.sources.length,
+      searchCount: research.queries.length,
+      tavilyCredits: research.creditsUsed,
     });
   }
-  return { originCode: originCode(input.from), ...parsed, searchQueries: [...new Set(searchQueries)] };
+
+  return {
+    originCode: originCode(input.from),
+    ...parsed,
+    searchQueries: research.queries,
+  };
 }

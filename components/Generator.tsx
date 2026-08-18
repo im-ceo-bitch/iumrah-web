@@ -26,7 +26,7 @@ export function Generator({ lang, text }: { lang: Language; text: Copy }) {
   const [error, setError] = useState<string | null>(null);
 
   const count = input.travelers.adults + input.travelers.children + input.travelers.infants;
-  const errorMessage = (code: string) => code === "GEMINI_AUTH" || code === "GEMINI_NOT_CONFIGURED" ? text.errorAuth : code === "GEMINI_RATE_LIMIT" ? text.errorRate : code === "NO_VERIFIED_RESULTS" ? text.errorEvidence : text.errorGeneric;
+  const errorMessage = (code: string) => code === "GEMINI_AUTH" || code === "GEMINI_NOT_CONFIGURED" ? text.errorAuth : code === "TAVILY_AUTH" ? text.errorSearchAuth : code === "GEMINI_RATE_LIMIT" || code === "TAVILY_RATE_LIMIT" || code === "TAVILY_LIMIT" ? text.errorRate : code === "NO_VERIFIED_RESULTS" ? text.errorEvidence : text.errorGeneric;
 
   async function generate() {
     setLoading(true); setError(null); setJourney(null);
