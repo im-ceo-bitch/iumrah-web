@@ -8,9 +8,8 @@ import type {
 } from "@/lib/domain";
 import { splitStay } from "@/lib/package-engine";
 
-export const GEMINI_MODEL = "gemini-2.5-flash";
+export const GEMINI_MODEL = "gemini-3.7-flash";
 const INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
-const MODEL_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}`;
 const REQUEST_TIMEOUT_MS = 45_000;
 
 export type GeminiErrorCode =
@@ -248,7 +247,11 @@ async function fetchWithTimeout(url: string, init: RequestInit) {
 }
 
 export async function probeGemini(apiKey: string): Promise<GeminiProbe> {
-  const response = await fetchWithTimeout(MODEL_URL, { method: "GET", headers: { "x-goog-api-key": apiKey } });
+  const response = await fetchWithTimeout(INTERACTIONS_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+    body: JSON.stringify({ model: GEMINI_MODEL, input: "Reply exactly: OK", store: false }),
+  });
   const rawBody = await response.text();
   const { apiStatus } = safeGoogleError(rawBody);
   return { ok: response.ok, model: GEMINI_MODEL, httpStatus: response.status, ...(response.ok ? {} : { apiStatus }) };
@@ -260,7 +263,7 @@ export async function searchTrip(input: TripInput, apiKey: string): Promise<Sear
     response = await fetchWithTimeout(INTERACTIONS_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      body: JSON.stringify({ model: GEMINI_MODEL, input: promptFor(input), tools: [{ type: "google_search" }], store: false }),
+      body: JSON.stringify({ model: GEMINI_MODEL, input: promptFor(input), tools: [{ type: "google_search" }], generation_config: { thinking_level: "low" }, store: false }),
     });
   } catch (error) {
     if (error instanceof GeminiSearchError) throw error;
