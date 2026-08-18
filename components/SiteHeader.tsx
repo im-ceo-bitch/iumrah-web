@@ -17,15 +17,23 @@ export function SiteHeader({ lang, text }: { lang: Language; text: Copy }) {
   }, []);
 
   return <>
-    <p className="mobile-journey-kicker">{text.cardEyebrow}</p>
     <header className="glass-header">
-      <Link href={`/${lang}`} className="brand-link" aria-label="iumrah home"><img src="/iumrah-logo-wide.png" alt="iumrah Project" className="brand-logo" /></Link>
-      <button className="round-control" type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((value) => !value)}>{open ? <XIcon /> : <MenuIcon />}</button>
+      <Link href={`/${lang}`} className="brand-link" aria-label="iumrah home">
+        <img src="/iumrah-logo-wide.png" alt="iumrah Project" className="brand-logo" />
+      </Link>
+      <button className="round-control" type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+        {open ? <XIcon /> : <MenuIcon />}
+      </button>
     </header>
     <div className="menu-backdrop" data-open={open} onClick={() => setOpen(false)} aria-hidden="true" />
     <nav className="glass-menu" data-open={open} aria-hidden={!open}>
-      <div className="menu-links"><a href="#build" onClick={() => setOpen(false)}>{text.navBuild}</a><a href="#how" onClick={() => setOpen(false)}>{text.navHow}</a></div>
-      <div className="language-switch" aria-label={text.navLanguage}>{(Object.keys(languageLabels) as Language[]).map((code) => <Link key={code} href={`/${code}`} className={code === lang ? "active" : ""}>{languageLabels[code]}</Link>)}</div>
+      <div className="menu-links">
+        <a href="#build" onClick={() => setOpen(false)}>{text.navBuild}</a>
+        <a href="#how" onClick={() => setOpen(false)}>{text.navHow}</a>
+      </div>
+      <div className="language-switch" aria-label={text.navLanguage}>
+        {(Object.keys(languageLabels) as Language[]).map((code) => <Link key={code} href={`/${code}`} className={code === lang ? "active" : ""}>{languageLabels[code]}</Link>)}
+      </div>
     </nav>
   </>;
 }

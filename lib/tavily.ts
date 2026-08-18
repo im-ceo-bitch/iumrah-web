@@ -23,7 +23,7 @@ export type TavilySource = {
 };
 
 export type TavilyResearch = {
-  mode: "api-key";
+  mode: "api-key" | "keyless";
   queries: string[];
   sources: TavilySource[];
   creditsUsed: number | null;
@@ -68,7 +68,7 @@ type TavilyUsageResponse = {
 
 export type TavilyProbe = {
   ok: boolean;
-  mode: "api-key" | "disabled";
+  mode: "api-key" | "keyless";
   httpStatus: number;
   remainingCredits?: number;
 };
@@ -161,15 +161,20 @@ function classifyHttp(status: number): TavilyErrorCode {
   return "TAVILY_HTTP";
 }
 
-async function runSearch(spec: SearchSpec, apiKey: string) {
+async function runSearch(spec: SearchSpec, apiKey?: string) {
   let response: Response;
   try {
     response = await fetchWithTimeout(TAVILY_SEARCH_URL, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
+      headers: apiKey?.trim()
+        ? {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey.trim()}`,
+          }
+        : {
+            "Content-Type": "application/json",
+            "X-Tavily-Access-Mode": "keyless",
+          },
       body: JSON.stringify({
         query: spec.query,
         topic: "general",
@@ -234,12 +239,8 @@ function normalizeResult(result: TavilyResult) {
   };
 }
 
-export async function researchTrip(input: TripInput, apiKey: string): Promise<TavilyResearch> {
-  const key = apiKey.trim();
-  if (!key) {
-    throw new TavilySearchError("TAVILY_AUTH", "Tavily API key is not configured", { stage: "config" });
-  }
-
+export async function researchTrip(input: TripInput, apiKey?: string): Promise<TavilyResearch> {
+  const key = apiKey?.trim() || undefined;
   const specs = searchSpecs(input);
   const responses = await Promise.all(specs.map((spec) => runSearch(spec, key)));
   const sources: TavilySource[] = [];
@@ -266,7 +267,7 @@ export async function researchTrip(input: TripInput, apiKey: string): Promise<Ta
   }
 
   return {
-    mode: "api-key",
+    mode: key ? "api-key" : "keyless",
     queries: specs.map((spec) => spec.query),
     sources,
     creditsUsed: hasUsage ? creditsUsed : null,
@@ -275,7 +276,7 @@ export async function researchTrip(input: TripInput, apiKey: string): Promise<Ta
 
 export async function probeTavily(apiKey?: string): Promise<TavilyProbe> {
   const key = apiKey?.trim();
-  if (!key) return { ok: false, mode: "disabled", httpStatus: 0 };
+  if (!key) return { ok: true, mode: "keyless", httpStatus: 0 };
 
   try {
     const response = await fetchWithTimeout(TAVILY_USAGE_URL, {

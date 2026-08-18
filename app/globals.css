@@ -792,29 +792,8 @@ footer img { width: 122px; }
   .spinner { animation-duration: 1.2s; }
 }
 
-/* =========================================================
-   iumrah v4 — restore the previous journey card on mobile,
-   with full-screen travel-portal selectors.
-   ========================================================= */
-.mobile-journey-kicker { display: none; }
-.builder-intro { display: block; }
 
-.pricing-banner {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  margin: 0 0 14px;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--surface-solid);
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.45;
-}
-.pricing-dot { width: 8px; height: 8px; flex: none; margin-top: 4px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 5px var(--green-soft); }
-.pricing-banner.estimate .pricing-dot { background: var(--orange); box-shadow: 0 0 0 5px var(--orange-soft); }
-
+/* iumrah travel portal selectors — isolated from the restored homepage design. */
 /* Full-screen travel portal */
 .portal-overlay {
   position: fixed;
@@ -1070,61 +1049,6 @@ footer img { width: 122px; }
 @keyframes portal-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (max-width: 720px) {
-  /* Match the previous mobile iumrah design shown by the user. */
-  .mobile-journey-kicker {
-    position: absolute;
-    z-index: 81;
-    top: max(70px, calc(env(safe-area-inset-top) + 42px));
-    left: 32px;
-    display: block;
-    margin: 0;
-    color: #8b8b91;
-    font-size: 14px;
-    line-height: 1;
-    font-weight: 780;
-    letter-spacing: .28em;
-  }
-  .glass-header {
-    position: absolute;
-    top: max(118px, calc(env(safe-area-inset-top) + 88px));
-    width: calc(100% - 40px);
-    height: 92px;
-    padding: 8px 12px 8px 26px;
-    border-radius: 46px;
-  }
-  .brand-logo { width: 230px; height: 72px; }
-  .round-control { width: 68px; height: 68px; }
-  .round-control svg { width: 28px; height: 28px; }
-  .glass-menu { top: max(218px, calc(env(safe-area-inset-top) + 188px)); width: calc(100% - 40px); }
-  .hero-section {
-    width: calc(100% - 24px);
-    padding-top: max(238px, calc(env(safe-area-inset-top) + 208px));
-    padding-bottom: 72px;
-  }
-  .hero-copy { display: none; }
-  .builder-card { padding: 24px 20px 30px; border-radius: 38px; }
-  .builder-intro { display: none; }
-  .trip-group { margin-top: 0; border-radius: 30px; }
-  .trip-row { min-height: 112px; grid-template-columns: 72px 1fr 22px; gap: 18px; padding: 16px 22px; }
-  .trip-row:not(:last-child)::after { left: 112px; right: 28px; }
-  .row-icon { width: 62px; height: 62px; border-radius: 21px; }
-  .row-icon svg { width: 28px; height: 28px; }
-  .row-copy small { font-size: 16px; }
-  .row-copy strong, .row-copy input { font-size: 24px; }
-  .row-chevron { width: 20px; height: 20px; }
-  .hotel-block { margin-top: 30px; }
-  .field-label { padding: 0 6px 14px; font-size: 18px; }
-  .field-label svg { width: 22px; height: 22px; }
-  .segment-control { padding: 5px; border-radius: 24px; }
-  .segment-control button { height: 58px; border-radius: 20px; font-size: 16px; }
-  .primary-button { min-height: 70px; border-radius: 25px; font-size: 20px; }
-  .build-button { margin-top: 34px; }
-  .builder-note { margin-top: 22px; font-size: 15px; line-height: 1.45; }
-  .form-error { margin-top: 20px; font-size: 16px; }
-  .results-section { margin-top: 70px; }
-  .pricing-banner { font-size: 13px; }
-  .how-section { padding-top: 150px; }
-
   /* Portal follows the supplied travel-selector references. */
   .portal-shell { width: 100%; padding: max(18px, calc(env(safe-area-inset-top) + 8px)) 12px max(12px, calc(env(safe-area-inset-bottom) + 8px)); }
   .portal-topbar { min-height: 104px; grid-template-columns: 1fr 58px; padding-inline: 8px; }
@@ -1161,18 +1085,6 @@ footer img { width: 122px; }
 }
 
 @media (max-width: 430px) {
-  .mobile-journey-kicker { left: 31px; font-size: 13px; }
-  .glass-header { width: calc(100% - 28px); height: 82px; top: max(110px, calc(env(safe-area-inset-top) + 80px)); padding-left: 21px; }
-  .brand-logo { width: 193px; height: 62px; }
-  .round-control { width: 60px; height: 60px; }
-  .hero-section { padding-top: max(214px, calc(env(safe-area-inset-top) + 184px)); }
-  .builder-card { padding: 20px 18px 26px; }
-  .trip-row { min-height: 96px; grid-template-columns: 60px 1fr 18px; gap: 14px; padding: 14px 16px; }
-  .trip-row:not(:last-child)::after { left: 90px; right: 18px; }
-  .row-icon { width: 54px; height: 54px; border-radius: 18px; }
-  .row-copy small { font-size: 15px; }
-  .row-copy strong, .row-copy input { font-size: 21px; }
-  .segment-control button { font-size: 14px; }
   .portal-tabs { padding-left: 16px; gap: 12px; }
   .portal-tab { min-width: 70px; }
   .portal-summary-row { padding-inline: 21px; }

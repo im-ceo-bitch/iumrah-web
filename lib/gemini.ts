@@ -518,15 +518,13 @@ export async function searchTrip(input: TripInput, geminiApiKey?: string, tavily
   const geminiKey = geminiApiKey?.trim();
   const tavilyKey = tavilyApiKey?.trim();
 
-  // A usable package is more important than a dead-end error. Live research is
-  // attempted only when both free-tier keys are present; otherwise the product
-  // returns a clearly labelled planning estimate.
-  if (!geminiKey || !tavilyKey) {
+  // A usable package is more important than a dead-end error. Gemini is
+  // required to structure the search evidence. Tavily can run either with the
+  // account key or through its documented free keyless search mode.
+  if (!geminiKey) {
     return {
       ...estimate,
-      pricingNote: !tavilyKey
-        ? "Planning estimate — add a free Tavily key to enable public web price research."
-        : "Planning estimate — Gemini is unavailable for source parsing.",
+      pricingNote: "Planning estimate — Gemini is unavailable for source parsing.",
     };
   }
 
