@@ -3,8 +3,8 @@ import { splitStay } from "@/lib/package-engine";
 
 const TAVILY_SEARCH_URL = "https://api.tavily.com/search";
 const TAVILY_USAGE_URL = "https://api.tavily.com/usage";
-const REQUEST_TIMEOUT_MS = 18_000;
-const MAX_RESULTS_PER_QUERY = 6;
+const REQUEST_TIMEOUT_MS = 8_000;
+const MAX_RESULTS_PER_QUERY = 7;
 
 export type TavilySourceKind =
   | "outbound-flight"
@@ -23,7 +23,7 @@ export type TavilySource = {
 };
 
 export type TavilyResearch = {
-  mode: "api-key" | "keyless";
+  mode: "api-key";
   queries: string[];
   sources: TavilySource[];
   creditsUsed: number | null;
@@ -56,7 +56,6 @@ type TavilyResult = {
 };
 
 type TavilySearchResponse = {
-  query?: string;
   results?: TavilyResult[];
   usage?: { credits?: number };
   request_id?: string;
@@ -65,12 +64,11 @@ type TavilySearchResponse = {
 
 type TavilyUsageResponse = {
   key?: { usage?: number; limit?: number };
-  detail?: { error?: string };
 };
 
 export type TavilyProbe = {
   ok: boolean;
-  mode: "api-key" | "keyless";
+  mode: "api-key" | "disabled";
   httpStatus: number;
   remainingCredits?: number;
 };
@@ -90,8 +88,15 @@ export function originCode(from: string) {
     "алматы": "ALA",
     dubai: "DXB",
     "дубай": "DXB",
+    bishkek: "FRU",
+    "бишкек": "FRU",
+    astana: "NQZ",
+    "астана": "NQZ",
+    moscow: "MOW",
+    "москва": "MOW",
   };
-  return known[value] ?? from.trim().toUpperCase().slice(0, 3);
+  const fallback = from.trim().toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3);
+  return known[value] ?? (fallback || "TAS");
 }
 
 function hotelRule(input: TripInput) {
@@ -105,35 +110,25 @@ function hotelRule(input: TripInput) {
 function searchSpecs(input: TripInput): SearchSpec[] {
   const origin = originCode(input.from);
   const stay = splitStay(input);
-  const preferredCarriers = /^(TAS|SKD)$/i.test(origin)
-    ? " Uzbekistan Airways Centrum Air Qanot Sharq Air Samarkand"
-    : "";
-
+  const flexible = input.flexibleDays ? ` flexible plus or minus ${input.flexibleDays} day${input.flexibleDays === 1 ? "" : "s"}` : "";
   return [
     {
       kind: "outbound-flight",
-      query: `${origin} to JED Jeddah flight ${input.startDate} price USD SAR per adult${preferredCarriers}`,
+      query: `${origin} JED flight ${input.startDate}${flexible} fare price USD SAR airline`,
     },
     {
       kind: "return-flight",
-      query: `MED Madinah to ${origin} flight ${input.endDate} price USD SAR per adult${preferredCarriers}`,
+      query: `MED ${origin} flight ${input.endDate}${flexible} fare price USD SAR airline`,
     },
     {
       kind: "makkah-hotel",
-      query: `Makkah ${hotelRule(input)} ${stay.makkahCheckIn} to ${stay.makkahCheckOut} one room price USD SAR total stay booking`,
+      query: `Makkah ${hotelRule(input)} ${stay.makkahCheckIn} ${stay.makkahCheckOut} hotel price USD SAR one room`,
     },
     {
       kind: "madinah-hotel",
-      query: `Madinah ${hotelRule(input)} ${stay.madinahCheckIn} to ${stay.madinahCheckOut} one room price USD SAR total stay booking`,
+      query: `Madinah ${hotelRule(input)} ${stay.madinahCheckIn} ${stay.madinahCheckOut} hotel price USD SAR one room`,
     },
   ];
-}
-
-function headers(apiKey?: string): HeadersInit {
-  const base: Record<string, string> = { "Content-Type": "application/json" };
-  if (apiKey?.trim()) base.Authorization = `Bearer ${apiKey.trim()}`;
-  else base["X-Tavily-Access-Mode"] = "keyless";
-  return base;
 }
 
 async function fetchWithTimeout(url: string, init: RequestInit) {
@@ -166,12 +161,15 @@ function classifyHttp(status: number): TavilyErrorCode {
   return "TAVILY_HTTP";
 }
 
-async function runSearch(spec: SearchSpec, apiKey?: string) {
+async function runSearch(spec: SearchSpec, apiKey: string) {
   let response: Response;
   try {
     response = await fetchWithTimeout(TAVILY_SEARCH_URL, {
       method: "POST",
-      headers: headers(apiKey),
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
       body: JSON.stringify({
         query: spec.query,
         topic: "general",
@@ -189,7 +187,6 @@ async function runSearch(spec: SearchSpec, apiKey?: string) {
     throw new TavilySearchError("TAVILY_HTTP", "Could not reach Tavily", {
       stage: "search_fetch",
       kind: spec.kind,
-      name: error instanceof Error ? error.name : "unknown",
     });
   }
 
@@ -200,7 +197,6 @@ async function runSearch(spec: SearchSpec, apiKey?: string) {
       stage: "search_http",
       kind: spec.kind,
       httpStatus: response.status,
-      apiMessage: payload.detail?.error?.slice(0, 220) ?? rawBody.slice(0, 220),
     });
   }
 
@@ -233,14 +229,19 @@ function normalizeResult(result: TavilyResult) {
   return {
     title,
     url,
-    content: content.slice(0, 2_400),
+    content: content.slice(0, 2_800),
     score: typeof result.score === "number" && Number.isFinite(result.score) ? result.score : null,
   };
 }
 
-export async function researchTrip(input: TripInput, apiKey?: string): Promise<TavilyResearch> {
+export async function researchTrip(input: TripInput, apiKey: string): Promise<TavilyResearch> {
+  const key = apiKey.trim();
+  if (!key) {
+    throw new TavilySearchError("TAVILY_AUTH", "Tavily API key is not configured", { stage: "config" });
+  }
+
   const specs = searchSpecs(input);
-  const responses = await Promise.all(specs.map((spec) => runSearch(spec, apiKey)));
+  const responses = await Promise.all(specs.map((spec) => runSearch(spec, key)));
   const sources: TavilySource[] = [];
   let sourceIndex = 1;
   let creditsUsed = 0;
@@ -265,7 +266,7 @@ export async function researchTrip(input: TripInput, apiKey?: string): Promise<T
   }
 
   return {
-    mode: apiKey?.trim() ? "api-key" : "keyless",
+    mode: "api-key",
     queries: specs.map((spec) => spec.query),
     sources,
     creditsUsed: hasUsage ? creditsUsed : null,
@@ -273,28 +274,23 @@ export async function researchTrip(input: TripInput, apiKey?: string): Promise<T
 }
 
 export async function probeTavily(apiKey?: string): Promise<TavilyProbe> {
-  if (!apiKey?.trim()) return { ok: true, mode: "keyless", httpStatus: 200 };
+  const key = apiKey?.trim();
+  if (!key) return { ok: false, mode: "disabled", httpStatus: 0 };
 
-  let response: Response;
   try {
-    response = await fetchWithTimeout(TAVILY_USAGE_URL, {
+    const response = await fetchWithTimeout(TAVILY_USAGE_URL, {
       method: "GET",
-      headers: { Authorization: `Bearer ${apiKey.trim()}` },
+      headers: { Authorization: `Bearer ${key}` },
     });
-  } catch (error) {
-    if (error instanceof TavilySearchError) throw error;
-    throw new TavilySearchError("TAVILY_HTTP", "Could not probe Tavily", { stage: "usage_fetch" });
+    const rawBody = await response.text();
+    let payload: TavilyUsageResponse = {};
+    try { payload = JSON.parse(rawBody) as TavilyUsageResponse; } catch { /* diagnostic only */ }
+    if (!response.ok) return { ok: false, mode: "api-key", httpStatus: response.status };
+    const usage = payload.key?.usage;
+    const limit = payload.key?.limit;
+    const remainingCredits = typeof usage === "number" && typeof limit === "number" ? Math.max(0, limit - usage) : undefined;
+    return { ok: true, mode: "api-key", httpStatus: response.status, ...(remainingCredits === undefined ? {} : { remainingCredits }) };
+  } catch {
+    return { ok: false, mode: "api-key", httpStatus: 0 };
   }
-
-  const rawBody = await response.text();
-  let payload: TavilyUsageResponse = {};
-  try { payload = JSON.parse(rawBody) as TavilyUsageResponse; } catch { /* diagnostic only */ }
-  if (!response.ok) {
-    return { ok: false, mode: "api-key", httpStatus: response.status };
-  }
-
-  const usage = payload.key?.usage;
-  const limit = payload.key?.limit;
-  const remainingCredits = typeof usage === "number" && typeof limit === "number" ? Math.max(0, limit - usage) : undefined;
-  return { ok: true, mode: "api-key", httpStatus: response.status, ...(remainingCredits === undefined ? {} : { remainingCredits }) };
 }

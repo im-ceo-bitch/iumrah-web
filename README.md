@@ -8,35 +8,35 @@ Production web application for building personal Umrah packages.
 - OpenNext on Cloudflare Workers
 - Tavily Search for public flight/hotel web research
 - Gemini 3.7 Flash as a parser only — no Google Search grounding
-- Deterministic server-side Package Engine for Economy / Comfort / Signature
+- Deterministic Package Engine for Economy / Comfort / Signature
+- Guaranteed planning-estimate fallback when live research is unavailable
 - Four public languages: RU, UZ Latin, UZ Cyrillic, EN
 
-## Search pipeline
+## Generation pipeline
 
-`app/api/generate/route.ts` runs this server-side pipeline:
+`POST /api/generate` always tries to return a usable journey for valid trip input.
 
-1. `lib/tavily.ts` performs four Basic Search requests: outbound flight, return flight, Makkah hotel, Madinah hotel.
-2. `lib/gemini.ts` receives only the returned Tavily source excerpts and converts them to structured candidates.
-3. Source URLs are never accepted from Gemini. Gemini returns Tavily source IDs; the server maps those IDs back to the original Tavily URLs.
-4. Candidate prices are rejected unless the quoted amount is present in the referenced Tavily source excerpt.
-5. `lib/package-engine.ts` owns stay splitting, normalization, ranking, service components, and final package arithmetic.
+1. When both `TAVILY_API_KEY` and `GEMINI_API_KEY` are configured, Tavily performs four Basic Search requests: outbound flight, return flight, Makkah hotel and Madinah hotel.
+2. Gemini receives only Tavily excerpts and converts them into structured candidates. Gemini does not use Google Search grounding.
+3. Source URLs are accepted only from Tavily. Candidate prices are rejected unless the amount is present in the referenced search excerpt.
+4. If public search, Gemini parsing, quota, timeout, or evidence validation is unavailable, `lib/estimate-catalog.ts` creates a clearly labelled planning catalog instead of returning a dead-end "no prices" error.
+5. `lib/package-engine.ts` then builds Economy / Comfort / Signature and owns all package arithmetic.
 
-Gemini never controls package margins or final arithmetic.
+## Free configuration
 
-## Free-mode configuration
-
-Required server secret:
+For live public-search prices, add both server secrets:
 
 - `GEMINI_API_KEY`
-
-Optional server secret:
-
 - `TAVILY_API_KEY`
 
-When `TAVILY_API_KEY` is absent, the search layer uses Tavily keyless mode so the project can be tested without adding a paid service. For a more stable free allowance, create a free Tavily key and add it as `TAVILY_API_KEY` in Cloudflare.
+Tavily requires an API key. Its free developer allowance can be used without paid Google Search grounding. If the Tavily key is not configured, iumrah still generates an **estimate** package so the product flow remains testable.
 
-The application uses native `fetch()` for Tavily and Gemini; no additional npm SDK is required.
+No Tavily or Gemini npm SDK is required; the server uses native `fetch()`.
+
+## UI
+
+The main iumrah journey card keeps the previous iumrah visual language. Date and traveler editing open as full-screen mobile travel portals with a custom calendar, flexibility controls, steppers, safe-area handling, and sticky actions.
 
 ## Deployment
 
-Production is deployed to `iumrah.app` through OpenNext + Cloudflare Workers. Root-level `iumrah-update*.zip` files are verified by GitHub Actions before they are committed and deployed.
+Production is deployed to `iumrah.app` through OpenNext + Cloudflare Workers. Root-level `iumrah-update*.zip` files are verified by GitHub Actions before application.

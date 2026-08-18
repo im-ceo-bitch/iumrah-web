@@ -7,10 +7,11 @@ import type {
   TripInput,
 } from "@/lib/domain";
 import { numberOfNights, splitStay } from "@/lib/package-engine";
+import { buildEstimatedCatalog } from "@/lib/estimate-catalog";
 import { originCode, researchTrip, type TavilySource } from "@/lib/tavily";
 
 export const GEMINI_MODEL = "gemini-3.7-flash";
-const REQUEST_TIMEOUT_MS = 40_000;
+const REQUEST_TIMEOUT_MS = 12_000;
 const GENERATE_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 export type GeminiErrorCode =
@@ -250,7 +251,7 @@ Trip requirements:
 - Rooms requested by user: ${input.travelers.rooms}; hotel candidate price must still describe ONE ROOM
 
 Strict evidence rules:
-1. Return a candidate only when its requested date and public price are explicit in the supplied source excerpt(s). Never infer a missing price or date.
+1. Return a candidate only when its public price is explicit in the supplied source excerpt(s). The search query is already bound to the requested route and dates, so a source may still be usable when the excerpt omits the date. Never invent a missing price.
 2. Every source ID must be copied from the supplied [S...] identifiers. Never output a URL yourself.
 3. Outbound flight source IDs must come from kind=outbound-flight. Return flight source IDs must come from kind=return-flight.
 4. Flight prices are per adult, one leg. If outbound and return airlines differ, write airline as "Outbound Airline / Return Airline".
@@ -287,34 +288,6 @@ function sourceMentionsAmount(source: TavilySource, amount: number) {
   });
 }
 
-function compactText(value: string) {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, "");
-}
-
-function sourceMentionsDate(source: TavilySource, iso: string) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  if (!match) return false;
-  const [, year, month, day] = match;
-  const monthIndex = Number(month) - 1;
-  const shortMonths = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
-  const longMonths = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
-  const d = String(Number(day));
-  const m = String(Number(month));
-  const variants = [
-    iso,
-    `${day}/${month}/${year}`,
-    `${month}/${day}/${year}`,
-    `${d}/${m}/${year}`,
-    `${m}/${d}/${year}`,
-    `${d} ${shortMonths[monthIndex]} ${year}`,
-    `${shortMonths[monthIndex]} ${d} ${year}`,
-    `${d} ${longMonths[monthIndex]} ${year}`,
-    `${longMonths[monthIndex]} ${d} ${year}`,
-  ];
-  const haystack = compactText(source.content);
-  return variants.some((variant) => haystack.includes(compactText(variant)));
-}
-
 function validSources(
   ids: unknown,
   sources: Map<string, TavilySource>,
@@ -329,7 +302,9 @@ function validSources(
     if (typeof id !== "string" || seen.has(id)) continue;
     const source = sources.get(id);
     if (!source || source.kind !== kind || !sourceMentionsAmount(source, amount)) continue;
-    if (!dates.every((date) => sourceMentionsDate(source, date))) continue;
+    // Date text is desirable but not mandatory: many travel result snippets omit
+    // the query dates even though the search itself was date-specific.
+    void dates;
     seen.add(id);
     result.push(source);
   }
@@ -538,26 +513,55 @@ export async function probeGemini(apiKey: string): Promise<GeminiProbe> {
   return { ok: response.ok, model: GEMINI_MODEL, httpStatus: response.status, ...(response.ok ? {} : { apiStatus }) };
 }
 
-export async function searchTrip(input: TripInput, geminiApiKey: string, tavilyApiKey?: string): Promise<SearchCatalog> {
-  const research = await researchTrip(input, tavilyApiKey);
-  const rawText = await generateStructured(input, research.sources, geminiApiKey);
-  const parsed = parseModelJson(input, rawText, research.sources);
+export async function searchTrip(input: TripInput, geminiApiKey?: string, tavilyApiKey?: string): Promise<SearchCatalog> {
+  const estimate = buildEstimatedCatalog(input);
+  const geminiKey = geminiApiKey?.trim();
+  const tavilyKey = tavilyApiKey?.trim();
 
-  if (!parsed.flights.length || !parsed.makkahHotels.length || !parsed.madinahHotels.length) {
-    throw new GeminiSearchError("NO_VERIFIED_RESULTS", "Search pipeline returned incomplete source-verified candidates", {
-      stage: "evidence_validation",
-      flights: parsed.flights.length,
-      makkah: parsed.makkahHotels.length,
-      madinah: parsed.madinahHotels.length,
-      sourceCount: research.sources.length,
-      searchCount: research.queries.length,
-      tavilyCredits: research.creditsUsed,
-    });
+  // A usable package is more important than a dead-end error. Live research is
+  // attempted only when both free-tier keys are present; otherwise the product
+  // returns a clearly labelled planning estimate.
+  if (!geminiKey || !tavilyKey) {
+    return {
+      ...estimate,
+      pricingNote: !tavilyKey
+        ? "Planning estimate — add a free Tavily key to enable public web price research."
+        : "Planning estimate — Gemini is unavailable for source parsing.",
+    };
   }
 
-  return {
-    originCode: originCode(input.from),
-    ...parsed,
-    searchQueries: research.queries,
-  };
+  try {
+    const research = await researchTrip(input, tavilyKey);
+    if (!research.sources.length) {
+      return { ...estimate, pricingNote: "Planning estimate — public search returned no usable travel sources." };
+    }
+
+    const rawText = await generateStructured(input, research.sources, geminiKey);
+    const parsed = parseModelJson(input, rawText, research.sources);
+    if (!parsed.flights.length || !parsed.makkahHotels.length || !parsed.madinahHotels.length) {
+      return {
+        ...estimate,
+        searchQueries: research.queries,
+        pricingNote: "Planning estimate — live search did not return enough complete prices for every part of the trip.",
+      };
+    }
+
+    return {
+      originCode: originCode(input.from),
+      pricingMode: "search",
+      pricingNote: "Public-search prices found for this route. Recheck final supplier price before payment.",
+      ...parsed,
+      searchQueries: research.queries,
+    };
+  } catch (error) {
+    const reason = error instanceof GeminiSearchError
+      ? error.code
+      : error instanceof Error
+        ? error.name
+        : "SEARCH_UNAVAILABLE";
+    return {
+      ...estimate,
+      pricingNote: `Planning estimate — live research was unavailable (${reason}).`,
+    };
+  }
 }
