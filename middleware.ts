@@ -1,24 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { defaultLanguage, supportedLanguages, type Language } from "@/lib/i18n";
-
-function detectLanguage(request: NextRequest): Language {
-  const accept = request.headers.get("accept-language")?.toLowerCase() ?? "";
-  if (accept.includes("uz-cyrl")) return "uz-cyrl";
-
-  for (const token of accept.split(",")) {
-    const code = token.trim().split(";")[0]?.split("-")[0];
-    if (code && supportedLanguages.includes(code as Language)) return code as Language;
-  }
-  return defaultLanguage;
-}
+import { defaultLanguage, isLanguage } from "@/lib/domain";
 
 export function middleware(request: NextRequest) {
-  if (request.nextUrl.pathname !== "/") return NextResponse.next();
-  const url = request.nextUrl.clone();
-  url.pathname = `/${detectLanguage(request)}`;
-  return NextResponse.redirect(url);
+  const path = request.nextUrl.pathname;
+  if (path === "/") return NextResponse.redirect(new URL(`/${defaultLanguage}`, request.url));
+  const first = path.split("/").filter(Boolean)[0];
+  if (first && !isLanguage(first) && !path.startsWith("/api")) return NextResponse.next();
+  return NextResponse.next();
 }
-
-export const config = {
-  matcher: ["/"],
-};
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|robots.txt|sitemap.xml).*)"] };

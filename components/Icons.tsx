@@ -1,0 +1,15 @@
+import type { SVGProps } from "react";
+
+type Props = SVGProps<SVGSVGElement>;
+const base = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
+export function MenuIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="M4 7h16M4 12h16M4 17h16" /></svg>; }
+export function XIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="m6 6 12 12M18 6 6 18" /></svg>; }
+export function PinIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>; }
+export function CalendarIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>; }
+export function PeopleIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><circle cx="9" cy="8" r="3"/><path d="M3 20c.4-4 2.4-6 6-6s5.6 2 6 6"/><circle cx="17" cy="9" r="2.2"/><path d="M16 15c3.2 0 4.7 1.5 5 4"/></svg>; }
+export function ChevronIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="m9 6 6 6-6 6"/></svg>; }
+export function PlaneIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="m3 13 7-2 4-7c.5-.9 1.8-1.3 2.7-.8.9.5 1.3 1.7.8 2.6L14 11l6 2c1 .3 1.5 1.3 1.2 2.3-.3 1-1.3 1.5-2.3 1.2L13 15l-2 6-2-1 1-6-6 1-1-2Z"/></svg>; }
+export function BedIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="M3 19v-8M21 19v-6a3 3 0 0 0-3-3H9a4 4 0 0 0-4 4v2h16M3 16h18"/><path d="M7 10V7h4a3 3 0 0 1 3 3"/></svg>; }
+export function MessageIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="M5 18.5 3.5 21l.7-4A8 8 0 1 1 19 17c-2 2-5 2.7-8 2.4"/></svg>; }
+export function SparkIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="m12 3 1.3 4.2L17 9l-3.7 1.8L12 15l-1.3-4.2L7 9l3.7-1.8L12 3Z"/><path d="m19 14 .7 2.3L22 17l-2.3.7L19 20l-.7-2.3L16 17l2.3-.7L19 14Z"/></svg>; }
+export function CheckIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="m5 12 4 4 10-10"/></svg>; }

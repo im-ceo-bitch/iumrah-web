@@ -1,358 +1,162 @@
-import {
-  defaultCandidateCatalog,
-  planOrder,
-  type CandidateCatalog,
-  type FlightId,
-  type HotelPreference,
-  type MadinahHotelId,
-  type MakkahHotelId,
-  type PackageSelections,
-  type PlanId,
-} from "@/lib/packages";
+import type {
+  GeneratedJourney,
+  HotelCandidate,
+  PackageBreakdown,
+  PackagePlan,
+  PackageSelection,
+  PlanId,
+  SearchCatalog,
+  TripInput,
+} from "@/lib/domain";
+import { travelerCount } from "@/lib/domain";
 
-export type TripTravelers = {
-  adults: number;
-  children: number;
-  infants: number;
-  rooms: number;
-};
+const DAY_MS = 86_400_000;
+const SAR_PER_USD = 3.75;
+const planOrder: PlanId[] = ["economy", "comfort", "signature"];
 
-export type TripInput = {
-  from: string;
-  startDate: string;
-  endDate: string;
-  flexibleDays: 0 | 1 | 2;
-  hotelPreference: HotelPreference;
-  travelers: TripTravelers;
-};
+function utcDate(iso: string) {
+  return new Date(`${iso}T00:00:00Z`);
+}
 
-export type PriceBreakdown = {
-  flight: number;
-  makkahHotel: number;
-  madinahHotel: number;
-  transfers: number;
-  guide: number;
-  voiceGuide: number;
-  esim: number;
-  care: number;
-  service: number;
-};
+function isoDate(date: Date) {
+  return date.toISOString().slice(0, 10);
+}
 
-export type PackageQuote = {
-  id: PlanId;
-  selections: PackageSelections;
-  totalPrice: number;
-  perPilgrim: number;
-  totalNights: number;
-  makkahNights: number;
-  madinahNights: number;
-  breakdown: PriceBreakdown;
-};
-
-export type JourneySearchMeta = {
-  mode: "LIVE" | "MOCK";
-  model?: string;
-  observedAt?: string;
-  sourceCount: number;
-};
-
-export type GeneratedJourney = {
-  input: TripInput;
-  originCode: string;
-  destinationCode: "JED";
-  returnOriginCode: "MED";
-  generatedAt: string;
-  catalog: CandidateCatalog;
-  search: JourneySearchMeta;
-  packages: Record<PlanId, PackageQuote>;
-};
-
-type PlanRule = {
-  price: number;
-  distance: number;
-  rating: number;
-  flight: number;
-  fit: number;
-  targetTier: number;
-  transferBase: number;
-  transferPerTraveler: number;
-  guideBase: number;
-  guidePerTraveler: number;
-  serviceRate: number;
-  minimumService: number;
-};
-
-const planRules: Record<PlanId, PlanRule> = {
-  economy: {
-    price: 0.55,
-    distance: 0.1,
-    rating: 0.08,
-    flight: 0.12,
-    fit: 0.15,
-    targetTier: 0,
-    transferBase: 34,
-    transferPerTraveler: 38,
-    guideBase: 42,
-    guidePerTraveler: 10,
-    serviceRate: 0.072,
-    minimumService: 86,
-  },
-  comfort: {
-    price: 0.32,
-    distance: 0.2,
-    rating: 0.14,
-    flight: 0.2,
-    fit: 0.14,
-    targetTier: 0.55,
-    transferBase: 70,
-    transferPerTraveler: 68,
-    guideBase: 60,
-    guidePerTraveler: 15,
-    serviceRate: 0.085,
-    minimumService: 118,
-  },
-  signature: {
-    price: 0.05,
-    distance: 0.28,
-    rating: 0.26,
-    flight: 0.21,
-    fit: 0.2,
-    targetTier: 1,
-    transferBase: 110,
-    transferPerTraveler: 92,
-    guideBase: 82,
-    guidePerTraveler: 24,
-    serviceRate: 0.1,
-    minimumService: 168,
-  },
-};
-
-function parseIso(value: string) {
-  const [year, month, day] = value.split("-").map(Number);
-  return Date.UTC(year, month - 1, day);
+function addDays(iso: string, days: number) {
+  return isoDate(new Date(utcDate(iso).getTime() + days * DAY_MS));
 }
 
 export function numberOfNights(startDate: string, endDate: string) {
-  const milliseconds = parseIso(endDate) - parseIso(startDate);
-  return Math.max(2, Math.round(milliseconds / 86_400_000));
+  return Math.max(1, Math.round((utcDate(endDate).getTime() - utcDate(startDate).getTime()) / DAY_MS));
 }
 
-export function splitNights(total: number) {
-  if (total <= 3) return { makkah: Math.max(1, total - 1), madinah: 1 };
-  const makkah = Math.max(2, Math.ceil(total * 0.58));
-  return { makkah, madinah: Math.max(1, total - makkah) };
-}
-
-function payableTravelers(input: TripInput) {
-  return input.travelers.adults + input.travelers.children * 0.72;
-}
-
-function allTravelers(input: TripInput) {
-  return input.travelers.adults + input.travelers.children + input.travelers.infants;
-}
-
-function deriveOriginCode(from: string) {
-  const normalized = from.trim().toLowerCase();
-  const known: Record<string, string> = {
-    tashkent: "TAS",
-    toshkent: "TAS",
-    ташкент: "TAS",
-    тошкент: "TAS",
-    samarkand: "SKD",
-    samarqand: "SKD",
-    самарканд: "SKD",
-    dubai: "DXB",
-    дубай: "DXB",
-    almaty: "ALA",
-    алматы: "ALA",
-  };
-
-  if (known[normalized]) return known[normalized];
-  const letters = normalized.replace(/[^a-z]/g, "").slice(0, 3).toUpperCase();
-  return letters.length === 3 ? letters : "TAS";
-}
-
-function eligibleHotelIds<T extends string>(entries: Array<[T, { stars: number }]>, preference: HotelPreference) {
-  if (preference !== "5") return entries.map(([id]) => id);
-  return entries.filter(([, hotel]) => hotel.stars === 5).map(([id]) => id);
-}
-
-function buildBreakdown(
-  input: TripInput,
-  planId: PlanId,
-  selections: PackageSelections,
-  catalog: CandidateCatalog,
-): PriceBreakdown {
-  const rule = planRules[planId];
-  const flight = catalog.flightOptions[selections.flight];
-  const makkah = catalog.makkahOptions[selections.makkah];
-  const madinah = catalog.madinahOptions[selections.madinah];
+export function splitStay(input: TripInput) {
   const totalNights = numberOfNights(input.startDate, input.endDate);
-  const nights = splitNights(totalNights);
-  const travelers = input.travelers;
-  const serviceTravelers = payableTravelers(input);
-  const totalTravelers = allTravelers(input);
-
-  const flightCost =
-    flight.groupFareTotal ??
-    (flight.adultFare * travelers.adults +
-      flight.adultFare * flight.childFactor * travelers.children +
-      flight.infantFare * travelers.infants);
-  const makkahHotel = makkah.stayTotal ?? makkah.roomNight * travelers.rooms * nights.makkah;
-  const madinahHotel = madinah.stayTotal ?? madinah.roomNight * travelers.rooms * nights.madinah;
-  const transfers = rule.transferBase + rule.transferPerTraveler * serviceTravelers;
-  const guide = rule.guideBase + rule.guidePerTraveler * serviceTravelers;
-  const voiceGuide = 10 * (travelers.adults + travelers.children);
-  const esim = 14 * Math.max(1, travelers.adults);
-  const care = 18 * totalTravelers;
-  const subtotal = flightCost + makkahHotel + madinahHotel + transfers + guide + voiceGuide + esim + care;
-  const service = Math.max(rule.minimumService, subtotal * rule.serviceRate);
+  const makkahNights = Math.max(1, Math.min(totalNights - 1, Math.ceil(totalNights * 0.6)));
+  const madinahNights = Math.max(1, totalNights - makkahNights);
+  const makkahCheckOut = addDays(input.startDate, makkahNights);
 
   return {
-    flight: Math.round(flightCost),
-    makkahHotel: Math.round(makkahHotel),
-    madinahHotel: Math.round(madinahHotel),
-    transfers: Math.round(transfers),
-    guide: Math.round(guide),
-    voiceGuide: Math.round(voiceGuide),
-    esim: Math.round(esim),
-    care: Math.round(care),
-    service: Math.round(service),
-  };
-}
-
-function totalFromBreakdown(breakdown: PriceBreakdown) {
-  return Object.values(breakdown).reduce((sum, value) => sum + value, 0);
-}
-
-export function pricePackage(
-  input: TripInput,
-  planId: PlanId,
-  selections: PackageSelections,
-  catalog: CandidateCatalog = defaultCandidateCatalog,
-): PackageQuote {
-  const breakdown = buildBreakdown(input, planId, selections, catalog);
-  const totalPrice = Math.round(totalFromBreakdown(breakdown));
-  const totalPilgrims = Math.max(1, allTravelers(input));
-  const totalNights = numberOfNights(input.startDate, input.endDate);
-  const nights = splitNights(totalNights);
-
-  return {
-    id: planId,
-    selections,
-    totalPrice,
-    perPilgrim: Math.round(totalPrice / totalPilgrims),
     totalNights,
-    makkahNights: nights.makkah,
-    madinahNights: nights.madinah,
-    breakdown,
+    makkahNights,
+    madinahNights,
+    makkahCheckIn: input.startDate,
+    makkahCheckOut,
+    madinahCheckIn: makkahCheckOut,
+    madinahCheckOut: input.endDate,
   };
+}
+
+function toUsd(amount: number, currency: "USD" | "SAR") {
+  return currency === "USD" ? amount : amount / SAR_PER_USD;
+}
+
+function flightUsd(catalog: SearchCatalog, id: string) {
+  const flight = catalog.flights.find((item) => item.id === id);
+  if (!flight) throw new Error(`Missing flight ${id}`);
+  return toUsd(flight.outboundPrice, flight.outboundCurrency) + toUsd(flight.returnPrice, flight.returnCurrency);
+}
+
+function hotelUsd(hotels: HotelCandidate[], id: string, rooms: number) {
+  const hotel = hotels.find((item) => item.id === id);
+  if (!hotel) throw new Error(`Missing hotel ${id}`);
+  return toUsd(hotel.totalPrice, hotel.currency) * rooms;
 }
 
 function normalize(value: number, min: number, max: number) {
-  if (max === min) return 1;
+  if (max <= min) return 1;
   return (value - min) / (max - min);
 }
 
-function selectionScore(
-  planId: PlanId,
-  quote: PackageQuote,
-  selections: PackageSelections,
-  minPrice: number,
-  maxPrice: number,
-  catalog: CandidateCatalog,
-) {
-  const rule = planRules[planId];
-  const flight = catalog.flightOptions[selections.flight];
-  const makkah = catalog.makkahOptions[selections.makkah];
-  const madinah = catalog.madinahOptions[selections.madinah];
-  const averageDistance = (makkah.distance + madinah.distance) / 2;
-  const averageRating = (makkah.rating + madinah.rating) / 2;
-  const priceScore = 1 - normalize(quote.totalPrice, minPrice, maxPrice);
-  const distanceScore = 1 - Math.min(1, averageDistance / 1500);
-  const ratingScore = Math.max(0, Math.min(1, (averageRating - 8) / 1.2));
-  const averageTier = (flight.tier + makkah.tier + madinah.tier) / 3;
-  const fitScore = 1 - Math.min(1, Math.abs(averageTier - rule.targetTier));
-
-  return (
-    priceScore * rule.price +
-    distanceScore * rule.distance +
-    ratingScore * rule.rating +
-    flight.convenience * rule.flight +
-    fitScore * rule.fit
-  );
+function quality(hotel: HotelCandidate) {
+  const rating = hotel.rating ?? 8;
+  const distance = hotel.distanceMeters ?? 1600;
+  const ratingScore = Math.max(0, Math.min(1, (rating - 7.5) / 2));
+  const distanceScore = 1 - Math.min(1, distance / 1800);
+  return ratingScore * 0.55 + distanceScore * 0.45;
 }
 
-function rankPlan(input: TripInput, planId: PlanId, catalog: CandidateCatalog) {
-  const flightIds = Object.keys(catalog.flightOptions) as FlightId[];
-  const makkahIds = eligibleHotelIds(
-    Object.entries(catalog.makkahOptions) as Array<[MakkahHotelId, (typeof catalog.makkahOptions)[MakkahHotelId]]>,
-    input.hotelPreference,
-  );
-  const madinahIds = eligibleHotelIds(
-    Object.entries(catalog.madinahOptions) as Array<[MadinahHotelId, (typeof catalog.madinahOptions)[MadinahHotelId]]>,
-    input.hotelPreference,
-  );
+function flightConvenience(catalog: SearchCatalog, id: string) {
+  const flight = catalog.flights.find((item) => item.id === id);
+  if (!flight) return 0;
+  const stops = flight.outboundStops + flight.returnStops;
+  return Math.max(0, 1 - stops * 0.28);
+}
 
-  const quotes: PackageQuote[] = [];
-  for (const flight of flightIds) {
-    for (const makkah of makkahIds) {
-      for (const madinah of madinahIds) {
-        quotes.push(pricePackage(input, planId, { flight, makkah, madinah }, catalog));
+function serviceBreakdown(planId: PlanId, pilgrims: number): Omit<PackageBreakdown, "flight" | "makkah" | "madinah"> {
+  const signature = planId === "signature";
+  const economy = planId === "economy";
+  return {
+    transfers: economy ? 90 : signature ? 220 : 150,
+    guide: economy ? 0 : signature ? 190 : 110,
+    voiceGuide: 18 * pilgrims,
+    esim: 12 * pilgrims,
+    care: economy ? 18 : signature ? 45 : 28,
+    service: economy ? 95 : signature ? 230 : 155,
+  };
+}
+
+function buildPlan(input: TripInput, catalog: SearchCatalog, planId: PlanId, selection: PackageSelection): PackagePlan {
+  const pilgrims = Math.max(1, travelerCount(input.travelers));
+  const flight = flightUsd(catalog, selection.flightId) * pilgrims;
+  const makkah = hotelUsd(catalog.makkahHotels, selection.makkahHotelId, input.travelers.rooms);
+  const madinah = hotelUsd(catalog.madinahHotels, selection.madinahHotelId, input.travelers.rooms);
+  const services = serviceBreakdown(planId, pilgrims);
+  const breakdown: PackageBreakdown = {
+    flight: Math.round(flight),
+    makkah: Math.round(makkah),
+    madinah: Math.round(madinah),
+    ...services,
+  };
+  const totalUsd = Math.round(Object.values(breakdown).reduce((sum, amount) => sum + amount, 0));
+  return { id: planId, totalUsd, perPilgrimUsd: Math.round(totalUsd / pilgrims), selection, breakdown };
+}
+
+function combinations(catalog: SearchCatalog): PackageSelection[] {
+  const result: PackageSelection[] = [];
+  for (const flight of catalog.flights) {
+    for (const makkah of catalog.makkahHotels) {
+      for (const madinah of catalog.madinahHotels) {
+        result.push({ flightId: flight.id, makkahHotelId: makkah.id, madinahHotelId: madinah.id });
       }
     }
   }
-
-  const prices = quotes.map((quote) => quote.totalPrice);
-  const minPrice = Math.min(...prices);
-  const maxPrice = Math.max(...prices);
-
-  return quotes.sort((a, b) => {
-    const bScore = selectionScore(planId, b, b.selections, minPrice, maxPrice, catalog);
-    const aScore = selectionScore(planId, a, a.selections, minPrice, maxPrice, catalog);
-    if (bScore !== aScore) return bScore - aScore;
-    return a.totalPrice - b.totalPrice;
-  })[0];
+  return result;
 }
 
-export function generateJourney(
-  input: TripInput,
-  catalog: CandidateCatalog = defaultCandidateCatalog,
-  search: JourneySearchMeta = { mode: "MOCK", sourceCount: 0 },
-): GeneratedJourney {
-  const packages = Object.fromEntries(
-    planOrder.map((planId) => [planId, rankPlan(input, planId, catalog)]),
-  ) as Record<PlanId, PackageQuote>;
+function selectPlan(input: TripInput, catalog: SearchCatalog, planId: PlanId) {
+  const candidates = combinations(catalog).map((selection) => ({ selection, plan: buildPlan(input, catalog, planId, selection) }));
+  const totals = candidates.map((item) => item.plan.totalUsd);
+  const min = Math.min(...totals);
+  const max = Math.max(...totals);
 
-  const preferredFlight = catalog.flightOptions.recommended ?? catalog.flightOptions.cheapest;
+  return candidates
+    .map((item) => {
+      const flight = catalog.flights.find((candidate) => candidate.id === item.selection.flightId)!;
+      const makkah = catalog.makkahHotels.find((candidate) => candidate.id === item.selection.makkahHotelId)!;
+      const madinah = catalog.madinahHotels.find((candidate) => candidate.id === item.selection.madinahHotelId)!;
+      const priceScore = 1 - normalize(item.plan.totalUsd, min, max);
+      const hotelScore = (quality(makkah) + quality(madinah)) / 2;
+      const flightScore = flightConvenience(catalog, flight.id);
+      const score =
+        planId === "economy"
+          ? priceScore * 0.72 + hotelScore * 0.18 + flightScore * 0.1
+          : planId === "comfort"
+            ? priceScore * 0.35 + hotelScore * 0.37 + flightScore * 0.28
+            : priceScore * 0.12 + hotelScore * 0.53 + flightScore * 0.35;
+      return { ...item, score };
+    })
+    .sort((a, b) => b.score - a.score || a.plan.totalUsd - b.plan.totalUsd)[0].plan;
+}
 
+export function generateJourney(input: TripInput, catalog: SearchCatalog): GeneratedJourney {
+  const plans = Object.fromEntries(planOrder.map((id) => [id, selectPlan(input, catalog, id)])) as Record<PlanId, PackagePlan>;
   return {
     input,
-    originCode: preferredFlight.originCode ?? deriveOriginCode(input.from),
-    destinationCode: "JED",
-    returnOriginCode: "MED",
     generatedAt: new Date().toISOString(),
+    route: { originCode: catalog.originCode, outboundDestination: "JED", returnOrigin: "MED" },
+    stay: splitStay(input),
     catalog,
-    search,
-    packages,
+    plans,
   };
-}
-
-export function optionDeltaPerPilgrim(
-  input: TripInput,
-  planId: PlanId,
-  baseline: PackageSelections,
-  kind: "flight" | "makkah" | "madinah",
-  optionId: string,
-  catalog: CandidateCatalog = defaultCandidateCatalog,
-) {
-  const next: PackageSelections = {
-    ...baseline,
-    ...(kind === "flight" ? { flight: optionId as FlightId } : {}),
-    ...(kind === "makkah" ? { makkah: optionId as MakkahHotelId } : {}),
-    ...(kind === "madinah" ? { madinah: optionId as MadinahHotelId } : {}),
-  };
-  const baselinePrice = pricePackage(input, planId, baseline, catalog).perPilgrim;
-  const nextPrice = pricePackage(input, planId, next, catalog).perPilgrim;
-  return nextPrice - baselinePrice;
 }

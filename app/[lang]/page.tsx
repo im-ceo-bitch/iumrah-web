@@ -1,21 +1,12 @@
 import { notFound } from "next/navigation";
 import { HomePage } from "@/components/HomePage";
-import { Navbar } from "@/components/Navbar";
-import { getDictionary, isLanguage } from "@/lib/i18n";
+import { SiteHeader } from "@/components/SiteHeader";
+import { isLanguage, type Language } from "@/lib/domain";
+import { copy } from "@/lib/i18n";
 
-type Props = {
-  params: Promise<{ lang: string }>;
-};
-
-export default async function LanguageHome({ params }: Props) {
+export default async function LanguagePage({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;
   if (!isLanguage(lang)) notFound();
-  const dictionary = getDictionary(lang);
-
-  return (
-    <div lang={lang === "uz-cyrl" ? "uz-Cyrl" : lang}>
-      <Navbar lang={lang} dictionary={dictionary} />
-      <HomePage lang={lang} dictionary={dictionary} />
-    </div>
-  );
+  const current = lang as Language;
+  return <><SiteHeader lang={current} text={copy[current]} /><HomePage lang={current} text={copy[current]} /></>;
 }

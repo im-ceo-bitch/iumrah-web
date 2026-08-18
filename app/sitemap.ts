@@ -1,11 +1,3 @@
 import type { MetadataRoute } from "next";
-import { supportedLanguages } from "@/lib/i18n";
-
-export default function sitemap(): MetadataRoute.Sitemap {
-  return supportedLanguages.map((lang) => ({
-    url: `https://iumrah.app/${lang}`,
-    lastModified: new Date(),
-    changeFrequency: "weekly",
-    priority: lang === "en" ? 1 : 0.9,
-  }));
-}
+import { languages } from "@/lib/domain";
+export default function sitemap(): MetadataRoute.Sitemap { return languages.map((lang) => ({ url: `https://iumrah.app/${lang}`, changeFrequency: "weekly", priority: lang === "ru" ? 1 : 0.9 })); }
