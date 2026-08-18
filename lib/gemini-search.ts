@@ -8,9 +8,10 @@ import type {
   MakkahHotelId,
 } from "@/lib/packages";
 
-const INTERACTIONS_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
+const GENERATE_CONTENT_ROOT = "https://generativelanguage.googleapis.com/v1beta/models";
 export const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash";
-const REQUEST_TIMEOUT_MS = 48_000;
+const REQUEST_TIMEOUT_MS = 52_000;
+const REPAIR_TIMEOUT_MS = 20_000;
 const SEARCH_CACHE_TTL_MS = 5 * 60_000;
 const MAX_CACHE_ENTRIES = 64;
 
@@ -49,6 +50,9 @@ const uzbekistanAirportCodes = new Set([
   "KSQ",
 ]);
 
+type ErrorDetailValue = string | number | boolean | null | undefined;
+type ErrorDetails = Record<string, ErrorDetailValue>;
+
 export class GeminiSearchError extends Error {
   constructor(
     message: string,
@@ -60,36 +64,42 @@ export class GeminiSearchError extends Error {
       | "GEMINI_TIMEOUT"
       | "GROUNDING_BILLING_REQUIRED"
       | "INSUFFICIENT_EVIDENCE",
+    readonly details: ErrorDetails = {},
   ) {
     super(message);
     this.name = "GeminiSearchError";
   }
 }
 
-type InteractionStep = {
-  type?: string;
-  content?: Array<{
-    type?: string;
-    text?: string;
-    annotations?: Array<{
-      type?: string;
-      url?: string;
-      title?: string;
-      start_index?: number;
-      end_index?: number;
-      startIndex?: number;
-      endIndex?: number;
-    }>;
+type GenerateContentResponse = {
+  candidates?: Array<{
+    finishReason?: string;
+    content?: {
+      parts?: Array<{ text?: string }>;
+    };
+    groundingMetadata?: {
+      webSearchQueries?: string[];
+      groundingChunks?: Array<{
+        web?: { uri?: string; title?: string };
+      }>;
+      groundingSupports?: Array<{
+        segment?: { startIndex?: number; endIndex?: number; text?: string };
+        groundingChunkIndices?: number[];
+      }>;
+    };
   }>;
-};
-
-type InteractionResponse = {
-  output_text?: string;
-  steps?: InteractionStep[];
+  promptFeedback?: { blockReason?: string; blockReasonMessage?: string };
+  usageMetadata?: {
+    promptTokenCount?: number;
+    candidatesTokenCount?: number;
+    totalTokenCount?: number;
+  };
+  error?: { code?: number; message?: string; status?: string };
 };
 
 type CitationAnnotation = {
   url: string;
+  title?: string;
   startIndex?: number;
   endIndex?: number;
 };
@@ -98,6 +108,7 @@ type GroundedResult<T> = {
   data: T;
   citations: CitationAnnotation[];
   outputText: string;
+  repairUsed: boolean;
 };
 
 type RawFlightCandidate = {
@@ -154,40 +165,6 @@ type CacheEntry = {
 const searchCache = new Map<string, CacheEntry>();
 const inFlightSearches = new Map<string, Promise<SearchResult>>();
 
-function textFromInteraction(payload: InteractionResponse) {
-  if (typeof payload.output_text === "string" && payload.output_text.trim()) return payload.output_text;
-
-  for (const step of payload.steps ?? []) {
-    if (step.type !== "model_output") continue;
-    for (const block of step.content ?? []) {
-      if (block.type === "text" && typeof block.text === "string" && block.text.trim()) return block.text;
-    }
-  }
-  return "";
-}
-
-function citationsFromInteraction(payload: InteractionResponse) {
-  const citations: CitationAnnotation[] = [];
-  const seen = new Set<string>();
-
-  for (const step of payload.steps ?? []) {
-    if (step.type !== "model_output") continue;
-    for (const block of step.content ?? []) {
-      for (const annotation of block.annotations ?? []) {
-        if (annotation.type !== "url_citation" || typeof annotation.url !== "string") continue;
-        const startIndex = annotation.start_index ?? annotation.startIndex;
-        const endIndex = annotation.end_index ?? annotation.endIndex;
-        const key = `${annotation.url}|${startIndex ?? ""}|${endIndex ?? ""}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        citations.push({ url: annotation.url, startIndex, endIndex });
-      }
-    }
-  }
-
-  return citations;
-}
-
 function geminiFailureCode(status: number, message: string): GeminiSearchError["code"] {
   const normalized = message.toLowerCase();
 
@@ -216,69 +193,224 @@ function extractJsonObject(text: string) {
   return withoutFence.slice(start, end + 1);
 }
 
-async function groundedJsonSearch<T extends object>(apiKey: string, model: string, prompt: string): Promise<GroundedResult<T>> {
+function tryParseObject<T extends object>(text: string): T | null {
+  const json = extractJsonObject(text);
+  if (!json) return null;
+  try {
+    const parsed = JSON.parse(json) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    return parsed as T;
+  } catch {
+    return null;
+  }
+}
+
+function generateContentTextAndCitations(payload: GenerateContentResponse) {
+  const candidate = payload.candidates?.[0];
+  const outputText = (candidate?.content?.parts ?? [])
+    .map((part) => (typeof part.text === "string" ? part.text : ""))
+    .filter(Boolean)
+    .join("\n");
+  const metadata = candidate?.groundingMetadata;
+  const chunks = metadata?.groundingChunks ?? [];
+  const citations: CitationAnnotation[] = [];
+  const seen = new Set<string>();
+
+  for (const support of metadata?.groundingSupports ?? []) {
+    const startIndex = support.segment?.startIndex;
+    const endIndex = support.segment?.endIndex;
+    for (const index of support.groundingChunkIndices ?? []) {
+      const web = chunks[index]?.web;
+      if (!web?.uri) continue;
+      const key = `${web.uri}|${startIndex ?? ""}|${endIndex ?? ""}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      citations.push({ url: web.uri, title: web.title, startIndex, endIndex });
+    }
+  }
+
+  if (!citations.length) {
+    for (const chunk of chunks) {
+      const web = chunk.web;
+      if (!web?.uri || seen.has(web.uri)) continue;
+      seen.add(web.uri);
+      citations.push({ url: web.uri, title: web.title });
+    }
+  }
+
+  return {
+    outputText,
+    citations,
+    finishReason: candidate?.finishReason,
+    searchQueries: metadata?.webSearchQueries?.length ?? 0,
+  };
+}
+
+async function requestGenerateContent(
+  apiKey: string,
+  model: string,
+  body: object,
+  timeoutMs: number,
+  mode: "grounded" | "repair",
+): Promise<GenerateContentResponse> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const endpoint = `${GENERATE_CONTENT_ROOT}/${encodeURIComponent(model)}:generateContent`;
 
   try {
-    const response = await fetch(INTERACTIONS_ENDPOINT, {
+    const response = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "x-goog-api-key": apiKey,
       },
-      body: JSON.stringify({
-        model,
-        input: prompt,
-        store: false,
-        tools: [{ type: "google_search" }],
-      }),
+      body: JSON.stringify(body),
       signal: controller.signal,
     });
 
     if (!response.ok) {
       const errorBody = await response.text();
       const code = geminiFailureCode(response.status, errorBody);
-      console.error("iumrah.gemini.request_failed", {
-        status: response.status,
-        code,
-        model,
-        bodyPreview: errorBody.slice(0, 300),
+      throw new GeminiSearchError(`Gemini ${mode} HTTP ${response.status}`, code, {
+        transport: "generateContent",
+        mode,
+        httpStatus: response.status,
+        responsePreview: errorBody.slice(0, 900),
       });
-      throw new GeminiSearchError(`Gemini HTTP ${response.status}`, code);
     }
 
-    const payload = (await response.json()) as InteractionResponse;
-    const text = textFromInteraction(payload);
-    const json = extractJsonObject(text);
-    if (!json) throw new GeminiSearchError("Gemini returned no JSON object", "GEMINI_FAILED");
-
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(json) as unknown;
-    } catch {
-      console.error("iumrah.gemini.invalid_json", { model, outputPreview: text.slice(0, 500) });
-      throw new GeminiSearchError("Gemini returned invalid JSON", "GEMINI_FAILED");
-    }
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-      throw new GeminiSearchError("Gemini returned invalid JSON object", "GEMINI_FAILED");
-    }
-
-    return { data: parsed as T, citations: citationsFromInteraction(payload), outputText: text };
+    return (await response.json()) as GenerateContentResponse;
   } catch (error) {
     if (error instanceof GeminiSearchError) throw error;
     if (error instanceof DOMException && error.name === "AbortError") {
-      console.error("iumrah.gemini.timeout", { model, timeoutMs: REQUEST_TIMEOUT_MS });
-      throw new GeminiSearchError("Gemini request timed out", "GEMINI_TIMEOUT");
+      throw new GeminiSearchError("Gemini request timed out", "GEMINI_TIMEOUT", {
+        transport: "generateContent",
+        mode,
+        timeoutMs,
+      });
     }
-    console.error("iumrah.gemini.network_failed", {
-      model,
-      error: error instanceof Error ? error.name : "unknown",
+    throw new GeminiSearchError("Gemini generateContent request failed", "GEMINI_FAILED", {
+      transport: "generateContent",
+      mode,
+      stage: "network_or_decode",
+      cause: error instanceof Error ? `${error.name}: ${error.message}`.slice(0, 700) : "unknown",
     });
-    throw new GeminiSearchError("Gemini request failed", "GEMINI_FAILED");
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function repairJsonWithoutGrounding<T extends object>(
+  apiKey: string,
+  model: string,
+  originalText: string,
+): Promise<T> {
+  const repairPrompt = `
+You are a strict JSON repair/parser. Convert the SOURCE RESPONSE below into one valid JSON object only.
+Do not search the web. Do not add, estimate, infer, convert, or change any factual value. Preserve URLs, dates, prices, times, names, ratings, distances, and arrays exactly when present. If a category is absent, use an empty array.
+Required top-level keys: originCode, flights, makkahHotels, madinahHotels.
+Return only JSON with no Markdown.
+
+SOURCE RESPONSE:
+${originalText.slice(0, 24_000)}
+`;
+
+  const payload = await requestGenerateContent(
+    apiKey,
+    model,
+    {
+      contents: [{ role: "user", parts: [{ text: repairPrompt }] }],
+      generationConfig: {
+        temperature: 0,
+        maxOutputTokens: 8_000,
+        responseMimeType: "application/json",
+      },
+    },
+    REPAIR_TIMEOUT_MS,
+    "repair",
+  );
+
+  const text = (payload.candidates?.[0]?.content?.parts ?? [])
+    .map((part) => (typeof part.text === "string" ? part.text : ""))
+    .filter(Boolean)
+    .join("\n");
+  const parsed = tryParseObject<T>(text);
+  if (!parsed) {
+    throw new GeminiSearchError("Gemini JSON repair failed", "GEMINI_FAILED", {
+      transport: "generateContent",
+      mode: "repair",
+      stage: "repair_invalid_json",
+      finishReason: payload.candidates?.[0]?.finishReason,
+      outputPreview: text.slice(0, 900),
+    });
+  }
+  return parsed;
+}
+
+async function groundedJsonSearch<T extends object>(
+  apiKey: string,
+  model: string,
+  prompt: string,
+): Promise<GroundedResult<T>> {
+  const payload = await requestGenerateContent(
+    apiKey,
+    model,
+    {
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      tools: [{ google_search: {} }],
+      generationConfig: {
+        temperature: 0.1,
+        maxOutputTokens: 12_000,
+      },
+    },
+    REQUEST_TIMEOUT_MS,
+    "grounded",
+  );
+
+  const { outputText, citations, finishReason, searchQueries } = generateContentTextAndCitations(payload);
+  const blockReason = payload.promptFeedback?.blockReason;
+  if (blockReason) {
+    throw new GeminiSearchError("Gemini blocked the search prompt", "GEMINI_FAILED", {
+      transport: "generateContent",
+      mode: "grounded",
+      stage: "prompt_blocked",
+      blockReason,
+      blockMessage: payload.promptFeedback?.blockReasonMessage?.slice(0, 700),
+    });
+  }
+  if (!outputText.trim()) {
+    throw new GeminiSearchError("Gemini returned empty grounded output", "GEMINI_FAILED", {
+      transport: "generateContent",
+      mode: "grounded",
+      stage: "empty_output",
+      finishReason,
+      citationCount: citations.length,
+      searchQueries,
+    });
+  }
+
+  let data = tryParseObject<T>(outputText);
+  let repairUsed = false;
+  if (!data) {
+    console.warn("iumrah.gemini.json_repair", {
+      model,
+      finishReason: finishReason ?? null,
+      citationCount: citations.length,
+      searchQueries,
+      outputPreview: outputText.slice(0, 500),
+    });
+    data = await repairJsonWithoutGrounding<T>(apiKey, model, outputText);
+    repairUsed = true;
+  }
+
+  console.info("iumrah.gemini.search_ok", {
+    model,
+    finishReason: finishReason ?? null,
+    citationCount: citations.length,
+    searchQueries,
+    repairUsed,
+  });
+  return { data, citations, outputText, repairUsed };
 }
 
 function normalizeHost(value: string) {
@@ -304,6 +436,18 @@ function canonicalEvidenceUrl(value: string) {
   }
 }
 
+function normalizedTitleHost(value?: string) {
+  if (!value) return null;
+  const raw = value.trim().toLowerCase();
+  if (!raw) return null;
+  try {
+    const asUrl = raw.includes("://") ? raw : `https://${raw}`;
+    return new URL(asUrl).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return raw.replace(/^www\./, "").replace(/[^a-z0-9.-].*$/, "") || null;
+  }
+}
+
 function candidateEvidence(sourceUrl: string, result: GroundedResult<unknown>) {
   const source = canonicalEvidenceUrl(sourceUrl);
   if (!source) return null;
@@ -321,14 +465,30 @@ function candidateEvidence(sourceUrl: string, result: GroundedResult<unknown>) {
   if (exact) return { url: exact.url, confidence: 0.98 };
 
   const sourceIndex = result.outputText.indexOf(sourceUrl);
-  const nearby = result.citations.find((citation) => {
-    if (normalizeHost(citation.url) !== sourceHost) return false;
-    if (sourceIndex < 0 || citation.startIndex === undefined || citation.endIndex === undefined) return false;
-    return citation.startIndex <= sourceIndex + sourceUrl.length + 320 && citation.endIndex >= sourceIndex - 320;
-  });
+  const nearby = result.citations
+    .filter((citation) => {
+      if (sourceIndex < 0 || citation.startIndex === undefined || citation.endIndex === undefined) return false;
+      const distance = sourceIndex < citation.startIndex
+        ? citation.startIndex - (sourceIndex + sourceUrl.length)
+        : sourceIndex - citation.endIndex;
+      return distance <= 360;
+    })
+    .sort((a, b) => {
+      const distance = (citation: CitationAnnotation) => {
+        if (citation.startIndex === undefined || citation.endIndex === undefined) return Number.MAX_SAFE_INTEGER;
+        if (sourceIndex >= citation.startIndex && sourceIndex <= citation.endIndex) return 0;
+        if (sourceIndex < citation.startIndex) return citation.startIndex - (sourceIndex + sourceUrl.length);
+        return sourceIndex - citation.endIndex;
+      };
+      return distance(a) - distance(b);
+    })[0];
   if (nearby) return { url: nearby.url, confidence: 0.92 };
 
-  const sameHost = result.citations.find((citation) => normalizeHost(citation.url) === sourceHost);
+  const sameHost = result.citations.find((citation) => {
+    const citationHost = normalizeHost(citation.url);
+    const titleHost = normalizedTitleHost(citation.title);
+    return citationHost === sourceHost || titleHost === sourceHost;
+  });
   if (sameHost) return { url: sameHost.url, confidence: 0.86 };
 
   return null;
@@ -646,8 +806,8 @@ EXACT TRIP
 ${marketHint}
 
 SEARCH ALL THREE CATEGORIES IN THIS SAME REQUEST
-1. FLIGHTS: target relevant carriers individually, including direct and connecting itineraries. Return up to 6 verified round-trip/open-jaw candidates. You may use separate public URLs for outbound and return legs. Each leg price must be visibly supported for the exact route/date. USD only. Do not convert currencies. Generic airline homepages are not evidence.
-2. MAKKAH HOTELS: return up to 6 verified candidates for the exact Makkah dates and requested rooms. USD only. Price may be TOTAL_STAY or PER_ROOM_NIGHT if that exact USD rate is publicly visible for the stay window.
+1. FLIGHTS: target relevant carriers individually, including direct and connecting itineraries. Return up to 4 verified round-trip/open-jaw candidates. You may use separate public URLs for outbound and return legs. Each leg price must be visibly supported for the exact route/date. USD only. Do not convert currencies. Generic airline homepages are not evidence.
+2. MAKKAH HOTELS: return up to 4 verified candidates for the exact Makkah dates and requested rooms. USD only. Price may be TOTAL_STAY or PER_ROOM_NIGHT if that exact USD rate is publicly visible for the stay window.
 3. MADINAH HOTELS: same rules for the exact Madinah dates.
 
 EVIDENCE RULES
@@ -749,8 +909,8 @@ Trip:
 - Madinah: ${madinahCheckIn} -> ${madinahCheckOut}, ${madinahNights} nights
 - Hotel preference: ${input.hotelPreference}
 
-If FLIGHTS is requested, return up to 6 exact-date itinerary candidates with current public USD evidence and specific source URLs.
-If MAKKAH_HOTELS or MADINAH_HOTELS is requested, return up to 6 exact-stay candidates with current public USD evidence and specific source URLs.
+If FLIGHTS is requested, return up to 4 exact-date itinerary candidates with current public USD evidence and specific source URLs.
+If MAKKAH_HOTELS or MADINAH_HOTELS is requested, return up to 4 exact-stay candidates with current public USD evidence and specific source URLs.
 For categories not requested, return an empty array.
 
 Return ONLY valid JSON in the same shape as the previous request: originCode, flights, makkahHotels, madinahHotels. No Markdown, no prose. Never copy placeholder/example URLs.

@@ -109,7 +109,7 @@ export async function POST(request: Request) {
         INSUFFICIENT_EVIDENCE: 422,
       };
 
-      console.error("iumrah.generate.search_failed", { code: error.code });
+      console.error("iumrah.generate.search_failed", { code: error.code, message: error.message, ...error.details });
       return NextResponse.json(
         { error: error.code },
         { status: statusByCode[error.code], headers: { "Cache-Control": "no-store, max-age=0" } },
