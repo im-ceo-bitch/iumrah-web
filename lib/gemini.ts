@@ -1,8 +1,16 @@
-import type { Currency, FlightCandidate, HotelCandidate, SearchCatalog, SourceEvidence, TripInput } from "@/lib/domain";
+import type {
+  Currency,
+  FlightCandidate,
+  HotelCandidate,
+  SearchCatalog,
+  SourceEvidence,
+  TripInput,
+} from "@/lib/domain";
 import { splitStay } from "@/lib/package-engine";
 
-const MODEL = "gemini-2.5-flash";
-const API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models";
+export const GEMINI_MODEL = "gemini-2.5-flash";
+const INTERACTIONS_URL = "https://generativelanguage.googleapis.com/v1beta/interactions";
+const MODEL_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}`;
 const REQUEST_TIMEOUT_MS = 45_000;
 
 export type GeminiErrorCode =
@@ -25,23 +33,41 @@ export class GeminiSearchError extends Error {
   }
 }
 
-type GroundingChunk = { web?: { uri?: string; title?: string } };
-type GroundingSupport = {
-  segment?: { startIndex?: number; endIndex?: number; text?: string };
-  groundingChunkIndices?: number[];
+type UrlCitation = {
+  type?: string;
+  url?: string;
+  title?: string;
+  start_index?: number;
+  end_index?: number;
 };
-type GeminiResponse = {
-  candidates?: Array<{
-    finishReason?: string;
-    content?: { parts?: Array<{ text?: string }> };
-    groundingMetadata?: {
-      webSearchQueries?: string[];
-      groundingChunks?: GroundingChunk[];
-      groundingSupports?: GroundingSupport[];
-    };
-  }>;
-  promptFeedback?: { blockReason?: string };
+
+type TextBlock = {
+  type?: string;
+  text?: string;
+  annotations?: UrlCitation[];
+};
+
+type InteractionStep = {
+  type?: string;
+  content?: TextBlock[];
+  arguments?: { queries?: string[] };
+};
+
+type InteractionResponse = {
+  id?: string;
+  status?: string;
+  steps?: InteractionStep[];
+};
+
+type GoogleError = {
   error?: { code?: number; message?: string; status?: string };
+};
+
+export type GeminiProbe = {
+  ok: boolean;
+  model: string;
+  httpStatus: number;
+  apiStatus?: string;
 };
 
 function originCode(from: string) {
@@ -66,37 +92,48 @@ function promptFor(input: TripInput) {
   const origin = originCode(input.from);
   const hotelRule = input.hotelPreference === "5" ? "5-star only" : input.hotelPreference === "4+" ? "4-star or 5-star" : "3-star or better";
 
-  return `You are the live public-web research layer for iumrah. Search Google for CURRENT PUBLICLY VISIBLE PRICES only. Do not estimate, invent, infer, average, or calculate missing prices.
+  return `You are the live public-web research layer for iumrah. Use Google Search before answering. Find CURRENT PUBLICLY VISIBLE PRICES only. Never estimate, infer, average, or invent missing prices.
 
 Trip:
 - Origin city: ${input.from} (${origin})
-- Outbound: ${origin} to JED on ${input.startDate}
-- Return: MED to ${origin} on ${input.endDate}
-- Makkah hotel stay: ${stay.makkahCheckIn} to ${stay.makkahCheckOut}
-- Madinah hotel stay: ${stay.madinahCheckIn} to ${stay.madinahCheckOut}
+- Outbound flight: ${origin} to JED on ${input.startDate}
+- Return flight: MED to ${origin} on ${input.endDate}
+- Makkah hotel: ${stay.makkahCheckIn} to ${stay.makkahCheckOut}
+- Madinah hotel: ${stay.madinahCheckIn} to ${stay.madinahCheckOut}
 - Rooms: ${input.travelers.rooms}
 - Hotel preference: ${hotelRule}
 
-For Uzbekistan origins, explicitly search Uzbekistan Airways, Centrum Air, Qanot Sharq, Air Samarkand and other carriers serving the route.
-For hotels, search official hotel pages and reputable public booking pages. Prefer prices shown in USD or SAR.
+For Uzbekistan origins, explicitly check Uzbekistan Airways, Centrum Air, Qanot Sharq, Air Samarkand and any other relevant carriers.
+For hotels, prefer official hotel pages and reputable public booking pages. Use USD or SAR only.
 
-Return ONLY candidate lines. No markdown. No explanation.
-Each line must be directly supported by the Google Search result(s) for the price shown. Omit a candidate if you cannot find a public price for the exact requested date(s).
-Maximum 3 candidates per category.
+Return ONLY candidate lines, no markdown and no explanation. Every candidate line must be supported by inline Google Search citations. Omit a candidate if the exact requested date(s) and a public price cannot be supported. Maximum 3 candidates per category.
 
-Exact formats:
+Exact line formats:
 FLIGHT|airline|outboundOrigin|outboundDestination|outboundDate|outboundPrice|USD_or_SAR|returnOrigin|returnDestination|returnDate|returnPrice|USD_or_SAR|outboundStops|returnStops
 MAKKAH|hotelName|stars|rating_or_0|distanceMeters_or_0|checkIn|checkOut|totalStayPrice|USD_or_SAR
 MADINAH|hotelName|stars|rating_or_0|distanceMeters_or_0|checkIn|checkOut|totalStayPrice|USD_or_SAR
 
-Important: hotel price is TOTAL STAY PRICE for ONE ROOM across the requested city stay, not a nightly price. Flight prices are per adult for each leg. Only USD or SAR. Search first, then output only supported lines.`;
+Hotel price must be TOTAL STAY PRICE for ONE ROOM across that city's entire stay, not nightly price. Flight prices are per adult for each leg.`;
+}
+
+function safeGoogleError(rawBody: string) {
+  try {
+    const parsed = JSON.parse(rawBody) as GoogleError;
+    return {
+      apiStatus: parsed.error?.status ?? "UNKNOWN",
+      apiMessage: (parsed.error?.message ?? "").slice(0, 240),
+    };
+  } catch {
+    return { apiStatus: "UNKNOWN", apiMessage: rawBody.slice(0, 240) };
+  }
 }
 
 function classifyHttp(status: number, body: string): GeminiErrorCode {
-  const text = body.toLowerCase();
-  if (status === 401 || status === 403) return "GEMINI_AUTH";
-  if (status === 429) return "GEMINI_RATE_LIMIT";
-  if (/(billing|paid tier|payment|required.*billing|grounding.*not available)/i.test(text)) return "GEMINI_BILLING";
+  const { apiStatus, apiMessage } = safeGoogleError(body);
+  const text = `${apiStatus} ${apiMessage}`.toLowerCase();
+  if (status === 401 || status === 403 || /api.?key|permission_denied|unauthenticated/.test(text)) return "GEMINI_AUTH";
+  if (status === 429 || /resource_exhausted|rate.?limit|quota/.test(text)) return "GEMINI_RATE_LIMIT";
+  if (/billing|paid tier|payment|required.*billing/.test(text)) return "GEMINI_BILLING";
   return "GEMINI_HTTP";
 }
 
@@ -109,52 +146,44 @@ function finite(value: string) {
   return Number.isFinite(number) ? number : null;
 }
 
-function sourceTitle(url: string, fallback?: string) {
-  if (fallback?.trim()) return fallback.trim();
-  try { return new URL(url).hostname; } catch { return "Public source"; }
-}
+function evidenceFromBlock(block: TextBlock, lineStart: number, lineEnd: number): SourceEvidence[] {
+  const observedAt = new Date().toISOString();
+  const citations = (block.annotations ?? []).filter((annotation) => annotation.type === "url_citation" && Boolean(annotation.url));
+  const overlapping = citations.filter((annotation) => {
+    const start = annotation.start_index;
+    const end = annotation.end_index;
+    if (typeof start !== "number" || typeof end !== "number") return false;
+    return start < lineEnd && end > lineStart;
+  });
+  const selected = overlapping.length ? overlapping : citations;
+  const unique = new Map<string, SourceEvidence>();
 
-function evidenceForRange(
-  lineStart: number,
-  lineEnd: number,
-  supports: GroundingSupport[],
-  chunks: GroundingChunk[],
-): SourceEvidence[] {
-  const found = new Map<string, SourceEvidence>();
-  for (const support of supports) {
-    const start = support.segment?.startIndex ?? -1;
-    const end = support.segment?.endIndex ?? -1;
-    const overlaps = start < lineEnd && end > lineStart;
-    if (!overlaps) continue;
-    for (const index of support.groundingChunkIndices ?? []) {
-      const web = chunks[index]?.web;
-      if (!web?.uri) continue;
-      found.set(web.uri, {
-        url: web.uri,
-        title: sourceTitle(web.uri, web.title),
-        observedAt: new Date().toISOString(),
-      });
+  for (const citation of selected) {
+    if (!citation.url) continue;
+    let title = citation.title?.trim() || "Public source";
+    if (!citation.title?.trim()) {
+      try { title = new URL(citation.url).hostname; } catch { title = "Public source"; }
     }
+    unique.set(citation.url, { url: citation.url, title, observedAt });
   }
-  return [...found.values()];
+  return [...unique.values()];
 }
 
-function parseCandidates(text: string, supports: GroundingSupport[], chunks: GroundingChunk[]) {
-  const flights: FlightCandidate[] = [];
-  const makkahHotels: HotelCandidate[] = [];
-  const madinahHotels: HotelCandidate[] = [];
-
+function parseTextBlock(block: TextBlock, flights: FlightCandidate[], makkahHotels: HotelCandidate[], madinahHotels: HotelCandidate[]) {
+  const text = block.text ?? "";
   let cursor = 0;
+
   for (const rawLine of text.split(/\r?\n/)) {
     const line = rawLine.trim();
-    const start = text.indexOf(rawLine, cursor);
+    const foundAt = text.indexOf(rawLine, cursor);
+    const start = Math.max(foundAt, 0);
     const end = start + rawLine.length;
-    cursor = Math.max(end + 1, cursor);
+    cursor = end + 1;
     if (!line) continue;
 
     const parts = line.split("|").map((item) => item.trim());
-    const evidence = evidenceForRange(start, end, supports, chunks);
-    if (evidence.length === 0) continue;
+    const evidence = evidenceFromBlock(block, start, end);
+    if (!evidence.length) continue;
 
     if (parts[0] === "FLIGHT" && parts.length === 14) {
       const outboundPrice = finite(parts[5]);
@@ -163,152 +192,119 @@ function parseCandidates(text: string, supports: GroundingSupport[], chunks: Gro
       const returnCurrency = asCurrency(parts[11]);
       const outboundStops = finite(parts[12]);
       const returnStops = finite(parts[13]);
-      if (!outboundPrice || !returnPrice || !outboundCurrency || !returnCurrency || outboundStops === null || returnStops === null) continue;
+      if (outboundPrice === null || outboundPrice <= 0 || returnPrice === null || returnPrice <= 0 || !outboundCurrency || !returnCurrency || outboundStops === null || returnStops === null) continue;
       flights.push({
         id: `flight-${flights.length + 1}`,
-        airline: parts[1],
-        outboundOrigin: parts[2],
-        outboundDestination: parts[3],
-        outboundDate: parts[4],
-        outboundPrice,
-        outboundCurrency,
-        returnOrigin: parts[7],
-        returnDestination: parts[8],
-        returnDate: parts[9],
-        returnPrice,
-        returnCurrency,
-        outboundStops: Math.max(0, Math.round(outboundStops)),
-        returnStops: Math.max(0, Math.round(returnStops)),
-        evidence,
+        airline: parts[1], outboundOrigin: parts[2], outboundDestination: parts[3], outboundDate: parts[4],
+        outboundPrice, outboundCurrency,
+        returnOrigin: parts[7], returnDestination: parts[8], returnDate: parts[9], returnPrice, returnCurrency,
+        outboundStops: Math.max(0, Math.round(outboundStops)), returnStops: Math.max(0, Math.round(returnStops)), evidence,
       });
       continue;
     }
 
     if ((parts[0] === "MAKKAH" || parts[0] === "MADINAH") && parts.length === 9) {
-      const stars = finite(parts[2]);
-      const rating = finite(parts[3]);
-      const distance = finite(parts[4]);
+      const starsNumber = finite(parts[2]);
+      const ratingNumber = finite(parts[3]);
+      const distanceNumber = finite(parts[4]);
       const totalPrice = finite(parts[7]);
       const currency = asCurrency(parts[8]);
-      if (!stars || stars < 3 || stars > 5 || !totalPrice || !currency) continue;
-      const target = parts[0] === "MAKKAH" ? makkahHotels : madinahHotels;
-      target.push({
-        id: `${parts[0].toLowerCase()}-${target.length + 1}`,
-        city: parts[0] === "MAKKAH" ? "makkah" : "madinah",
-        name: parts[1],
-        stars: Math.round(stars) as 3 | 4 | 5,
-        rating: rating && rating > 0 ? rating : null,
-        distanceMeters: distance && distance > 0 ? Math.round(distance) : null,
-        checkIn: parts[5],
-        checkOut: parts[6],
-        totalPrice,
-        currency,
-        evidence,
-      });
+      const stars = starsNumber === 3 || starsNumber === 4 || starsNumber === 5 ? starsNumber : null;
+      if (!stars || totalPrice === null || totalPrice <= 0 || !currency) continue;
+      const city = parts[0] === "MAKKAH" ? "makkah" : "madinah";
+      const item: HotelCandidate = {
+        id: `${city}-${city === "makkah" ? makkahHotels.length + 1 : madinahHotels.length + 1}`,
+        city, name: parts[1], stars,
+        rating: ratingNumber && ratingNumber > 0 ? ratingNumber : null,
+        distanceMeters: distanceNumber && distanceNumber > 0 ? Math.round(distanceNumber) : null,
+        checkIn: parts[5], checkOut: parts[6], totalPrice, currency, evidence,
+      };
+      if (city === "makkah") makkahHotels.push(item); else madinahHotels.push(item);
     }
   }
-
-  return { flights, makkahHotels, madinahHotels };
 }
 
-function validateCatalog(input: TripInput, parsed: ReturnType<typeof parseCandidates>) {
+function validateCatalog(input: TripInput, parsed: Pick<SearchCatalog, "flights" | "makkahHotels" | "madinahHotels">) {
   const origin = originCode(input.from);
   const stay = splitStay(input);
   const minimumStars = input.hotelPreference === "5" ? 5 : input.hotelPreference === "4+" ? 4 : 3;
-
-  const flights = parsed.flights.filter((item) =>
-    item.outboundOrigin.toUpperCase() === origin &&
-    item.outboundDestination.toUpperCase() === "JED" &&
-    item.outboundDate === input.startDate &&
-    item.returnOrigin.toUpperCase() === "MED" &&
-    item.returnDestination.toUpperCase() === origin &&
-    item.returnDate === input.endDate,
-  );
-
-  const makkahHotels = parsed.makkahHotels.filter((item) =>
-    item.stars >= minimumStars &&
-    item.checkIn === stay.makkahCheckIn &&
-    item.checkOut === stay.makkahCheckOut,
-  );
-
-  const madinahHotels = parsed.madinahHotels.filter((item) =>
-    item.stars >= minimumStars &&
-    item.checkIn === stay.madinahCheckIn &&
-    item.checkOut === stay.madinahCheckOut,
-  );
-
+  const flights = parsed.flights.filter((item) => item.outboundOrigin.toUpperCase() === origin && item.outboundDestination.toUpperCase() === "JED" && item.outboundDate === input.startDate && item.returnOrigin.toUpperCase() === "MED" && item.returnDestination.toUpperCase() === origin && item.returnDate === input.endDate);
+  const makkahHotels = parsed.makkahHotels.filter((item) => item.stars >= minimumStars && item.checkIn === stay.makkahCheckIn && item.checkOut === stay.makkahCheckOut);
+  const madinahHotels = parsed.madinahHotels.filter((item) => item.stars >= minimumStars && item.checkIn === stay.madinahCheckIn && item.checkOut === stay.madinahCheckOut);
   return { flights, makkahHotels, madinahHotels };
 }
 
-export async function searchTrip(input: TripInput, apiKey: string): Promise<SearchCatalog> {
+async function fetchWithTimeout(url: string, init: RequestInit) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
   try {
-    const response = await fetch(`${API_ROOT}/${MODEL}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-      signal: controller.signal,
-      body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: promptFor(input) }] }],
-        tools: [{ google_search: {} }],
-        generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 4096,
-          thinkingConfig: { thinkingBudget: 0 },
-        },
-      }),
-    });
-
-    const rawBody = await response.text();
-    if (!response.ok) {
-      throw new GeminiSearchError(classifyHttp(response.status, rawBody), "Gemini request failed", {
-        httpStatus: response.status,
-        response: rawBody.slice(0, 900),
-      });
-    }
-
-    let payload: GeminiResponse;
-    try {
-      payload = JSON.parse(rawBody) as GeminiResponse;
-    } catch {
-      throw new GeminiSearchError("GEMINI_RESPONSE", "Gemini returned invalid JSON transport", { response: rawBody.slice(0, 500) });
-    }
-
-    const candidate = payload.candidates?.[0];
-    const text = (candidate?.content?.parts ?? []).map((part) => part.text ?? "").join("\n").trim();
-    const metadata = candidate?.groundingMetadata;
-    if (!text || !metadata) {
-      throw new GeminiSearchError("GEMINI_RESPONSE", "Gemini returned no grounded content", {
-        finishReason: candidate?.finishReason ?? "unknown",
-        blockReason: payload.promptFeedback?.blockReason ?? "none",
-      });
-    }
-
-    const parsed = validateCatalog(input, parseCandidates(text, metadata.groundingSupports ?? [], metadata.groundingChunks ?? []));
-    if (!parsed.flights.length || !parsed.makkahHotels.length || !parsed.madinahHotels.length) {
-      throw new GeminiSearchError("NO_VERIFIED_RESULTS", "Search did not return enough directly supported candidates", {
-        flights: parsed.flights.length,
-        makkah: parsed.makkahHotels.length,
-        madinah: parsed.madinahHotels.length,
-        output: text.slice(0, 900),
-      });
-    }
-
-    return {
-      originCode: originCode(input.from),
-      ...parsed,
-      searchQueries: metadata.webSearchQueries ?? [],
-    };
+    return await fetch(url, { ...init, signal: controller.signal });
   } catch (error) {
-    if (error instanceof GeminiSearchError) throw error;
-    if (error instanceof Error && error.name === "AbortError") {
-      throw new GeminiSearchError("GEMINI_TIMEOUT", "Gemini search timed out");
-    }
-    throw new GeminiSearchError("GEMINI_HTTP", "Unexpected Gemini search failure", {
-      name: error instanceof Error ? error.name : "unknown",
-    });
+    if (error instanceof Error && error.name === "AbortError") throw new GeminiSearchError("GEMINI_TIMEOUT", "Gemini request timed out", { stage: "fetch" });
+    throw error;
   } finally {
     clearTimeout(timeout);
   }
+}
+
+export async function probeGemini(apiKey: string): Promise<GeminiProbe> {
+  const response = await fetchWithTimeout(MODEL_URL, { method: "GET", headers: { "x-goog-api-key": apiKey } });
+  const rawBody = await response.text();
+  const { apiStatus } = safeGoogleError(rawBody);
+  return { ok: response.ok, model: GEMINI_MODEL, httpStatus: response.status, ...(response.ok ? {} : { apiStatus }) };
+}
+
+export async function searchTrip(input: TripInput, apiKey: string): Promise<SearchCatalog> {
+  let response: Response;
+  try {
+    response = await fetchWithTimeout(INTERACTIONS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({ model: GEMINI_MODEL, input: promptFor(input), tools: [{ type: "google_search" }], store: false }),
+    });
+  } catch (error) {
+    if (error instanceof GeminiSearchError) throw error;
+    throw new GeminiSearchError("GEMINI_HTTP", "Could not reach Gemini", { stage: "interaction_fetch", name: error instanceof Error ? error.name : "unknown" });
+  }
+
+  const rawBody = await response.text();
+  if (!response.ok) {
+    const google = safeGoogleError(rawBody);
+    throw new GeminiSearchError(classifyHttp(response.status, rawBody), "Gemini interaction failed", {
+      stage: "interaction_http", httpStatus: response.status, apiStatus: google.apiStatus, apiMessage: google.apiMessage,
+    });
+  }
+
+  let payload: InteractionResponse;
+  try { payload = JSON.parse(rawBody) as InteractionResponse; }
+  catch { throw new GeminiSearchError("GEMINI_RESPONSE", "Gemini returned invalid JSON transport", { stage: "interaction_parse", responsePreview: rawBody.slice(0, 240) }); }
+
+  const flights: FlightCandidate[] = [];
+  const makkahHotels: HotelCandidate[] = [];
+  const madinahHotels: HotelCandidate[] = [];
+  const searchQueries: string[] = [];
+  let modelBlocks = 0;
+
+  for (const step of payload.steps ?? []) {
+    if (step.type === "google_search_call") {
+      for (const query of step.arguments?.queries ?? []) if (typeof query === "string" && query.trim()) searchQueries.push(query.trim());
+      continue;
+    }
+    if (step.type !== "model_output") continue;
+    for (const block of step.content ?? []) {
+      if (block.type !== "text" || !block.text?.trim()) continue;
+      modelBlocks += 1;
+      parseTextBlock(block, flights, makkahHotels, madinahHotels);
+    }
+  }
+
+  if (!modelBlocks) throw new GeminiSearchError("GEMINI_RESPONSE", "Gemini returned no model output", { stage: "interaction_output", interactionStatus: payload.status ?? "unknown", interactionId: payload.id ?? "unknown" });
+  const parsed = validateCatalog(input, { flights, makkahHotels, madinahHotels });
+  if (!parsed.flights.length || !parsed.makkahHotels.length || !parsed.madinahHotels.length) {
+    throw new GeminiSearchError("NO_VERIFIED_RESULTS", "Grounded search returned incomplete verified candidates", {
+      stage: "evidence_validation", flights: parsed.flights.length, makkah: parsed.makkahHotels.length, madinah: parsed.madinahHotels.length,
+      rawFlights: flights.length, rawMakkah: makkahHotels.length, rawMadinah: madinahHotels.length, interactionId: payload.id ?? "unknown",
+    });
+  }
+  return { originCode: originCode(input.from), ...parsed, searchQueries: [...new Set(searchQueries)] };
 }
