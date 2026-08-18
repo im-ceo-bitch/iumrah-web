@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type ChangeEvent } from "react";
-import { XIcon } from "@/components/Icons";
+import { CalendarIcon, CheckIcon, XIcon } from "@/components/Icons";
 import type { Copy } from "@/lib/i18n";
 
 export function DateSheet({ open, text, startDate, endDate, flexibleDays, onChange, onClose }: {
@@ -26,17 +26,18 @@ export function DateSheet({ open, text, startDate, endDate, flexibleDays, onChan
       <section className="sheet-card" role="dialog" aria-modal="true" aria-label={text.dateTitle}>
         <div className="sheet-grabber" aria-hidden="true" />
         <div className="sheet-heading">
-          <div><p className="eyebrow">IUMRAH</p><h2>{text.dateTitle}</h2></div>
+          <div><span className="sheet-icon"><CalendarIcon /></span><div><p>IUMRAH TRIP</p><h2>{text.dateTitle}</h2></div></div>
           <button className="icon-button" type="button" onClick={onClose} aria-label="Close" tabIndex={open ? 0 : -1}><XIcon /></button>
         </div>
         <div className="date-fields">
           <label><span>{text.start}</span><input tabIndex={open ? 0 : -1} type="date" value={startDate} onChange={(event: ChangeEvent<HTMLInputElement>) => onChange({ startDate: event.target.value, endDate, flexibleDays })} /></label>
           <label><span>{text.end}</span><input tabIndex={open ? 0 : -1} type="date" min={startDate} value={endDate} onChange={(event: ChangeEvent<HTMLInputElement>) => onChange({ startDate, endDate: event.target.value, flexibleDays })} /></label>
         </div>
+        <div className="sheet-section-label">{text.flexibility}</div>
         <div className="segment-control three">
           {[0, 1, 2].map((value) => (
             <button key={value} tabIndex={open ? 0 : -1} type="button" className={flexibleDays === value ? "selected" : ""} aria-pressed={flexibleDays === value} onClick={() => onChange({ startDate, endDate, flexibleDays: value as 0 | 1 | 2 })}>
-              {value === 0 ? text.exact : value === 1 ? text.flexible1 : text.flexible2}
+              {flexibleDays === value && <CheckIcon />}{value === 0 ? text.exact : value === 1 ? text.flexible1 : text.flexible2}
             </button>
           ))}
         </div>

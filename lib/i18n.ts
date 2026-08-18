@@ -3,6 +3,8 @@ import type { Language } from "@/lib/domain";
 export const copy = {
   ru: {
     navBuild: "Собрать Умру", navHow: "Как работает", navLanguage: "Язык",
+    trustVerified: "Проверенные источники", aiBuilder: "AI-конструктор пакета", livePublicSources: "Актуальные публичные источники", popular: "Популярный", livePackage: "Актуальный пакет", flexibility: "Гибкость дат",
+    serviceFlights: "Авиабилеты", serviceHotels: "Отели", serviceTransfers: "Трансферы", serviceGuide: "Гид", serviceVoiceGuide: "Voice Guide", serviceCare: "Поддержка 24/7", footerTagline: "Персональная Умра, собранная вокруг вас.",
     eyebrow: "ПЕРСОНАЛЬНАЯ УМРА", titleA: "Умра, собранная", titleB: "вокруг вас.",
     subtitle: "Рейсы, Мекка, Медина и сервисы — в одном спокойном Journey с одной итоговой ценой.",
     cardEyebrow: "НОВАЯ ПОЕЗДКА", cardTitle: "Соберите свою Умру", from: "Откуда", dates: "Даты", pilgrims: "Паломники", hotel: "Отель",
@@ -18,6 +20,8 @@ export const copy = {
   },
   uz: {
     navBuild: "Umra tuzish", navHow: "Qanday ishlaydi", navLanguage: "Til",
+    trustVerified: "Tasdiqlangan manbalar", aiBuilder: "AI paket konstruktori", livePublicSources: "Dolzarb ochiq manbalar", popular: "Ommabop", livePackage: "Dolzarb paket", flexibility: "Sana moslashuvchanligi",
+    serviceFlights: "Aviachiptalar", serviceHotels: "Mehmonxonalar", serviceTransfers: "Transferlar", serviceGuide: "Gid", serviceVoiceGuide: "Voice Guide", serviceCare: "24/7 yordam", footerTagline: "Siz uchun yig‘ilgan shaxsiy Umra.",
     eyebrow: "SHAXSIY UMRA", titleA: "Siz uchun yig‘ilgan", titleB: "Umra.", subtitle: "Parvozlar, Makka, Madina va xizmatlar — bitta sokin Journey va bitta yakuniy narxda.",
     cardEyebrow: "YANGI SAYOHAT", cardTitle: "Umrangizni tuzing", from: "Qayerdan", dates: "Sanalar", pilgrims: "Ziyoratchilar", hotel: "Mehmonxona",
     any: "Istalgan", four: "4★ va yuqori", five: "5★", build: "Umrani tuzish", searching: "Dolzarb variantlar qidirilmoqda…", noGroup: "Guruh shablonisiz. Yo‘nalish va qulaylikni o‘zingiz tanlaysiz.",
@@ -30,6 +34,8 @@ export const copy = {
   },
   "uz-cyrl": {
     navBuild: "Умра тузиш", navHow: "Қандай ишлайди", navLanguage: "Тил",
+    trustVerified: "Тасдиқланган манбалар", aiBuilder: "AI пакет конструктори", livePublicSources: "Долзарб очиқ манбалар", popular: "Оммабоп", livePackage: "Долзарб пакет", flexibility: "Сана мослашувчанлиги",
+    serviceFlights: "Авиачипталар", serviceHotels: "Меҳмонхоналар", serviceTransfers: "Трансферлар", serviceGuide: "Гид", serviceVoiceGuide: "Voice Guide", serviceCare: "24/7 ёрдам", footerTagline: "Сиз учун йиғилган шахсий Умра.",
     eyebrow: "ШАХСИЙ УМРА", titleA: "Сиз учун йиғилган", titleB: "Умра.", subtitle: "Парвозлар, Макка, Мадина ва хизматлар — битта сокин Journey ва битта якуний нархда.",
     cardEyebrow: "ЯНГИ САЁҲАТ", cardTitle: "Умрангизни тузинг", from: "Қаердан", dates: "Саналар", pilgrims: "Зиёратчилар", hotel: "Меҳмонхона",
     any: "Исталган", four: "4★ ва юқори", five: "5★", build: "Умрани тузиш", searching: "Долзарб вариантлар қидирилмоқда…", noGroup: "Гуруҳ шаблонисиз. Йўналиш ва қулайликни ўзингиз танлайсиз.",
@@ -42,6 +48,8 @@ export const copy = {
   },
   en: {
     navBuild: "Build Umrah", navHow: "How it works", navLanguage: "Language",
+    trustVerified: "Verified sources", aiBuilder: "AI package builder", livePublicSources: "Live public sources", popular: "Popular", livePackage: "Live package", flexibility: "Date flexibility",
+    serviceFlights: "Flights", serviceHotels: "Hotels", serviceTransfers: "Transfers", serviceGuide: "Guide", serviceVoiceGuide: "Voice Guide", serviceCare: "24/7 Care", footerTagline: "Personal Umrah, assembled around you.",
     eyebrow: "PERSONAL UMRAH", titleA: "Umrah, built", titleB: "around you.", subtitle: "Flights, Makkah, Madinah and services — one calm Journey with one final package price.",
     cardEyebrow: "NEW JOURNEY", cardTitle: "Build your Umrah", from: "From", dates: "Dates", pilgrims: "Pilgrims", hotel: "Hotel",
     any: "Any", four: "4★ and above", five: "5★", build: "Build my Umrah", searching: "Finding current options…", noGroup: "No group template. You choose your route and comfort level.",

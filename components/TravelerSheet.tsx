@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { XIcon } from "@/components/Icons";
+import { PeopleIcon, XIcon } from "@/components/Icons";
 import type { Travelers } from "@/lib/domain";
 import type { Copy } from "@/lib/i18n";
 
@@ -36,7 +36,7 @@ export function TravelerSheet({ open, text, value, onChange, onClose }: { open: 
       <section className="sheet-card" role="dialog" aria-modal="true" aria-label={text.travelerTitle}>
         <div className="sheet-grabber" aria-hidden="true" />
         <div className="sheet-heading">
-          <div><p className="eyebrow">IUMRAH</p><h2>{text.travelerTitle}</h2></div>
+          <div><span className="sheet-icon"><PeopleIcon /></span><div><p>IUMRAH TRIP</p><h2>{text.travelerTitle}</h2></div></div>
           <button className="icon-button" tabIndex={open ? 0 : -1} type="button" onClick={onClose} aria-label="Close"><XIcon /></button>
         </div>
         <div className="traveler-list">

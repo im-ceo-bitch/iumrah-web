@@ -2,7 +2,8 @@ import type { SVGProps } from "react";
 
 type Props = SVGProps<SVGSVGElement>;
 const base = { fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
-export function MenuIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="M4 7h16M4 12h16M4 17h16" /></svg>; }
+
+export function MenuIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="M5 8h14M5 16h14" /></svg>; }
 export function XIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="m6 6 12 12M18 6 6 18" /></svg>; }
 export function PinIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>; }
 export function CalendarIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>; }
@@ -13,3 +14,10 @@ export function BedIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {.
 export function MessageIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="M5 18.5 3.5 21l.7-4A8 8 0 1 1 19 17c-2 2-5 2.7-8 2.4"/></svg>; }
 export function SparkIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="m12 3 1.3 4.2L17 9l-3.7 1.8L12 15l-1.3-4.2L7 9l3.7-1.8L12 3Z"/><path d="m19 14 .7 2.3L22 17l-2.3.7L19 20l-.7-2.3L16 17l2.3-.7L19 14Z"/></svg>; }
 export function CheckIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="m5 12 4 4 10-10"/></svg>; }
+export function SearchIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></svg>; }
+export function ShieldCheckIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="M12 3 5 6v5c0 4.7 2.8 8.2 7 10 4.2-1.8 7-5.3 7-10V6l-7-3Z"/><path d="m8.7 12 2.1 2.1 4.5-4.6"/></svg>; }
+export function ArrowUpRightIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="M7 17 17 7M8 7h9v9"/></svg>; }
+export function RouteIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h2.2a3 3 0 0 0 3-3V9a3 3 0 0 1 3-3"/></svg>; }
+export function GlobeIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.7 5.5 3.7 9S14.4 18.5 12 21M12 3C9.6 5.5 8.3 8.5 8.3 12s1.3 6.5 3.7 9"/></svg>; }
+export function ArrowRightIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="M5 12h14M14 7l5 5-5 5"/></svg>; }
+export function LayersIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>; }
