@@ -5,6 +5,7 @@ import { generateJourney, type TripInput } from "@/lib/package-engine";
 import type { HotelPreference } from "@/lib/packages";
 
 const hotelPreferences: HotelPreference[] = ["any", "4+", "5"];
+const freeGroundedModels = new Set(["gemini-2.5-flash", "gemini-2.5-flash-lite"]);
 
 type SearchEnv = {
   GEMINI_API_KEY?: string;
@@ -56,6 +57,19 @@ function serverSearchEnv(): SearchEnv {
   };
 }
 
+function resolveSearchModel(value?: string) {
+  const requested = value?.trim();
+  if (!requested) return DEFAULT_GEMINI_MODEL;
+  if (freeGroundedModels.has(requested)) return requested;
+
+  console.warn("iumrah.gemini.model_overridden", {
+    requested,
+    selected: DEFAULT_GEMINI_MODEL,
+    reason: "free_grounded_search_mode",
+  });
+  return DEFAULT_GEMINI_MODEL;
+}
+
 export async function POST(request: Request) {
   try {
     const body: unknown = await request.json();
@@ -75,7 +89,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const model = env.GEMINI_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
+    const model = resolveSearchModel(env.GEMINI_MODEL);
     const { catalog, meta } = await searchVerifiedCandidateCatalog(input, apiKey, model);
     const journey = generateJourney(input, catalog, meta);
 
