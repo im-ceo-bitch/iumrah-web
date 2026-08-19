@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Language, Travelers } from "@/lib/domain";
-import { SearchIcon } from "@/components/Icons";
+import { MinusIcon, PlusIcon, SearchIcon } from "@/components/Icons";
 import { PortalTop } from "@/components/PortalTop";
 
 const content: Record<Language, {
@@ -18,9 +18,9 @@ const content: Record<Language, {
 function Stepper({ value, min, max, onChange }: { value: number; min: number; max: number; onChange: (value: number) => void }) {
   return (
     <div className="portal-stepper">
-      <button type="button" aria-label="Decrease" disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
+      <button type="button" aria-label="Decrease" disabled={value <= min} onClick={() => onChange(value - 1)}><MinusIcon /></button>
       <strong aria-live="polite">{value}</strong>
-      <button type="button" aria-label="Increase" disabled={value >= max} onClick={() => onChange(value + 1)}>+</button>
+      <button type="button" aria-label="Increase" disabled={value >= max} onClick={() => onChange(value + 1)}><PlusIcon /></button>
     </div>
   );
 }

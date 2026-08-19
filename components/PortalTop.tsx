@@ -1,7 +1,7 @@
 "use client";
 
 import type { Language } from "@/lib/domain";
-import { XIcon } from "@/components/Icons";
+import { BedIcon, LayersIcon, PlaneIcon, XIcon } from "@/components/Icons";
 
 const labels: Record<Language, { trip: string; hotels: string; services: string; close: string }> = {
   ru: { trip: "Поездка", hotels: "Отели", services: "Услуги", close: "Закрыть" },
@@ -15,9 +15,9 @@ export function PortalTop({ lang, onClose }: { lang: Language; onClose: () => vo
   return (
     <div className="portal-topbar">
       <div className="portal-tabs" aria-label="Trip sections">
-        <div className="portal-tab active"><span className="portal-emoji" aria-hidden="true">✈️</span><strong>{t.trip}</strong></div>
-        <div className="portal-tab"><span className="portal-emoji" aria-hidden="true">🏨</span><strong>{t.hotels}</strong></div>
-        <div className="portal-tab"><span className="portal-emoji" aria-hidden="true">🛎️</span><strong>{t.services}</strong></div>
+        <div className="portal-tab active"><span className="portal-emoji" aria-hidden="true"><PlaneIcon /></span><strong>{t.trip}</strong></div>
+        <div className="portal-tab"><span className="portal-emoji" aria-hidden="true"><BedIcon /></span><strong>{t.hotels}</strong></div>
+        <div className="portal-tab"><span className="portal-emoji" aria-hidden="true"><LayersIcon /></span><strong>{t.services}</strong></div>
       </div>
       <button className="portal-close" type="button" onClick={onClose} aria-label={t.close}><XIcon /></button>
     </div>
