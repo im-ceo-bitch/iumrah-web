@@ -39,12 +39,12 @@ export function SiteHeader({ lang, text }: { lang: Language; text: Copy }) {
 
     <nav className="glass-menu main-menu-panel" data-open={panel === "menu"} aria-hidden={panel !== "menu"}>
       <div className="menu-links">
-        <a href="#build" onClick={() => setPanel(null)}>{text.navBuild}</a>
-        <a href="#how" onClick={() => setPanel(null)}>{text.navHow}</a>
+        <Link href={`/${lang}/build`} onClick={() => setPanel(null)}>{text.navBuild}</Link>
+        <Link href={`/${lang}#how`} onClick={() => setPanel(null)}>{text.navHow}</Link>
         <Link href={`/${lang}/booking`} onClick={() => setPanel(null)}>Booking</Link>
         <Link href={`/${lang}/support`} onClick={() => setPanel(null)}>Support</Link>
       </div>
-      <a className="menu-primary" href="#build" onClick={() => setPanel(null)}>{text.navBuild}<ArrowRightIcon /></a>
+      <Link className="menu-primary" href={`/${lang}/build`} onClick={() => setPanel(null)}>{text.navBuild}<ArrowRightIcon /></Link>
     </nav>
 
     <nav className="glass-menu language-menu-panel" data-open={panel === "language"} aria-hidden={panel !== "language"} aria-label={text.navLanguage}>
