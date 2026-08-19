@@ -1,37 +1,39 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Airport } from "@/lib/airports/types";
 import type { Language } from "@/lib/domain";
 import { PlaneIcon, SearchIcon, XIcon } from "@/components/Icons";
 
-const copy: Record<Language, { placeholder: string; loading: string; empty: string; close: string }> = {
-  ru: { placeholder: "Ташкент, TAS, Москва…", loading: "Ищем аэропорты…", empty: "Подходящий аэропорт не найден", close: "Закрыть" },
-  uz: { placeholder: "Toshkent, TAS, Moskva…", loading: "Aeroportlar qidirilmoqda…", empty: "Mos aeroport topilmadi", close: "Yopish" },
-  "uz-cyrl": { placeholder: "Тошкент, TAS, Москва…", loading: "Аэропортлар қидирилмоқда…", empty: "Мос аэропорт топилмади", close: "Ёпиш" },
-  en: { placeholder: "Tashkent, TAS, Moscow…", loading: "Searching airports…", empty: "No matching airport found", close: "Close" },
-};
-
 export function AirportPickerSheet({
   open,
-  lang,
+  lang: _lang,
   title,
   initialText,
   onClose,
   onSelect,
 }: {
   open: boolean;
-  lang: Language;
+  lang?: Language;
   title: string;
   initialText: string;
   onClose: () => void;
   onSelect: (airport: Airport) => void;
 }) {
+  void _lang;
   const [query, setQuery] = useState(initialText);
   const [results, setResults] = useState<Airport[]>([]);
   const [loading, setLoading] = useState(false);
   const seq = useRef(0);
-  const text = copy[lang];
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", onKey); };
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -54,36 +56,38 @@ export function AirportPickerSheet({
     }
   }
 
-  return <div className="portal-screen airport-picker" role="dialog" aria-modal="true">
-    <div className="portal-shell airport-shell">
-      <div className="portal-header compact">
-        <button className="round-control" type="button" onClick={onClose} aria-label={text.close}><XIcon /></button>
-        <strong>{title}</strong>
-        <span className="portal-header-spacer" />
+  return <div className="portal-overlay selector-overlay airport-selector-overlay" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="portal-shell selector-shell airport-shell">
+      <div className="selector-closebar">
+        <button className="portal-close" type="button" onClick={onClose} aria-label="Close"><XIcon /></button>
       </div>
-      <div className="airport-search-field">
-        <SearchIcon />
-        <input
-          autoFocus
-          value={query}
-          onChange={(event: React.ChangeEvent<HTMLInputElement>) => void search(event.target.value)}
-          placeholder={text.placeholder}
-          autoComplete="off"
-          spellCheck={false}
-        />
-        {query ? <button type="button" onClick={() => void search("")} aria-label={text.close}><XIcon /></button> : null}
-      </div>
-      <div className="airport-results">
-        {loading ? <div className="airport-state"><span className="spinner" /> {text.loading}</div> : null}
-        {!loading && query.trim().length >= 2 && results.length === 0 ? <div className="airport-state">{text.empty}</div> : null}
-        {results.map((airport) => <button key={`${airport.iata}-${airport.icao ?? ""}`} type="button" className="airport-option" onClick={() => onSelect(airport)}>
-          <span className="airport-option-icon"><PlaneIcon /></span>
-          <span>
-            <strong>{airport.city || airport.name} <b>({airport.iata})</b></strong>
-            <small>{airport.name} · {airport.country}</small>
-          </span>
-        </button>)}
-      </div>
+
+      <section className="portal-card selector-card airport-picker-card">
+        <h2>{title}</h2>
+        <div className="airport-search-field">
+          <SearchIcon />
+          <input
+            autoFocus
+            value={query}
+            onChange={(event: React.ChangeEvent<HTMLInputElement>) => void search(event.target.value)}
+            placeholder="Город, аэропорт или IATA"
+            autoComplete="off"
+            spellCheck={false}
+          />
+          {query ? <button type="button" onClick={() => void search("")} aria-label="Clear"><XIcon /></button> : null}
+        </div>
+        <div className="airport-results">
+          {loading ? <div className="airport-state"><span className="spinner" /> Searching airports…</div> : null}
+          {!loading && query.trim().length >= 2 && results.length === 0 ? <div className="airport-state">No matching commercial airport</div> : null}
+          {results.map((airport) => <button key={`${airport.iata}-${airport.icao ?? ""}`} type="button" className="airport-option" onClick={() => onSelect(airport)}>
+            <span className="airport-option-icon"><PlaneIcon /></span>
+            <span>
+              <strong>{airport.city || airport.name} <b>({airport.iata})</b></strong>
+              <small>{airport.name} · {airport.country}</small>
+            </span>
+          </button>)}
+        </div>
+      </section>
     </div>
   </div>;
 }

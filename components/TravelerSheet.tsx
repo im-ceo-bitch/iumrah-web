@@ -2,8 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Language, Travelers } from "@/lib/domain";
-import { MinusIcon, PlusIcon, SearchIcon } from "@/components/Icons";
-import { PortalTop } from "@/components/PortalTop";
+import { MinusIcon, PlusIcon, SearchIcon, XIcon } from "@/components/Icons";
 
 const content: Record<Language, {
   title: string; adults: string; adultsSub: string; children: string; childrenSub: string; infants: string; infantsSub: string; rooms: string; roomsSub: string;
@@ -52,15 +51,18 @@ export function TravelerSheet({ lang, from, dateLabel, value, onChange, onClose 
   );
 
   return (
-    <div className="portal-overlay" role="dialog" aria-modal="true" aria-label={t.title}>
-      <div className="portal-shell">
-        <PortalTop lang={lang} onClose={onClose} />
-        <div className="portal-summary-stack">
+    <div className="portal-overlay selector-overlay" role="dialog" aria-modal="true" aria-label={t.title}>
+      <div className="portal-shell selector-shell traveler-selector-shell">
+        <div className="selector-closebar">
+          <button className="portal-close" type="button" onClick={onClose} aria-label="Close"><XIcon /></button>
+        </div>
+
+        <div className="portal-summary-stack selector-summary-stack">
           <div className="portal-summary-row"><span>{t.where}</span><strong>{from}</strong></div>
           <div className="portal-summary-row"><span>{t.when}</span><strong>{dateLabel}</strong></div>
         </div>
 
-        <section className="portal-card traveler-card">
+        <section className="portal-card traveler-card selector-card">
           <h2>{t.title}</h2>
           <div className="portal-traveler-list">
             {row("adults", t.adults, t.adultsSub, 1, 10)}
@@ -70,7 +72,7 @@ export function TravelerSheet({ lang, from, dateLabel, value, onChange, onClose 
           </div>
         </section>
 
-        <div className="portal-bottom-actions">
+        <div className="portal-bottom-actions selector-bottom-actions traveler-bottom-actions">
           <button className="portal-reset" type="button" onClick={() => setDraft({ adults: 2, children: 0, infants: 0, rooms: 1 })}>{t.clear}</button>
           <button className="portal-primary traveler-done" type="button" onClick={() => { onChange(draft); onClose(); }}><SearchIcon />{t.done}</button>
         </div>
