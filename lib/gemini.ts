@@ -11,7 +11,7 @@ import { buildEstimatedCatalog } from "@/lib/estimate-catalog";
 import { originCodeForTrip, researchTrip, type TavilySource } from "@/lib/tavily";
 
 export const GEMINI_MODEL = "gemini-3.7-flash";
-const REQUEST_TIMEOUT_MS = 18_000;
+const REQUEST_TIMEOUT_MS = 35_000;
 const GENERATE_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 export type GeminiErrorCode =
@@ -59,6 +59,12 @@ type ParsedFlight = {
   returnCurrency?: string;
   outboundStops?: number;
   returnStops?: number;
+  outboundDepartureTime?: string;
+  outboundArrivalTime?: string;
+  returnDepartureTime?: string;
+  returnArrivalTime?: string;
+  outboundDuration?: string;
+  returnDuration?: string;
   outboundSourceIds?: string[];
   returnSourceIds?: string[];
 };
@@ -113,6 +119,12 @@ const RESPONSE_SCHEMA = {
           returnCurrency: currencySchema,
           outboundStops: { type: "INTEGER" },
           returnStops: { type: "INTEGER" },
+          outboundDepartureTime: { type: "STRING" },
+          outboundArrivalTime: { type: "STRING" },
+          returnDepartureTime: { type: "STRING" },
+          returnArrivalTime: { type: "STRING" },
+          outboundDuration: { type: "STRING" },
+          returnDuration: { type: "STRING" },
           outboundSourceIds: sourceIdsSchema,
           returnSourceIds: sourceIdsSchema,
         },
@@ -257,11 +269,11 @@ Strict evidence rules:
 1. Return a candidate only when its public price is explicit in the supplied source excerpt(s). The search query is already bound to the requested route and dates, so a source may still be usable when the excerpt omits the date. Never invent a missing price.
 2. Every source ID must be copied from the supplied [S...] identifiers. Never output a URL yourself.
 3. Outbound flight source IDs must come from kind=outbound-flight. Return flight source IDs must come from kind=return-flight.
-4. Flight prices are per adult, one leg. If outbound and return airlines differ, write airline as "Outbound Airline / Return Airline".
+4. Flight prices are per adult, one leg. If outbound and return airlines differ, write airline as "Outbound Airline / Return Airline". Copy departure/arrival times and duration only when explicitly present in the supplied sources; otherwise omit those optional fields.
 5. For hotels, priceBasis=TOTAL_STAY only when the source explicitly gives the whole-stay one-room price. Use PER_NIGHT only when the source explicitly gives a nightly one-room price for the requested stay/dates. Do not multiply prices yourself.
 6. rating and distanceMeters may be 0 when the source does not state them. Do not invent them.
 7. stars must be 2, 3, 4, or 5.
-8. Return up to 8 candidates per requested category. If Madinah is not requested, madinahHotels must be an empty array. Empty arrays are correct when evidence is insufficient.
+8. Return up to 10 candidates per requested category. If Madinah is not requested, madinahHotels must be an empty array. Empty arrays are correct when evidence is insufficient.
 
 Tavily sources:
 ${sourceText || "NO SOURCES"}`;
@@ -318,9 +330,21 @@ function evidence(sources: TavilySource[]): SourceEvidence[] {
   const observedAt = new Date().toISOString();
   const unique = new Map<string, SourceEvidence>();
   for (const source of sources) {
-    unique.set(source.url, { url: source.url, title: source.title, observedAt });
+    unique.set(source.url, {
+      url: source.url,
+      title: source.title,
+      observedAt,
+      faviconUrl: source.faviconUrl,
+      imageUrl: source.imageUrls[0] ?? null,
+    });
   }
   return [...unique.values()];
+}
+
+function cleanOptionalText(value: unknown) {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  return trimmed ? trimmed.slice(0, 80) : null;
 }
 
 function parseFlights(input: TripInput, items: ParsedFlight[], sources: Map<string, TavilySource>) {
@@ -329,7 +353,7 @@ function parseFlights(input: TripInput, items: ParsedFlight[], sources: Map<stri
   const inboundOrigin = returnAirport(input);
   const flights: FlightCandidate[] = [];
 
-  for (const item of items.slice(0, 8)) {
+  for (const item of items.slice(0, 10)) {
     const outboundPrice = finite(item.outboundPrice);
     const returnPrice = finite(item.returnPrice);
     const outboundCurrency = asCurrency(item.outboundCurrency);
@@ -369,9 +393,16 @@ function parseFlights(input: TripInput, items: ParsedFlight[], sources: Map<stri
       returnCurrency,
       outboundStops: Math.max(0, outboundStops),
       returnStops: Math.max(0, returnStops),
+      outboundDepartureTime: cleanOptionalText(item.outboundDepartureTime),
+      outboundArrivalTime: cleanOptionalText(item.outboundArrivalTime),
+      returnDepartureTime: cleanOptionalText(item.returnDepartureTime),
+      returnArrivalTime: cleanOptionalText(item.returnArrivalTime),
+      outboundDuration: cleanOptionalText(item.outboundDuration),
+      returnDuration: cleanOptionalText(item.returnDuration),
+      logoUrl: [...outboundEvidence, ...returnEvidence].find((source) => source.imageUrls.length > 0)?.imageUrls[0] ?? [...outboundEvidence, ...returnEvidence].find((source) => source.faviconUrl)?.faviconUrl ?? null,
       evidence: evidence([...outboundEvidence, ...returnEvidence]),
     });
-    if (flights.length === 8) break;
+    if (flights.length === 10) break;
   }
 
   return flights;
@@ -389,7 +420,7 @@ function parseHotels(
   const sourceKind = city === "makkah" ? "makkah-hotel" : "madinah-hotel";
   const hotels: HotelCandidate[] = [];
 
-  for (const item of items.slice(0, 8)) {
+  for (const item of items.slice(0, 10)) {
     const starsNumber = integer(item.stars);
     const ratingNumber = finite(item.rating);
     const distanceNumber = finite(item.distanceMeters);
@@ -422,9 +453,10 @@ function parseHotels(
       checkOut,
       totalPrice,
       currency,
+      imageUrl: matchedSources.find((source) => source.imageUrls.length > 0)?.imageUrls[0] ?? null,
       evidence: evidence(matchedSources),
     });
-    if (hotels.length === 8) break;
+    if (hotels.length === 10) break;
   }
 
   return hotels;
@@ -460,7 +492,7 @@ async function generateStructured(input: TripInput, sources: TavilySource[], api
           responseMimeType: "application/json",
           responseSchema: RESPONSE_SCHEMA,
           temperature: 0,
-          maxOutputTokens: 4096,
+          maxOutputTokens: 8192,
         },
       }),
     });
@@ -520,10 +552,10 @@ export async function probeGemini(apiKey: string): Promise<GeminiProbe> {
 function topUpCandidates<T extends { id: string }>(found: T[], estimates: T[]) {
   const result = [...found];
   for (const estimate of estimates) {
-    if (result.length >= 8) break;
+    if (result.length >= 10) break;
     if (!result.some((item) => item.id === estimate.id)) result.push(estimate);
   }
-  return result.slice(0, 8);
+  return result.slice(0, 10);
 }
 
 export async function searchTrip(input: TripInput, geminiApiKey?: string, tavilyApiKey?: string): Promise<SearchCatalog> {
@@ -562,7 +594,7 @@ export async function searchTrip(input: TripInput, geminiApiKey?: string, tavily
     const flights = topUpCandidates(parsed.flights, estimate.flights);
     const makkahHotels = topUpCandidates(parsed.makkahHotels, estimate.makkahHotels);
     const madinahHotels = topUpCandidates(parsed.madinahHotels, estimate.madinahHotels);
-    const allCategoriesFullySearched = parsed.flights.length >= 3 && parsed.makkahHotels.length >= 3 && (!input.includeMadinah || parsed.madinahHotels.length >= 3);
+    const allCategoriesFullySearched = parsed.flights.length >= 4 && parsed.makkahHotels.length >= 4 && (!input.includeMadinah || parsed.madinahHotels.length >= 4);
 
     return {
       originCode: originCodeForTrip(input),

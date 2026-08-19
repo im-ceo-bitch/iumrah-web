@@ -33,7 +33,7 @@ export function CustomizeTripSheet({
       <section className="package-sheet customize-sheet">
         <div className="sheet-handle" />
         <header className="package-sheet-header">
-          <div><small>IUMRAH JOURNEY</small><h2>{text.customizeTitle}</h2><p>{text.customizeSubtitle}</p></div>
+          <div><small>IUMRAH</small><h2>{text.customizeTitle}</h2><p>{text.customizeSubtitle}</p></div>
           <button type="button" onClick={onClose} disabled={busy}>{text.close}</button>
         </header>
 
@@ -42,7 +42,7 @@ export function CustomizeTripSheet({
           <div className="customize-row"><div><strong>{text.ziyarat}</strong><small>{text.ziyaratText}</small></div><Toggle value={ziyaratOn} onChange={(enabled) => setDraft({ ...draft, ziyaratMakkah: enabled, ziyaratMadinah: includeMadinah ? enabled : false })} /></div>
           <div className="customize-row"><div><strong>{text.meals}</strong><small>{text.mealsText}</small></div><Toggle value={draft.meals} onChange={(meals) => setDraft({ ...draft, meals })} /></div>
           <div className="customize-row"><div><strong>{text.esim}</strong><small>{text.esimText}</small></div><Toggle value={draft.esim} onChange={(esim) => setDraft({ ...draft, esim })} /></div>
-          <div className="customize-row locked"><div><strong>{text.transfer}</strong><small>iumrah Journey</small></div><span className="locked-check"><CheckIcon /></span></div>
+          <div className="customize-row locked"><div><strong>{text.transfer}</strong><small>{text.included}</small></div><span className="locked-check"><CheckIcon /></span></div>
           <div className="customize-row locked"><div><strong>{text.care}</strong><small>{text.careText}</small></div><span className="locked-check"><CheckIcon /></span></div>
         </div>
 

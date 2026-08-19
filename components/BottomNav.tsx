@@ -6,9 +6,9 @@ import type { Language } from "@/lib/domain";
 import { BookingIcon, HeadsetIcon, HomeIcon, PackageIcon } from "@/components/Icons";
 
 const labels: Record<Language, { home: string; build: string; booking: string; support: string }> = {
-  ru: { home: "Главная", build: "Собрать", booking: "Booking", support: "Support" },
-  uz: { home: "Asosiy", build: "Yig‘ish", booking: "Booking", support: "Support" },
-  "uz-cyrl": { home: "Асосий", build: "Йиғиш", booking: "Booking", support: "Support" },
+  ru: { home: "Главная", build: "Собрать", booking: "Бронирование", support: "Поддержка" },
+  uz: { home: "Asosiy", build: "Yig‘ish", booking: "Bron", support: "Yordam" },
+  "uz-cyrl": { home: "Асосий", build: "Йиғиш", booking: "Брон", support: "Ёрдам" },
   en: { home: "Home", build: "Build", booking: "Booking", support: "Support" },
 };
 

@@ -3,8 +3,8 @@ import { outboundAirport, returnAirport, splitStay } from "@/lib/trip-utils";
 
 const TAVILY_SEARCH_URL = "https://api.tavily.com/search";
 const TAVILY_USAGE_URL = "https://api.tavily.com/usage";
-const REQUEST_TIMEOUT_MS = 12_000;
-const MAX_RESULTS_PER_QUERY = 8;
+const REQUEST_TIMEOUT_MS = 20_000;
+const MAX_RESULTS_PER_QUERY = 10;
 
 export type TavilySourceKind =
   | "outbound-flight"
@@ -20,6 +20,8 @@ export type TavilySource = {
   url: string;
   content: string;
   score: number | null;
+  faviconUrl: string | null;
+  imageUrls: string[];
 };
 
 export type TavilyResearch = {
@@ -54,6 +56,8 @@ type TavilyResult = {
   content?: string;
   raw_content?: string | null;
   score?: number;
+  favicon?: string | null;
+  images?: Array<string | { url?: string; description?: string }>;
 };
 
 type TavilySearchResponse = {
@@ -188,7 +192,9 @@ async function runSearch(spec: SearchSpec, apiKey?: string) {
         max_results: MAX_RESULTS_PER_QUERY,
         include_answer: false,
         include_raw_content: true,
-        include_images: false,
+        include_images: true,
+        include_image_descriptions: false,
+        include_favicon: true,
         auto_parameters: false,
         include_usage: true,
       }),
@@ -226,24 +232,38 @@ async function runSearch(spec: SearchSpec, apiKey?: string) {
   };
 }
 
+function safeHttpUrl(value: unknown) {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:" ? trimmed : null;
+  } catch {
+    return null;
+  }
+}
+
 function normalizeResult(result: TavilyResult) {
   const title = result.title?.trim();
-  const url = result.url?.trim();
+  const url = safeHttpUrl(result.url);
   const snippet = result.content?.trim() ?? "";
   const raw = result.raw_content?.trim() ?? "";
   const content = [snippet, raw].filter(Boolean).join("\n\n").trim();
   if (!title || !url || !content) return null;
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
-  } catch {
-    return null;
-  }
+
+  const imageUrls = (result.images ?? [])
+    .map((image) => safeHttpUrl(typeof image === "string" ? image : image.url))
+    .filter((image): image is string => Boolean(image))
+    .slice(0, 4);
+
   return {
     title,
     url,
     content: content.slice(0, 6_000),
     score: typeof result.score === "number" && Number.isFinite(result.score) ? result.score : null,
+    faviconUrl: safeHttpUrl(result.favicon),
+    imageUrls,
   };
 }
 

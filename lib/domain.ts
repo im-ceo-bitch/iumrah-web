@@ -37,6 +37,8 @@ export type SourceEvidence = {
   url: string;
   title: string;
   observedAt: string;
+  faviconUrl?: string | null;
+  imageUrl?: string | null;
 };
 
 export type FlightCandidate = {
@@ -54,6 +56,13 @@ export type FlightCandidate = {
   returnCurrency: Currency;
   outboundStops: number;
   returnStops: number;
+  outboundDepartureTime?: string | null;
+  outboundArrivalTime?: string | null;
+  returnDepartureTime?: string | null;
+  returnArrivalTime?: string | null;
+  outboundDuration?: string | null;
+  returnDuration?: string | null;
+  logoUrl?: string | null;
   evidence: SourceEvidence[];
 };
 
@@ -68,6 +77,7 @@ export type HotelCandidate = {
   checkOut: string;
   totalPrice: number;
   currency: Currency;
+  imageUrl?: string | null;
   evidence: SourceEvidence[];
 };
 

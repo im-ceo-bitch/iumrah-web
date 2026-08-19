@@ -160,8 +160,11 @@ function calculateCore(
   const paymentFeeAmount = sellingPrice - baseSellingPrice;
   const estimatedProfit = sellingPrice - paymentFeeAmount - totalCost;
 
-  const totalUsd = roundPublicPrice(sellingPrice);
-  const perPilgrimUsd = roundPublicPrice(totalUsd / count);
+  // Round only the public per-pilgrim price, then derive the public group total
+  // from that value. This guarantees that the numbers displayed to the user
+  // always reconcile exactly: per pilgrim × traveller count = total.
+  const perPilgrimUsd = roundPublicPrice(sellingPrice / count);
+  const totalUsd = perPilgrimUsd * count;
 
   return {
     totalUsd,
