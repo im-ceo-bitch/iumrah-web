@@ -1,42 +1,49 @@
 # iumrah web
 
-Production web application for building personal Umrah packages.
+Production web application for automatically building complete Umrah journeys.
 
 ## Architecture
 
 - Next.js 16 + React 19 + TypeScript
 - OpenNext on Cloudflare Workers
-- Tavily Search for public flight/hotel web research
-- Gemini 3.7 Flash as a parser only — no Google Search grounding
-- Deterministic Package Engine for Economy / Comfort / Signature
-- Guaranteed planning-estimate fallback when live research is unavailable
+- Tavily Search for public flight/hotel research
+- Gemini 3.7 Flash for evidence parsing and normalized structured candidates
+- Deterministic server-side Pricing Engine for Economy / Standard / Comfort / Luxury
 - Four public languages: RU, UZ Latin, UZ Cyrillic, EN
 
-## Generation pipeline
+## Separation of responsibilities
 
-`POST /api/generate` always tries to return a usable journey for valid trip input.
+`lib/tavily.ts` searches public travel pages.
 
-1. When both `TAVILY_API_KEY` and `GEMINI_API_KEY` are configured, Tavily performs four Basic Search requests: outbound flight, return flight, Makkah hotel and Madinah hotel.
-2. Gemini receives only Tavily excerpts and converts them into structured candidates. Gemini does not use Google Search grounding.
-3. Source URLs are accepted only from Tavily. Candidate prices are rejected unless the amount is present in the referenced search excerpt.
-4. If public search, Gemini parsing, quota, timeout, or evidence validation is unavailable, `lib/estimate-catalog.ts` creates a clearly labelled planning catalog instead of returning a dead-end "no prices" error.
-5. `lib/package-engine.ts` then builds Economy / Comfort / Signature and owns all package arithmetic.
+`lib/gemini.ts` only parses Tavily evidence into normalized flight/hotel candidates. It does not calculate markup, profit, shared-cost savings, or package totals.
 
-## Free configuration
+`lib/pricing/config.ts` is the centralized commercial configuration. Current v1 defaults:
 
-For live public-search prices, add both server secrets:
+- package markup: 50% on total internal cost
+- payment fee: 2% of the final charged amount
+- visa: USD 120 per traveller
+- meals/day: Economy 15, Standard 15, Comfort 50, Luxury 200
+- Makkah Ziyarat: USD 100 per group
+- Madinah Ziyarat: USD 100 per group
+- accompaniment with Madinah: USD 300 per group
+- transfer: Sedan capacity 3; USD 300 with Madinah / USD 200 Makkah-only
+- eSIM: optional/on request, disabled by default in this version
+- iumrah Care 24/7: included by default
 
-- `GEMINI_API_KEY`
-- `TAVILY_API_KEY`
+`lib/pricing/pricing-engine.ts` is the only source of truth for commercial arithmetic. It calculates shared/per-traveller/per-room/per-vehicle costs, markup, payment fee, group savings, room configuration, vehicle configuration and 1/2/3/4-adult previews.
 
-Tavily requires an API key. Its free developer allowance can be used without paid Google Search grounding. If the Tavily key is not configured, iumrah still generates an **estimate** package so the product flow remains testable.
+`lib/package-engine.ts` selects the recommended normalized flight/hotel combination for each package tier and asks the Pricing Engine for the public quote.
 
-No Tavily or Gemini npm SDK is required; the server uses native `fetch()`.
+`app/api/generate/route.ts` performs the initial public search and package generation.
 
-## UI
+`app/api/reprice/route.ts` recalculates the same journey without running Tavily/Gemini again when the user changes traveller count, hotel, flight or optional service blocks.
 
-The main iumrah journey card keeps the previous iumrah visual language. Date and traveler editing open as full-screen mobile travel portals with a custom calendar, flexibility controls, steppers, safe-area handling, and sticky actions.
+## Public pricing policy
+
+The public UI shows the complete journey price and what is included. It must not show internal purchase-cost breakdowns for flights, hotels, visa, transfer, guide, Ziyarat, meals or other components.
+
+Alternative flight/hotel modals show the resulting **whole-package price** after selection, not the internal component price.
 
 ## Deployment
 
-Production is deployed to `iumrah.app` through OpenNext + Cloudflare Workers. Root-level `iumrah-update*.zip` files are verified by GitHub Actions before application.
+Production is deployed to `iumrah.app` through OpenNext + Cloudflare Workers. Root-level `iumrah-update*.zip` files are verified by GitHub Actions before they are committed and deployed.

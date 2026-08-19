@@ -2,7 +2,8 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextResponse } from "next/server";
 import { isTripInput, type TripInput } from "@/lib/domain";
 import { GEMINI_MODEL, probeGemini, searchTrip } from "@/lib/gemini";
-import { generateJourney, numberOfNights } from "@/lib/package-engine";
+import { generateJourney } from "@/lib/package-engine";
+import { numberOfNights } from "@/lib/trip-utils";
 import { probeTavily } from "@/lib/tavily";
 
 type Env = {

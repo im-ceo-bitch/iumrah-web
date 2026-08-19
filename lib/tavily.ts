@@ -1,10 +1,10 @@
 import type { TripInput } from "@/lib/domain";
-import { splitStay } from "@/lib/package-engine";
+import { splitStay } from "@/lib/trip-utils";
 
 const TAVILY_SEARCH_URL = "https://api.tavily.com/search";
 const TAVILY_USAGE_URL = "https://api.tavily.com/usage";
 const REQUEST_TIMEOUT_MS = 12_000;
-const MAX_RESULTS_PER_QUERY = 5;
+const MAX_RESULTS_PER_QUERY = 8;
 
 export type TavilySourceKind =
   | "outbound-flight"
@@ -100,36 +100,34 @@ export function originCode(from: string) {
   return known[value] ?? (fallback || "TAS");
 }
 
-function hotelRule(input: TripInput) {
-  return input.hotelPreference === "5"
-    ? "5 star hotel"
-    : input.hotelPreference === "4+"
-      ? "4 or 5 star hotel"
-      : "3 4 or 5 star hotel";
-}
-
 function searchSpecs(input: TripInput): SearchSpec[] {
   const origin = originCode(input.from);
   const stay = splitStay(input);
   const flexible = input.flexibleDays ? ` flexible plus or minus ${input.flexibleDays} day${input.flexibleDays === 1 ? "" : "s"}` : "";
-  return [
+  const returnOrigin = input.includeMadinah ? "MED" : "JED";
+  const specs: SearchSpec[] = [
     {
       kind: "outbound-flight",
       query: `${origin} to JED flight ${input.startDate}${flexible} ticket fare price USD SAR airline Skyscanner Trip.com Kayak Expedia`,
     },
     {
       kind: "return-flight",
-      query: `MED to ${origin} flight ${input.endDate}${flexible} ticket fare price USD SAR airline Skyscanner Trip.com Kayak Expedia`,
+      query: `${returnOrigin} to ${origin} flight ${input.endDate}${flexible} ticket fare price USD SAR airline Skyscanner Trip.com Kayak Expedia`,
     },
     {
       kind: "makkah-hotel",
-      query: `Makkah ${hotelRule(input)} ${stay.makkahCheckIn} ${stay.makkahCheckOut} one room hotel price USD SAR Booking.com Agoda Trip.com`,
-    },
-    {
-      kind: "madinah-hotel",
-      query: `Madinah ${hotelRule(input)} ${stay.madinahCheckIn} ${stay.madinahCheckOut} one room hotel price USD SAR Booking.com Agoda Trip.com`,
+      query: `Makkah 2 3 4 5 star hotel ${stay.makkahCheckIn} ${stay.makkahCheckOut} one room hotel price USD SAR Booking.com Agoda Trip.com`,
     },
   ];
+
+  if (input.includeMadinah && stay.madinahCheckIn && stay.madinahCheckOut) {
+    specs.push({
+      kind: "madinah-hotel",
+      query: `Madinah 2 3 4 5 star hotel ${stay.madinahCheckIn} ${stay.madinahCheckOut} one room hotel price USD SAR Booking.com Agoda Trip.com`,
+    });
+  }
+
+  return specs;
 }
 
 async function fetchWithTimeout(url: string, init: RequestInit) {

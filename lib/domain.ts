@@ -3,7 +3,7 @@ export type Language = (typeof languages)[number];
 export const defaultLanguage: Language = "ru";
 
 export type HotelPreference = "any" | "4+" | "5";
-export type PlanId = "economy" | "comfort" | "signature";
+export type PlanId = "economy" | "standard" | "comfort" | "luxury";
 export type Currency = "USD" | "SAR";
 
 export type Travelers = {
@@ -19,6 +19,7 @@ export type TripInput = {
   endDate: string;
   flexibleDays: 0 | 1 | 2;
   hotelPreference: HotelPreference;
+  includeMadinah: boolean;
   travelers: Travelers;
 };
 
@@ -50,7 +51,7 @@ export type HotelCandidate = {
   id: string;
   city: "makkah" | "madinah";
   name: string;
-  stars: 3 | 4 | 5;
+  stars: 2 | 3 | 4 | 5;
   rating: number | null;
   distanceMeters: number | null;
   checkIn: string;
@@ -75,27 +76,71 @@ export type SearchCatalog = {
 export type PackageSelection = {
   flightId: string;
   makkahHotelId: string;
-  madinahHotelId: string;
+  madinahHotelId: string | null;
 };
 
-export type PackageBreakdown = {
-  flight: number;
-  makkah: number;
-  madinah: number;
-  transfers: number;
-  guide: number;
-  voiceGuide: number;
-  esim: number;
-  care: number;
-  service: number;
+export type PackageCustomization = {
+  accompaniment: boolean;
+  ziyaratMakkah: boolean;
+  ziyaratMadinah: boolean;
+  meals: boolean;
+  esim: boolean;
+};
+
+export type PackageServiceId =
+  | "flight"
+  | "makkahHotel"
+  | "madinahHotel"
+  | "visa"
+  | "meals"
+  | "transfer"
+  | "accompaniment"
+  | "ziyaratMakkah"
+  | "ziyaratMadinah"
+  | "care"
+  | "esim";
+
+export type RoomConfiguration = {
+  rooms: number;
+  label: string;
+  capacityPerRoom: number;
+};
+
+export type VehicleConfiguration = {
+  vehicles: number;
+  type: "Sedan";
+  capacityPerVehicle: number;
+};
+
+export type PartyPricePreview = {
+  travellers: number;
+  totalUsd: number;
+  perPilgrimUsd: number;
+  roomConfiguration: RoomConfiguration;
+};
+
+export type AlternativeQuote = {
+  id: string;
+  totalUsd: number;
+  perPilgrimUsd: number;
 };
 
 export type PackagePlan = {
   id: PlanId;
   totalUsd: number;
   perPilgrimUsd: number;
+  groupSavingsUsd: number;
   selection: PackageSelection;
-  breakdown: PackageBreakdown;
+  customization: PackageCustomization;
+  roomConfiguration: RoomConfiguration;
+  vehicleConfiguration: VehicleConfiguration;
+  includedServices: PackageServiceId[];
+  partyPreviews: PartyPricePreview[];
+  alternativeQuotes: {
+    flights: AlternativeQuote[];
+    makkahHotels: AlternativeQuote[];
+    madinahHotels: AlternativeQuote[];
+  };
 };
 
 export type GeneratedJourney = {
@@ -104,19 +149,31 @@ export type GeneratedJourney = {
   route: {
     originCode: string;
     outboundDestination: "JED";
-    returnOrigin: "MED";
+    returnOrigin: "JED" | "MED";
   };
   stay: {
     totalNights: number;
+    totalDays: number;
     makkahCheckIn: string;
     makkahCheckOut: string;
     makkahNights: number;
-    madinahCheckIn: string;
-    madinahCheckOut: string;
+    madinahCheckIn: string | null;
+    madinahCheckOut: string | null;
     madinahNights: number;
   };
   catalog: SearchCatalog;
   plans: Record<PlanId, PackagePlan>;
+};
+
+export type RepricePlanInput = {
+  selection: PackageSelection;
+  customization: PackageCustomization;
+};
+
+export type RepriceRequest = {
+  input: TripInput;
+  catalog: SearchCatalog;
+  plans: Record<PlanId, RepricePlanInput>;
 };
 
 export function isLanguage(value: string): value is Language {
@@ -149,6 +206,7 @@ export function isTripInput(value: unknown): value is TripInput {
     input.endDate > input.startDate &&
     (input.flexibleDays === 0 || input.flexibleDays === 1 || input.flexibleDays === 2) &&
     (input.hotelPreference === "any" || input.hotelPreference === "4+" || input.hotelPreference === "5") &&
+    typeof input.includeMadinah === "boolean" &&
     integer(travelers.adults, 1, 10) &&
     integer(travelers.children, 0, 8) &&
     integer(travelers.infants, 0, 4) &&

@@ -1,5 +1,5 @@
 import type { FlightCandidate, HotelCandidate, SearchCatalog, TripInput } from "@/lib/domain";
-import { numberOfNights, splitStay } from "@/lib/package-engine";
+import { splitStay } from "@/lib/trip-utils";
 import { originCode } from "@/lib/tavily";
 
 const ORIGIN_FACTOR: Record<string, number> = {
@@ -20,37 +20,30 @@ function round5(value: number) {
   return Math.max(5, Math.round(value / 5) * 5);
 }
 
-function starBase(input: TripInput) {
-  if (input.hotelPreference === "5") return { stars: 5 as const, makkah: 158, madinah: 132 };
-  if (input.hotelPreference === "4+") return { stars: 4 as const, makkah: 108, madinah: 92 };
-  return { stars: 3 as const, makkah: 78, madinah: 67 };
-}
-
 /**
- * Guaranteed no-network fallback used only when a live public-search pipeline
- * is unavailable or does not return enough usable prices. Values are planning
- * estimates, never represented as verified live fares.
+ * Guaranteed no-network fallback. These are planning estimates only; the UI
+ * clearly marks them as estimates and never presents them as verified fares.
  */
 export function buildEstimatedCatalog(input: TripInput): SearchCatalog {
   const origin = originCode(input.from);
   const factor = (ORIGIN_FACTOR[origin] ?? 1.08) * monthFactor(input.startDate);
   const stay = splitStay(input);
-  const hotel = starBase(input);
+  const returnOrigin = input.includeMadinah ? "MED" : "JED";
 
-  const flightTotals = [610, 700, 825].map((value) => round5(value * factor));
-  const flightShares = [0.49, 0.5, 0.51];
+  const flightTotals = [610, 700, 825, 980].map((value) => round5(value * factor));
+  const flightShares = [0.49, 0.50, 0.51, 0.50];
   const flights: FlightCandidate[] = flightTotals.map((total, index) => {
     const outboundPrice = round5(total * flightShares[index]);
     const returnPrice = round5(total - outboundPrice);
     return {
       id: `estimate-flight-${index + 1}`,
-      airline: index === 0 ? "Estimated fare" : index === 1 ? "Comfort fare estimate" : "Flexible fare estimate",
+      airline: index === 0 ? "Estimated fare" : index === 1 ? "Comfort fare estimate" : index === 2 ? "Flexible fare estimate" : "Premium timing estimate",
       outboundOrigin: origin,
       outboundDestination: "JED",
       outboundDate: input.startDate,
       outboundPrice,
       outboundCurrency: "USD",
-      returnOrigin: "MED",
+      returnOrigin,
       returnDestination: origin,
       returnDate: input.endDate,
       returnPrice,
@@ -63,26 +56,33 @@ export function buildEstimatedCatalog(input: TripInput): SearchCatalog {
 
   const hotelCandidates = (city: "makkah" | "madinah"): HotelCandidate[] => {
     const nights = city === "makkah" ? stay.makkahNights : stay.madinahNights;
-    const base = city === "makkah" ? hotel.makkah : hotel.madinah;
+    if (nights <= 0) return [];
     const checkIn = city === "makkah" ? stay.makkahCheckIn : stay.madinahCheckIn;
     const checkOut = city === "makkah" ? stay.makkahCheckOut : stay.madinahCheckOut;
+    if (!checkIn || !checkOut) return [];
+
     const cityLabel = city === "makkah" ? "Makkah" : "Madinah";
-    return [0.86, 1, 1.24].map((tier, index) => {
-      const stars = Math.min(5, Math.max(hotel.stars, hotel.stars + (index === 2 && hotel.stars < 5 ? 1 : 0))) as 3 | 4 | 5;
-      return {
-        id: `estimate-${city}-${index + 1}`,
-        city,
-        name: `${cityLabel} ${stars}★ hotel estimate`,
-        stars,
-        rating: null,
-        distanceMeters: index === 0 ? 1500 : index === 1 ? 900 : 450,
-        checkIn,
-        checkOut,
-        totalPrice: round5(base * nights * tier * monthFactor(input.startDate)),
-        currency: "USD",
-        evidence: [],
-      };
-    });
+    const cityFactor = city === "makkah" ? 1 : 0.86;
+    const tiers: Array<{ stars: 2 | 3 | 4 | 5; nightly: number; distance: number }> = [
+      { stars: 2, nightly: 62, distance: 1800 },
+      { stars: 3, nightly: 82, distance: 1200 },
+      { stars: 4, nightly: 112, distance: 750 },
+      { stars: 5, nightly: 175, distance: 350 },
+    ];
+
+    return tiers.map((tier, index) => ({
+      id: `estimate-${city}-${index + 1}`,
+      city,
+      name: `${cityLabel} ${tier.stars}★ hotel estimate`,
+      stars: tier.stars,
+      rating: null,
+      distanceMeters: tier.distance,
+      checkIn,
+      checkOut,
+      totalPrice: round5(tier.nightly * cityFactor * nights * monthFactor(input.startDate)),
+      currency: "USD",
+      evidence: [],
+    }));
   };
 
   return {
@@ -91,15 +91,7 @@ export function buildEstimatedCatalog(input: TripInput): SearchCatalog {
     pricingNote: "Planning estimate — live public prices were unavailable. Recheck before payment.",
     flights,
     makkahHotels: hotelCandidates("makkah"),
-    madinahHotels: hotelCandidates("madinah"),
+    madinahHotels: input.includeMadinah ? hotelCandidates("madinah") : [],
     searchQueries: [],
   };
-}
-
-export function hasUsableCatalog(catalog: SearchCatalog) {
-  return catalog.flights.length > 0 && catalog.makkahHotels.length > 0 && catalog.madinahHotels.length > 0;
-}
-
-export function estimatedTripDays(input: TripInput) {
-  return numberOfNights(input.startDate, input.endDate);
 }

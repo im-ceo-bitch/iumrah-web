@@ -6,7 +6,7 @@ import type {
   SourceEvidence,
   TripInput,
 } from "@/lib/domain";
-import { numberOfNights, splitStay } from "@/lib/package-engine";
+import { numberOfNights, splitStay } from "@/lib/trip-utils";
 import { buildEstimatedCatalog } from "@/lib/estimate-catalog";
 import { originCode, researchTrip, type TavilySource } from "@/lib/tavily";
 
@@ -229,7 +229,7 @@ async function fetchWithTimeout(url: string, init: RequestInit) {
 function promptFor(input: TripInput, sources: TavilySource[]) {
   const stay = splitStay(input);
   const origin = originCode(input.from);
-  const minimumStars = input.hotelPreference === "5" ? 5 : input.hotelPreference === "4+" ? 4 : 3;
+  const returnOrigin = input.includeMadinah ? "MED" : "JED";
   const sourceText = sources
     .map((source) => [
       `[${source.id}] kind=${source.kind}`,
@@ -244,10 +244,11 @@ function promptFor(input: TripInput, sources: TavilySource[]) {
 Trip requirements:
 - Origin: ${input.from} (${origin})
 - Outbound: ${origin} -> JED on ${input.startDate}
-- Return: MED -> ${origin} on ${input.endDate}
+- Return: ${returnOrigin} -> ${origin} on ${input.endDate}
 - Makkah hotel: ${stay.makkahCheckIn} -> ${stay.makkahCheckOut}
-- Madinah hotel: ${stay.madinahCheckIn} -> ${stay.madinahCheckOut}
-- Minimum hotel stars: ${minimumStars}
+- Madinah included: ${input.includeMadinah ? "yes" : "no"}
+${input.includeMadinah && stay.madinahCheckIn && stay.madinahCheckOut ? `- Madinah hotel: ${stay.madinahCheckIn} -> ${stay.madinahCheckOut}` : "- Madinah hotel: not requested"}
+- Hotel candidates may be 2, 3, 4, or 5 stars.
 - Rooms requested by user: ${input.travelers.rooms}; hotel candidate price must still describe ONE ROOM
 
 Strict evidence rules:
@@ -257,8 +258,8 @@ Strict evidence rules:
 4. Flight prices are per adult, one leg. If outbound and return airlines differ, write airline as "Outbound Airline / Return Airline".
 5. For hotels, priceBasis=TOTAL_STAY only when the source explicitly gives the whole-stay one-room price. Use PER_NIGHT only when the source explicitly gives a nightly one-room price for the requested stay/dates. Do not multiply prices yourself.
 6. rating and distanceMeters may be 0 when the source does not state them. Do not invent them.
-7. stars must be 3, 4, or 5 and must satisfy the requested minimum.
-8. Maximum 3 candidates per category. Empty arrays are correct when evidence is insufficient.
+7. stars must be 2, 3, 4, or 5.
+8. Return up to 8 candidates per requested category. If Madinah is not requested, madinahHotels must be an empty array. Empty arrays are correct when evidence is insufficient.
 
 Tavily sources:
 ${sourceText || "NO SOURCES"}`;
@@ -336,7 +337,7 @@ function parseFlights(input: TripInput, items: ParsedFlight[], sources: Map<stri
       item.outboundOrigin?.toUpperCase() !== origin ||
       item.outboundDestination?.toUpperCase() !== "JED" ||
       item.outboundDate !== input.startDate ||
-      item.returnOrigin?.toUpperCase() !== "MED" ||
+      item.returnOrigin?.toUpperCase() !== (input.includeMadinah ? "MED" : "JED") ||
       item.returnDestination?.toUpperCase() !== origin ||
       item.returnDate !== input.endDate ||
       outboundPrice === null || outboundPrice <= 0 ||
@@ -357,7 +358,7 @@ function parseFlights(input: TripInput, items: ParsedFlight[], sources: Map<stri
       outboundDate: input.startDate,
       outboundPrice,
       outboundCurrency,
-      returnOrigin: "MED",
+      returnOrigin: input.includeMadinah ? "MED" : "JED",
       returnDestination: origin,
       returnDate: input.endDate,
       returnPrice,
@@ -366,7 +367,7 @@ function parseFlights(input: TripInput, items: ParsedFlight[], sources: Map<stri
       returnStops: Math.max(0, returnStops),
       evidence: evidence([...outboundEvidence, ...returnEvidence]),
     });
-    if (flights.length === 3) break;
+    if (flights.length === 8) break;
   }
 
   return flights;
@@ -381,7 +382,6 @@ function parseHotels(
   const stay = splitStay(input);
   const checkIn = city === "makkah" ? stay.makkahCheckIn : stay.madinahCheckIn;
   const checkOut = city === "makkah" ? stay.makkahCheckOut : stay.madinahCheckOut;
-  const minimumStars = input.hotelPreference === "5" ? 5 : input.hotelPreference === "4+" ? 4 : 3;
   const sourceKind = city === "makkah" ? "makkah-hotel" : "madinah-hotel";
   const hotels: HotelCandidate[] = [];
 
@@ -391,9 +391,9 @@ function parseHotels(
     const distanceNumber = finite(item.distanceMeters);
     const quotedPrice = finite(item.price);
     const currency = asCurrency(item.currency);
-    const stars = starsNumber === 3 || starsNumber === 4 || starsNumber === 5 ? starsNumber : null;
+    const stars = starsNumber === 2 || starsNumber === 3 || starsNumber === 4 || starsNumber === 5 ? starsNumber : null;
     if (
-      !item.name?.trim() || !stars || stars < minimumStars ||
+      !item.name?.trim() || !stars ||
       item.checkIn !== checkIn || item.checkOut !== checkOut ||
       quotedPrice === null || quotedPrice <= 0 || !currency ||
       (item.priceBasis !== "TOTAL_STAY" && item.priceBasis !== "PER_NIGHT")
@@ -420,7 +420,7 @@ function parseHotels(
       currency,
       evidence: evidence(matchedSources),
     });
-    if (hotels.length === 3) break;
+    if (hotels.length === 8) break;
   }
 
   return hotels;
@@ -440,7 +440,7 @@ function parseModelJson(input: TripInput, rawText: string, sources: TavilySource
   const byId = sourceMap(sources);
   const flights = parseFlights(input, Array.isArray(parsed.flights) ? parsed.flights : [], byId);
   const makkahHotels = parseHotels(input, "makkah", Array.isArray(parsed.makkahHotels) ? parsed.makkahHotels : [], byId);
-  const madinahHotels = parseHotels(input, "madinah", Array.isArray(parsed.madinahHotels) ? parsed.madinahHotels : [], byId);
+  const madinahHotels = input.includeMadinah ? parseHotels(input, "madinah", Array.isArray(parsed.madinahHotels) ? parsed.madinahHotels : [], byId) : [];
   return { flights, makkahHotels, madinahHotels };
 }
 
@@ -516,10 +516,10 @@ export async function probeGemini(apiKey: string): Promise<GeminiProbe> {
 function topUpCandidates<T extends { id: string }>(found: T[], estimates: T[]) {
   const result = [...found];
   for (const estimate of estimates) {
-    if (result.length >= 3) break;
+    if (result.length >= 8) break;
     if (!result.some((item) => item.id === estimate.id)) result.push(estimate);
   }
-  return result.slice(0, 3);
+  return result.slice(0, 8);
 }
 
 export async function searchTrip(input: TripInput, geminiApiKey?: string, tavilyApiKey?: string): Promise<SearchCatalog> {
@@ -545,7 +545,7 @@ export async function searchTrip(input: TripInput, geminiApiKey?: string, tavily
 
     const rawText = await generateStructured(input, research.sources, geminiKey);
     const parsed = parseModelJson(input, rawText, research.sources);
-    const foundCount = parsed.flights.length + parsed.makkahHotels.length + parsed.madinahHotels.length;
+    const foundCount = parsed.flights.length + parsed.makkahHotels.length + (input.includeMadinah ? parsed.madinahHotels.length : 0);
 
     if (foundCount === 0) {
       return {
@@ -558,7 +558,7 @@ export async function searchTrip(input: TripInput, geminiApiKey?: string, tavily
     const flights = topUpCandidates(parsed.flights, estimate.flights);
     const makkahHotels = topUpCandidates(parsed.makkahHotels, estimate.makkahHotels);
     const madinahHotels = topUpCandidates(parsed.madinahHotels, estimate.madinahHotels);
-    const allCategoriesFullySearched = parsed.flights.length >= 3 && parsed.makkahHotels.length >= 3 && parsed.madinahHotels.length >= 3;
+    const allCategoriesFullySearched = parsed.flights.length >= 3 && parsed.makkahHotels.length >= 3 && (!input.includeMadinah || parsed.madinahHotels.length >= 3);
 
     return {
       originCode: originCode(input.from),
