@@ -4,14 +4,18 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Language } from "@/lib/domain";
 import type { Copy } from "@/lib/i18n";
-import { MenuIcon, XIcon } from "@/components/Icons";
+import { ArrowRightIcon, GlobeIcon, MenuIcon, XIcon } from "@/components/Icons";
 
 const languageLabels: Record<Language, string> = { ru: "RU", uz: "UZ", "uz-cyrl": "ЎЗ", en: "EN" };
 
+type HeaderPanel = "menu" | "language" | null;
+
 export function SiteHeader({ lang, text }: { lang: Language; text: Copy }) {
-  const [open, setOpen] = useState(false);
+  const [panel, setPanel] = useState<HeaderPanel>(null);
+  const open = panel !== null;
+
   useEffect(() => {
-    const close = (event: KeyboardEvent) => event.key === "Escape" && setOpen(false);
+    const close = (event: KeyboardEvent) => event.key === "Escape" && setPanel(null);
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, []);
@@ -21,18 +25,32 @@ export function SiteHeader({ lang, text }: { lang: Language; text: Copy }) {
       <Link href={`/${lang}`} className="brand-link" aria-label="iumrah home">
         <img src="/iumrah-logo-wide.png" alt="iumrah Project" className="brand-logo" />
       </Link>
-      <button className="round-control" type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((value) => !value)}>
-        {open ? <XIcon /> : <MenuIcon />}
-      </button>
-    </header>
-    <div className="menu-backdrop" data-open={open} onClick={() => setOpen(false)} aria-hidden="true" />
-    <nav className="glass-menu" data-open={open} aria-hidden={!open}>
-      <div className="menu-links">
-        <a href="#build" onClick={() => setOpen(false)}>{text.navBuild}</a>
-        <a href="#how" onClick={() => setOpen(false)}>{text.navHow}</a>
+      <div className="header-actions">
+        <button className="round-control" type="button" aria-label={text.navLanguage} aria-expanded={panel === "language"} onClick={() => setPanel((value) => value === "language" ? null : "language")}>
+          <GlobeIcon />
+        </button>
+        <button className="round-control" type="button" aria-label={panel === "menu" ? "Close menu" : "Open menu"} aria-expanded={panel === "menu"} onClick={() => setPanel((value) => value === "menu" ? null : "menu")}>
+          {panel === "menu" ? <XIcon /> : <MenuIcon />}
+        </button>
       </div>
-      <div className="language-switch" aria-label={text.navLanguage}>
-        {(Object.keys(languageLabels) as Language[]).map((code) => <Link key={code} href={`/${code}`} className={code === lang ? "active" : ""}>{languageLabels[code]}</Link>)}
+    </header>
+
+    <div className="menu-backdrop" data-open={open} onClick={() => setPanel(null)} aria-hidden="true" />
+
+    <nav className="glass-menu main-menu-panel" data-open={panel === "menu"} aria-hidden={panel !== "menu"}>
+      <div className="menu-links">
+        <a href="#build" onClick={() => setPanel(null)}>{text.navBuild}</a>
+        <a href="#how" onClick={() => setPanel(null)}>{text.navHow}</a>
+        <Link href={`/${lang}/booking`} onClick={() => setPanel(null)}>Booking</Link>
+        <Link href={`/${lang}/support`} onClick={() => setPanel(null)}>Support</Link>
+      </div>
+      <a className="menu-primary" href="#build" onClick={() => setPanel(null)}>{text.navBuild}<ArrowRightIcon /></a>
+    </nav>
+
+    <nav className="glass-menu language-menu-panel" data-open={panel === "language"} aria-hidden={panel !== "language"} aria-label={text.navLanguage}>
+      <p>{text.navLanguage}</p>
+      <div className="language-switch">
+        {(Object.keys(languageLabels) as Language[]).map((code) => <Link key={code} href={`/${code}`} className={code === lang ? "active" : ""} onClick={() => setPanel(null)}>{languageLabels[code]}</Link>)}
       </div>
     </nav>
   </>;
