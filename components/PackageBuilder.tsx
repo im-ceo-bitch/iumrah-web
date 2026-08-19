@@ -35,14 +35,13 @@ import { TravelerSheet } from "@/components/TravelerSheet";
 import { PackageOptionSheet } from "@/components/PackageOptionSheet";
 import { CustomizeTripSheet } from "@/components/CustomizeTripSheet";
 import { GenerationScreen } from "@/components/GenerationScreen";
-import { JourneyItinerary } from "@/components/JourneyItinerary";
 
 const planIds: PlanId[] = ["economy", "standard", "comfort", "luxury"];
 type OptionSheetKind = "flight" | "makkah" | "madinah";
 
 const ui = {
   ru: {
-    builderEyebrow: "СБОРКА ПОЕЗДКИ", journeyEyebrow: "ВАША УМРА", sharedEyebrow: "ОБЩИЕ РАСХОДЫ IUMRAH", title: "Соберите свою Умру",
+    title: "Соберите свою Умру",
     subtitle: "iumrah автоматически найдёт варианты и соберёт полноценную поездку.",
     basics: "Параметры поездки",
     services: "Сервисы",
@@ -56,8 +55,8 @@ const ui = {
     businessCabin: "Бизнес",
     makkahOnly: "Только Мекка",
     makkahMadinah: "Мекка + Медина",
-    jeddahFirst: "Джидда · JED",
-    madinahFirst: "Медина · MED",
+    jeddahFirst: "Jeddah · JED",
+    madinahFirst: "Madinah · MED",
     guide: "Сопровождение",
     guideSub: "Встреча, помощь при прибытии и сопровождение по Умре.",
     meeting: "Встреча гида",
@@ -75,7 +74,7 @@ const ui = {
     esimSub: "Не включена по умолчанию в этой версии.",
     packageLevel: "Предпочтительный уровень",
     stayStyle: "Приоритет размещения",
-    value: "Оптимально по цене",
+    value: "Best value",
     near: "Ближе к Хараму",
     walkable: "Пешком",
     nightsMakkah: "Ночей в Мекке",
@@ -91,7 +90,7 @@ const ui = {
     continueBooking: "Продолжить к бронированию",
   },
   uz: {
-    builderEyebrow: "SAFARNI YIG‘ISH", journeyEyebrow: "SIZNING UMRANGIZ", sharedEyebrow: "IUMRAH UMUMIY XARAJATLARI", title: "Umrangizni yig‘ing",
+    title: "Umrangizni yig‘ing",
     subtitle: "iumrah variantlarni topadi va to‘liq safarni avtomatik yig‘adi.",
     basics: "Safar parametrlari", services: "Xizmatlar", stay: "Joylashuv", review: "Tekshirish",
     departure: "Uchish aeroporti", route: "Yo‘nalish", arrival: "Birinchi aeroport", cabin: "Parvoz klassi", economyCabin: "Ekonom", businessCabin: "Biznes",
@@ -103,7 +102,7 @@ const ui = {
     nightsMakkah: "Makkadagi tunlar", nightsMadinah: "Madinadagi tunlar", next: "Keyingi", back: "Orqaga", generate: "Safarni yaratish", summary: "Safarni tekshiring", allIncluded: "Standart holatda barcha zarur xizmatlar kiritilgan.", invalidAirport: "Davom etish uchun ro‘yxatdan haqiqiy aeroportni tanlang.", sameAirport: "Uchish va kelish aeroportlari har xil bo‘lishi kerak.", resultTitle: "Sizning variantlaringiz", continueBooking: "Bron qilishga o‘tish",
   },
   "uz-cyrl": {
-    builderEyebrow: "САФАРНИ ЙИҒИШ", journeyEyebrow: "СИЗНИНГ УМРАНГИЗ", sharedEyebrow: "IUMRAH УМУМИЙ ХАРАЖАТЛАРИ", title: "Умрангизни йиғинг",
+    title: "Умрангизни йиғинг",
     subtitle: "iumrah вариантларни топади ва тўлиқ сафарни автоматик йиғади.",
     basics: "Сафар параметрлари", services: "Хизматлар", stay: "Жойлашув", review: "Текшириш",
     departure: "Учиш аэропорти", route: "Йўналиш", arrival: "Биринчи аэропорт", cabin: "Парвоз класси", economyCabin: "Эконом", businessCabin: "Бизнес",
@@ -115,7 +114,7 @@ const ui = {
     nightsMakkah: "Маккадаги тунлар", nightsMadinah: "Мадинадаги тунлар", next: "Кейинги", back: "Орқага", generate: "Сафарни яратиш", summary: "Сафарни текширинг", allIncluded: "Стандарт ҳолатда барча зарур хизматлар киритилган.", invalidAirport: "Давом этиш учун рўйхатдан ҳақиқий аэропортни танланг.", sameAirport: "Учиш ва келиш аэропортлари ҳар хил бўлиши керак.", resultTitle: "Сизнинг вариантларингиз", continueBooking: "Брон қилишга ўтиш",
   },
   en: {
-    builderEyebrow: "BUILD YOUR JOURNEY", journeyEyebrow: "YOUR UMRAH", sharedEyebrow: "IUMRAH SHARED COST", title: "Build your Umrah",
+    title: "Build your Umrah",
     subtitle: "iumrah finds the options and builds a complete journey automatically.",
     basics: "Trip basics", services: "Services", stay: "Stay", review: "Review",
     departure: "Departure airport", route: "Route", arrival: "First airport", cabin: "Cabin class", economyCabin: "Economy", businessCabin: "Business",
@@ -149,55 +148,26 @@ function serviceLabel(id: PackageServiceId, text: Copy) {
   return labels[id];
 }
 
-function roomConfigurationLabel(value: { rooms: number; label: string }, lang: Language) {
-  if (lang === "en") return value.label;
-  if (lang === "ru") {
-    if (value.rooms > 1) return `${value.rooms} номера`;
-    if (value.label.includes("Single")) return "1 одноместный номер";
-    if (value.label.includes("Double")) return "1 двухместный номер";
-    if (value.label.includes("Triple")) return "1 трёхместный номер";
-    return "1 четырёхместный номер";
-  }
-  if (lang === "uz-cyrl") return value.rooms > 1 ? `${value.rooms} хона` : "1 хона";
-  return value.rooms > 1 ? `${value.rooms} xona` : "1 xona";
-}
-
-function vehicleConfigurationLabel(value: { vehicles: number; type: string }, lang: Language) {
-  const type = lang === "ru" ? "седан" : lang === "uz-cyrl" ? "седан" : lang === "uz" ? "sedan" : value.type;
-  return `${value.vehicles} × ${type}`;
-}
-
+const addDays = (date: string, days: number) => {
+  const d = new Date(`${date}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + days); return d.toISOString().slice(0, 10);
+};
+const initial = new Date(); initial.setUTCDate(initial.getUTCDate() + 10);
+const initialStart = initial.toISOString().slice(0, 10);
+const initialEnd = addDays(initialStart, 7);
 const TAS: Airport = { iata: "TAS", icao: "UTTT", name: "Tashkent International Airport", city: "Tashkent", country: "Uzbekistan", countryCode: "UZ", region: "Tashkent", lat: 41.2579, lon: 69.2812, type: "large", score: 0, aliases: ["Toshkent", "Ташкент"] };
 
-export type PackageBuilderInitial = {
-  origin?: Airport;
-  startDate?: string;
-  endDate?: string;
-  flexibleDays?: 0 | 1 | 2;
-  travelers?: Travelers;
-};
-
-export function PackageBuilder({ lang, text, initial }: { lang: Language; text: Copy; initial?: PackageBuilderInitial }) {
+export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
   const copy = t(lang);
   const router = useRouter();
   const [step, setStep] = useState(1);
-  const [origin, setOrigin] = useState<Airport | null>(initial?.origin ?? TAS);
+  const [origin, setOrigin] = useState<Airport | null>(TAS);
   const [airportOpen, setAirportOpen] = useState(false);
   const [dateOpen, setDateOpen] = useState(false);
   const [travelerOpen, setTravelerOpen] = useState(false);
   const [input, setInput] = useState<TripInput>({
-    from: (initial?.origin ?? TAS).city || (initial?.origin ?? TAS).name,
-    originCode: (initial?.origin ?? TAS).iata,
-    arrivalAirportCode: "JED",
-    cabinClass: "economy",
-    preferredPlan: "comfort",
-    stayPreference: "near",
-    startDate: initial?.startDate ?? "",
-    endDate: initial?.endDate ?? "",
-    flexibleDays: initial?.flexibleDays ?? 0,
-    hotelPreference: "4+",
-    includeMadinah: true,
-    travelers: initial?.travelers ?? { adults: 2, children: 0, infants: 0, rooms: 1 },
+    from: "Tashkent", originCode: "TAS", arrivalAirportCode: "JED", cabinClass: "economy", preferredPlan: "comfort", stayPreference: "near",
+    startDate: initialStart, endDate: initialEnd, flexibleDays: 0, hotelPreference: "4+", includeMadinah: true,
+    travelers: { adults: 2, children: 0, infants: 0, rooms: 1 },
   });
   const [customization, setCustomization] = useState<PackageCustomization>({
     accompaniment: true, guideMeetingPoint: "airport", ziyaratMakkah: true, ziyaratMadinah: true, meals: true, esim: false,
@@ -212,16 +182,12 @@ export function PackageBuilder({ lang, text, initial }: { lang: Language; text: 
   const [error, setError] = useState<string | null>(null);
 
   const totalTravellers = input.travelers.adults + input.travelers.children + input.travelers.infants;
-  const hasDates = Boolean(input.startDate && input.endDate && input.endDate > input.startDate);
-  const totalNights = hasDates ? numberOfNights(input.startDate, input.endDate) : 0;
-  const defaultMakkah = totalNights >= 2 ? Math.max(1, Math.min(totalNights - 1, input.makkahNights ?? Math.ceil(totalNights * 0.6))) : 1;
+  const totalNights = numberOfNights(input.startDate, input.endDate);
+  const defaultMakkah = Math.max(1, Math.min(totalNights - 1, input.makkahNights ?? Math.ceil(totalNights * 0.6)));
   const makkahNights = input.includeMadinah ? defaultMakkah : totalNights;
   const madinahNights = input.includeMadinah ? Math.max(1, totalNights - makkahNights) : 0;
-  const dateLabel = hasDates
-    ? `${humanDate(input.startDate, lang)} — ${humanDate(input.endDate, lang)}${input.flexibleDays ? ` · ±${input.flexibleDays}` : ""}`
-    : text.chooseDates;
+  const dateLabel = `${humanDate(input.startDate, lang)} — ${humanDate(input.endDate, lang)}${input.flexibleDays ? ` · ±${input.flexibleDays}` : ""}`;
   const stepNames = [copy.basics, copy.services, copy.stay, copy.review];
-  const initialBasicsReady = Boolean(initial?.origin && initial?.startDate && initial?.endDate);
 
   function setMakkahNights(next: number) {
     if (!input.includeMadinah || totalNights < 2) return;
@@ -231,7 +197,6 @@ export function PackageBuilder({ lang, text, initial }: { lang: Language; text: 
 
   function nextStep() {
     if (step === 1 && !origin) { setError(copy.invalidAirport); return; }
-    if (step === 1 && !hasDates) { setError(text.datesRequired); setDateOpen(true); return; }
     const arrival = input.includeMadinah ? (input.arrivalAirportCode ?? "JED") : "JED";
     if (step === 1 && origin?.iata === arrival) { setError(copy.sameAirport); return; }
     setError(null);
@@ -241,7 +206,6 @@ export function PackageBuilder({ lang, text, initial }: { lang: Language; text: 
 
   async function generate() {
     if (!origin) { setError(copy.invalidAirport); return; }
-    if (!hasDates) { setError(text.datesRequired); setDateOpen(true); return; }
     const arrival = input.includeMadinah ? (input.arrivalAirportCode ?? "JED") : "JED";
     if (origin.iata === arrival) { setError(copy.sameAirport); return; }
     setError(null); setLoading(true); setReady(false); setJourney(null);
@@ -299,7 +263,7 @@ export function PackageBuilder({ lang, text, initial }: { lang: Language; text: 
     const eventToken = Math.round(event.timeStamp).toString(36).toUpperCase().padStart(6, "0").slice(-6);
     const booking = {
       id: `IUM-${journey.input.startDate.slice(0, 4)}-${eventToken}`,
-      status: "AVAILABILITY_CHECK",
+      status: "PACKAGE_GENERATED",
       createdAt: new Date().toISOString(),
       planId: activePlan,
       totalUsd: selectedPlan.totalUsd,
@@ -308,8 +272,6 @@ export function PackageBuilder({ lang, text, initial }: { lang: Language; text: 
       route: journey.route,
       stay: journey.stay,
       selection: selectedPlan.selection,
-      customization: selectedPlan.customization,
-      includedServices: selectedPlan.includedServices,
       hotelNames: { makkah: selectedMakkah?.name ?? "", madinah: selectedMadinah?.name ?? "" },
       flight: selectedFlight?.airline ?? "",
     };
@@ -323,19 +285,18 @@ export function PackageBuilder({ lang, text, initial }: { lang: Language; text: 
   if (loading) return <GenerationScreen lang={lang} ready={ready} />;
 
   if (journey && selectedPlan && selection) return <main className="app-page builder-results-page">
-    <header className="app-page-header"><p className="eyebrow">{copy.journeyEyebrow}</p><h1>{copy.resultTitle}</h1><p>{journey.route.originCode} → {journey.route.outboundDestination} · {journey.route.returnOrigin} → {journey.route.originCode}</p></header>
+    <header className="app-page-header"><p className="eyebrow">IUMRAH JOURNEY</p><h1>{copy.resultTitle}</h1><p>{journey.route.originCode} → {journey.route.outboundDestination} · {journey.route.returnOrigin} → {journey.route.originCode}</p></header>
     <div className="plan-tabs four">{planIds.map((id) => <button key={id} type="button" className={activePlan === id ? "active" : ""} onClick={() => setActivePlan(id)}><span>{planLabel(id, text)}</span><strong>{money(journey.plans[id].perPilgrimUsd)}</strong></button>)}</div>
     <article className={`journey-card${recalculating ? " repricing" : ""}`}>
       <div className="price-hero"><div><p>{planLabel(activePlan, text)}</p><strong>{money(selectedPlan.perPilgrimUsd)}</strong><span>{text.perPilgrim}</span></div><div className="total-pill">{money(selectedPlan.totalUsd)} · {text.total}</div></div>
       <div className="journey-list package-summary-list">
-        <div className="journey-row"><span className="color-icon blue"><PlaneIcon /></span><div><small>{text.flight}</small><strong>{selectedFlight ? (selectedFlight.evidence.length ? selectedFlight.airline : text.estimatedFlight) : "—"}</strong><span>{selectedFlight?.outboundOrigin} → {selectedFlight?.outboundDestination} · {selectedFlight?.returnOrigin} → {selectedFlight?.returnDestination}</span></div><button type="button" className="change-link" onClick={() => setOptionSheet("flight")}>{text.change}</button></div>
-        <div className="journey-row"><span className="color-icon purple"><BedIcon /></span><div><small>{text.makkah}</small><strong>{selectedMakkah ? (selectedMakkah.evidence.length ? selectedMakkah.name : `${text.estimatedHotel} · ${selectedMakkah.stars}★`) : "—"}</strong><span>{selectedMakkah?.stars}★{selectedMakkah?.distanceMeters ? ` · ${selectedMakkah.distanceMeters} m` : ""}</span></div><button type="button" className="change-link" onClick={() => setOptionSheet("makkah")}>{text.change}</button></div>
-        {input.includeMadinah ? <div className="journey-row"><span className="color-icon orange"><BedIcon /></span><div><small>{text.madinah}</small><strong>{selectedMadinah ? (selectedMadinah.evidence.length ? selectedMadinah.name : `${text.estimatedHotel} · ${selectedMadinah.stars}★`) : "—"}</strong><span>{selectedMadinah?.stars}★{selectedMadinah?.distanceMeters ? ` · ${selectedMadinah.distanceMeters} m` : ""}</span></div><button type="button" className="change-link" onClick={() => setOptionSheet("madinah")}>{text.change}</button></div> : null}
+        <div className="journey-row"><span className="color-icon blue"><PlaneIcon /></span><div><small>{text.flight}</small><strong>{selectedFlight?.airline ?? "—"}</strong><span>{selectedFlight?.outboundOrigin} → {selectedFlight?.outboundDestination} · {selectedFlight?.returnOrigin} → {selectedFlight?.returnDestination}</span></div><button type="button" className="change-link" onClick={() => setOptionSheet("flight")}>{text.change}</button></div>
+        <div className="journey-row"><span className="color-icon purple"><BedIcon /></span><div><small>{text.makkah}</small><strong>{selectedMakkah?.name ?? "—"}</strong><span>{selectedMakkah?.stars}★{selectedMakkah?.distanceMeters ? ` · ${selectedMakkah.distanceMeters} m` : ""}</span></div><button type="button" className="change-link" onClick={() => setOptionSheet("makkah")}>{text.change}</button></div>
+        {input.includeMadinah ? <div className="journey-row"><span className="color-icon orange"><BedIcon /></span><div><small>{text.madinah}</small><strong>{selectedMadinah?.name ?? "—"}</strong><span>{selectedMadinah?.stars}★{selectedMadinah?.distanceMeters ? ` · ${selectedMadinah.distanceMeters} m` : ""}</span></div><button type="button" className="change-link" onClick={() => setOptionSheet("madinah")}>{text.change}</button></div> : null}
       </div>
-      <div className="package-meta-grid"><div><small>{text.room}</small><strong>{roomConfigurationLabel(selectedPlan.roomConfiguration, lang)}</strong></div><div><small>{text.vehicle}</small><strong>{vehicleConfigurationLabel(selectedPlan.vehicleConfiguration, lang)}</strong></div></div>
-      <JourneyItinerary lang={lang} compact input={{ startDate: journey.input.startDate, endDate: journey.input.endDate, route: journey.route, stay: journey.stay, customization: selectedPlan.customization }} />
-      <section className="included-block"><h3>{text.included}</h3><div className="included-services">{selectedPlan.includedServices.map((service) => <span key={service}><CheckIcon />{serviceLabel(service, text)}</span>)}</div><p className="care-copy"><strong>{text.care}</strong>{text.careText}</p></section>
-      {selectedPlan.partyPreviews.length ? <section className="together-card"><div className="together-heading"><div><small>{copy.sharedEyebrow}</small><h3>{text.togetherTitle}</h3></div><PeopleIcon /></div><p>{text.togetherText}</p><div className="party-preview-grid">{selectedPlan.partyPreviews.map((preview, index) => <div key={preview.travellers} className={preview.travellers === totalTravellers ? "current" : ""}><small>{previewLabels[index]}</small><strong>{money(preview.perPilgrimUsd)}</strong><span>{text.perPilgrim}</span></div>)}</div>{selectedPlan.groupSavingsUsd > 0 ? <div className="savings-line"><strong>{text.savingsPrefix} {money(selectedPlan.groupSavingsUsd)}</strong><span>{text.savingsSuffix}</span></div> : null}<button className="secondary-cta" type="button" disabled={recalculating} onClick={addPilgrim}>{text.addPilgrim}</button></section> : null}
+      <div className="package-meta-grid"><div><small>{text.room}</small><strong>{selectedPlan.roomConfiguration.label}</strong></div><div><small>{text.vehicle}</small><strong>{selectedPlan.vehicleConfiguration.vehicles} × {selectedPlan.vehicleConfiguration.type}</strong></div></div>
+      <section className="included-block"><h3>{text.included}</h3><ul className="included-services included-services-list">{selectedPlan.includedServices.map((service) => <li key={service}><span className="included-check"><CheckIcon /></span><strong>{serviceLabel(service, text)}</strong></li>)}</ul><p className="care-copy"><strong>{text.care}</strong>{text.careText}</p></section>
+      {selectedPlan.partyPreviews.length ? <section className="together-card"><div className="together-heading"><div><small>IUMRAH SHARED COST</small><h3>{text.togetherTitle}</h3></div><PeopleIcon /></div><p>{text.togetherText}</p><div className="party-preview-grid">{selectedPlan.partyPreviews.map((preview, index) => <div key={preview.travellers} className={preview.travellers === totalTravellers ? "current" : ""}><small>{previewLabels[index]}</small><strong>{money(preview.perPilgrimUsd)}</strong><span>{text.perPilgrim}</span></div>)}</div>{selectedPlan.groupSavingsUsd > 0 ? <div className="savings-line"><strong>{text.savingsPrefix} {money(selectedPlan.groupSavingsUsd)}</strong><span>{text.savingsSuffix}</span></div> : null}<button className="secondary-cta" type="button" disabled={recalculating} onClick={addPilgrim}>{text.addPilgrim}</button></section> : null}
       <button className="customize-cta" type="button" onClick={() => setCustomizeOpen(true)}><SparkIcon />{text.customize}<ChevronIcon /></button>
       {currentSources.length ? <details className="sources"><summary>{text.sources}</summary><div>{currentSources.slice(0, 8).map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer"><span>{source.title}</span><small>{text.verified}</small></a>)}</div></details> : null}
       <button className="primary-button booking-continue" type="button" onClick={createBooking}>{copy.continueBooking}<ArrowRightIcon /></button>
@@ -346,21 +307,15 @@ export function PackageBuilder({ lang, text, initial }: { lang: Language; text: 
   </main>;
 
   return <main className="app-page package-builder-page">
-    <header className="app-page-header"><p className="eyebrow">{copy.builderEyebrow}</p><h1>{copy.title}</h1><p>{copy.subtitle}</p></header>
+    <header className="app-page-header"><p className="eyebrow">IUMRAH PACKAGE BUILDER</p><h1>{copy.title}</h1><p>{copy.subtitle}</p></header>
     <div className="builder-progress">{stepNames.map((name, index) => <div key={name} className={step === index + 1 ? "active" : step > index + 1 ? "done" : ""}><span>{step > index + 1 ? <CheckIcon /> : index + 1}</span><small>{name}</small></div>)}</div>
 
     <section className="builder-step-card">
       {step === 1 ? <>
         <h2>{copy.basics}</h2>
-        {initialBasicsReady ? <div className="builder-prefill-strip">
-          <button type="button" onClick={() => setAirportOpen(true)}><PlaneIcon /><span><small>{text.from}</small><strong>{origin?.iata ?? "—"}</strong></span></button>
-          <button type="button" onClick={() => setDateOpen(true)}><CalendarIcon /><span><small>{text.dates}</small><strong>{dateLabel}</strong></span></button>
-          <button type="button" onClick={() => setTravelerOpen(true)}><PeopleIcon /><span><small>{text.pilgrims}</small><strong>{totalTravellers}</strong></span></button>
-        </div> : <>
-          <button className={`builder-field${!origin && error ? " invalid" : ""}`} type="button" onClick={() => setAirportOpen(true)}><span className="builder-field-icon blue"><PlaneIcon /></span><span><small>{copy.departure}</small><strong>{origin ? `${origin.city || origin.name} (${origin.iata})` : copy.invalidAirport}</strong></span><ChevronIcon /></button>
-          <button className="builder-field" type="button" onClick={() => setDateOpen(true)}><span className="builder-field-icon blue"><CalendarIcon /></span><span><small>{text.dates}</small><strong>{dateLabel}</strong></span><ChevronIcon /></button>
-          <button className="builder-field" type="button" onClick={() => setTravelerOpen(true)}><span className="builder-field-icon purple"><PeopleIcon /></span><span><small>{text.pilgrims}</small><strong>{totalTravellers} · {input.travelers.rooms} {text.rooms.toLowerCase()}</strong></span><ChevronIcon /></button>
-        </>}
+        <button className={`builder-field${!origin && error ? " invalid" : ""}`} type="button" onClick={() => setAirportOpen(true)}><span className="builder-field-icon blue"><PlaneIcon /></span><span><small>{copy.departure}</small><strong>{origin ? `${origin.city || origin.name} (${origin.iata})` : copy.invalidAirport}</strong></span><ChevronIcon /></button>
+        <button className="builder-field" type="button" onClick={() => setDateOpen(true)}><span className="builder-field-icon blue"><CalendarIcon /></span><span><small>{text.dates}</small><strong>{dateLabel}</strong></span><ChevronIcon /></button>
+        <button className="builder-field" type="button" onClick={() => setTravelerOpen(true)}><span className="builder-field-icon purple"><PeopleIcon /></span><span><small>{text.pilgrims}</small><strong>{totalTravellers} · {input.travelers.rooms} {text.rooms.toLowerCase()}</strong></span><ChevronIcon /></button>
         <div className="builder-control-block"><label>{copy.route}</label><div className="segment-control two"><button className={!input.includeMadinah ? "selected" : ""} type="button" onClick={() => setInput({ ...input, includeMadinah: false, arrivalAirportCode: "JED" })}>{copy.makkahOnly}</button><button className={input.includeMadinah ? "selected" : ""} type="button" onClick={() => setInput({ ...input, includeMadinah: true })}>{copy.makkahMadinah}</button></div></div>
         {input.includeMadinah ? <div className="builder-control-block"><label>{copy.arrival}</label><div className="segment-control two"><button className={(input.arrivalAirportCode ?? "JED") === "JED" ? "selected" : ""} type="button" onClick={() => setInput({ ...input, arrivalAirportCode: "JED" })}>{copy.jeddahFirst}</button><button className={input.arrivalAirportCode === "MED" ? "selected" : ""} type="button" onClick={() => setInput({ ...input, arrivalAirportCode: "MED" })}>{copy.madinahFirst}</button></div></div> : null}
         <div className="builder-control-block"><label>{copy.cabin}</label><div className="segment-control two"><button className={(input.cabinClass ?? "economy") === "economy" ? "selected" : ""} type="button" onClick={() => setInput({ ...input, cabinClass: "economy" })}>{copy.economyCabin}</button><button className={input.cabinClass === "business" ? "selected" : ""} type="button" onClick={() => setInput({ ...input, cabinClass: "business" })}>{copy.businessCabin}</button></div></div>
@@ -404,8 +359,8 @@ export function PackageBuilder({ lang, text, initial }: { lang: Language; text: 
       <div className="builder-step-actions">{step > 1 ? <button className="builder-back" type="button" onClick={() => setStep((current) => Math.max(1, current - 1))}>{copy.back}</button> : <span />}{step < 4 ? <button className="builder-next" type="button" onClick={nextStep}>{copy.next}<ArrowRightIcon /></button> : <span />}</div>
     </section>
 
-    {airportOpen ? <AirportPickerSheet open lang={lang} title={copy.departure} initialText={origin?.city ?? ""} onClose={() => setAirportOpen(false)} onSelect={(airport) => { setOrigin(airport); setInput({ ...input, from: airport.city || airport.name, originCode: airport.iata }); setAirportOpen(false); }} /> : null}
-    {dateOpen ? <DateSheet lang={lang} startDate={input.startDate} endDate={input.endDate} flexibleDays={input.flexibleDays} onChange={(value) => setInput({ ...input, ...value, makkahNights: undefined, madinahNights: undefined })} onClose={() => setDateOpen(false)} /> : null}
+    {airportOpen ? <AirportPickerSheet open title={copy.departure} initialText={origin?.city ?? ""} onClose={() => setAirportOpen(false)} onSelect={(airport) => { setOrigin(airport); setInput({ ...input, from: airport.city || airport.name, originCode: airport.iata }); setAirportOpen(false); }} /> : null}
+    {dateOpen ? <DateSheet lang={lang} from={origin?.city ?? input.from} startDate={input.startDate} endDate={input.endDate} flexibleDays={input.flexibleDays} onChange={(value) => setInput({ ...input, ...value, makkahNights: undefined, madinahNights: undefined })} onClose={() => setDateOpen(false)} /> : null}
     {travelerOpen ? <TravelerSheet lang={lang} from={origin?.city ?? input.from} dateLabel={dateLabel} value={input.travelers} onChange={(travelers: Travelers) => setInput({ ...input, travelers })} onClose={() => setTravelerOpen(false)} /> : null}
   </main>;
 }

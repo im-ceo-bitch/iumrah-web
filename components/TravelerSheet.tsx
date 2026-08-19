@@ -52,6 +52,7 @@ export function TravelerSheet({ lang, from, dateLabel, value, onChange, onClose 
 
   return (
     <div className="portal-overlay selector-overlay" role="dialog" aria-modal="true" aria-label={t.title}>
+      <button className="selector-scrim" type="button" onClick={onClose} aria-label="Close" />
       <div className="portal-shell selector-shell traveler-selector-shell">
         <div className="selector-closebar">
           <button className="portal-close" type="button" onClick={onClose} aria-label="Close"><XIcon /></button>

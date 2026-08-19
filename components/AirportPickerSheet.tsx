@@ -35,6 +35,24 @@ export function AirportPickerSheet({
     return () => { document.body.style.overflow = previous; window.removeEventListener("keydown", onKey); };
   }, [open, onClose]);
 
+  useEffect(() => {
+    if (!open) return;
+    const trimmed = initialText.trim();
+    if (trimmed.length < 2) return;
+
+    const current = ++seq.current;
+    const controller = new AbortController();
+    void fetch(`/api/airports?q=${encodeURIComponent(trimmed)}&limit=10`, { signal: controller.signal })
+      .then((response) => response.json() as Promise<{ airports?: Airport[] }>)
+      .then((data) => { if (current === seq.current) setResults(data.airports ?? []); })
+      .catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        if (current === seq.current) setResults([]);
+      });
+
+    return () => controller.abort();
+  }, [open, initialText]);
+
   if (!open) return null;
 
   async function search(value: string) {
@@ -57,6 +75,7 @@ export function AirportPickerSheet({
   }
 
   return <div className="portal-overlay selector-overlay airport-selector-overlay" role="dialog" aria-modal="true" aria-label={title}>
+    <button className="selector-scrim" type="button" onClick={onClose} aria-label="Close" />
     <div className="portal-shell selector-shell airport-shell">
       <div className="selector-closebar">
         <button className="portal-close" type="button" onClick={onClose} aria-label="Close"><XIcon /></button>

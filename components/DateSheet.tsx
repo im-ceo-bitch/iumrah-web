@@ -77,6 +77,7 @@ export function DateSheet({ lang, from = "", startDate, endDate, flexibleDays, o
 
   return (
     <div className="portal-overlay selector-overlay" role="dialog" aria-modal="true" aria-label={t.title}>
+      <button className="selector-scrim" type="button" onClick={onClose} aria-label="Close" />
       <div className="portal-shell selector-shell">
         <div className="selector-closebar">
           <button className="portal-close" type="button" onClick={onClose} aria-label="Close"><XIcon /></button>
