@@ -2693,3 +2693,800 @@ footer { margin-bottom: calc(100px + env(safe-area-inset-bottom)); }
   .selector-summary-stack .portal-summary-row,
   .selector-card { animation: none !important; }
 }
+
+/* ========================================================================== */
+/* 2026-08-19 iumrah UX system v5 — compact, professional, Cupertino          */
+/* Visual-only override. Keeps application state, pricing and API logic intact. */
+/* ========================================================================== */
+
+/* Prevent system icons from ever escaping their intended controls. */
+svg[viewBox="0 0 24 24"] {
+  max-width: 36px;
+  max-height: 36px;
+}
+
+/* App surfaces intentionally stay light and calm even when the device is dark. */
+.app-page,
+.portal-overlay,
+.package-sheet-overlay {
+  --bg: #f4f4f6;
+  --surface: rgba(255,255,255,.92);
+  --surface-solid: #fff;
+  --surface-soft: #f4f4f6;
+  --surface-strong: #e9e9ec;
+  --text: #171719;
+  --muted: #727278;
+  --muted-2: #a2a2a8;
+  --line: rgba(60,60,67,.105);
+  --line-strong: rgba(60,60,67,.17);
+  --glass: rgba(250,250,252,.86);
+  --glass-line: rgba(255,255,255,.88);
+  color: var(--text);
+}
+
+body:has(.app-page) {
+  background:
+    radial-gradient(circle at 80% 4%, rgba(150,190,203,.13), transparent 24rem),
+    radial-gradient(circle at 4% 64%, rgba(201,182,165,.10), transparent 26rem),
+    #f4f4f6;
+}
+
+/* Keep all utility icons compact inside the application and generated results. */
+.app-page button > svg,
+.app-page a > svg,
+.app-page .builder-field > svg,
+.app-page .service-card-icon > svg,
+.app-page .color-icon > svg,
+.app-page .stay-preview-card > svg,
+.app-page .care-panel > svg,
+.home-page .results-section button > svg,
+.home-page .results-section .color-icon > svg,
+.home-page .results-section .together-heading > svg {
+  width: 22px;
+  height: 22px;
+  max-width: 22px;
+  max-height: 22px;
+  flex: none;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Shared application pages                                                   */
+/* -------------------------------------------------------------------------- */
+.app-page {
+  width: min(680px, calc(100% - 24px));
+  padding: max(24px, calc(env(safe-area-inset-top) + 14px)) 0 calc(100px + env(safe-area-inset-bottom));
+}
+
+.app-page-header {
+  margin: 0 2px 16px;
+}
+.app-page-header .eyebrow {
+  margin-bottom: 10px;
+  color: #8b8b92;
+  font-size: 11px;
+  letter-spacing: .24em;
+}
+.app-page-header h1 {
+  font-size: clamp(34px, 8vw, 46px);
+  line-height: .98;
+  letter-spacing: -.052em;
+  font-weight: 730;
+}
+.app-page-header > p:last-child {
+  margin-top: 10px;
+  max-width: 560px;
+  color: #7a7a80;
+  font-size: 15px;
+  line-height: 1.42;
+}
+
+/* Bottom navigation: smaller footprint, stronger visual hierarchy. */
+.bottom-nav {
+  z-index: 900;
+  width: min(calc(100% - 20px), 560px);
+  min-height: 62px;
+  bottom: max(7px, env(safe-area-inset-bottom));
+  gap: 2px;
+  padding: 5px;
+  border-radius: 26px;
+  border-color: rgba(255,255,255,.82);
+  background: rgba(250,250,252,.88);
+  box-shadow: 0 16px 42px rgba(24,24,28,.13), inset 0 .5px 0 rgba(255,255,255,.96);
+  -webkit-backdrop-filter: blur(26px) saturate(1.55);
+  backdrop-filter: blur(26px) saturate(1.55);
+}
+.bottom-nav a {
+  min-height: 52px;
+  gap: 2px;
+  border-radius: 21px;
+  color: #8a8a91;
+  font-size: 9.5px;
+  font-weight: 650;
+}
+.bottom-nav a.active {
+  color: #151517;
+  background: rgba(255,255,255,.98);
+  box-shadow: 0 3px 12px rgba(0,0,0,.07);
+}
+.bottom-nav-icon,
+.bottom-nav-icon svg {
+  width: 22px;
+  height: 22px;
+  max-width: 22px;
+  max-height: 22px;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Package builder                                                            */
+/* -------------------------------------------------------------------------- */
+.package-builder-page,
+.builder-results-page {
+  max-width: 680px;
+}
+
+.builder-progress {
+  gap: 2px;
+  margin-bottom: 12px;
+  padding: 5px;
+  border: 1px solid rgba(60,60,67,.06);
+  border-radius: 21px;
+  background: rgba(228,228,232,.72);
+}
+.builder-progress > div {
+  min-height: 48px;
+  gap: 3px;
+}
+.builder-progress > div > span {
+  width: 23px;
+  height: 23px;
+  font-size: 10px;
+}
+.builder-progress > div > span svg {
+  width: 13px;
+  height: 13px;
+}
+.builder-progress small {
+  font-size: 9px;
+  font-weight: 680;
+}
+
+.builder-step-card {
+  padding: 18px;
+  border-radius: 30px;
+  border-color: rgba(60,60,67,.09);
+  box-shadow: 0 12px 34px rgba(25,25,29,.07), inset 0 .5px 0 rgba(255,255,255,.96);
+}
+.builder-step-card > h2 {
+  margin-bottom: 15px;
+  font-size: 29px;
+  line-height: 1;
+  font-weight: 700;
+}
+.builder-step-note {
+  margin: -4px 0 14px;
+  font-size: 13px;
+}
+.builder-field {
+  min-height: 68px;
+  grid-template-columns: 42px minmax(0,1fr) 18px;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 9px 12px;
+  border-radius: 22px;
+  border-color: rgba(60,60,67,.08);
+  background: #f5f5f7;
+  transition: transform 150ms cubic-bezier(.2,.8,.2,1), background-color 150ms ease;
+}
+.builder-field:active { transform: scale(.988); background: #eeeeF1; }
+.builder-field-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,.05);
+}
+.builder-field-icon svg {
+  width: 20px;
+  height: 20px;
+}
+.builder-field small { font-size: 11px; }
+.builder-field strong { font-size: 16px; }
+.builder-field > svg { width: 16px; height: 16px; }
+
+.builder-control-block { margin-top: 14px; }
+.builder-control-block > label {
+  margin: 0 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.segment-control {
+  min-height: 48px;
+  padding: 4px;
+  border-radius: 18px;
+  background: #ededf0;
+}
+.segment-control button {
+  min-height: 40px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: 680;
+}
+.segment-control button.selected {
+  background: #fff;
+  box-shadow: 0 2px 9px rgba(0,0,0,.08);
+}
+
+.service-toggle-card {
+  min-height: 76px;
+  gap: 11px;
+  margin-bottom: 8px;
+  padding: 11px;
+  border-radius: 21px;
+  border-color: rgba(60,60,67,.08);
+  background: #f5f5f7;
+}
+.service-card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0,0,0,.045);
+}
+.service-card-icon svg { width: 20px; height: 20px; }
+.service-toggle-card strong { font-size: 15px; }
+.service-toggle-card small { font-size: 11px; line-height: 1.32; }
+.package-toggle { width: 48px; height: 29px; }
+.package-toggle span { width: 23px; height: 23px; }
+.package-toggle.on span { transform: translateX(19px); }
+.nested-choice {
+  margin: 0 0 8px 53px;
+  padding: 9px;
+  border-radius: 17px;
+}
+
+.plan-choice-grid { gap: 5px; }
+.plan-choice-grid button {
+  min-height: 44px;
+  border-radius: 15px;
+  font-size: 11px;
+}
+.night-grid { gap: 8px; margin-top: 14px; }
+.counter-card {
+  min-height: 80px;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 19px;
+}
+.counter-card > span { font-size: 11px; }
+.counter-card > div { grid-template-columns: 34px 1fr 34px; }
+.counter-card button { width: 34px; height: 34px; }
+.counter-card button svg { width: 15px; height: 15px; }
+.counter-card strong { font-size: 19px; }
+.stay-preview-card {
+  min-height: 66px;
+  grid-template-columns: 40px 1fr;
+  gap: 11px;
+  margin-top: 9px;
+  padding: 11px;
+  border-radius: 19px;
+}
+
+.review-list { border-radius: 20px; }
+.review-row {
+  min-height: 54px;
+  gap: 10px;
+  padding: 8px 13px;
+}
+.review-row small { font-size: 11px; }
+.review-row strong { font-size: 13px; }
+.builder-generate { min-height: 54px; margin-top: 14px; border-radius: 999px; }
+.builder-step-actions { margin-top: 14px; }
+.builder-back,
+.builder-next {
+  min-height: 46px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+.builder-next { max-width: 260px; justify-self: end; }
+
+/* -------------------------------------------------------------------------- */
+/* Generated package results                                                  */
+/* -------------------------------------------------------------------------- */
+.builder-results-page .plan-tabs,
+.home-page .results-section .plan-tabs {
+  margin-bottom: 10px;
+}
+.plan-tabs {
+  gap: 3px;
+  padding: 4px;
+  border-radius: 19px;
+}
+.plan-tabs button {
+  height: 58px;
+  border-radius: 15px;
+}
+.plan-tabs button span { font-size: 9px; }
+.plan-tabs button strong { font-size: 13px; }
+
+.journey-card {
+  border-radius: 30px;
+  box-shadow: 0 14px 40px rgba(25,25,29,.08);
+}
+.price-hero {
+  min-height: 132px;
+  gap: 12px;
+  padding: 20px;
+}
+.price-hero p { margin-bottom: 3px; font-size: 12px; }
+.price-hero strong { font-size: clamp(42px, 11vw, 56px); }
+.price-hero span { margin-top: 4px; font-size: 11px; }
+.total-pill { padding: 7px 10px; font-size: 10px; }
+.research-state {
+  min-height: 58px;
+  padding: 10px 20px;
+}
+.journey-list { padding: 0 20px; }
+.journey-row {
+  min-height: 76px;
+  grid-template-columns: 40px minmax(0,1fr) auto;
+  gap: 11px;
+}
+.color-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+}
+.color-icon svg { width: 19px; height: 19px; }
+.journey-row strong { font-size: 15px; }
+.journey-row span:not(.color-icon) { font-size: 11px; }
+.change-link {
+  min-height: 32px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 10px;
+}
+.package-meta-grid {
+  gap: 8px;
+  padding: 14px 20px 2px;
+}
+.package-meta-grid > div {
+  padding: 12px;
+  border-radius: 17px;
+}
+.package-meta-grid small { font-size: 10px; }
+.package-meta-grid strong { font-size: 13px; }
+.included-block { padding: 19px 20px 20px; }
+.included-block h3 { margin-bottom: 11px; font-size: 18px; }
+.included-services { gap: 6px; }
+.included-services span {
+  min-height: 30px;
+  padding: 6px 9px;
+  font-size: 10px;
+}
+.care-copy {
+  margin-top: 13px;
+  padding: 12px 13px;
+  border-radius: 17px;
+  font-size: 11px;
+}
+.together-card {
+  margin: 0 20px 18px;
+  padding: 16px;
+  border-radius: 22px;
+}
+.together-heading h3 { font-size: 20px; }
+.together-heading > svg { width: 24px !important; height: 24px !important; }
+.together-card > p { margin: 7px 0 13px; font-size: 11px; }
+.party-preview-grid { gap: 5px; }
+.party-preview-grid > div { padding: 9px 7px; border-radius: 14px; }
+.secondary-cta { min-height: 44px; border-radius: 999px; }
+.customize-cta {
+  width: calc(100% - 40px);
+  min-height: 48px;
+  margin: 0 20px 18px;
+  border-radius: 999px;
+}
+.sources summary { padding: 15px 20px; font-size: 12px; }
+.sources > div { padding: 0 20px 18px; }
+.booking-continue {
+  width: calc(100% - 40px);
+  min-height: 54px;
+  margin: 14px 20px 20px;
+  border-radius: 999px;
+}
+
+/* Defensive styling for any itinerary/day-plan markup in generated results. */
+.results-section article svg,
+.builder-results-page article svg {
+  max-width: 28px;
+  max-height: 28px;
+}
+.results-section article > section,
+.builder-results-page article > section {
+  max-width: 100%;
+}
+.results-section h2,
+.results-section h3,
+.results-section p,
+.builder-results-page h2,
+.builder-results-page h3,
+.builder-results-page p {
+  overflow-wrap: anywhere;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Airport, date and traveller selectors                                      */
+/* -------------------------------------------------------------------------- */
+.portal-overlay.selector-overlay {
+  z-index: 1200;
+  background:
+    radial-gradient(circle at 78% 4%, rgba(160,196,207,.13), transparent 20rem),
+    #f3f3f5;
+  color: #19191b;
+  isolation: isolate;
+}
+.selector-shell {
+  width: min(680px, 100%);
+  height: 100dvh;
+  min-height: 100dvh;
+  padding: max(12px, calc(env(safe-area-inset-top) + 6px)) 12px max(8px, calc(env(safe-area-inset-bottom) + 6px));
+}
+.selector-closebar {
+  min-height: 48px;
+  padding: 0 3px 6px;
+}
+.selector-closebar .portal-close {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 4px 15px rgba(22,22,26,.08);
+}
+.selector-closebar .portal-close svg { width: 20px; height: 20px; }
+
+.selector-summary-stack {
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.selector-summary-stack .portal-summary-row {
+  min-height: 68px;
+  padding: 0 20px;
+  border-radius: 23px;
+  border-color: rgba(60,60,67,.08);
+  box-shadow: 0 4px 15px rgba(30,30,34,.055);
+}
+.selector-summary-stack .portal-summary-row span,
+.selector-summary-stack .portal-summary-row strong {
+  font-size: 15px;
+}
+.selector-summary-stack .portal-summary-row strong { max-width: 68%; }
+
+.selector-card {
+  border-radius: 30px;
+  border-color: rgba(60,60,67,.085);
+  box-shadow: 0 9px 28px rgba(24,24,28,.085);
+}
+.selector-card h2 {
+  color: #1b1b1d;
+  font-size: 32px;
+  font-weight: 710;
+}
+.calendar-card.selector-card {
+  padding: 22px 20px 14px;
+}
+.calendar-card.selector-card > h2 { margin-bottom: 18px; }
+.calendar-card .calendar-mode {
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border-radius: 18px;
+}
+.calendar-card .calendar-mode button {
+  min-height: 46px;
+  border-radius: 15px;
+  font-size: 15px;
+}
+.calendar-card .weekday-row { margin-bottom: 8px; }
+.calendar-card .weekday-row span {
+  min-height: 28px;
+  font-size: 13px;
+}
+.calendar-card .months-scroll { gap: 30px; }
+.calendar-card .calendar-month h3 {
+  margin-bottom: 10px;
+  font-size: 17px;
+}
+.calendar-card .calendar-grid { row-gap: 3px; }
+.calendar-card .calendar-grid button { font-size: 14px; }
+.calendar-card .calendar-grid button.in-range::before { top: 2px; bottom: 2px; }
+.calendar-card .date-flex-pills {
+  margin: 18px -20px -14px;
+  padding: 11px 20px 12px;
+  gap: 7px;
+}
+.calendar-card .date-flex-pills button {
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+.selector-bottom-actions {
+  min-height: 76px;
+  gap: 12px;
+  padding: 10px 8px 0;
+}
+.selector-bottom-actions .portal-reset {
+  min-height: 50px;
+  font-size: 15px;
+}
+.selector-bottom-actions .portal-primary {
+  min-width: 160px;
+  min-height: 52px;
+  border-radius: 999px;
+  padding-inline: 24px;
+  font-size: 15px;
+}
+.selector-bottom-actions .portal-primary svg { width: 19px; height: 19px; }
+
+.traveler-selector-shell .selector-summary-stack { margin-bottom: 10px; }
+.traveler-card.selector-card {
+  padding: 22px 20px 14px;
+  overflow-y: auto;
+}
+.traveler-card.selector-card > h2 { margin-bottom: 8px; }
+.traveler-card .portal-traveler-row {
+  min-height: 78px;
+  gap: 12px;
+}
+.traveler-card .portal-traveler-row > div:first-child strong {
+  font-size: 17px;
+}
+.traveler-card .portal-traveler-row > div:first-child span {
+  font-size: 12px;
+}
+.traveler-card .portal-stepper {
+  grid-template-columns: 42px 28px 42px;
+  gap: 3px;
+}
+.traveler-card .portal-stepper button {
+  width: 42px;
+  height: 42px;
+}
+.traveler-card .portal-stepper button svg { width: 17px; height: 17px; }
+.traveler-card .portal-stepper strong { font-size: 17px; }
+
+.airport-shell { overflow: hidden; }
+.airport-picker-card {
+  padding: 22px 20px 14px;
+  border-radius: 30px;
+}
+.airport-picker-card h2 {
+  margin: 0 0 16px;
+  color: #1b1b1d;
+}
+.airport-picker-card .airport-search-field {
+  min-height: 60px;
+  grid-template-columns: 24px 1fr 34px;
+  gap: 9px;
+  padding: 0 13px 0 16px;
+  border-radius: 20px;
+  background: #f1f1f3;
+}
+.airport-picker-card .airport-search-field > svg { width: 21px; height: 21px; }
+.airport-picker-card .airport-search-field input {
+  color: #1b1b1d;
+  font-size: 17px;
+  font-weight: 590;
+}
+.airport-picker-card .airport-search-field button { width: 32px; height: 32px; }
+.airport-picker-card .airport-results {
+  margin-top: 10px;
+  border-radius: 22px;
+}
+.airport-picker-card .airport-option {
+  min-height: 68px;
+  grid-template-columns: 42px 1fr;
+  gap: 11px;
+  padding: 10px 4px;
+}
+.airport-picker-card .airport-option-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+}
+.airport-picker-card .airport-option-icon svg { width: 19px; height: 19px; }
+.airport-picker-card .airport-option strong { font-size: 15px; }
+.airport-picker-card .airport-option small { font-size: 11px; }
+.airport-state { min-height: 70px; font-size: 12px; }
+
+/* -------------------------------------------------------------------------- */
+/* Booking and support                                                        */
+/* -------------------------------------------------------------------------- */
+.booking-status-card,
+.booking-summary-card,
+.care-panel,
+.support-care-card,
+.support-chat-card,
+.settings-card {
+  border-color: rgba(60,60,67,.085);
+  box-shadow: 0 9px 28px rgba(24,24,28,.06);
+}
+.booking-status-card {
+  padding: 18px;
+  border-radius: 27px;
+}
+.status-check {
+  width: 44px;
+  height: 44px;
+  box-shadow: 0 0 0 5px var(--green-soft);
+}
+.status-check svg { width: 20px; height: 20px; }
+.booking-status-top h2 { font-size: 24px; }
+.booking-status-top small { font-size: 11px; }
+.booking-timeline {
+  margin-top: 19px;
+  padding-bottom: 2px;
+}
+.booking-timeline > div { gap: 5px; }
+.booking-timeline > div > span { width: 27px; height: 27px; }
+.booking-timeline > div:not(:last-child)::after { top: 13px; }
+.booking-timeline small { font-size: 8px; }
+.booking-summary-card {
+  margin-top: 10px;
+  padding: 18px;
+  border-radius: 26px;
+}
+.booking-summary-card h2 { margin-bottom: 14px; font-size: 20px; }
+.booking-route { grid-template-columns: 40px 1fr; gap: 11px; }
+.booking-facts { gap: 6px; margin-top: 13px; padding: 12px 0; font-size: 12px; }
+.booking-price { margin-top: 13px; }
+.booking-price strong { font-size: 30px; }
+.care-panel {
+  min-height: 88px;
+  grid-template-columns: 40px 1fr 20px;
+  gap: 11px;
+  margin-top: 10px;
+  padding: 14px;
+  border-radius: 23px;
+}
+.care-panel h3 { font-size: 15px; }
+.care-panel p { font-size: 11px; }
+.booking-support-link {
+  min-height: 48px;
+  margin-top: 10px;
+  border-radius: 999px;
+}
+
+.support-care-card {
+  min-height: 0;
+  grid-template-columns: 60px 1fr;
+  gap: 15px;
+  padding: 18px;
+  border-radius: 27px;
+}
+.support-big-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 19px;
+}
+.support-big-icon svg { width: 28px; height: 28px; }
+.support-care-card h2,
+.support-chat-card h2,
+.settings-card h2 { font-size: 20px; }
+.support-care-card p,
+.support-chat-card p { margin-top: 6px; font-size: 12px; line-height: 1.43; }
+.support-chat-card,
+.settings-card {
+  margin-top: 10px;
+  padding: 17px;
+  border-radius: 25px;
+}
+.support-chat-head { grid-template-columns: 40px 1fr; gap: 11px; }
+.support-foundation-note {
+  margin-top: 13px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  font-size: 10.5px;
+}
+.settings-row { margin-top: 13px; }
+.settings-languages { border-radius: 12px; }
+.settings-languages a { height: 32px; border-radius: 9px; }
+
+/* Bottom sheets are part of the same visual system. */
+.package-sheet-overlay { z-index: 1300; }
+.package-sheet {
+  max-height: min(84dvh, 760px);
+  padding: 8px 14px max(14px, calc(env(safe-area-inset-bottom) + 9px));
+  border-radius: 28px 28px 0 0;
+}
+.sheet-handle { margin-bottom: 10px; }
+.package-sheet-header { padding-bottom: 11px; }
+.package-sheet-header h2 { font-size: 23px; }
+.package-sheet-header p { margin-top: 5px; font-size: 11px; }
+.package-sheet-header > button { min-height: 36px; border-radius: 999px; }
+.package-option-row {
+  grid-template-columns: 42px minmax(0,1fr);
+  gap: 11px;
+  padding: 11px 4px;
+}
+.package-option-icon { width: 40px; height: 40px; border-radius: 13px; }
+.package-option-icon svg { width: 19px; height: 19px; }
+.package-option-copy > strong { font-size: 14px; }
+.customize-row { min-height: 68px; padding: 10px 3px; }
+
+/* -------------------------------------------------------------------------- */
+/* Mobile tuning                                                              */
+/* -------------------------------------------------------------------------- */
+@media (max-width: 620px) {
+  .app-page {
+    width: calc(100% - 20px);
+    padding-top: max(18px, calc(env(safe-area-inset-top) + 8px));
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+  .app-page-header { margin-bottom: 13px; }
+  .app-page-header h1 { font-size: 34px; }
+  .app-page-header > p:last-child { font-size: 14px; }
+
+  .builder-progress small { font-size: 8px; }
+  .builder-step-card { padding: 15px; border-radius: 27px; }
+  .builder-step-card > h2 { font-size: 26px; }
+  .builder-field { min-height: 64px; }
+  .plan-choice-grid button { font-size: 9.5px; }
+  .night-grid { grid-template-columns: 1fr 1fr; }
+
+  .plan-tabs.four {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .plan-tabs.four::-webkit-scrollbar { display: none; }
+  .plan-tabs.four button {
+    flex: 1 0 92px;
+    height: 54px;
+  }
+  .package-meta-grid { grid-template-columns: 1fr 1fr; }
+  .party-preview-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+
+  .selector-shell { padding-left: 9px; padding-right: 9px; }
+  .selector-card { border-radius: 27px; }
+  .calendar-card.selector-card,
+  .traveler-card.selector-card,
+  .airport-picker-card { padding-left: 16px; padding-right: 16px; }
+  .calendar-card .date-flex-pills {
+    margin-left: -16px;
+    margin-right: -16px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .selector-summary-stack .portal-summary-row { padding-inline: 17px; }
+  .selector-bottom-actions { padding-inline: 6px; }
+  .selector-bottom-actions .portal-primary { min-width: 145px; }
+
+  .traveler-card .portal-traveler-row { min-height: 72px; }
+  .traveler-card .portal-traveler-row > div:first-child strong { font-size: 16px; }
+  .traveler-card .portal-traveler-row > div:first-child span { font-size: 11px; }
+  .traveler-card .portal-stepper { grid-template-columns: 38px 25px 38px; }
+  .traveler-card .portal-stepper button { width: 38px; height: 38px; }
+
+  .booking-timeline {
+    overflow-x: auto;
+    grid-template-columns: repeat(6, 72px);
+    scrollbar-width: none;
+  }
+  .booking-timeline::-webkit-scrollbar { display: none; }
+  .booking-timeline > div:not(:last-child)::after { left: 45px; right: -27px; }
+
+  .support-care-card { grid-template-columns: 52px 1fr; }
+  .support-big-icon { width: 50px; height: 50px; border-radius: 17px; }
+}
+
+@media (max-width: 390px) {
+  .app-page { width: calc(100% - 16px); }
+  .builder-step-card { padding: 13px; }
+  .builder-progress > div { min-height: 46px; }
+  .builder-progress small { font-size: 7.4px; }
+  .night-grid { grid-template-columns: 1fr; }
+  .selector-bottom-actions .portal-primary { min-width: 132px; padding-inline: 18px; }
+  .selector-summary-stack .portal-summary-row span,
+  .selector-summary-stack .portal-summary-row strong { font-size: 14px; }
+}
