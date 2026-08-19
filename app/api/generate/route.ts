@@ -1,9 +1,9 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextResponse } from "next/server";
-import { isTripInput, type TripInput } from "@/lib/domain";
+import { isTripInput, type GenerateRequest, type PackageCustomization, type TripInput } from "@/lib/domain";
 import { GEMINI_MODEL, probeGemini, searchTrip } from "@/lib/gemini";
 import { generateJourney } from "@/lib/package-engine";
-import { numberOfNights } from "@/lib/trip-utils";
+import { numberOfNights, outboundAirport } from "@/lib/trip-utils";
 import { probeTavily } from "@/lib/tavily";
 
 type Env = {
@@ -63,18 +63,34 @@ export async function POST(request: Request) {
   const requestId = crypto.randomUUID();
   try {
     const body: unknown = await request.json();
-    if (!isTripInput(body)) {
+    const wrapped = body && typeof body === "object" && "input" in body ? body as Partial<GenerateRequest> : null;
+    const rawInput = wrapped?.input ?? body;
+    if (!isTripInput(rawInput)) {
       return NextResponse.json({ error: "INVALID_INPUT", requestId }, { status: 400 });
     }
 
-    const input: TripInput = { ...body, from: body.from.trim() };
+    const input: TripInput = { ...rawInput, from: rawInput.from.trim(), originCode: rawInput.originCode?.trim().toUpperCase() };
+    if (input.originCode && input.originCode === outboundAirport(input)) {
+      return NextResponse.json({ error: "SAME_AIRPORT", requestId }, { status: 400 });
+    }
+    const customization = wrapped?.customization as PackageCustomization | undefined;
+    if (customization && (
+      typeof customization.accompaniment !== "boolean" ||
+      (customization.guideMeetingPoint !== "airport" && customization.guideMeetingPoint !== "hotel") ||
+      typeof customization.ziyaratMakkah !== "boolean" ||
+      typeof customization.ziyaratMadinah !== "boolean" ||
+      typeof customization.meals !== "boolean" ||
+      typeof customization.esim !== "boolean"
+    )) {
+      return NextResponse.json({ error: "INVALID_CUSTOMIZATION", requestId }, { status: 400 });
+    }
     if (numberOfNights(input.startDate, input.endDate) < 3) {
       return NextResponse.json({ error: "TRIP_TOO_SHORT", requestId }, { status: 400 });
     }
 
     const { gemini, tavily } = secrets();
     const catalog = await searchTrip(input, gemini, tavily);
-    const journey = generateJourney(input, catalog);
+    const journey = generateJourney(input, catalog, customization);
 
     console.info("iumrah.generate.success", {
       requestId,

@@ -6,9 +6,9 @@ import type {
   SourceEvidence,
   TripInput,
 } from "@/lib/domain";
-import { numberOfNights, splitStay } from "@/lib/trip-utils";
+import { numberOfNights, outboundAirport, returnAirport, splitStay } from "@/lib/trip-utils";
 import { buildEstimatedCatalog } from "@/lib/estimate-catalog";
-import { originCode, researchTrip, type TavilySource } from "@/lib/tavily";
+import { originCodeForTrip, researchTrip, type TavilySource } from "@/lib/tavily";
 
 export const GEMINI_MODEL = "gemini-3.7-flash";
 const REQUEST_TIMEOUT_MS = 18_000;
@@ -228,8 +228,9 @@ async function fetchWithTimeout(url: string, init: RequestInit) {
 
 function promptFor(input: TripInput, sources: TavilySource[]) {
   const stay = splitStay(input);
-  const origin = originCode(input.from);
-  const returnOrigin = input.includeMadinah ? "MED" : "JED";
+  const origin = originCodeForTrip(input);
+  const outbound = outboundAirport(input);
+  const returnOrigin = returnAirport(input);
   const sourceText = sources
     .map((source) => [
       `[${source.id}] kind=${source.kind}`,
@@ -243,7 +244,8 @@ function promptFor(input: TripInput, sources: TavilySource[]) {
 
 Trip requirements:
 - Origin: ${input.from} (${origin})
-- Outbound: ${origin} -> JED on ${input.startDate}
+- Cabin class: ${input.cabinClass === "business" ? "BUSINESS" : "ECONOMY"}
+- Outbound: ${origin} -> ${outbound} on ${input.startDate}
 - Return: ${returnOrigin} -> ${origin} on ${input.endDate}
 - Makkah hotel: ${stay.makkahCheckIn} -> ${stay.makkahCheckOut}
 - Madinah included: ${input.includeMadinah ? "yes" : "no"}
@@ -322,7 +324,9 @@ function evidence(sources: TavilySource[]): SourceEvidence[] {
 }
 
 function parseFlights(input: TripInput, items: ParsedFlight[], sources: Map<string, TavilySource>) {
-  const origin = originCode(input.from);
+  const origin = originCodeForTrip(input);
+  const outbound = outboundAirport(input);
+  const inboundOrigin = returnAirport(input);
   const flights: FlightCandidate[] = [];
 
   for (const item of items.slice(0, 8)) {
@@ -335,9 +339,9 @@ function parseFlights(input: TripInput, items: ParsedFlight[], sources: Map<stri
     if (
       !item.airline?.trim() ||
       item.outboundOrigin?.toUpperCase() !== origin ||
-      item.outboundDestination?.toUpperCase() !== "JED" ||
+      item.outboundDestination?.toUpperCase() !== outbound ||
       item.outboundDate !== input.startDate ||
-      item.returnOrigin?.toUpperCase() !== (input.includeMadinah ? "MED" : "JED") ||
+      item.returnOrigin?.toUpperCase() !== inboundOrigin ||
       item.returnDestination?.toUpperCase() !== origin ||
       item.returnDate !== input.endDate ||
       outboundPrice === null || outboundPrice <= 0 ||
@@ -354,11 +358,11 @@ function parseFlights(input: TripInput, items: ParsedFlight[], sources: Map<stri
       id: `flight-${flights.length + 1}`,
       airline: item.airline.trim(),
       outboundOrigin: origin,
-      outboundDestination: "JED",
+      outboundDestination: outbound,
       outboundDate: input.startDate,
       outboundPrice,
       outboundCurrency,
-      returnOrigin: input.includeMadinah ? "MED" : "JED",
+      returnOrigin: inboundOrigin,
       returnDestination: origin,
       returnDate: input.endDate,
       returnPrice,
@@ -561,7 +565,7 @@ export async function searchTrip(input: TripInput, geminiApiKey?: string, tavily
     const allCategoriesFullySearched = parsed.flights.length >= 3 && parsed.makkahHotels.length >= 3 && (!input.includeMadinah || parsed.madinahHotels.length >= 3);
 
     return {
-      originCode: originCode(input.from),
+      originCode: originCodeForTrip(input),
       pricingMode: allCategoriesFullySearched ? "search" : "mixed",
       pricingNote: allCategoriesFullySearched
         ? "Public-search prices found for this route. Recheck final supplier price before payment."

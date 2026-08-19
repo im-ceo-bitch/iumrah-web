@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, type ChangeEvent } from "react";
+import { useState } from "react";
+import type { Airport } from "@/lib/airports/types";
 import type {
   GeneratedJourney,
   HotelPreference,
@@ -19,6 +20,7 @@ import { DateSheet } from "@/components/DateSheet";
 import { TravelerSheet } from "@/components/TravelerSheet";
 import { PackageOptionSheet } from "@/components/PackageOptionSheet";
 import { CustomizeTripSheet } from "@/components/CustomizeTripSheet";
+import { AirportPickerSheet } from "@/components/AirportPickerSheet";
 
 const planIds: PlanId[] = ["economy", "standard", "comfort", "luxury"];
 const addDays = (date: string, days: number) => {
@@ -30,6 +32,7 @@ const initialDate = new Date();
 initialDate.setUTCDate(initialDate.getUTCDate() + 10);
 const INITIAL_START = initialDate.toISOString().slice(0, 10);
 const INITIAL_END = addDays(INITIAL_START, 7);
+const TAS: Airport = { iata: "TAS", icao: "UTTT", name: "Tashkent International Airport", city: "Tashkent", country: "Uzbekistan", countryCode: "UZ", region: "Tashkent", lat: 41.2579, lon: 69.2812, type: "large", score: 0, aliases: ["Toshkent", "Ташкент"] };
 
 type OptionSheetKind = "flight" | "makkah" | "madinah";
 
@@ -74,8 +77,11 @@ function serviceLabel(id: PackageServiceId, text: Copy) {
 }
 
 export function Generator({ lang, text }: { lang: Language; text: Copy }) {
+  const [origin, setOrigin] = useState<Airport>(TAS);
+  const [airportOpen, setAirportOpen] = useState(false);
   const [input, setInput] = useState<TripInput>({
     from: "Tashkent",
+    originCode: "TAS",
     startDate: INITIAL_START,
     endDate: INITIAL_END,
     flexibleDays: 0,
@@ -214,7 +220,7 @@ export function Generator({ lang, text }: { lang: Language; text: Copy }) {
     <section id="build" className="builder-card">
       <p className="eyebrow">{text.cardEyebrow}</p><h2>{text.cardTitle}</h2>
       <div className="trip-group">
-        <label className="trip-row"><span className="row-icon"><PinIcon /></span><span className="row-copy"><small>{text.from}</small><input value={input.from} onChange={(event: ChangeEvent<HTMLInputElement>) => setInput({ ...input, from: event.target.value })} /></span></label>
+        <button className="trip-row" type="button" onClick={() => setAirportOpen(true)}><span className="row-icon"><PinIcon /></span><span className="row-copy"><small>{text.from}</small><strong>{origin.city || origin.name} ({origin.iata})</strong></span><ChevronIcon className="row-chevron" /></button>
         <button className="trip-row" type="button" onClick={() => setDateOpen(true)}><span className="row-icon"><CalendarIcon /></span><span className="row-copy"><small>{text.dates}</small><strong>{dateLabel}</strong></span><ChevronIcon className="row-chevron" /></button>
         <button className="trip-row" type="button" onClick={() => setTravelerOpen(true)}><span className="row-icon"><PeopleIcon /></span><span className="row-copy"><small>{text.pilgrims}</small><strong>{count} · {input.travelers.rooms} {text.rooms.toLowerCase()}</strong></span><ChevronIcon className="row-chevron" /></button>
       </div>
@@ -269,6 +275,7 @@ export function Generator({ lang, text }: { lang: Language; text: Copy }) {
 
     {dateOpen && <DateSheet lang={lang} from={input.from} startDate={input.startDate} endDate={input.endDate} flexibleDays={input.flexibleDays} onChange={(value) => setInput({ ...input, ...value })} onClose={() => setDateOpen(false)} />}
     {travelerOpen && <TravelerSheet lang={lang} from={input.from} dateLabel={dateLabel} value={input.travelers} onChange={(travelers: Travelers) => setInput({ ...input, travelers })} onClose={() => setTravelerOpen(false)} />}
+    {airportOpen && <AirportPickerSheet open title={text.from} initialText={origin.city} onClose={() => setAirportOpen(false)} onSelect={(airport) => { setOrigin(airport); setInput({ ...input, from: airport.city || airport.name, originCode: airport.iata }); setAirportOpen(false); }} />}
 
     {journey && selectedPlan && selection && optionSheet && <PackageOptionSheet
       kind={optionSheet}

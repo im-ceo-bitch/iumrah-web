@@ -1,6 +1,6 @@
 import type { FlightCandidate, HotelCandidate, SearchCatalog, TripInput } from "@/lib/domain";
-import { splitStay } from "@/lib/trip-utils";
-import { originCode } from "@/lib/tavily";
+import { outboundAirport, returnAirport, splitStay } from "@/lib/trip-utils";
+import { originCodeForTrip } from "@/lib/tavily";
 
 const ORIGIN_FACTOR: Record<string, number> = {
   TAS: 1,
@@ -25,10 +25,12 @@ function round5(value: number) {
  * clearly marks them as estimates and never presents them as verified fares.
  */
 export function buildEstimatedCatalog(input: TripInput): SearchCatalog {
-  const origin = originCode(input.from);
-  const factor = (ORIGIN_FACTOR[origin] ?? 1.08) * monthFactor(input.startDate);
+  const origin = originCodeForTrip(input);
+  const cabinFactor = input.cabinClass === "business" ? 2.4 : 1;
+  const factor = (ORIGIN_FACTOR[origin] ?? 1.08) * monthFactor(input.startDate) * cabinFactor;
   const stay = splitStay(input);
-  const returnOrigin = input.includeMadinah ? "MED" : "JED";
+  const outboundDestination = outboundAirport(input);
+  const returnOrigin = returnAirport(input);
 
   const flightTotals = [610, 700, 825, 980].map((value) => round5(value * factor));
   const flightShares = [0.49, 0.50, 0.51, 0.50];
@@ -39,7 +41,7 @@ export function buildEstimatedCatalog(input: TripInput): SearchCatalog {
       id: `estimate-flight-${index + 1}`,
       airline: index === 0 ? "Estimated fare" : index === 1 ? "Comfort fare estimate" : index === 2 ? "Flexible fare estimate" : "Premium timing estimate",
       outboundOrigin: origin,
-      outboundDestination: "JED",
+      outboundDestination,
       outboundDate: input.startDate,
       outboundPrice,
       outboundCurrency: "USD",

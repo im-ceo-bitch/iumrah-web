@@ -21,3 +21,11 @@ export function RouteIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} 
 export function GlobeIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.7 5.5 3.7 9S14.4 18.5 12 21M12 3C9.6 5.5 8.3 8.5 8.3 12s1.3 6.5 3.7 9"/></svg>; }
 export function ArrowRightIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="M5 12h14M14 7l5 5-5 5"/></svg>; }
 export function LayersIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg>; }
+export function HomeIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1v-9Z"/></svg>; }
+export function PackageIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 9h8M8 13h5M8 17h3"/><path d="m16.5 14 .7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z"/></svg>; }
+export function BookingIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/><path d="m8 15 2 2 5-5"/></svg>; }
+export function HeadsetIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="M4 13a8 8 0 0 1 16 0v5a2 2 0 0 1-2 2h-3"/><path d="M4 13v4a2 2 0 0 0 2 2h1v-7H6a2 2 0 0 0-2 1ZM20 13v4a2 2 0 0 1-2 2h-1v-7h1a2 2 0 0 1 2 1Z"/></svg>; }
+export function SlidersIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6"/></svg>; }
+export function UserIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><circle cx="12" cy="8" r="4"/><path d="M4 21c.7-5 3.3-7 8-7s7.3 2 8 7"/></svg>; }
+export function MinusIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="M5 12h14"/></svg>; }
+export function PlusIcon(p: Props) { return <svg viewBox="0 0 24 24" {...base} {...p}><path d="M12 5v14M5 12h14"/></svg>; }

@@ -17,7 +17,7 @@ export const PRICING_CONFIG = {
   makkahZiyaratPerGroupUsd: 100,
   madinahZiyaratPerGroupUsd: 100,
   accompanimentWithMadinahPerGroupUsd: 300,
-  accompanimentMakkahOnlyPerGroupUsd: 0,
+  accompanimentMakkahOnlyPerGroupUsd: 100,
 
   transfer: {
     sedanCapacity: 3,

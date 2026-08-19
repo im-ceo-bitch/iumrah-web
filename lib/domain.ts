@@ -5,6 +5,9 @@ export const defaultLanguage: Language = "ru";
 export type HotelPreference = "any" | "4+" | "5";
 export type PlanId = "economy" | "standard" | "comfort" | "luxury";
 export type Currency = "USD" | "SAR";
+export type CabinClass = "economy" | "business";
+export type GuideMeetingPoint = "airport" | "hotel";
+export type StayPreference = "value" | "near" | "walkable";
 
 export type Travelers = {
   adults: number;
@@ -15,6 +18,13 @@ export type Travelers = {
 
 export type TripInput = {
   from: string;
+  originCode?: string;
+  arrivalAirportCode?: "JED" | "MED";
+  cabinClass?: CabinClass;
+  preferredPlan?: PlanId;
+  stayPreference?: StayPreference;
+  makkahNights?: number;
+  madinahNights?: number;
   startDate: string;
   endDate: string;
   flexibleDays: 0 | 1 | 2;
@@ -81,6 +91,7 @@ export type PackageSelection = {
 
 export type PackageCustomization = {
   accompaniment: boolean;
+  guideMeetingPoint: GuideMeetingPoint;
   ziyaratMakkah: boolean;
   ziyaratMadinah: boolean;
   meals: boolean;
@@ -148,7 +159,7 @@ export type GeneratedJourney = {
   generatedAt: string;
   route: {
     originCode: string;
-    outboundDestination: "JED";
+    outboundDestination: "JED" | "MED";
     returnOrigin: "JED" | "MED";
   };
   stay: {
@@ -174,6 +185,11 @@ export type RepriceRequest = {
   input: TripInput;
   catalog: SearchCatalog;
   plans: Record<PlanId, RepricePlanInput>;
+};
+
+export type GenerateRequest = {
+  input: TripInput;
+  customization?: PackageCustomization;
 };
 
 export function isLanguage(value: string): value is Language {
@@ -204,6 +220,11 @@ export function isTripInput(value: unknown): value is TripInput {
     isIsoDate(input.startDate) &&
     isIsoDate(input.endDate) &&
     input.endDate > input.startDate &&
+    (input.originCode === undefined || /^[A-Z]{3}$/.test(input.originCode)) &&
+    (input.arrivalAirportCode === undefined || input.arrivalAirportCode === "JED" || input.arrivalAirportCode === "MED") &&
+    (input.cabinClass === undefined || input.cabinClass === "economy" || input.cabinClass === "business") &&
+    (input.preferredPlan === undefined || input.preferredPlan === "economy" || input.preferredPlan === "standard" || input.preferredPlan === "comfort" || input.preferredPlan === "luxury") &&
+    (input.stayPreference === undefined || input.stayPreference === "value" || input.stayPreference === "near" || input.stayPreference === "walkable") &&
     (input.flexibleDays === 0 || input.flexibleDays === 1 || input.flexibleDays === 2) &&
     (input.hotelPreference === "any" || input.hotelPreference === "4+" || input.hotelPreference === "5") &&
     typeof input.includeMadinah === "boolean" &&

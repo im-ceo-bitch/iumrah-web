@@ -47,6 +47,7 @@ type QuoteCore = {
 export function defaultCustomization(input: TripInput): PackageCustomization {
   return {
     accompaniment: true,
+    guideMeetingPoint: "airport",
     ziyaratMakkah: true,
     ziyaratMadinah: input.includeMadinah,
     meals: true,

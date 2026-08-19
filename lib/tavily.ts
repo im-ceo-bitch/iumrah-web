@@ -1,5 +1,5 @@
 import type { TripInput } from "@/lib/domain";
-import { splitStay } from "@/lib/trip-utils";
+import { outboundAirport, returnAirport, splitStay } from "@/lib/trip-utils";
 
 const TAVILY_SEARCH_URL = "https://api.tavily.com/search";
 const TAVILY_USAGE_URL = "https://api.tavily.com/usage";
@@ -100,19 +100,26 @@ export function originCode(from: string) {
   return known[value] ?? (fallback || "TAS");
 }
 
+export function originCodeForTrip(input: TripInput) {
+  const selected = input.originCode?.trim().toUpperCase();
+  return selected && /^[A-Z]{3}$/.test(selected) ? selected : originCode(input.from);
+}
+
 function searchSpecs(input: TripInput): SearchSpec[] {
-  const origin = originCode(input.from);
+  const origin = originCodeForTrip(input);
   const stay = splitStay(input);
   const flexible = input.flexibleDays ? ` flexible plus or minus ${input.flexibleDays} day${input.flexibleDays === 1 ? "" : "s"}` : "";
-  const returnOrigin = input.includeMadinah ? "MED" : "JED";
+  const outbound = outboundAirport(input);
+  const returnOrigin = returnAirport(input);
+  const cabin = input.cabinClass === "business" ? "business class" : "economy class";
   const specs: SearchSpec[] = [
     {
       kind: "outbound-flight",
-      query: `${origin} to JED flight ${input.startDate}${flexible} ticket fare price USD SAR airline Skyscanner Trip.com Kayak Expedia`,
+      query: `${origin} to ${outbound} ${cabin} flight ${input.startDate}${flexible} ticket fare price USD SAR airline Skyscanner Trip.com Kayak Expedia`,
     },
     {
       kind: "return-flight",
-      query: `${returnOrigin} to ${origin} flight ${input.endDate}${flexible} ticket fare price USD SAR airline Skyscanner Trip.com Kayak Expedia`,
+      query: `${returnOrigin} to ${origin} ${cabin} flight ${input.endDate}${flexible} ticket fare price USD SAR airline Skyscanner Trip.com Kayak Expedia`,
     },
     {
       kind: "makkah-hotel",

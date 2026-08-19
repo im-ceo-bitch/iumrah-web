@@ -47,3 +47,30 @@ Alternative flight/hotel modals show the resulting **whole-package price** after
 ## Deployment
 
 Production is deployed to `iumrah.app` through OpenNext + Cloudflare Workers. Root-level `iumrah-update*.zip` files are verified by GitHub Actions before they are committed and deployed.
+
+## iumrah Full Package Builder v1
+
+This version adds the production-oriented package flow:
+
+- local commercial-airport autocomplete from `data/airports.json` (no airport API in the critical path);
+- four-step Package Builder: trip basics, services, stay preferences, review;
+- Economy / Standard / Comfort / Luxury package generation;
+- cabin preference (Economy / Business);
+- Makkah-only or Makkah + Madinah with JED/MED arrival order;
+- fullscreen generation experience using:
+  - `public/media/iumrah-generator-search.mp4`
+  - `public/media/iumrah-generator-ready.mp4`
+- real search remains Tavily -> Gemini -> normalized catalog -> central Pricing Engine;
+- flight/hotel alternatives are selected in modal lists and reprice the whole journey;
+- shared-cost previews and group savings;
+- local Booking journey timeline foundation;
+- four-tab floating navigation: Home / Build / Booking / Support;
+- Support is human-first. There is no AI Helper in this version.
+
+### Airport data
+
+The local dataset is derived from OurAirports and filtered to IATA-coded airports with scheduled commercial service. The UI saves an airport selection/IATA code rather than accepting arbitrary free text as a valid origin.
+
+### Support backend
+
+The Support UI is prepared for a later 1-to-1 operator chat. The live transport/storage backend is intentionally not faked in this release; it can be attached later with Cloudflare D1 + Durable Objects without changing the public support UI.

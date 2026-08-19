@@ -32,6 +32,7 @@ function isRequest(value: unknown): value is RepriceRequest {
       typeof selection.makkahHotelId === "string" &&
       (selection.madinahHotelId === null || typeof selection.madinahHotelId === "string") &&
       typeof customization.accompaniment === "boolean" &&
+      (customization.guideMeetingPoint === "airport" || customization.guideMeetingPoint === "hotel") &&
       typeof customization.ziyaratMakkah === "boolean" &&
       typeof customization.ziyaratMadinah === "boolean" &&
       typeof customization.meals === "boolean" &&
