@@ -172,8 +172,8 @@ const content = {
     care: "iumrah Care остаётся рядом", careSub: "Если во время подтверждения появится вопрос или потребуется помощь, команда iumrah будет на связи.",
     supportSub: "Есть вопрос по пакету или следующему шагу? iumrah Care поможет завершить оформление.", supportCta: "Написать iumrah Care",
     status: {
-      PACKAGE_GENERATED: ["Запрос создан", "Пакет сохранён. Следующий шаг — подтверждение наличия."],
-      AVAILABILITY_CHECK: ["Проверяем наличие", "Проверяется актуальность рейса и проживания перед оплатой."],
+      PACKAGE_GENERATED: ["Ожидаем подтверждение наличия", "Запрос принят. Сейчас проверяется доступность рейса, проживания и остальных компонентов пакета."],
+      AVAILABILITY_CHECK: ["Подтверждаем наличие", "Проверяем актуальную доступность рейса, проживания и компонентов пакета перед оплатой."],
       PAYMENT_PENDING: ["Готово к оплате", "Наличие подтверждено. Можно переходить к следующему этапу оформления."],
       BOOKING_CONFIRMED: ["Бронирование подтверждено", "Рейс и проживание подтверждены для вашей поездки."],
       READY_TO_TRAVEL: ["Готово к поездке", "Маршрут и основные детали поездки подготовлены."],
@@ -181,7 +181,7 @@ const content = {
     },
     stages: [
       ["PACKAGE_GENERATED", "Запрос", "Пакет сохранён"],
-      ["AVAILABILITY_CHECK", "Проверка", "Рейс и отель"],
+      ["AVAILABILITY_CHECK", "Наличие", "Рейс + отель"],
       ["PAYMENT_PENDING", "Оплата", "После подтверждения"],
       ["BOOKING_CONFIRMED", "Бронь", "Всё подтверждено"],
       ["READY_TO_TRAVEL", "Поездка", "Документы и маршрут"],
@@ -204,8 +204,8 @@ const content = {
     care: "iumrah Care siz bilan qoladi", careSub: "Tasdiqlash vaqtida savol tug‘ilsa yoki yordam kerak bo‘lsa, iumrah jamoasi siz bilan aloqada bo‘ladi.",
     supportSub: "Paket yoki keyingi qadam bo‘yicha savol bormi? iumrah Care rasmiylashtirishni yakunlashga yordam beradi.", supportCta: "iumrah Care’ga yozish",
     status: {
-      PACKAGE_GENERATED: ["So‘rov yaratildi", "Paket saqlandi. Keyingi qadam — mavjudlikni tasdiqlash."],
-      AVAILABILITY_CHECK: ["Mavjudlik tekshirilmoqda", "To‘lovdan oldin parvoz va yashashning aktual holati tekshirilmoqda."],
+      PACKAGE_GENERATED: ["Mavjudlik tasdig‘i kutilmoqda", "So‘rov qabul qilindi. Hozir parvoz, yashash va paket komponentlarining mavjudligi tekshiriladi."],
+      AVAILABILITY_CHECK: ["Mavjudlik tasdiqlanmoqda", "To‘lovdan oldin parvoz, yashash va paket komponentlarining dolzarb mavjudligi tekshirilmoqda."],
       PAYMENT_PENDING: ["To‘lovga tayyor", "Mavjudlik tasdiqlandi. Rasmiylashtirishning keyingi bosqichiga o‘tishingiz mumkin."],
       BOOKING_CONFIRMED: ["Bron tasdiqlandi", "Parvoz va yashash safaringiz uchun tasdiqlandi."],
       READY_TO_TRAVEL: ["Safarga tayyor", "Yo‘nalish va safarning asosiy tafsilotlari tayyor."],
@@ -213,7 +213,7 @@ const content = {
     },
     stages: [
       ["PACKAGE_GENERATED", "So‘rov", "Paket saqlandi"],
-      ["AVAILABILITY_CHECK", "Tekshiruv", "Parvoz va mehmonxona"],
+      ["AVAILABILITY_CHECK", "Mavjudlik", "Parvoz + mehmonxona"],
       ["PAYMENT_PENDING", "To‘lov", "Tasdiqdan keyin"],
       ["BOOKING_CONFIRMED", "Bron", "Hammasi tasdiqlandi"],
       ["READY_TO_TRAVEL", "Safar", "Hujjatlar va yo‘nalish"],
@@ -236,8 +236,8 @@ const content = {
     care: "iumrah Care сиз билан қолади", careSub: "Тасдиқлаш вақтида савол туғилса ёки ёрдам керак бўлса, iumrah жамоаси сиз билан алоқада бўлади.",
     supportSub: "Пакет ёки кейинги қадам бўйича савол борми? iumrah Care расмийлаштиришни якунлашга ёрдам беради.", supportCta: "iumrah Care’га ёзиш",
     status: {
-      PACKAGE_GENERATED: ["Сўров яратилди", "Пакет сақланди. Кейинги қадам — мавжудликни тасдиқлаш."],
-      AVAILABILITY_CHECK: ["Мавжудлик текширилмоқда", "Тўловдан олдин парвоз ва яшашнинг актуал ҳолати текширилмоқда."],
+      PACKAGE_GENERATED: ["Мавжудлик тасдиғи кутилмоқда", "Сўров қабул қилинди. Ҳозир парвоз, яшаш ва пакет компонентларининг мавжудлиги текширилади."],
+      AVAILABILITY_CHECK: ["Мавжудлик тасдиқланмоқда", "Тўловдан олдин парвоз, яшаш ва пакет компонентларининг долзарб мавжудлиги текширилмоқда."],
       PAYMENT_PENDING: ["Тўловга тайёр", "Мавжудлик тасдиқланди. Расмийлаштиришнинг кейинги босқичига ўтишингиз мумкин."],
       BOOKING_CONFIRMED: ["Брон тасдиқланди", "Парвоз ва яшаш сафарингиз учун тасдиқланди."],
       READY_TO_TRAVEL: ["Сафарга тайёр", "Йўналиш ва сафарнинг асосий тафсилотлари тайёр."],
@@ -245,7 +245,7 @@ const content = {
     },
     stages: [
       ["PACKAGE_GENERATED", "Сўров", "Пакет сақланди"],
-      ["AVAILABILITY_CHECK", "Текширув", "Парвоз ва меҳмонхона"],
+      ["AVAILABILITY_CHECK", "Мавжудлик", "Парвоз + меҳмонхона"],
       ["PAYMENT_PENDING", "Тўлов", "Тасдиқдан кейин"],
       ["BOOKING_CONFIRMED", "Брон", "Ҳаммаси тасдиқланди"],
       ["READY_TO_TRAVEL", "Сафар", "Ҳужжатлар ва йўналиш"],
@@ -268,8 +268,8 @@ const content = {
     care: "iumrah Care stays with you", careSub: "If a question comes up during confirmation or you need help, the iumrah team is available to support you.",
     supportSub: "Have a question about the package or next step? iumrah Care can help you finish the booking.", supportCta: "Message iumrah Care",
     status: {
-      PACKAGE_GENERATED: ["Request created", "Your package is saved. Next step: availability confirmation."],
-      AVAILABILITY_CHECK: ["Checking availability", "Flight and stay availability are being verified before payment."],
+      PACKAGE_GENERATED: ["Awaiting availability confirmation", "Your request is received. Flight, stay, and package component availability are now being checked."],
+      AVAILABILITY_CHECK: ["Confirming availability", "Current flight, stay, and package component availability are being verified before payment."],
       PAYMENT_PENDING: ["Ready for payment", "Availability is confirmed. You can continue to the next booking step."],
       BOOKING_CONFIRMED: ["Booking confirmed", "Flight and stay are confirmed for your journey."],
       READY_TO_TRAVEL: ["Ready to travel", "Your route and key journey details are prepared."],
@@ -277,7 +277,7 @@ const content = {
     },
     stages: [
       ["PACKAGE_GENERATED", "Request", "Package saved"],
-      ["AVAILABILITY_CHECK", "Check", "Flight and hotel"],
+      ["AVAILABILITY_CHECK", "Availability", "Flight + hotel"],
       ["PAYMENT_PENDING", "Payment", "After confirmation"],
       ["BOOKING_CONFIRMED", "Booked", "Everything confirmed"],
       ["READY_TO_TRAVEL", "Travel", "Documents and route"],
@@ -337,10 +337,13 @@ export function BookingPage({ lang }: { lang: Language }) {
   const stageList = text.stages;
   const foundIndex = stageList.findIndex(([id]) => id === booking.status);
   const currentIndex = foundIndex >= 0 ? foundIndex : 0;
+  // A newly submitted package is already in the availability-confirmation phase
+  // from the pilgrim's point of view. Keep the stored status untouched while
+  // presenting the correct customer-facing state.
+  const displayIndex = booking.status === "PACKAGE_GENERATED" ? 1 : currentIndex;
   const status = text.status[booking.status as keyof typeof text.status] ?? text.status.PACKAGE_GENERATED;
-  const nextStageLabel = currentIndex < stageList.length - 1 ? stageList[currentIndex + 1][1] : stageList[currentIndex][1];
-  const bannerTitle = currentIndex < 2 ? text.noPay : status[0];
-  const bannerText = currentIndex < 2 ? text.noPaySub : status[1];
+  const bannerTitle = displayIndex <= 1 ? text.noPay : status[0];
+  const bannerText = displayIndex <= 1 ? text.noPaySub : status[1];
   const count = booking.input.travelers.adults + booking.input.travelers.children + booking.input.travelers.infants;
   const routeSummary = `${booking.route.originCode} → ${booking.route.outboundDestination} · ${booking.route.returnOrigin} → ${booking.route.originCode}`;
   const dateSummary = `${formatDate(booking.input.startDate, lang)} — ${formatDate(booking.input.endDate, lang)}`;
@@ -357,7 +360,7 @@ export function BookingPage({ lang }: { lang: Language }) {
     <section className="booking-v4-status-hero">
       <div className="booking-v4-status-meta">
         <span>{text.current}</span>
-        <span className="booking-v4-live-pill"><i />{currentIndex < stageList.length - 1 ? `${text.next}: ${nextStageLabel}` : stageList[currentIndex][1]}</span>
+        <span className="booking-v4-live-pill"><i />{status[0]}</span>
       </div>
       <div className="booking-v4-status-copy">
         <span className="booking-v4-status-icon"><CheckIcon /></span>
@@ -370,16 +373,19 @@ export function BookingPage({ lang }: { lang: Language }) {
       <div className="booking-v4-no-payment"><ShieldCheckIcon /><div><strong>{bannerTitle}</strong><span>{bannerText}</span></div></div>
     </section>
 
-    <section className="booking-v4-progress-card">
-      <div className="booking-v4-section-head"><div><small>{text.next.toUpperCase()}</small><h2>{text.process}</h2></div><p>{text.processSub}</p></div>
-      <div className="booking-v4-progress-list">
+    <section className="booking-v4-progress-card booking-v6-progress-card">
+      <div className="booking-v4-section-head booking-v6-progress-head"><div><small>{text.next.toUpperCase()}</small><h2>{text.process}</h2></div><p>{text.processSub}</p></div>
+      <div className="booking-v6-progress-chain" role="list" aria-label={text.process}>
         {stageList.map(([id, label, hint], index) => {
-          const done = index < currentIndex;
-          const active = index === currentIndex;
-          return <div key={id} className={`booking-v4-progress-row${done ? " done" : ""}${active ? " active" : ""}`}>
-            <span className="booking-v4-progress-index">{done ? <CheckIcon /> : index + 1}</span>
-            <div><strong>{label}</strong><small>{hint}</small></div>
-            {active ? <span className="booking-v4-progress-now">{text.current}</span> : null}
+          const done = index < displayIndex;
+          const active = index === displayIndex;
+          return <div key={id} role="listitem" className={`booking-v6-chain-step${done ? " done" : ""}${active ? " active" : ""}`}>
+            <div className="booking-v6-chain-node">
+              <span>{done ? <CheckIcon /> : index + 1}</span>
+              {index < stageList.length - 1 ? <i aria-hidden="true" /> : null}
+            </div>
+            <strong>{label}</strong>
+            <small>{hint}</small>
           </div>;
         })}
       </div>
@@ -412,10 +418,16 @@ export function BookingPage({ lang }: { lang: Language }) {
       </details>
     </section>
 
-    <section className="booking-v4-confirm-first">
-      <div className="booking-v4-confirm-art"><ShieldCheckIcon /><span>01</span></div>
-      <div><small>IUMRAH CONFIRMATION</small><h2>{text.confirmTitle}</h2><p>{text.confirmSub}</p></div>
-      <div className="booking-v4-confirm-flow"><span><b>01</b>{stageList[1][1]}</span><i>→</i><span><b>02</b>{stageList[2][1]}</span><i>→</i><span><b>03</b>{stageList[3][1]}</span></div>
+    <section className="booking-v4-confirm-first booking-v6-confirm-first">
+      <div className="booking-v6-confirm-copy">
+        <div className="booking-v4-confirm-art"><ShieldCheckIcon /><span>01</span></div>
+        <div><small>IUMRAH CONFIRMATION</small><h2>{text.confirmTitle}</h2><p>{text.confirmSub}</p></div>
+      </div>
+      <div className="booking-v4-confirm-flow booking-v6-confirm-flow">
+        <span><b>01</b><em>{stageList[1][1]}</em></span><i>→</i>
+        <span><b>02</b><em>{stageList[2][1]}</em></span><i>→</i>
+        <span><b>03</b><em>{stageList[3][1]}</em></span>
+      </div>
     </section>
 
     <section className="booking-v4-care-card">

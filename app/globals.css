@@ -9589,3 +9589,673 @@ body:has(.booking-v4-page) .bottom-nav { border-color: rgba(255,255,255,.9) !imp
   .booking-v4-final-card small { font-size:10.5px; }
   .booking-v4-final-card > a { font-size:13.5px; font-weight:800; }
 }
+
+/* =========================================================
+   BOOKING V6 — availability state, chain progress, clean palette,
+   premium itinerary, centered nav and Tripsy-style menu sheet.
+   ========================================================= */
+
+/* Booking palette: white / graphite / controlled iumrah orange only. */
+body:has(.booking-v4-page) {
+  background:
+    radial-gradient(circle at 92% 7%, rgba(255,128,47,.10), transparent 23rem),
+    linear-gradient(180deg, #f8f7f5 0%, #f2f1ee 100%) !important;
+}
+
+/* Safari-safe visual centering. Use the viewport, not any document container. */
+body:has(.booking-v4-page) .bottom-nav {
+  position: fixed !important;
+  left: 50vw !important;
+  right: auto !important;
+  width: min(calc(100vw - 32px), 620px) !important;
+  max-width: calc(100vw - 32px) !important;
+  margin: 0 !important;
+  transform: translate3d(-50%,0,0) !important;
+  border-color: rgba(255,255,255,.96) !important;
+  background: rgba(249,248,246,.94) !important;
+  box-shadow: 0 18px 48px rgba(25,23,21,.16), inset 0 1px 0 #fff !important;
+}
+
+/* Keep the booking header centered against the same visual viewport. */
+body:has(.booking-v4-page) .glass-header {
+  left: 50vw !important;
+  right: auto !important;
+  width: min(calc(100vw - 32px), 760px) !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  transform: translateX(-50%) !important;
+}
+
+/* The initial stored status is presented as the user's real current phase:
+   availability confirmation, not an already-finished "request" state. */
+.booking-v4-live-pill {
+  max-width: 360px;
+  letter-spacing: -.015em !important;
+  font-weight: 760 !important;
+}
+
+/* Replace the tall stacked status list with a compact connected journey. */
+.booking-v6-progress-card {
+  padding: 32px 30px 30px !important;
+  background: rgba(255,255,255,.94) !important;
+  border-color: rgba(255,255,255,.98) !important;
+  box-shadow: 0 24px 62px rgba(39,33,28,.075), inset 0 1px 0 #fff !important;
+}
+.booking-v6-progress-head {
+  align-items: end !important;
+}
+.booking-v6-progress-chain {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0,1fr));
+  gap: 0;
+  margin-top: 32px;
+}
+.booking-v6-chain-step {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  text-align: center;
+  color: #a09da1;
+}
+.booking-v6-chain-node {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+.booking-v6-chain-node > span {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 15px;
+  border: 1px solid rgba(60,60,67,.08);
+  background: #f0efed;
+  color: #99969a;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9);
+}
+.booking-v6-chain-node > span svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+.booking-v6-chain-node > i {
+  position: absolute;
+  z-index: 1;
+  top: 20px;
+  left: calc(50% + 20px);
+  width: calc(100% - 40px);
+  height: 2px;
+  border-radius: 999px;
+  background: #e7e4e1;
+}
+.booking-v6-chain-step.done .booking-v6-chain-node > span {
+  border-color: rgba(242,126,55,.18);
+  background: #fff1e7;
+  color: #ef7b35;
+}
+.booking-v6-chain-step.done .booking-v6-chain-node > i {
+  background: linear-gradient(90deg,#f08746,#f3a574);
+}
+.booking-v6-chain-step.active .booking-v6-chain-node > span {
+  width: 46px;
+  height: 46px;
+  margin-top: -2px;
+  border-color: rgba(255,126,45,.36);
+  background: linear-gradient(145deg,#ff7a21,#ff9348);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(241,113,35,.23), inset 0 1px 0 rgba(255,255,255,.32);
+}
+.booking-v6-chain-step.active .booking-v6-chain-node > i {
+  top: 20px;
+}
+.booking-v6-chain-step > strong {
+  max-width: 92px;
+  margin-top: 10px;
+  color: #8b888c;
+  font-size: 13px;
+  line-height: 1.15;
+  font-weight: 720;
+  letter-spacing: -.018em;
+}
+.booking-v6-chain-step > small {
+  max-width: 92px;
+  margin-top: 5px;
+  color: #aaa7ab;
+  font-size: 9.5px;
+  line-height: 1.22;
+}
+.booking-v6-chain-step.done > strong { color: #6d696d; }
+.booking-v6-chain-step.active > strong {
+  color: #151416;
+  font-weight: 800;
+}
+.booking-v6-chain-step.active > small { color: #837f82; }
+
+/* Package detail icon tiles stay in the brand palette instead of blue/purple. */
+.booking-v4-fact > span,
+.booking-v4-hotel > span,
+.booking-v4-fact:nth-child(3) > span,
+.booking-v4-fact:nth-child(4) > span,
+.booking-v4-fact:nth-child(5) > span,
+.booking-v4-hotel > span,
+.booking-v4-itinerary > summary > span {
+  color: #d97232 !important;
+  background: #fff2e9 !important;
+}
+
+/* Itinerary: true vertical timeline, never merged date/title text. */
+.booking-v4-itinerary {
+  margin-top: 18px !important;
+  border-radius: 28px !important;
+  border-color: rgba(60,60,67,.09) !important;
+  background: #fff !important;
+  box-shadow: 0 10px 28px rgba(32,29,27,.035) !important;
+}
+.booking-v4-itinerary > summary {
+  min-height: 82px !important;
+  padding: 14px 18px !important;
+  background: #fff !important;
+}
+.booking-v4-itinerary[open] > summary {
+  border-bottom: 1px solid rgba(60,60,67,.07);
+}
+.booking-v4-itinerary .journey-itinerary {
+  margin: 0 !important;
+  padding: 26px 24px 30px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #fff !important;
+}
+.booking-v4-itinerary .journey-itinerary-head {
+  display: block !important;
+  margin-bottom: 24px !important;
+}
+.booking-v4-itinerary .journey-itinerary-head h3 {
+  margin: 0 !important;
+  color: #171719 !important;
+  font-size: 30px !important;
+  line-height: 1 !important;
+  font-weight: 760 !important;
+  letter-spacing: -.045em !important;
+}
+.booking-v4-itinerary .journey-itinerary-head p {
+  max-width: 540px !important;
+  margin: 10px 0 0 !important;
+  color: #89858a !important;
+  font-size: 14px !important;
+  line-height: 1.48 !important;
+}
+.booking-v4-itinerary .journey-itinerary-list {
+  display: grid !important;
+  gap: 0 !important;
+}
+.booking-v4-itinerary .journey-itinerary-row {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: 52px minmax(0,1fr) !important;
+  gap: 16px !important;
+  align-items: start !important;
+  min-width: 0 !important;
+  padding: 0 0 28px !important;
+}
+.booking-v4-itinerary .journey-itinerary-row:last-child { padding-bottom: 0 !important; }
+.booking-v4-itinerary .journey-itinerary-icon {
+  position: relative !important;
+  z-index: 2 !important;
+  grid-column: 1 !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 50px !important;
+  height: 50px !important;
+  border: 1px solid rgba(238,124,54,.14) !important;
+  border-radius: 17px !important;
+  background: #fff2e9 !important;
+  color: #e37a39 !important;
+  box-shadow: inset 0 1px 0 #fff !important;
+}
+.booking-v4-itinerary .journey-itinerary-icon svg {
+  width: 23px !important;
+  height: 23px !important;
+  stroke-width: 1.9 !important;
+}
+.booking-v4-itinerary .journey-itinerary-line {
+  position: absolute !important;
+  z-index: 1 !important;
+  left: 24px !important;
+  top: 52px !important;
+  bottom: 0 !important;
+  width: 2px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, rgba(234,131,69,.46), rgba(221,217,213,.86)) !important;
+}
+.booking-v4-itinerary .journey-itinerary-row > div:last-child {
+  grid-column: 2 !important;
+  min-width: 0 !important;
+  padding: 2px 0 0 !important;
+}
+.booking-v4-itinerary .journey-itinerary-row small,
+.booking-v4-itinerary .journey-itinerary-row strong,
+.booking-v4-itinerary .journey-itinerary-row p {
+  display: block !important;
+  float: none !important;
+  width: auto !important;
+}
+.booking-v4-itinerary .journey-itinerary-row small {
+  margin: 0 0 5px !important;
+  color: #b1714c !important;
+  font-size: 11px !important;
+  line-height: 1.25 !important;
+  font-weight: 760 !important;
+  letter-spacing: .02em !important;
+}
+.booking-v4-itinerary .journey-itinerary-row strong {
+  margin: 0 !important;
+  color: #1e1d1f !important;
+  font-size: 19px !important;
+  line-height: 1.15 !important;
+  font-weight: 780 !important;
+  letter-spacing: -.025em !important;
+}
+.booking-v4-itinerary .journey-itinerary-row p {
+  max-width: 520px !important;
+  margin: 7px 0 0 !important;
+  color: #777378 !important;
+  font-size: 14px !important;
+  line-height: 1.48 !important;
+  letter-spacing: -.01em !important;
+}
+
+/* Confirmation card: premium white card with a controlled orange glow. */
+.booking-v6-confirm-first {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  display: block !important;
+  padding: 32px !important;
+  border: 1px solid rgba(236,126,61,.17) !important;
+  border-radius: 42px !important;
+  background: #fff !important;
+  box-shadow: 0 24px 62px rgba(47,38,31,.075), inset 0 1px 0 #fff !important;
+}
+.booking-v6-confirm-first::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 260px;
+  height: 260px;
+  right: -110px;
+  top: -125px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,133,58,.22), rgba(255,150,90,.07) 48%, transparent 72%);
+  pointer-events: none;
+}
+.booking-v6-confirm-first::after {
+  content: "";
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 0;
+  height: 3px;
+  border-radius: 0 0 999px 999px;
+  background: linear-gradient(90deg, transparent, #ff7b24 24%, #ff9d5b 76%, transparent);
+}
+.booking-v6-confirm-copy {
+  display: grid !important;
+  grid-template-columns: 90px minmax(0,1fr) !important;
+  gap: 22px !important;
+  align-items: center !important;
+}
+.booking-v6-confirm-first .booking-v4-confirm-art {
+  width: 86px !important;
+  height: 86px !important;
+  border: 1px solid rgba(236,126,61,.14) !important;
+  border-radius: 28px !important;
+  background: linear-gradient(145deg,#fff8f2,#fff0e4) !important;
+  color: #ec7a35 !important;
+  box-shadow: 0 14px 32px rgba(132,78,43,.08), inset 0 1px 0 #fff !important;
+}
+.booking-v6-confirm-first > .booking-v6-confirm-copy > div:last-child > small {
+  color: #c16e3c !important;
+  font-size: 11.5px !important;
+  font-weight: 820 !important;
+  letter-spacing: .20em !important;
+}
+.booking-v6-confirm-first h2 {
+  max-width: 520px !important;
+  margin: 9px 0 10px !important;
+  color: #171618 !important;
+  font-size: 40px !important;
+  line-height: .97 !important;
+  font-weight: 760 !important;
+  letter-spacing: -.06em !important;
+}
+.booking-v6-confirm-first p {
+  max-width: 500px !important;
+  margin: 0 !important;
+  color: #777277 !important;
+  font-size: 15px !important;
+  line-height: 1.5 !important;
+}
+.booking-v6-confirm-flow {
+  display: grid !important;
+  grid-template-columns: 1fr auto 1fr auto 1fr !important;
+  gap: 10px !important;
+  align-items: center !important;
+  margin-top: 26px !important;
+}
+.booking-v6-confirm-flow > span {
+  display: grid !important;
+  grid-template-columns: auto minmax(0,1fr) !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 62px !important;
+  padding: 12px 14px !important;
+  border: 1px solid rgba(60,60,67,.075) !important;
+  border-radius: 20px !important;
+  background: #faf9f7 !important;
+  color: #5c585c !important;
+}
+.booking-v6-confirm-flow b {
+  display: grid !important;
+  place-items: center !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 10px !important;
+  background: #fff0e5 !important;
+  color: #e87b38 !important;
+  font-size: 10px !important;
+  font-weight: 850 !important;
+}
+.booking-v6-confirm-flow em {
+  min-width: 0 !important;
+  font-style: normal !important;
+  font-size: 12.5px !important;
+  line-height: 1.2 !important;
+  font-weight: 760 !important;
+}
+.booking-v6-confirm-flow > i {
+  color: #b9b4b0 !important;
+  font-style: normal !important;
+  font-size: 15px !important;
+}
+
+/* iumrah Care loses the violet/pink wash and becomes a clean service card. */
+.booking-v4-care-card {
+  border-color: rgba(255,255,255,.98) !important;
+  background:
+    radial-gradient(circle at 94% 8%, rgba(255,132,55,.08), transparent 13rem),
+    #fff !important;
+  box-shadow: 0 24px 62px rgba(39,33,28,.07), inset 0 1px 0 #fff !important;
+}
+.booking-v4-care-icon {
+  color: #df7433 !important;
+  background: #fff1e7 !important;
+  border: 1px solid rgba(235,124,57,.12) !important;
+}
+.booking-v4-care-card > div > small { color: #be6f40 !important; }
+.booking-v4-care-card h2 { color: #191719 !important; }
+.booking-v4-care-card p { color: #797579 !important; }
+.booking-v4-care-state {
+  color: #3f8e62 !important;
+  background: #f1faf4 !important;
+  border: 1px solid rgba(78,168,111,.10) !important;
+}
+
+/* Tripsy-like full menu sheet: logo and close live inside one white panel. */
+.glass-header[data-menu-open="true"] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 150ms ease, visibility 0s linear 150ms !important;
+}
+.menu-backdrop[data-open="true"] {
+  background: rgba(18,17,18,.20) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(.9) !important;
+  backdrop-filter: blur(12px) saturate(.9) !important;
+}
+body .glass-menu.main-menu-panel.tripsy-menu-sheet {
+  position: fixed !important;
+  z-index: 1400 !important;
+  top: max(16px, calc(env(safe-area-inset-top) + 10px)) !important;
+  left: 50vw !important;
+  right: auto !important;
+  width: min(calc(100vw - 32px), 720px) !important;
+  max-width: calc(100vw - 32px) !important;
+  min-height: min(620px, calc(100dvh - 32px - env(safe-area-inset-top))) !important;
+  padding: 16px 20px 26px !important;
+  border: 1px solid rgba(255,255,255,.98) !important;
+  border-radius: 44px !important;
+  background: rgba(255,255,255,.985) !important;
+  color: #1a191b !important;
+  box-shadow: 0 30px 90px rgba(17,15,14,.24), inset 0 1px 0 #fff !important;
+  -webkit-backdrop-filter: blur(32px) saturate(1.05) !important;
+  backdrop-filter: blur(32px) saturate(1.05) !important;
+  transform: translateX(-50%) translateY(-16px) scale(.985) !important;
+  transform-origin: top center !important;
+}
+body .glass-menu.main-menu-panel.tripsy-menu-sheet[data-open="true"] {
+  transform: translateX(-50%) translateY(0) scale(1) !important;
+}
+.tripsy-menu-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 68px;
+}
+.tripsy-menu-brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.tripsy-menu-brand img {
+  width: 142px;
+  height: 50px;
+  object-fit: contain;
+  object-position: left center;
+}
+.tripsy-menu-close {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f2f1ef;
+  color: #8b888b;
+  cursor: pointer;
+}
+.tripsy-menu-close svg { width: 25px; height: 25px; }
+.tripsy-menu-links {
+  display: grid !important;
+  gap: 2px !important;
+  align-content: center !important;
+  min-height: 360px !important;
+  padding: 22px 0 16px !important;
+}
+.tripsy-menu-links a {
+  min-height: 68px !important;
+  justify-content: center !important;
+  color: #626064 !important;
+  background: transparent !important;
+  font-size: 30px !important;
+  line-height: 1 !important;
+  font-weight: 500 !important;
+  letter-spacing: -.035em !important;
+}
+.tripsy-menu-links a:active { background: #f6f5f3 !important; }
+.glass-menu .tripsy-menu-primary {
+  width: min(320px,100%) !important;
+  min-height: 62px !important;
+  margin: 8px auto 0 !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg,#ff7417,#ff8a2e) !important;
+  color: #fff !important;
+  font-size: 17px !important;
+  font-weight: 780 !important;
+  box-shadow: 0 15px 34px rgba(245,108,24,.25), inset 0 1px 0 rgba(255,255,255,.30) !important;
+}
+
+@media (max-width: 620px) {
+  body:has(.booking-v4-page) .bottom-nav {
+    width: calc(100vw - 28px) !important;
+    max-width: calc(100vw - 28px) !important;
+  }
+  body:has(.booking-v4-page) .glass-header {
+    width: calc(100vw - 28px) !important;
+  }
+
+  .booking-v6-progress-card { padding: 24px 18px 22px !important; }
+  .booking-v6-progress-head { gap: 10px !important; }
+  .booking-v6-progress-chain { margin-top: 26px !important; }
+  .booking-v6-chain-node { min-height: 38px; }
+  .booking-v6-chain-node > span {
+    width: 36px;
+    height: 36px;
+    border-radius: 13px;
+    font-size: 11px;
+  }
+  .booking-v6-chain-node > span svg { width: 17px !important; height: 17px !important; }
+  .booking-v6-chain-node > i {
+    top: 17px;
+    left: calc(50% + 17px);
+    width: calc(100% - 34px);
+  }
+  .booking-v6-chain-step.active .booking-v6-chain-node > span {
+    width: 40px;
+    height: 40px;
+    margin-top: -2px;
+  }
+  .booking-v6-chain-step.active .booking-v6-chain-node > i { top: 17px; }
+  .booking-v6-chain-step > strong {
+    max-width: 54px;
+    margin-top: 8px;
+    font-size: 9.5px;
+    line-height: 1.12;
+  }
+  .booking-v6-chain-step > small { display: none; }
+
+  .booking-v4-itinerary > summary { min-height: 76px !important; padding: 12px 14px !important; }
+  .booking-v4-itinerary .journey-itinerary { padding: 22px 18px 25px !important; }
+  .booking-v4-itinerary .journey-itinerary-head { margin-bottom: 21px !important; }
+  .booking-v4-itinerary .journey-itinerary-head h3 { font-size: 27px !important; }
+  .booking-v4-itinerary .journey-itinerary-head p { font-size: 13px !important; line-height: 1.44 !important; }
+  .booking-v4-itinerary .journey-itinerary-row {
+    grid-template-columns: 46px minmax(0,1fr) !important;
+    gap: 13px !important;
+    padding-bottom: 24px !important;
+  }
+  .booking-v4-itinerary .journey-itinerary-icon {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 15px !important;
+  }
+  .booking-v4-itinerary .journey-itinerary-icon svg { width: 21px !important; height: 21px !important; }
+  .booking-v4-itinerary .journey-itinerary-line { left: 21px !important; top: 46px !important; }
+  .booking-v4-itinerary .journey-itinerary-row small { font-size: 10.5px !important; }
+  .booking-v4-itinerary .journey-itinerary-row strong { font-size: 18px !important; line-height: 1.14 !important; }
+  .booking-v4-itinerary .journey-itinerary-row p { margin-top: 6px !important; font-size: 13.5px !important; line-height: 1.44 !important; }
+
+  .booking-v6-confirm-first { padding: 24px 20px 22px !important; border-radius: 34px !important; }
+  .booking-v6-confirm-first::after { left: 24px; right: 24px; }
+  .booking-v6-confirm-copy {
+    grid-template-columns: 68px minmax(0,1fr) !important;
+    gap: 16px !important;
+  }
+  .booking-v6-confirm-first .booking-v4-confirm-art {
+    width: 66px !important;
+    height: 66px !important;
+    border-radius: 22px !important;
+  }
+  .booking-v6-confirm-first h2 { font-size: 33px !important; line-height: .98 !important; }
+  .booking-v6-confirm-first p { font-size: 13.5px !important; line-height: 1.43 !important; }
+  .booking-v6-confirm-flow {
+    grid-template-columns: 1fr auto 1fr auto 1fr !important;
+    gap: 5px !important;
+    margin-top: 22px !important;
+  }
+  .booking-v6-confirm-flow > span {
+    grid-template-columns: 1fr !important;
+    justify-items: center !important;
+    min-height: 68px !important;
+    padding: 9px 5px !important;
+    border-radius: 17px !important;
+    text-align: center !important;
+  }
+  .booking-v6-confirm-flow b { width: 27px !important; height: 27px !important; border-radius: 9px !important; }
+  .booking-v6-confirm-flow em { font-size: 9.5px !important; line-height: 1.14 !important; }
+  .booking-v6-confirm-flow > i { font-size: 10px !important; }
+
+  body .glass-menu.main-menu-panel.tripsy-menu-sheet {
+    width: calc(100vw - 28px) !important;
+    max-width: calc(100vw - 28px) !important;
+    min-height: min(570px, calc(100dvh - 28px - env(safe-area-inset-top))) !important;
+    padding: 14px 16px 22px !important;
+    border-radius: 38px !important;
+  }
+  .tripsy-menu-brand img { width: 128px; height: 46px; }
+  .tripsy-menu-close { width: 48px; height: 48px; }
+  .tripsy-menu-links {
+    min-height: 330px !important;
+    padding: 20px 0 12px !important;
+  }
+  .tripsy-menu-links a { min-height: 64px !important; font-size: 28px !important; }
+  .glass-menu .tripsy-menu-primary { min-height: 58px !important; font-size: 16px !important; }
+}
+
+@media (max-width: 380px) {
+  .booking-v6-chain-step > strong { font-size: 8.8px; }
+  .booking-v6-confirm-first h2 { font-size: 30px !important; }
+  .booking-v6-confirm-flow > i { display: block !important; }
+}
+
+/* V6 mobile refinement: keep the chain readable instead of squeezing six labels. */
+@media (max-width: 620px) {
+  .booking-v6-progress-chain {
+    grid-template-columns: repeat(3, minmax(0,1fr)) !important;
+    row-gap: 22px !important;
+    margin-top: 28px !important;
+  }
+  .booking-v6-chain-step:nth-child(3) .booking-v6-chain-node > i { display: none !important; }
+  .booking-v6-chain-step > strong {
+    max-width: 92px !important;
+    font-size: 11.5px !important;
+    line-height: 1.14 !important;
+  }
+  .booking-v6-chain-step > small {
+    display: block !important;
+    max-width: 96px !important;
+    font-size: 8.8px !important;
+    line-height: 1.18 !important;
+  }
+  .booking-v6-confirm-copy {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+    align-items: start !important;
+  }
+  .booking-v6-confirm-first .booking-v4-confirm-art {
+    width: 62px !important;
+    height: 62px !important;
+    border-radius: 21px !important;
+  }
+  .booking-v6-confirm-first h2 {
+    max-width: 330px !important;
+    font-size: 35px !important;
+  }
+  body .glass-menu.main-menu-panel.tripsy-menu-sheet {
+    min-height: min(690px, calc(100dvh - 28px - env(safe-area-inset-top))) !important;
+  }
+}
+
+/* Final palette lock: no violet/pink wash on booking surfaces. */
+.booking-v4-care-card {
+  background: #fff !important;
+}

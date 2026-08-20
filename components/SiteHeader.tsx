@@ -21,7 +21,7 @@ export function SiteHeader({ lang, text }: { lang: Language; text: Copy }) {
   }, []);
 
   return <>
-    <header className="glass-header">
+    <header className="glass-header" data-menu-open={panel === "menu"}>
       <Link href={`/${lang}`} className="brand-link" aria-label="iumrah home">
         <img src="/iumrah-logo-wide.png" alt="iumrah Project" className="brand-logo" />
       </Link>
@@ -37,14 +37,20 @@ export function SiteHeader({ lang, text }: { lang: Language; text: Copy }) {
 
     <div className="menu-backdrop" data-open={open} onClick={() => setPanel(null)} aria-hidden="true" />
 
-    <nav className="glass-menu main-menu-panel" data-open={panel === "menu"} aria-hidden={panel !== "menu"}>
-      <div className="menu-links">
+    <nav className="glass-menu main-menu-panel tripsy-menu-sheet" data-open={panel === "menu"} aria-hidden={panel !== "menu"}>
+      <div className="tripsy-menu-top">
+        <Link href={`/${lang}`} className="tripsy-menu-brand" aria-label="iumrah home" onClick={() => setPanel(null)}>
+          <img src="/iumrah-logo-wide.png" alt="iumrah Project" />
+        </Link>
+        <button className="tripsy-menu-close" type="button" aria-label="Close menu" onClick={() => setPanel(null)}><XIcon /></button>
+      </div>
+      <div className="menu-links tripsy-menu-links">
         <Link href={`/${lang}/build`} onClick={() => setPanel(null)}>{text.navBuild}</Link>
         <Link href={`/${lang}#how`} onClick={() => setPanel(null)}>{text.navHow}</Link>
         <Link href={`/${lang}/booking`} onClick={() => setPanel(null)}>Booking</Link>
         <Link href={`/${lang}/support`} onClick={() => setPanel(null)}>Support</Link>
       </div>
-      <Link className="menu-primary" href={`/${lang}/build`} onClick={() => setPanel(null)}>{text.navBuild}<ArrowRightIcon /></Link>
+      <Link className="menu-primary tripsy-menu-primary" href={`/${lang}/build`} onClick={() => setPanel(null)}>{text.navBuild}<ArrowRightIcon /></Link>
     </nav>
 
     <nav className="glass-menu language-menu-panel" data-open={panel === "language"} aria-hidden={panel !== "language"} aria-label={text.navLanguage}>
