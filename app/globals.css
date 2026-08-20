@@ -7691,3 +7691,221 @@ body:has(.builder-results-page) {
   .package-builder-page,
   .builder-results-page { padding-top: 34px !important; }
 }
+
+/* ========================================================================== */
+/* 2026-08-20 — Build focus pass v2                                            */
+/* User-requested correction: no global header / no dark hero illustration.    */
+/* /build becomes a clean, full-width premium product workspace.               */
+/* UI only: package/search/pricing/business logic is untouched.                 */
+/* ========================================================================== */
+
+html:has(.package-builder-page),
+body:has(.package-builder-page) {
+  width: 100% !important;
+  min-width: 100% !important;
+  max-width: none !important;
+  overflow-x: clip !important;
+  background: #f4f3f1 !important;
+}
+
+body:has(.package-builder-page) .glass-header,
+body:has(.package-builder-page) .glass-menu,
+body:has(.package-builder-page) .menu-backdrop {
+  display: none !important;
+}
+
+.package-builder-page {
+  box-sizing: border-box !important;
+  width: min(1180px, 100%) !important;
+  max-width: 1180px !important;
+  min-height: 100dvh !important;
+  margin: 0 auto !important;
+  padding: 34px 18px max(72px, calc(env(safe-area-inset-bottom) + 42px)) !important;
+}
+
+.builder-focus-intro {
+  max-width: 760px;
+  margin: 0 4px 26px;
+  padding: 0;
+  color: #111113;
+}
+.builder-focus-intro .eyebrow {
+  margin: 0 0 12px;
+  color: #9b99a0;
+  font-size: 10px;
+  font-weight: 780;
+  line-height: 1.15;
+  letter-spacing: .26em;
+}
+.builder-focus-intro h1 {
+  max-width: 720px;
+  margin: 0;
+  color: #111113;
+  font-size: clamp(46px, 6vw, 72px);
+  font-weight: 760;
+  line-height: .94;
+  letter-spacing: -.066em;
+  text-wrap: balance;
+}
+.builder-focus-intro > p:last-child {
+  max-width: 610px;
+  margin: 16px 0 0;
+  color: #77767c;
+  font-size: 16px;
+  line-height: 1.48;
+  letter-spacing: -.018em;
+}
+
+/* The step switcher now belongs to the light workspace instead of a dark hero. */
+.package-builder-page .builder-progress {
+  margin-bottom: 12px !important;
+  border: 1px solid rgba(60,60,67,.075) !important;
+  background: rgba(229,228,227,.78) !important;
+  box-shadow: inset 0 .5px 0 rgba(255,255,255,.76), 0 8px 24px rgba(30,30,32,.035) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.05) !important;
+  backdrop-filter: blur(20px) saturate(1.05) !important;
+}
+.package-builder-page .builder-progress > div {
+  color: #9b99a0 !important;
+}
+.package-builder-page .builder-progress > div > span {
+  border-color: rgba(60,60,67,.13) !important;
+  color: #8f8d93 !important;
+  background: rgba(255,255,255,.44) !important;
+}
+.package-builder-page .builder-progress > div.active {
+  color: #171719 !important;
+  background: rgba(255,255,255,.98) !important;
+  box-shadow: 0 5px 16px rgba(31,31,34,.075) !important;
+}
+.package-builder-page .builder-progress > div.active > span {
+  border: 0 !important;
+  color: #fff !important;
+  background: linear-gradient(135deg, var(--prod-orange), var(--prod-orange-2)) !important;
+}
+.package-builder-page .builder-progress > div.done {
+  color: #626166 !important;
+}
+.package-builder-page .builder-progress > div.done > span {
+  border-color: rgba(60,60,67,.08) !important;
+  color: #2d8652 !important;
+  background: #eaf6ee !important;
+}
+
+/* Lighten the primary canvas: premium, calm, and not visually boxed-in. */
+.package-builder-page .builder-step-card {
+  border-color: rgba(255,255,255,.94) !important;
+  background:
+    radial-gradient(circle at 88% 2%, rgba(219,231,255,.34), transparent 18rem),
+    radial-gradient(circle at 2% 100%, rgba(255,228,208,.24), transparent 18rem),
+    rgba(251,251,252,.99) !important;
+  box-shadow: 0 24px 64px rgba(34,34,38,.10), inset 0 1px 0 rgba(255,255,255,.99) !important;
+}
+.package-builder-page .builder-field,
+.package-builder-page .service-toggle-card,
+.package-builder-page .counter-card,
+.package-builder-page .stay-preview-card,
+.package-builder-page .review-list {
+  box-shadow: 0 7px 20px rgba(31,31,34,.032), inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+
+/* Side cards remain editorial, but sit naturally on the same warm paper. */
+.package-builder-page .builder-live-route-card,
+.package-builder-page .builder-editorial-card,
+.package-builder-page .builder-how-card {
+  box-shadow: 0 22px 62px rgba(34,34,38,.09), inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+.package-builder-page .builder-care-editorial {
+  box-shadow: 0 24px 64px rgba(21,21,24,.16), inset 0 1px 0 rgba(255,255,255,.06) !important;
+}
+
+@media (max-width: 900px) {
+  .package-builder-page {
+    width: 100% !important;
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
+}
+
+@media (max-width: 620px) {
+  html:has(.package-builder-page),
+  body:has(.package-builder-page) {
+    background: #f4f3f1 !important;
+  }
+
+  .package-builder-page {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 22px 12px max(54px, calc(env(safe-area-inset-bottom) + 34px)) !important;
+  }
+  .builder-focus-intro {
+    margin: 0 6px 20px;
+  }
+  .builder-focus-intro .eyebrow {
+    margin-bottom: 10px;
+    font-size: 9px;
+  }
+  .builder-focus-intro h1 {
+    max-width: 340px;
+    font-size: clamp(40px, 11.2vw, 48px);
+    line-height: .96;
+    letter-spacing: -.061em;
+  }
+  .builder-focus-intro > p:last-child {
+    max-width: 355px;
+    margin-top: 12px;
+    font-size: 13.5px;
+    line-height: 1.44;
+  }
+
+  .package-builder-page .builder-progress {
+    margin-bottom: 10px !important;
+    padding: 4px !important;
+    border-radius: 24px !important;
+  }
+  .package-builder-page .builder-progress > div {
+    min-height: 50px !important;
+    padding-inline: 2px !important;
+    border-radius: 20px !important;
+  }
+  .package-builder-page .builder-progress small {
+    font-size: 7.2px !important;
+  }
+  .package-builder-page .builder-step-card {
+    padding: 17px !important;
+    border-radius: 34px !important;
+  }
+  .package-builder-page .builder-step-card > h2 {
+    font-size: 32px !important;
+  }
+
+  .builder-workspace-grid,
+  .builder-primary-column,
+  .builder-side-column,
+  .builder-how-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .package-builder-page {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+  .builder-focus-intro {
+    margin-inline: 5px;
+  }
+  .builder-focus-intro h1 {
+    max-width: 320px;
+    font-size: 39px;
+  }
+  .builder-focus-intro > p:last-child {
+    font-size: 13px;
+  }
+  .package-builder-page .builder-step-card {
+    padding: 15px !important;
+    border-radius: 31px !important;
+  }
+}

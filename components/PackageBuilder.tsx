@@ -499,7 +499,7 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
   const valueText = totalTravellers <= 1 ? marketing.valueTextOne : totalTravellers === 2 ? marketing.valueTextPair : marketing.valueTextGroup;
 
   return <main className="app-page package-builder-page">
-    <header className="app-page-header builder-page-hero"><p className="eyebrow">{marketing.kicker}</p><h1>{copy.title}</h1><p>{copy.subtitle}</p><div className="builder-hero-badges"><span><SparkIcon />{marketing.badgeOptions}</span><span><ShieldCheckIcon />{marketing.badgePrice}</span></div></header>
+    <header className="builder-focus-intro"><p className="eyebrow">{marketing.kicker}</p><h1>{copy.title}</h1><p>{copy.subtitle}</p></header>
 
     <div className="builder-workspace-grid">
       <div className="builder-primary-column">
