@@ -6183,146 +6183,241 @@ body:has(.package-builder-page) .app-page {
   padding-bottom: max(26px, env(safe-area-inset-bottom)) !important;
 }
 
-/* ========================================================================== */
-/* 2026-08-20 v9 conversion polish                                           */
-/* Calendar readability, checkout-critical included list, clean top chrome.   */
-/* UI/UX only. No pricing/package/business logic.                             */
-/* ========================================================================== */
-
-/* iOS/Safari safe-area must continue the dark product surface instead of
-   exposing the legacy light document background above the workspace header. */
-html,
-html:has(.app-page) {
-  background: #0e0d0c !important;
+/* ===== v10 — exact flight / hotel option modal only ===== */
+.package-choice-sheet {
+  max-height: min(91dvh, 900px) !important;
+  padding-bottom: max(12px, calc(env(safe-area-inset-bottom) + 8px)) !important;
 }
-body:has(.app-page) .glass-header {
-  border: 0 !important;
+.package-choice-sheet .package-option-list {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-bottom: 4px;
 }
-
-/* Date-range rendering: never put a spanning pseudo-layer across day labels.
-   Each intermediate day owns its background, so every numeral stays readable
-   on narrow Safari viewports and while the range updates. */
-.calendar-grid button.in-range::before {
-  display: none !important;
-}
-.calendar-grid button.in-range:not(.selected) {
-  z-index: 1 !important;
-  border-radius: 0 !important;
-  background: #fff0e5 !important;
-  color: #252528 !important;
-  opacity: 1 !important;
-  text-decoration: none !important;
-}
-.calendar-grid button.selected {
-  z-index: 3 !important;
-  border-radius: 50% !important;
-  color: #fff !important;
-  opacity: 1 !important;
-  text-decoration: none !important;
-}
-.calendar-grid button:not(:disabled) {
-  color: #252528;
-}
-.calendar-grid button.selected:not(:disabled) {
-  color: #fff !important;
-}
-
-/* Checkout-critical included-services block: a deliberate benefits checklist,
-   not chips and not a spreadsheet. */
-.included-block {
-  margin: 0 14px 16px !important;
-  padding: 20px !important;
-  border: 1px solid rgba(60,60,67,.07) !important;
-  border-radius: 28px !important;
-  background: linear-gradient(180deg, #ffffff 0%, #fbfaf8 100%) !important;
-  box-shadow: 0 12px 30px rgba(20,16,12,.055), inset 0 .5px 0 rgba(255,255,255,.98) !important;
-}
-.included-block h3 {
-  margin: 0 0 16px !important;
-  max-width: 15ch !important;
-  color: #151517 !important;
-  font-size: clamp(24px, 6.2vw, 30px) !important;
-  line-height: 1.02 !important;
-  letter-spacing: -.045em !important;
-  font-weight: 780 !important;
-}
-.included-services {
+.package-choice-sheet .package-option-row.package-option-pro {
+  position: relative;
+  width: 100%;
   display: grid !important;
-  grid-template-columns: 1fr !important;
-  gap: 8px !important;
-  border: 0 !important;
-}
-.included-services span {
-  min-height: 62px !important;
-  display: grid !important;
-  grid-template-columns: 38px minmax(0,1fr) !important;
+  grid-template-columns: 88px minmax(0, 1fr) auto !important;
   align-items: center !important;
-  gap: 12px !important;
-  padding: 10px 13px !important;
-  border: 1px solid rgba(60,60,67,.065) !important;
-  border-radius: 18px !important;
-  background: #f5f4f2 !important;
-  color: #242427 !important;
-  font-size: 15px !important;
-  font-weight: 710 !important;
-  line-height: 1.25 !important;
-  letter-spacing: -.012em !important;
+  gap: 14px !important;
+  min-height: 132px;
+  padding: 12px 14px !important;
+  overflow: hidden;
 }
-.included-services span:last-child {
-  border-bottom: 1px solid rgba(60,60,67,.065) !important;
+.package-choice-sheet .flight-options .package-option-row.package-option-pro {
+  grid-template-columns: 68px minmax(0, 1fr) auto !important;
+  min-height: 148px;
 }
-.included-services span svg {
-  width: 36px !important;
-  height: 36px !important;
-  max-width: 36px !important;
-  max-height: 36px !important;
-  padding: 9px !important;
-  border-radius: 50% !important;
-  background: linear-gradient(135deg, var(--prod-orange), var(--prod-orange-2)) !important;
-  color: #fff !important;
-  stroke-width: 2.35 !important;
-  box-shadow: 0 7px 15px rgba(255,116,23,.20) !important;
+.package-choice-sheet .package-option-media {
+  width: 88px;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #f0efed;
 }
-.included-block .care-copy {
-  margin: 12px 0 0 !important;
-  padding: 15px 16px !important;
-  border: 1px solid rgba(255,116,23,.12) !important;
-  border-radius: 18px !important;
-  background: #fff7f0 !important;
-  color: #6b6764 !important;
-  font-size: 12.5px !important;
-  line-height: 1.45 !important;
+.package-choice-sheet .flight-options .package-option-media {
+  width: 68px;
+  height: 68px;
+  align-self: start;
+  margin-top: 24px;
+  border: 1px solid rgba(60,60,67,.08);
+  background: #fff;
 }
-.included-block .care-copy strong {
-  display: block !important;
-  margin-bottom: 4px !important;
-  color: #252326 !important;
-  font-size: 15px !important;
-  font-weight: 760 !important;
+.package-choice-sheet .package-option-media img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
 }
+.package-choice-sheet .flight-options .package-option-media img {
+  object-fit: contain;
+  padding: 9px;
+}
+.package-choice-sheet .package-option-media .package-option-icon {
+  width: 100% !important;
+  height: 100% !important;
+  border-radius: inherit !important;
+}
+.package-choice-sheet .package-option-copy {
+  min-width: 0;
+  display: grid !important;
+  gap: 5px !important;
+}
+.package-choice-sheet .package-option-copy > strong {
+  font-size: 18px !important;
+  line-height: 1.18 !important;
+  font-weight: 730 !important;
+  letter-spacing: -.035em !important;
+}
+.package-choice-sheet .package-option-copy > small {
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+.package-choice-sheet .package-option-badges {
+  min-height: 20px;
+}
+.package-choice-sheet .package-delta {
+  align-self: center;
+  min-width: 74px;
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  text-align: right;
+}
+.package-choice-sheet .package-delta b {
+  white-space: nowrap;
+  color: #171719;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: -.04em;
+}
+.package-choice-sheet .package-delta.lower b { color: #27935a; }
+.package-choice-sheet .package-delta.higher b { color: #171719; }
+.package-choice-sheet .package-delta small {
+  max-width: 72px;
+  color: #85838a;
+  font-size: 9px;
+  line-height: 1.15;
+}
+.hotel-stay-dates {
+  width: fit-content;
+  margin-top: 4px;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #f0efed;
+  color: #55545a;
+  font-size: 11px;
+  font-weight: 680;
+  letter-spacing: -.01em;
+}
+.flight-option-schedule {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 5px;
+}
+.flight-leg {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  background: #f4f3f1;
+}
+.flight-leg small {
+  color: #77767b;
+  font-size: 10px;
+  font-weight: 670;
+}
+.flight-leg > strong {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #171719;
+  line-height: 1;
+}
+.flight-leg > strong b {
+  white-space: nowrap;
+  font-size: 19px;
+  letter-spacing: -.045em;
+}
+.flight-leg > strong span {
+  color: #8a888e;
+  font-size: 12px;
+}
+.flight-leg em {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #77767b;
+  font-size: 9px;
+  font-style: normal;
+}
+.package-choice-confirm {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 1.45fr);
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid rgba(60,60,67,.08);
+  border-radius: 24px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 -8px 30px rgba(0,0,0,.08);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+.package-choice-confirm > div {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding-left: 7px;
+}
+.package-choice-confirm > div small {
+  color: #77767b;
+  font-size: 10px;
+}
+.package-choice-confirm > div strong {
+  color: #171719;
+  font-size: 21px;
+  letter-spacing: -.045em;
+}
+.package-choice-confirm > button {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 18px;
+  background: #171719;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 720;
+  cursor: pointer;
+}
+.package-choice-confirm > button:disabled { opacity: .58; }
 
-@media (max-width: 390px) {
-  .included-block {
-    margin-inline: 10px !important;
-    padding: 16px !important;
-    border-radius: 24px !important;
+@media (max-width: 560px) {
+  .package-choice-sheet .package-option-row.package-option-pro,
+  .package-choice-sheet .flight-options .package-option-row.package-option-pro {
+    grid-template-columns: 76px minmax(0, 1fr) !important;
+    gap: 12px !important;
+    min-height: 0;
+    padding: 12px !important;
   }
-  .included-block h3 {
-    font-size: 25px !important;
+  .package-choice-sheet .package-option-media,
+  .package-choice-sheet .flight-options .package-option-media {
+    width: 76px;
+    height: 88px;
+    align-self: start;
+    margin-top: 20px;
   }
-  .included-services span {
-    min-height: 58px !important;
-    grid-template-columns: 34px minmax(0,1fr) !important;
-    gap: 10px !important;
-    padding: 9px 11px !important;
-    border-radius: 16px !important;
-    font-size: 14px !important;
+  .package-choice-sheet .flight-options .package-option-media {
+    height: 76px;
   }
-  .included-services span svg {
-    width: 32px !important;
-    height: 32px !important;
-    max-width: 32px !important;
-    max-height: 32px !important;
-    padding: 8px !important;
+  .package-choice-sheet .package-delta {
+    grid-column: 2;
+    justify-items: start;
+    margin-top: 3px;
+    text-align: left;
+  }
+  .package-choice-sheet .package-delta small { max-width: none; }
+  .flight-option-schedule { grid-template-columns: 1fr; }
+  .flight-leg > strong b { font-size: 21px; }
+  .package-choice-confirm {
+    grid-template-columns: 90px minmax(0, 1fr);
+    border-radius: 20px;
+  }
+  .package-choice-confirm > button {
+    min-height: 52px;
+    border-radius: 16px;
+    font-size: 13px;
   }
 }
