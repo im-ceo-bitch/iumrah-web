@@ -8979,3 +8979,264 @@ body:has(.result-v3-page) .bottom-nav {
 @media (max-width: 620px) {
   .result-v3-page { padding-bottom: max(42px, calc(env(safe-area-inset-bottom) + 30px)) !important; }
 }
+
+/* ========================================================================== */
+/* 2026-08-20 — Results readability pass                                      */
+/* Raise key travel-detail typography without changing pricing or package UI.  */
+/* ========================================================================== */
+
+.result-v3-header > p:last-child {
+  font-size: 17px !important;
+  line-height: 1.52 !important;
+}
+
+.result-v3-tripbar > div {
+  grid-template-columns: 46px minmax(0,1fr);
+  min-height: 72px;
+  gap: 11px;
+  padding: 10px 15px;
+}
+.result-v3-tripbar > div > svg {
+  width: 22px;
+  height: 22px;
+}
+.result-v3-tripbar small {
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 720;
+}
+.result-v3-tripbar strong {
+  font-size: 15px;
+  line-height: 1.22;
+}
+
+.result-v3-section-heading small {
+  font-size: 10px;
+}
+.result-v3-section-heading > p {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.result-v3-plan-top > span {
+  font-size: 13px;
+}
+.result-v3-plan-grid > button > em {
+  font-size: 10px;
+}
+
+.result-v3-price-copy p,
+.result-v3-price-copy > span {
+  font-size: 12px !important;
+}
+.result-v3-total-card small,
+.result-v3-total-card span {
+  font-size: 10px;
+}
+.result-v3-assurance-row > span {
+  font-size: 10.5px;
+}
+
+.result-v3-choice-body small {
+  font-size: 11px;
+}
+.result-v3-choice-body h3 {
+  font-size: 19px;
+  line-height: 1.15;
+}
+.result-v3-choice-body p {
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+}
+.result-v3-meta-grid small {
+  font-size: 10.5px;
+}
+.result-v3-meta-grid strong {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.result-v3-included > ul strong {
+  font-size: 13px;
+}
+.result-v3-customize {
+  font-size: 13px;
+}
+
+.result-v3-shared-copy > small,
+.result-v3-care-card small {
+  font-size: 10px;
+}
+.result-v3-shared-copy p,
+.result-v3-care-card p {
+  font-size: 14px !important;
+}
+.result-v3-party-grid small,
+.result-v3-party-grid span {
+  font-size: 9.5px;
+}
+.result-v3-savings strong {
+  font-size: 13px;
+}
+.result-v3-savings small {
+  font-size: 10px;
+}
+.result-v3-add-person {
+  font-size: 11.5px;
+}
+.result-v3-care-status {
+  font-size: 10px;
+}
+
+@media (max-width: 620px) {
+  .result-v3-header > p:last-child {
+    max-width: 365px;
+    font-size: 15px !important;
+    line-height: 1.5 !important;
+  }
+
+  .result-v3-tripbar {
+    grid-template-columns: minmax(0,1fr) minmax(108px,.58fr);
+  }
+  .result-v3-tripbar > div {
+    min-height: 64px;
+    grid-template-columns: 38px minmax(0,1fr);
+    gap: 9px;
+    padding: 9px 11px;
+  }
+  .result-v3-tripbar > div > svg {
+    width: 19px;
+    height: 19px;
+  }
+  .result-v3-tripbar small {
+    font-size: 9.5px;
+    line-height: 1.2;
+  }
+  .result-v3-tripbar strong {
+    font-size: 13px;
+    line-height: 1.2;
+  }
+  .result-v3-tripbar > div:last-child strong {
+    font-size: 15px;
+  }
+
+  .result-v3-section-heading small {
+    font-size: 9.5px;
+  }
+  .result-v3-section-heading > p {
+    max-width: 365px;
+    font-size: 13px;
+    line-height: 1.48;
+  }
+  .result-v3-plan-top > span {
+    font-size: 11.5px;
+  }
+  .result-v3-plan-grid > button > em {
+    font-size: 9px;
+  }
+
+  .result-v3-price-copy p {
+    font-size: 10.5px !important;
+  }
+  .result-v3-price-copy > span {
+    font-size: 10.5px !important;
+  }
+  .result-v3-total-card small,
+  .result-v3-total-card span {
+    font-size: 8.5px;
+  }
+  .result-v3-assurance-row > span {
+    min-height: 30px;
+    padding: 6px 8px;
+    font-size: 8.8px;
+  }
+
+  .result-v3-choice-card {
+    min-height: 112px;
+    grid-template-columns: 82px minmax(0,1fr) 34px;
+  }
+  .result-v3-choice-media {
+    width: 82px;
+    height: 94px;
+  }
+  .result-v3-choice-body small {
+    font-size: 10px;
+  }
+  .result-v3-choice-body h3 {
+    font-size: 17px;
+    line-height: 1.15;
+  }
+  .result-v3-choice-body p {
+    margin-top: 6px !important;
+    font-size: 11.5px !important;
+  }
+
+  .result-v3-meta-grid > div {
+    min-height: 76px;
+    grid-template-columns: 36px minmax(0,1fr);
+    padding: 9px 10px;
+  }
+  .result-v3-meta-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .result-v3-meta-grid small {
+    font-size: 9.5px;
+  }
+  .result-v3-meta-grid strong {
+    font-size: 12.5px;
+    line-height: 1.25;
+  }
+
+  .result-v3-included > ul > li {
+    min-height: 49px;
+    gap: 8px;
+    padding: 8px 9px;
+  }
+  .result-v3-included > ul strong {
+    overflow: visible;
+    font-size: 11.5px;
+    line-height: 1.25;
+    text-overflow: clip;
+    white-space: normal;
+  }
+  .result-v3-customize {
+    min-height: 52px;
+    font-size: 12px;
+  }
+
+  .result-v3-shared-copy p {
+    font-size: 12.5px !important;
+  }
+  .result-v3-party-grid {
+    grid-template-columns: repeat(4, 108px);
+  }
+  .result-v3-party-grid small,
+  .result-v3-party-grid span {
+    font-size: 9px;
+  }
+  .result-v3-party-grid strong {
+    font-size: 19px;
+  }
+  .result-v3-savings strong {
+    font-size: 12.5px;
+  }
+  .result-v3-savings small {
+    font-size: 9.5px;
+  }
+  .result-v3-add-person {
+    min-height: 50px;
+    font-size: 11.5px;
+  }
+
+  .result-v3-care-card p {
+    font-size: 12px !important;
+    line-height: 1.48 !important;
+  }
+  .result-v3-care-status {
+    min-height: 30px;
+    font-size: 9.5px;
+  }
+
+  .result-v3-mobile-cta small {
+    font-size: 9px;
+  }
+}

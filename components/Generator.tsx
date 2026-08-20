@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { Airport } from "@/lib/airports/types";
 import type {
   GeneratedJourney,
@@ -77,6 +78,7 @@ function serviceLabel(id: PackageServiceId, text: Copy) {
 }
 
 export function Generator({ lang, text }: { lang: Language; text: Copy }) {
+  const router = useRouter();
   const [origin, setOrigin] = useState<Airport>(TAS);
   const [airportOpen, setAirportOpen] = useState(false);
   const [input, setInput] = useState<TripInput>({
@@ -91,7 +93,6 @@ export function Generator({ lang, text }: { lang: Language; text: Copy }) {
   });
   const [dateOpen, setDateOpen] = useState(false);
   const [travelerOpen, setTravelerOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [recalculating, setRecalculating] = useState(false);
   const [journey, setJourney] = useState<GeneratedJourney | null>(null);
   const [activePlan, setActivePlan] = useState<PlanId>("comfort");
@@ -111,35 +112,9 @@ export function Generator({ lang, text }: { lang: Language; text: Copy }) {
           ? text.errorEvidence
           : text.errorGeneric;
 
-  async function generate() {
-    setLoading(true);
+  function generate() {
     setError(null);
-    setJourney(null);
-    setOptionSheet(null);
-
-    try {
-      const response = await fetch("/api/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(input),
-      });
-      const data = await response.json() as { journey?: GeneratedJourney; error?: string };
-      if (!response.ok || !data.journey) throw new Error(data.error || "GENERATION_FAILED");
-
-      const preferred: PlanId = input.hotelPreference === "5" ? "luxury" : input.hotelPreference === "any" ? "standard" : "comfort";
-      setJourney(data.journey);
-      setActivePlan(preferred);
-      requestAnimationFrame(() =>
-        document.getElementById("results")?.scrollIntoView({
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-          block: "start",
-        }),
-      );
-    } catch (cause) {
-      setError(errorMessage(cause instanceof Error ? cause.message : "GENERATION_FAILED"));
-    } finally {
-      setLoading(false);
-    }
+    router.push(`/${lang}/build`);
   }
 
   async function reprice(nextInput: TripInput, override?: Partial<Record<PlanId, RepricePlanInput>>) {
@@ -227,7 +202,7 @@ export function Generator({ lang, text }: { lang: Language; text: Copy }) {
 
       <div className="hotel-block"><div className="field-label"><span>{text.route}</span><PinIcon /></div><div className="segment-control two"><button type="button" className={!input.includeMadinah ? "selected" : ""} onClick={() => setInput({ ...input, includeMadinah: false })}>{text.makkahOnly}</button><button type="button" className={input.includeMadinah ? "selected" : ""} onClick={() => setInput({ ...input, includeMadinah: true })}>{text.makkahMadinah}</button></div></div>
       <div className="hotel-block"><div className="field-label"><span>{text.hotel}</span><BedIcon /></div><div className="segment-control three">{(["any", "4+", "5"] as HotelPreference[]).map((value) => <button key={value} type="button" className={input.hotelPreference === value ? "selected" : ""} onClick={() => setInput({ ...input, hotelPreference: value })}>{value === "any" ? text.any : value === "4+" ? text.four : text.five}</button>)}</div></div>
-      <button className="primary-button build-button" type="button" disabled={loading} onClick={generate}>{loading ? <><span className="spinner" />{text.searching}</> : <><SparkIcon />{text.build}</>}</button>
+      <button className="primary-button build-button" type="button" onClick={generate}><SparkIcon />{text.build}</button>
       {error && <p className="form-error" role="alert">{error}</p>}
       <p className="builder-note">{text.noGroup}</p>
     </section>

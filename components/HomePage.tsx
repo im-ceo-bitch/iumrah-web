@@ -290,7 +290,7 @@ export function HomePage({ lang, text }: { lang: Language; text: Copy }) {
           <h1>{text.titleA}<br/><span>{text.titleB}</span></h1>
           <p>{text.subtitle}</p>
           <div className="hero-actions">
-            <a className="hero-primary" href="#build">{text.navBuild}<ArrowRightIcon /></a>
+            <a className="hero-primary" href={`/${lang}/build`}>{text.navBuild}<ArrowRightIcon /></a>
             <a className="hero-secondary" href="#how">{text.navHow}</a>
           </div>
         </div>
@@ -340,7 +340,7 @@ export function HomePage({ lang, text }: { lang: Language; text: Copy }) {
             <p className="story-kicker">{showcase.allKicker}</p>
             <h3>{showcase.allTitle}</h3>
             <p>{showcase.allText}</p>
-            <a className="story-cta" href="#build">{showcase.cta}<ArrowRightIcon /></a>
+            <a className="story-cta" href={`/${lang}/build`}>{showcase.cta}<ArrowRightIcon /></a>
           </div>
           <PackageVisual copy={showcase} />
         </article>
