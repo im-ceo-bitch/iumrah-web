@@ -3,15 +3,29 @@
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import type { Language, PackageCustomization, PackageServiceId } from "@/lib/domain";
-import { BookingIcon, CheckIcon, PackageIcon, PlaneIcon, ShieldCheckIcon } from "@/components/Icons";
+import {
+  ArrowRightIcon,
+  BedIcon,
+  BookingIcon,
+  CalendarIcon,
+  CheckIcon,
+  HeadsetIcon,
+  PeopleIcon,
+  PlaneIcon,
+  RouteIcon,
+  ShieldCheckIcon,
+  SparkIcon,
+} from "@/components/Icons";
 import { JourneyItinerary } from "@/components/JourneyItinerary";
 
+const STORAGE_KEY = "iumrah.booking.v1";
 const EMPTY = "";
+
 function subscribe(callback: () => void) {
   window.addEventListener("storage", callback);
   return () => window.removeEventListener("storage", callback);
 }
-function getSnapshot() { return window.localStorage.getItem("iumrah.booking.v1") ?? EMPTY; }
+function getSnapshot() { return window.localStorage.getItem(STORAGE_KEY) ?? EMPTY; }
 function getServerSnapshot() { return EMPTY; }
 
 type BookingDraft = {
@@ -44,98 +58,232 @@ type BookingDraft = {
   flight: string;
 };
 
-const copy = {
+const defaultCustomization: PackageCustomization = {
+  accompaniment: false,
+  guideMeetingPoint: "hotel",
+  ziyaratMakkah: false,
+  ziyaratMadinah: false,
+  meals: false,
+  esim: false,
+};
+
+const packageServiceIds = new Set<PackageServiceId>([
+  "flight", "makkahHotel", "madinahHotel", "visa", "meals", "transfer",
+  "accompaniment", "ziyaratMakkah", "ziyaratMadinah", "care", "esim",
+]);
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+function asString(value: unknown, fallback = "") { return typeof value === "string" ? value : fallback; }
+function asNumber(value: unknown, fallback = 0) { return typeof value === "number" && Number.isFinite(value) ? value : fallback; }
+
+function normalizeBooking(raw: string): BookingDraft | null {
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    if (!isRecord(parsed) || !isRecord(parsed.input) || !isRecord(parsed.route) || !isRecord(parsed.stay)) return null;
+
+    const input = parsed.input;
+    const travelers = isRecord(input.travelers) ? input.travelers : null;
+    const route = parsed.route;
+    const stay = parsed.stay;
+    if (!travelers) return null;
+
+    const originCode = asString(route.originCode);
+    const outboundDestination = asString(route.outboundDestination);
+    const returnOrigin = asString(route.returnOrigin);
+    const startDate = asString(input.startDate);
+    const endDate = asString(input.endDate);
+    if (!originCode || !startDate || !endDate || !["JED", "MED"].includes(outboundDestination) || !["JED", "MED"].includes(returnOrigin)) return null;
+
+    const rawCustomization = isRecord(parsed.customization) ? parsed.customization : null;
+    const customization: PackageCustomization = rawCustomization ? {
+      accompaniment: Boolean(rawCustomization.accompaniment),
+      guideMeetingPoint: rawCustomization.guideMeetingPoint === "airport" ? "airport" : "hotel",
+      ziyaratMakkah: Boolean(rawCustomization.ziyaratMakkah),
+      ziyaratMadinah: Boolean(rawCustomization.ziyaratMadinah),
+      meals: Boolean(rawCustomization.meals),
+      esim: Boolean(rawCustomization.esim),
+    } : defaultCustomization;
+
+    const rawHotelNames = isRecord(parsed.hotelNames) ? parsed.hotelNames : {};
+    const includedServices = Array.isArray(parsed.includedServices)
+      ? parsed.includedServices.filter((item): item is PackageServiceId => typeof item === "string" && packageServiceIds.has(item as PackageServiceId))
+      : [];
+
+    return {
+      id: asString(parsed.id, "IUMRAH"),
+      status: asString(parsed.status, "PACKAGE_GENERATED"),
+      createdAt: asString(parsed.createdAt),
+      planId: asString(parsed.planId, "economy"),
+      totalUsd: Math.max(0, asNumber(parsed.totalUsd)),
+      perPilgrimUsd: Math.max(0, asNumber(parsed.perPilgrimUsd)),
+      input: {
+        startDate,
+        endDate,
+        from: asString(input.from),
+        travelers: {
+          adults: Math.max(0, asNumber(travelers.adults)),
+          children: Math.max(0, asNumber(travelers.children)),
+          infants: Math.max(0, asNumber(travelers.infants)),
+          rooms: Math.max(1, asNumber(travelers.rooms, 1)),
+        },
+      },
+      route: {
+        originCode,
+        outboundDestination: outboundDestination as "JED" | "MED",
+        returnOrigin: returnOrigin as "JED" | "MED",
+      },
+      stay: {
+        totalDays: Math.max(0, asNumber(stay.totalDays)),
+        totalNights: Math.max(0, asNumber(stay.totalNights)),
+        makkahCheckIn: asString(stay.makkahCheckIn, startDate),
+        makkahCheckOut: asString(stay.makkahCheckOut, endDate),
+        makkahNights: Math.max(0, asNumber(stay.makkahNights)),
+        madinahCheckIn: typeof stay.madinahCheckIn === "string" ? stay.madinahCheckIn : null,
+        madinahCheckOut: typeof stay.madinahCheckOut === "string" ? stay.madinahCheckOut : null,
+        madinahNights: Math.max(0, asNumber(stay.madinahNights)),
+      },
+      customization,
+      includedServices,
+      hotelNames: { makkah: asString(rawHotelNames.makkah), madinah: asString(rawHotelNames.madinah) },
+      flight: asString(parsed.flight),
+    };
+  } catch {
+    return null;
+  }
+}
+
+const content = {
   ru: {
-    eyebrow: "БРОНИРОВАНИЕ IUMRAH",
-    title: "Бронирование",
+    eyebrow: "IUMRAH BOOKING",
+    title: "Ваша поездка под контролем.",
+    subtitle: "Статус бронирования, детали пакета и каждый следующий шаг — в одном месте.",
     empty: "Активной поездки пока нет",
-    emptySub: "Сначала соберите пакет. После выбора здесь появится путь от проверки наличия до завершения поездки.",
+    emptySub: "Сначала соберите пакет. После выбора здесь появится его статус, итоговая стоимость и этап подтверждения.",
     build: "Собрать поездку",
-    summary: "Ваша поездка",
-    total: "Итого",
-    per: "за паломника",
-    pilgrims: "паломников",
-    rooms: "комнат",
-    care: "iumrah Care 24/7",
-    careSub: "Сотрудники iumrah сопровождают вас удалённо на каждом этапе поездки.",
+    current: "ТЕКУЩИЙ СТАТУС", next: "Следующий шаг", request: "Номер запроса", created: "Создан",
+    process: "Путь бронирования", processSub: "Вы всегда видите, что уже готово и что будет дальше.",
+    plan: "Пакет", total: "Итого", per: "за паломника", route: "Маршрут", dates: "Даты", pilgrims: "Паломники", rooms: "Размещение", room: "комн.", flight: "Перелёт", hotel: "Отель", nights: "ночей",
+    edit: "Изменить поездку", included: "В вашем пакете", itinerary: "Маршрут по дням", itinerarySub: "Открыть предварительный план поездки",
+    noPay: "Сейчас ничего оплачивать не нужно.", noPaySub: "Сначала подтверждается наличие рейса и проживания и проверяется итоговая сумма. После подтверждения откроется следующий шаг.",
+    confirmTitle: "Сначала подтверждение. Потом оплата.", confirmSub: "Так вы принимаете решение уже по проверенному варианту, а не оплачиваете пакет вслепую.",
+    care: "iumrah Care остаётся рядом", careSub: "Если во время подтверждения появится вопрос или потребуется помощь, команда iumrah будет на связи.",
+    supportSub: "Есть вопрос по пакету или следующему шагу? iumrah Care поможет завершить оформление.", supportCta: "Написать iumrah Care",
+    status: {
+      PACKAGE_GENERATED: ["Запрос создан", "Пакет сохранён. Следующий шаг — подтверждение наличия."],
+      AVAILABILITY_CHECK: ["Проверяем наличие", "Проверяется актуальность рейса и проживания перед оплатой."],
+      PAYMENT_PENDING: ["Готово к оплате", "Наличие подтверждено. Можно переходить к следующему этапу оформления."],
+      BOOKING_CONFIRMED: ["Бронирование подтверждено", "Рейс и проживание подтверждены для вашей поездки."],
+      READY_TO_TRAVEL: ["Готово к поездке", "Маршрут и основные детали поездки подготовлены."],
+      COMPLETED: ["Поездка завершена", "Статус поездки завершён."],
+    },
+    stages: [
+      ["PACKAGE_GENERATED", "Запрос", "Пакет сохранён"],
+      ["AVAILABILITY_CHECK", "Проверка", "Рейс и отель"],
+      ["PAYMENT_PENDING", "Оплата", "После подтверждения"],
+      ["BOOKING_CONFIRMED", "Бронь", "Всё подтверждено"],
+      ["READY_TO_TRAVEL", "Поездка", "Документы и маршрут"],
+      ["COMPLETED", "Готово", "Поездка завершена"],
+    ],
   },
   uz: {
     eyebrow: "IUMRAH BRONI",
-    title: "Bron qilish",
+    title: "Safaringiz nazoratda.",
+    subtitle: "Bron holati, paket tafsilotlari va keyingi qadamlar — barchasi bir joyda.",
     empty: "Hozircha faol safar yo‘q",
-    emptySub: "Avval paketni yig‘ing. Tanlovdan keyin bu yerda mavjudlik tekshiruvidan safar yakunigacha bo‘lgan holat ko‘rinadi.",
+    emptySub: "Avval paketni yig‘ing. Tanlovdan keyin bu yerda uning holati, yakuniy narxi va tasdiqlash bosqichi ko‘rinadi.",
     build: "Safarni yig‘ish",
-    summary: "Safaringiz",
-    total: "Jami",
-    per: "ziyoratchiga",
-    pilgrims: "ziyoratchi",
-    rooms: "xona",
-    care: "iumrah Care 24/7",
-    careSub: "iumrah xodimlari safarning har bir bosqichida sizni masofadan qo‘llab-quvvatlaydi.",
+    current: "JORIY HOLAT", next: "Keyingi qadam", request: "So‘rov raqami", created: "Yaratildi",
+    process: "Bron jarayoni", processSub: "Nima tayyorligini va keyin nima bo‘lishini doim ko‘rib turasiz.",
+    plan: "Paket", total: "Jami", per: "har bir ziyoratchiga", route: "Yo‘nalish", dates: "Sanalar", pilgrims: "Ziyoratchilar", rooms: "Joylashuv", room: "xona", flight: "Parvoz", hotel: "Mehmonxona", nights: "tun",
+    edit: "Safarni o‘zgartirish", included: "Paketingiz ichida", itinerary: "Kunlar bo‘yicha yo‘nalish", itinerarySub: "Dastlabki safar rejasini ochish",
+    noPay: "Hozir hech narsa to‘lamaysiz.", noPaySub: "Avval parvoz va yashash mavjudligi hamda yakuniy summa tasdiqlanadi. Shundan keyin keyingi bosqich ochiladi.",
+    confirmTitle: "Avval tasdiqlash. Keyin to‘lov.", confirmSub: "Shunda siz tekshirilgan variant bo‘yicha qaror qilasiz va paketni ko‘r-ko‘rona to‘lamaysiz.",
+    care: "iumrah Care siz bilan qoladi", careSub: "Tasdiqlash vaqtida savol tug‘ilsa yoki yordam kerak bo‘lsa, iumrah jamoasi siz bilan aloqada bo‘ladi.",
+    supportSub: "Paket yoki keyingi qadam bo‘yicha savol bormi? iumrah Care rasmiylashtirishni yakunlashga yordam beradi.", supportCta: "iumrah Care’ga yozish",
+    status: {
+      PACKAGE_GENERATED: ["So‘rov yaratildi", "Paket saqlandi. Keyingi qadam — mavjudlikni tasdiqlash."],
+      AVAILABILITY_CHECK: ["Mavjudlik tekshirilmoqda", "To‘lovdan oldin parvoz va yashashning aktual holati tekshirilmoqda."],
+      PAYMENT_PENDING: ["To‘lovga tayyor", "Mavjudlik tasdiqlandi. Rasmiylashtirishning keyingi bosqichiga o‘tishingiz mumkin."],
+      BOOKING_CONFIRMED: ["Bron tasdiqlandi", "Parvoz va yashash safaringiz uchun tasdiqlandi."],
+      READY_TO_TRAVEL: ["Safarga tayyor", "Yo‘nalish va safarning asosiy tafsilotlari tayyor."],
+      COMPLETED: ["Safar yakunlandi", "Safar holati yakunlandi."],
+    },
+    stages: [
+      ["PACKAGE_GENERATED", "So‘rov", "Paket saqlandi"],
+      ["AVAILABILITY_CHECK", "Tekshiruv", "Parvoz va mehmonxona"],
+      ["PAYMENT_PENDING", "To‘lov", "Tasdiqdan keyin"],
+      ["BOOKING_CONFIRMED", "Bron", "Hammasi tasdiqlandi"],
+      ["READY_TO_TRAVEL", "Safar", "Hujjatlar va yo‘nalish"],
+      ["COMPLETED", "Tayyor", "Safar yakunlandi"],
+    ],
   },
   "uz-cyrl": {
     eyebrow: "IUMRAH БРОНИ",
-    title: "Брон қилиш",
+    title: "Сафарингиз назоратда.",
+    subtitle: "Брон ҳолати, пакет тафсилотлари ва кейинги қадамлар — барчаси бир жойда.",
     empty: "Ҳозирча фаол сафар йўқ",
-    emptySub: "Аввал пакетни йиғинг. Танловдан кейин бу ерда мавжудлик текширувидан сафар якунигача бўлган ҳолат кўринади.",
+    emptySub: "Аввал пакетни йиғинг. Танловдан кейин бу ерда унинг ҳолати, якуний нархи ва тасдиқлаш босқичи кўринади.",
     build: "Сафарни йиғиш",
-    summary: "Сафарингиз",
-    total: "Жами",
-    per: "зиёратчига",
-    pilgrims: "зиёратчи",
-    rooms: "хона",
-    care: "iumrah Care 24/7",
-    careSub: "iumrah ходимлари сафарнинг ҳар бир босқичида сизни масофадан қўллаб-қувватлайди.",
+    current: "ЖОРИЙ ҲОЛАТ", next: "Кейинги қадам", request: "Сўров рақами", created: "Яратилди",
+    process: "Брон жараёни", processSub: "Нима тайёрлигини ва кейин нима бўлишини доим кўриб турасиз.",
+    plan: "Пакет", total: "Жами", per: "ҳар бир зиёратчига", route: "Йўналиш", dates: "Саналар", pilgrims: "Зиёратчилар", rooms: "Жойлашув", room: "хона", flight: "Парвоз", hotel: "Меҳмонхона", nights: "тун",
+    edit: "Сафарни ўзгартириш", included: "Пакетингиз ичида", itinerary: "Кунлар бўйича йўналиш", itinerarySub: "Дастлабки сафар режасини очиш",
+    noPay: "Ҳозир ҳеч нарса тўламайсиз.", noPaySub: "Аввал парвоз ва яшаш мавжудлиги ҳамда якуний сумма тасдиқланади. Шундан кейин кейинги босқич очилади.",
+    confirmTitle: "Аввал тасдиқлаш. Кейин тўлов.", confirmSub: "Шунда сиз текширилган вариант бўйича қарор қиласиз ва пакетни кўр-кўрона тўламайсиз.",
+    care: "iumrah Care сиз билан қолади", careSub: "Тасдиқлаш вақтида савол туғилса ёки ёрдам керак бўлса, iumrah жамоаси сиз билан алоқада бўлади.",
+    supportSub: "Пакет ёки кейинги қадам бўйича савол борми? iumrah Care расмийлаштиришни якунлашга ёрдам беради.", supportCta: "iumrah Care’га ёзиш",
+    status: {
+      PACKAGE_GENERATED: ["Сўров яратилди", "Пакет сақланди. Кейинги қадам — мавжудликни тасдиқлаш."],
+      AVAILABILITY_CHECK: ["Мавжудлик текширилмоқда", "Тўловдан олдин парвоз ва яшашнинг актуал ҳолати текширилмоқда."],
+      PAYMENT_PENDING: ["Тўловга тайёр", "Мавжудлик тасдиқланди. Расмийлаштиришнинг кейинги босқичига ўтишингиз мумкин."],
+      BOOKING_CONFIRMED: ["Брон тасдиқланди", "Парвоз ва яшаш сафарингиз учун тасдиқланди."],
+      READY_TO_TRAVEL: ["Сафарга тайёр", "Йўналиш ва сафарнинг асосий тафсилотлари тайёр."],
+      COMPLETED: ["Сафар якунланди", "Сафар ҳолати якунланди."],
+    },
+    stages: [
+      ["PACKAGE_GENERATED", "Сўров", "Пакет сақланди"],
+      ["AVAILABILITY_CHECK", "Текширув", "Парвоз ва меҳмонхона"],
+      ["PAYMENT_PENDING", "Тўлов", "Тасдиқдан кейин"],
+      ["BOOKING_CONFIRMED", "Брон", "Ҳаммаси тасдиқланди"],
+      ["READY_TO_TRAVEL", "Сафар", "Ҳужжатлар ва йўналиш"],
+      ["COMPLETED", "Тайёр", "Сафар якунланди"],
+    ],
   },
   en: {
     eyebrow: "IUMRAH BOOKING",
-    title: "Booking",
+    title: "Your journey is in view.",
+    subtitle: "Booking status, package details, and every next step — all in one place.",
     empty: "No active journey yet",
-    emptySub: "Build a package first. After selection, this page will track the journey from availability check to completion.",
+    emptySub: "Build a package first. After selection, its status, total and confirmation stage will appear here.",
     build: "Build journey",
-    summary: "Your journey",
-    total: "Total",
-    per: "per pilgrim",
-    pilgrims: "pilgrims",
-    rooms: "rooms",
-    care: "iumrah Care 24/7",
-    careSub: "iumrah staff support you remotely at every stage of the journey.",
+    current: "CURRENT STATUS", next: "Next step", request: "Request number", created: "Created",
+    process: "Booking journey", processSub: "You can always see what is ready and what happens next.",
+    plan: "Package", total: "Total", per: "per pilgrim", route: "Route", dates: "Dates", pilgrims: "Pilgrims", rooms: "Stay", room: "rooms", flight: "Flight", hotel: "Hotel", nights: "nights",
+    edit: "Edit journey", included: "Inside your package", itinerary: "Journey by day", itinerarySub: "Open the preliminary itinerary",
+    noPay: "Nothing to pay right now.", noPaySub: "Flight and stay availability and the final total are confirmed first. The next step opens after confirmation.",
+    confirmTitle: "Confirmation first. Payment second.", confirmSub: "You decide on a verified option instead of paying for a package blindly.",
+    care: "iumrah Care stays with you", careSub: "If a question comes up during confirmation or you need help, the iumrah team is available to support you.",
+    supportSub: "Have a question about the package or next step? iumrah Care can help you finish the booking.", supportCta: "Message iumrah Care",
+    status: {
+      PACKAGE_GENERATED: ["Request created", "Your package is saved. Next step: availability confirmation."],
+      AVAILABILITY_CHECK: ["Checking availability", "Flight and stay availability are being verified before payment."],
+      PAYMENT_PENDING: ["Ready for payment", "Availability is confirmed. You can continue to the next booking step."],
+      BOOKING_CONFIRMED: ["Booking confirmed", "Flight and stay are confirmed for your journey."],
+      READY_TO_TRAVEL: ["Ready to travel", "Your route and key journey details are prepared."],
+      COMPLETED: ["Journey completed", "Your journey status is complete."],
+    },
+    stages: [
+      ["PACKAGE_GENERATED", "Request", "Package saved"],
+      ["AVAILABILITY_CHECK", "Check", "Flight and hotel"],
+      ["PAYMENT_PENDING", "Payment", "After confirmation"],
+      ["BOOKING_CONFIRMED", "Booked", "Everything confirmed"],
+      ["READY_TO_TRAVEL", "Travel", "Documents and route"],
+      ["COMPLETED", "Done", "Journey completed"],
+    ],
   },
-} as const;
-
-const stages = {
-  ru: [
-    ["PACKAGE_GENERATED", "Пакет собран", "Выбран вариант поездки"],
-    ["AVAILABILITY_CHECK", "Подтверждаем наличие", "Проверяем актуальность рейса и проживания"],
-    ["PAYMENT_PENDING", "Ожидает оплаты", "После подтверждения наличия"],
-    ["BOOKING_CONFIRMED", "Всё подтверждено", "Бронирование получено и подтверждено"],
-    ["READY_TO_TRAVEL", "Готово к поездке", "Документы и маршрут готовы"],
-    ["COMPLETED", "Завершено", "Поездка завершена"],
-  ],
-  uz: [
-    ["PACKAGE_GENERATED", "Paket yig‘ildi", "Safar varianti tanlandi"],
-    ["AVAILABILITY_CHECK", "Mavjudlikni tasdiqlayapmiz", "Parvoz va yashash mavjudligini tekshiryapmiz"],
-    ["PAYMENT_PENDING", "To‘lov kutilmoqda", "Mavjudlik tasdiqlangandan keyin"],
-    ["BOOKING_CONFIRMED", "Hammasi tasdiqlandi", "Bron qabul qilindi va tasdiqlandi"],
-    ["READY_TO_TRAVEL", "Safarga tayyor", "Hujjatlar va yo‘nalish tayyor"],
-    ["COMPLETED", "Yakunlandi", "Safar yakunlandi"],
-  ],
-  "uz-cyrl": [
-    ["PACKAGE_GENERATED", "Пакет йиғилди", "Сафар варианти танланди"],
-    ["AVAILABILITY_CHECK", "Мавжудликни тасдиқлаяпмиз", "Парвоз ва яшаш мавжудлигини текширяпмиз"],
-    ["PAYMENT_PENDING", "Тўлов кутилмоқда", "Мавжудлик тасдиқлангандан кейин"],
-    ["BOOKING_CONFIRMED", "Ҳаммаси тасдиқланди", "Брон қабул қилинди ва тасдиқланди"],
-    ["READY_TO_TRAVEL", "Сафарга тайёр", "Ҳужжатлар ва йўналиш тайёр"],
-    ["COMPLETED", "Якунланди", "Сафар якунланди"],
-  ],
-  en: [
-    ["PACKAGE_GENERATED", "Package generated", "Journey option selected"],
-    ["AVAILABILITY_CHECK", "Checking availability", "Verifying flight and stay availability"],
-    ["PAYMENT_PENDING", "Payment pending", "After availability is confirmed"],
-    ["BOOKING_CONFIRMED", "Everything confirmed", "Booking received and confirmed"],
-    ["READY_TO_TRAVEL", "Ready to travel", "Documents and route are ready"],
-    ["COMPLETED", "Completed", "Journey completed"],
-  ],
 } as const;
 
 const planNames: Record<Language, Record<string, string>> = {
@@ -145,60 +293,140 @@ const planNames: Record<Language, Record<string, string>> = {
   en: { economy: "Economy", standard: "Standard", comfort: "Comfort", luxury: "Luxury" },
 };
 
-function money(value: number) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
+const serviceNames: Record<Language, Partial<Record<PackageServiceId, string>>> = {
+  ru: { flight: "Перелёт", makkahHotel: "Отель · Мекка", madinahHotel: "Отель · Медина", visa: "Виза", meals: "Питание", transfer: "Трансфер", accompaniment: "Сопровождение", ziyaratMakkah: "Зиярат · Мекка", ziyaratMadinah: "Зиярат · Медина", care: "iumrah Care 24/7", esim: "eSIM" },
+  uz: { flight: "Parvoz", makkahHotel: "Mehmonxona · Makka", madinahHotel: "Mehmonxona · Madina", visa: "Viza", meals: "Ovqatlanish", transfer: "Transfer", accompaniment: "Hamrohlik", ziyaratMakkah: "Ziyorat · Makka", ziyaratMadinah: "Ziyorat · Madina", care: "iumrah Care 24/7", esim: "eSIM" },
+  "uz-cyrl": { flight: "Парвоз", makkahHotel: "Меҳмонхона · Макка", madinahHotel: "Меҳмонхона · Мадина", visa: "Виза", meals: "Овқатланиш", transfer: "Трансфер", accompaniment: "Ҳамроҳлик", ziyaratMakkah: "Зиёрат · Макка", ziyaratMadinah: "Зиёрат · Мадина", care: "iumrah Care 24/7", esim: "eSIM" },
+  en: { flight: "Flight", makkahHotel: "Makkah hotel", madinahHotel: "Madinah hotel", visa: "Visa", meals: "Meals", transfer: "Transfer", accompaniment: "Accompaniment", ziyaratMakkah: "Makkah Ziyarat", ziyaratMadinah: "Madinah Ziyarat", care: "iumrah Care 24/7", esim: "eSIM" },
+};
+
+function localeFor(lang: Language) {
+  if (lang === "uz-cyrl") return "uz-Cyrl-UZ";
+  if (lang === "uz") return "uz-Latn-UZ";
+  if (lang === "ru") return "ru-RU";
+  return "en-US";
+}
+function money(value: number) { return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value); }
+function formatDate(iso: string, lang: Language) {
+  const date = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(localeFor(lang), { day: "numeric", month: "short", timeZone: "UTC" }).format(date);
+}
+function formatCreated(iso: string, lang: Language) {
+  if (!iso) return "—";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat(localeFor(lang), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(date);
 }
 
 export function BookingPage({ lang }: { lang: Language }) {
   const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const text = copy[lang];
-  let booking: BookingDraft | null = null;
-  if (raw) {
-    try { booking = JSON.parse(raw) as BookingDraft; } catch { booking = null; }
-  }
+  const text = content[lang];
+  const booking = normalizeBooking(raw);
 
-  if (!booking) return <main className="app-page booking-page empty-booking">
-    <div className="empty-state-icon"><BookingIcon /></div>
-    <h1>{text.empty}</h1>
-    <p>{text.emptySub}</p>
-    <Link className="primary-button" href={`/${lang}/build`}><PackageIcon />{text.build}</Link>
+  if (!booking) return <main className="app-page booking-v4-page booking-v4-empty">
+    <section className="booking-v4-empty-card">
+      <span className="booking-v4-empty-icon"><BookingIcon /></span>
+      <p className="eyebrow">{text.eyebrow}</p>
+      <h1>{text.empty}</h1>
+      <p>{text.emptySub}</p>
+      <Link className="booking-v4-primary" href={`/${lang}/build`}><SparkIcon />{text.build}<ArrowRightIcon /></Link>
+    </section>
   </main>;
 
-  const stageList = stages[lang];
-  const foundIndex = stageList.findIndex(([id]) => id === booking?.status);
-  const currentIndex = foundIndex >= 0 ? foundIndex : 1;
+  const stageList = text.stages;
+  const foundIndex = stageList.findIndex(([id]) => id === booking.status);
+  const currentIndex = foundIndex >= 0 ? foundIndex : 0;
+  const status = text.status[booking.status as keyof typeof text.status] ?? text.status.PACKAGE_GENERATED;
+  const nextStageLabel = currentIndex < stageList.length - 1 ? stageList[currentIndex + 1][1] : stageList[currentIndex][1];
+  const bannerTitle = currentIndex < 2 ? text.noPay : status[0];
+  const bannerText = currentIndex < 2 ? text.noPaySub : status[1];
   const count = booking.input.travelers.adults + booking.input.travelers.children + booking.input.travelers.infants;
+  const routeSummary = `${booking.route.originCode} → ${booking.route.outboundDestination} · ${booking.route.returnOrigin} → ${booking.route.originCode}`;
+  const dateSummary = `${formatDate(booking.input.startDate, lang)} — ${formatDate(booking.input.endDate, lang)}`;
+  const hotelSummary = [booking.hotelNames.makkah, booking.hotelNames.madinah].filter(Boolean).join(" · ") || `${booking.stay.totalNights} ${text.nights}`;
+  const services = booking.includedServices.length ? booking.includedServices : (["flight", "makkahHotel", "visa", "transfer", "care"] as PackageServiceId[]);
 
-  return <main className="app-page booking-page">
-    <header className="app-page-header">
+  return <main className="app-page booking-v4-page">
+    <header className="booking-v4-intro">
       <p className="eyebrow">{text.eyebrow}</p>
       <h1>{text.title}</h1>
-      <p>{booking.id}</p>
+      <p>{text.subtitle}</p>
     </header>
 
-    <section className="booking-status-card">
-      <div className="booking-status-top"><span className="status-check"><CheckIcon /></span><div><small>{stageList[currentIndex][2]}</small><h2>{stageList[currentIndex][1]}</h2></div></div>
-      <div className="booking-timeline">{stageList.map(([id, label], index) => <div key={id} className={index < currentIndex ? "done" : index === currentIndex ? "active" : ""}><span>{index <= currentIndex ? <CheckIcon /> : index + 1}</span><small>{label}</small></div>)}</div>
+    <section className="booking-v4-status-hero">
+      <div className="booking-v4-status-meta">
+        <span>{text.current}</span>
+        <span className="booking-v4-live-pill"><i />{currentIndex < stageList.length - 1 ? `${text.next}: ${nextStageLabel}` : stageList[currentIndex][1]}</span>
+      </div>
+      <div className="booking-v4-status-copy">
+        <span className="booking-v4-status-icon"><CheckIcon /></span>
+        <div><h2>{status[0]}</h2><p>{status[1]}</p></div>
+      </div>
+      <div className="booking-v4-request-row">
+        <div><small>{text.request}</small><strong>{booking.id}</strong></div>
+        <div><small>{text.created}</small><strong>{formatCreated(booking.createdAt, lang)}</strong></div>
+      </div>
+      <div className="booking-v4-no-payment"><ShieldCheckIcon /><div><strong>{bannerTitle}</strong><span>{bannerText}</span></div></div>
     </section>
 
-    <section className="booking-summary-card">
-      <div className="booking-summary-head"><h2>{text.summary}</h2><span>{planNames[lang][booking.planId] ?? booking.planId}</span></div>
-      <div className="booking-route"><span className="color-icon blue"><PlaneIcon /></span><div><strong>{booking.route.originCode} → {booking.route.outboundDestination}</strong><small>{booking.route.returnOrigin} → {booking.route.originCode} · {booking.flight}</small></div></div>
-      <div className="booking-facts"><span>{booking.input.startDate} — {booking.input.endDate}</span><span>{count} {text.pilgrims} · {booking.input.travelers.rooms} {text.rooms}</span><span>{booking.hotelNames.makkah}{booking.hotelNames.madinah ? ` · ${booking.hotelNames.madinah}` : ""}</span></div>
-      <div className="booking-price"><small>{text.total}</small><strong>{money(booking.totalUsd)}</strong><span>{money(booking.perPilgrimUsd)} / {text.per}</span></div>
+    <section className="booking-v4-progress-card">
+      <div className="booking-v4-section-head"><div><small>{text.next.toUpperCase()}</small><h2>{text.process}</h2></div><p>{text.processSub}</p></div>
+      <div className="booking-v4-progress-list">
+        {stageList.map(([id, label, hint], index) => {
+          const done = index < currentIndex;
+          const active = index === currentIndex;
+          return <div key={id} className={`booking-v4-progress-row${done ? " done" : ""}${active ? " active" : ""}`}>
+            <span className="booking-v4-progress-index">{done ? <CheckIcon /> : index + 1}</span>
+            <div><strong>{label}</strong><small>{hint}</small></div>
+            {active ? <span className="booking-v4-progress-now">{text.current}</span> : null}
+          </div>;
+        })}
+      </div>
     </section>
 
-    <JourneyItinerary
-      lang={lang}
-      input={{
-        startDate: booking.input.startDate,
-        endDate: booking.input.endDate,
-        route: booking.route,
-        stay: booking.stay,
-        customization: booking.customization,
-      }}
-    />
+    <section className="booking-v4-summary-card">
+      <div className="booking-v4-summary-top">
+        <div><small>{text.plan.toUpperCase()}</small><h2>{planNames[lang][booking.planId] ?? booking.planId}</h2></div>
+        <div className="booking-v4-price"><small>{text.total}</small><strong>{money(booking.totalUsd)}</strong><span>{money(booking.perPilgrimUsd)} · {text.per}</span></div>
+      </div>
+      <div className="booking-v4-facts">
+        <div className="booking-v4-fact wide"><span><RouteIcon /></span><div><small>{text.route}</small><strong>{routeSummary}</strong></div></div>
+        <div className="booking-v4-fact"><span><CalendarIcon /></span><div><small>{text.dates}</small><strong>{dateSummary}</strong></div></div>
+        <div className="booking-v4-fact"><span><PeopleIcon /></span><div><small>{text.pilgrims}</small><strong>{count}</strong></div></div>
+        <div className="booking-v4-fact"><span><BedIcon /></span><div><small>{text.rooms}</small><strong>{booking.input.travelers.rooms} {text.room}</strong></div></div>
+        <div className="booking-v4-fact"><span><PlaneIcon /></span><div><small>{text.flight}</small><strong>{booking.flight || routeSummary}</strong></div></div>
+      </div>
+      <div className="booking-v4-hotel"><span><BedIcon /></span><div><small>{text.hotel}</small><strong>{hotelSummary}</strong></div></div>
+      <Link className="booking-v4-edit" href={`/${lang}/build`}><SparkIcon />{text.edit}<ArrowRightIcon /></Link>
+    </section>
 
-    <section className="care-panel"><span className="color-icon green"><ShieldCheckIcon /></span><div><h3>{text.care}</h3><p>{text.careSub}</p></div></section>
+    <section className="booking-v4-included-card">
+      <div className="booking-v4-section-head compact"><div><small>IUMRAH PACKAGE</small><h2>{text.included}</h2></div></div>
+      <div className="booking-v4-service-grid">
+        {services.map((service) => <div key={service}><span><CheckIcon /></span><strong>{serviceNames[lang][service] ?? service}</strong></div>)}
+      </div>
+      <details className="booking-v4-itinerary">
+        <summary><span><RouteIcon /></span><div><strong>{text.itinerary}</strong><small>{text.itinerarySub}</small></div><ArrowRightIcon /></summary>
+        <JourneyItinerary lang={lang} compact input={{ startDate: booking.input.startDate, endDate: booking.input.endDate, route: booking.route, stay: booking.stay, customization: booking.customization }} />
+      </details>
+    </section>
+
+    <section className="booking-v4-confirm-first">
+      <div className="booking-v4-confirm-art"><ShieldCheckIcon /><span>01</span></div>
+      <div><small>IUMRAH CONFIRMATION</small><h2>{text.confirmTitle}</h2><p>{text.confirmSub}</p></div>
+      <div className="booking-v4-confirm-flow"><span><b>01</b>{stageList[1][1]}</span><i>→</i><span><b>02</b>{stageList[2][1]}</span><i>→</i><span><b>03</b>{stageList[3][1]}</span></div>
+    </section>
+
+    <section className="booking-v4-care-card">
+      <span className="booking-v4-care-icon"><HeadsetIcon /></span>
+      <div><small>IUMRAH CARE 24/7</small><h2>{text.care}</h2><p>{text.careSub}</p></div>
+      <span className="booking-v4-care-state"><i />Online</span>
+    </section>
+
+    <section className="booking-v4-final-card">
+      <div><small>{text.total}</small><strong>{money(booking.totalUsd)}</strong><span>{text.supportSub}</span></div>
+      <Link href={`/${lang}/support`}><HeadsetIcon />{text.supportCta}<ArrowRightIcon /></Link>
+    </section>
   </main>;
 }

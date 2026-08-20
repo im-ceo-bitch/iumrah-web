@@ -596,6 +596,8 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
       route: journey.route,
       stay: journey.stay,
       selection: selectedPlan.selection,
+      customization: selectedPlan.customization,
+      includedServices: selectedPlan.includedServices,
       hotelNames: { makkah: selectedMakkah?.name ?? "", madinah: selectedMadinah?.name ?? "" },
       flight: selectedFlight?.airline ?? "",
     };
