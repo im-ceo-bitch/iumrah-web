@@ -5005,3 +5005,1180 @@ body:has(.app-page) .glass-menu {
   font-size: 13px;
   font-weight: 700;
 }
+
+/* ========================================================================== */
+/* 2026-08-20 iumrah production UI v8                                        */
+/* Final mobile stabilization layer: iPhone 11 / iPhone 13 mini.             */
+/* UI/UX only. No pricing, API, package or business logic.                    */
+/* ========================================================================== */
+
+:root {
+  --prod-bg: #0e0d0c;
+  --prod-bg-warm: #1b120d;
+  --prod-paper: #f5f4f2;
+  --prod-card: #ffffff;
+  --prod-soft: #efeeec;
+  --prod-soft-2: #e8e6e3;
+  --prod-ink: #151517;
+  --prod-muted: #7d7b81;
+  --prod-line: rgba(60, 60, 67, .10);
+  --prod-orange: #ff7417;
+  --prod-orange-2: #ff8a2e;
+  --prod-shadow: 0 22px 62px rgba(0,0,0,.22), inset 0 .5px 0 rgba(255,255,255,.95);
+}
+
+/* -------------------------------------------------------------------------- */
+/* 1. Inner-page chrome: the header participates in document flow.            */
+/* It can never cover content while the user scrolls.                         */
+/* -------------------------------------------------------------------------- */
+body:has(.app-page) {
+  min-height: 100dvh;
+  background:
+    radial-gradient(ellipse 80% 36% at 92% 0%, rgba(147, 70, 24, .38), transparent 70%),
+    radial-gradient(ellipse 58% 32% at -5% 32%, rgba(84, 48, 24, .20), transparent 72%),
+    linear-gradient(180deg, var(--prod-bg-warm) 0%, var(--prod-bg) 38%, #0b0b0c 100%) !important;
+  background-attachment: fixed;
+  scroll-padding-bottom: calc(104px + env(safe-area-inset-bottom));
+}
+
+body:has(.app-page) .glass-header {
+  position: relative !important;
+  z-index: 1200 !important;
+  top: auto !important;
+  left: auto !important;
+  transform: none !important;
+  width: min(calc(100% - 24px), 760px) !important;
+  height: 70px !important;
+  margin: max(12px, calc(env(safe-area-inset-top) + 8px)) auto 0 !important;
+  padding: 8px 9px 8px 18px !important;
+  border-radius: 36px !important;
+  background: rgba(246,245,243,.96) !important;
+  border: 1px solid rgba(255,255,255,.86) !important;
+  box-shadow: 0 16px 44px rgba(0,0,0,.18), inset 0 .5px 0 rgba(255,255,255,.98) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.16) !important;
+  backdrop-filter: blur(24px) saturate(1.16) !important;
+}
+body:has(.app-page) .glass-header .brand-logo {
+  width: 128px !important;
+  height: 46px !important;
+  object-fit: contain !important;
+}
+body:has(.app-page) .glass-header .header-actions { gap: 6px !important; }
+body:has(.app-page) .glass-header .round-control {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 50% !important;
+  background: rgba(255,255,255,.84) !important;
+  border-color: rgba(60,60,67,.10) !important;
+}
+body:has(.app-page) .glass-header .round-control svg {
+  width: 23px !important;
+  height: 23px !important;
+}
+body:has(.app-page) .glass-menu {
+  position: fixed !important;
+  z-index: 1250 !important;
+  top: max(94px, calc(env(safe-area-inset-top) + 88px)) !important;
+}
+body:has(.app-page) .menu-backdrop { z-index: 1240 !important; }
+
+.app-page {
+  width: min(760px, calc(100% - 24px)) !important;
+  min-height: calc(100dvh - 94px) !important;
+  margin: 0 auto !important;
+  padding: 34px 0 calc(126px + env(safe-area-inset-bottom)) !important;
+  color: var(--prod-ink) !important;
+}
+.app-page-header {
+  margin: 0 8px 18px !important;
+  color: #fff !important;
+}
+.app-page-header .eyebrow {
+  margin: 0 0 9px !important;
+  color: rgba(255,255,255,.46) !important;
+  font-size: 10px !important;
+  font-weight: 760 !important;
+  letter-spacing: .26em !important;
+}
+.app-page-header h1 {
+  margin: 0 !important;
+  color: #fff !important;
+  font-size: clamp(38px, 10.5vw, 54px) !important;
+  line-height: .98 !important;
+  font-weight: 760 !important;
+  letter-spacing: -.056em !important;
+}
+.app-page-header > p:last-child {
+  max-width: 620px !important;
+  margin: 11px 0 0 !important;
+  color: rgba(255,255,255,.58) !important;
+  font-size: 14px !important;
+  line-height: 1.46 !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 2. Bottom navigation: compact, predictable, and never visually oversized.  */
+/* -------------------------------------------------------------------------- */
+.bottom-nav {
+  z-index: 2200 !important;
+  left: 50% !important;
+  bottom: max(8px, env(safe-area-inset-bottom)) !important;
+  width: min(calc(100% - 24px), 600px) !important;
+  min-height: 64px !important;
+  padding: 5px !important;
+  transform: translateX(-50%) !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(255,255,255,.88) !important;
+  background: rgba(247,246,244,.96) !important;
+  box-shadow: 0 16px 42px rgba(0,0,0,.20), inset 0 .5px 0 rgba(255,255,255,.98) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(1.18) !important;
+  backdrop-filter: blur(26px) saturate(1.18) !important;
+}
+.bottom-nav a {
+  min-width: 0 !important;
+  min-height: 54px !important;
+  gap: 2px !important;
+  padding: 4px 3px !important;
+  border-radius: 999px !important;
+  color: #8b8a90 !important;
+  font-size: 9px !important;
+  font-weight: 690 !important;
+  line-height: 1.05 !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+}
+.bottom-nav a.active {
+  color: #171719 !important;
+  background: #fff !important;
+  box-shadow: 0 4px 14px rgba(0,0,0,.07) !important;
+}
+.bottom-nav-icon,
+.bottom-nav-icon svg {
+  width: 21px !important;
+  height: 21px !important;
+  max-width: 21px !important;
+  max-height: 21px !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 3. Builder: useful space, clear hierarchy, no clipped labels/actions.       */
+/* -------------------------------------------------------------------------- */
+.package-builder-page .app-page-header { margin-bottom: 14px !important; }
+.builder-progress {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0,1fr)) !important;
+  gap: 4px !important;
+  margin: 0 0 12px !important;
+  padding: 5px !important;
+  border-radius: 28px !important;
+  background: rgba(255,255,255,.09) !important;
+  border: 1px solid rgba(255,255,255,.11) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
+  backdrop-filter: blur(18px) !important;
+}
+.builder-progress > div {
+  min-width: 0 !important;
+  min-height: 58px !important;
+  display: grid !important;
+  grid-template-rows: 24px auto !important;
+  align-content: center !important;
+  justify-items: center !important;
+  gap: 4px !important;
+  padding: 5px 3px !important;
+  border-radius: 22px !important;
+}
+.builder-progress > div > span {
+  width: 24px !important;
+  height: 24px !important;
+  font-size: 11px !important;
+}
+.builder-progress small {
+  width: 100% !important;
+  overflow: visible !important;
+  color: inherit !important;
+  font-size: 8.2px !important;
+  font-weight: 700 !important;
+  line-height: 1.08 !important;
+  letter-spacing: -.01em !important;
+  text-align: center !important;
+  white-space: normal !important;
+  text-overflow: clip !important;
+}
+.builder-progress > div.active {
+  background: #f6f5f3 !important;
+  color: #171719 !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,.15) !important;
+}
+.builder-progress > div.active > span {
+  border: 0 !important;
+  background: linear-gradient(135deg, var(--prod-orange), var(--prod-orange-2)) !important;
+  color: #fff !important;
+}
+
+.builder-step-card {
+  margin-bottom: 4px !important;
+  padding: 20px !important;
+  overflow: visible !important;
+  border: 1px solid rgba(255,255,255,.78) !important;
+  border-radius: 34px !important;
+  background: rgba(248,247,245,.985) !important;
+  box-shadow: var(--prod-shadow) !important;
+}
+.builder-step-card > h2 {
+  margin: 0 0 18px !important;
+  color: var(--prod-ink) !important;
+  font-size: 32px !important;
+  line-height: 1 !important;
+  letter-spacing: -.05em !important;
+}
+.builder-step-note {
+  margin: -8px 0 16px !important;
+  color: var(--prod-muted) !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+.builder-field {
+  min-height: 68px !important;
+  grid-template-columns: 44px minmax(0,1fr) 18px !important;
+  gap: 12px !important;
+  margin: 0 0 9px !important;
+  padding: 10px 13px !important;
+  border: 1px solid var(--prod-line) !important;
+  border-radius: 23px !important;
+  background: #f0efed !important;
+}
+.builder-field > span:nth-child(2) { min-width: 0 !important; }
+.builder-field small {
+  color: #8a888e !important;
+  font-size: 11px !important;
+}
+.builder-field strong {
+  display: block !important;
+  overflow: hidden !important;
+  color: #171719 !important;
+  font-size: 16px !important;
+  font-weight: 700 !important;
+  line-height: 1.22 !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+.builder-field-icon {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 15px !important;
+  background: #fff !important;
+}
+.builder-control-block { margin-top: 15px !important; }
+.builder-control-block > label {
+  margin: 0 5px 8px !important;
+  color: #85838a !important;
+  font-size: 11px !important;
+  font-weight: 720 !important;
+}
+.segment-control {
+  min-height: 50px !important;
+  padding: 4px !important;
+  border-radius: 999px !important;
+  background: #eae8e6 !important;
+}
+.segment-control button {
+  min-height: 42px !important;
+  padding-inline: 8px !important;
+  border-radius: 999px !important;
+  color: #77757c !important;
+  font-size: 12px !important;
+  font-weight: 690 !important;
+  line-height: 1.15 !important;
+}
+.segment-control button.selected {
+  background: #fff !important;
+  color: #171719 !important;
+  box-shadow: 0 3px 10px rgba(0,0,0,.08) !important;
+}
+
+.service-toggle-card,
+.counter-card,
+.stay-preview-card,
+.review-list,
+.nested-choice {
+  border-color: var(--prod-line) !important;
+  background: #f0efed !important;
+}
+.service-toggle-card {
+  min-height: 74px !important;
+  margin-bottom: 8px !important;
+  padding: 11px 12px !important;
+  border-radius: 22px !important;
+}
+.service-toggle-card > div { min-width: 0 !important; }
+.service-toggle-card strong { color: #171719 !important; font-size: 15px !important; }
+.service-toggle-card small { color: #7f7d83 !important; font-size: 11px !important; line-height: 1.35 !important; }
+.service-card-icon { width: 42px !important; height: 42px !important; border-radius: 14px !important; background: #fff !important; }
+.plan-choice-grid { padding: 4px !important; border-radius: 20px !important; background: #eae8e6 !important; }
+.plan-choice-grid button { min-height: 44px !important; border-radius: 16px !important; font-size: 11px !important; }
+.counter-card { min-height: 92px !important; padding: 14px !important; border-radius: 22px !important; }
+.counter-card button { width: 42px !important; height: 42px !important; border-radius: 50% !important; background: #fff !important; }
+.stay-preview-card { min-height: 72px !important; padding: 12px 15px !important; border-radius: 22px !important; }
+.review-list { overflow: hidden !important; border-radius: 22px !important; }
+.review-row { min-height: 58px !important; padding: 11px 14px !important; }
+.review-row strong { overflow-wrap: anywhere !important; }
+
+.builder-step-actions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  align-items: center !important;
+  gap: 12px !important;
+  margin-top: 18px !important;
+  padding-bottom: 2px !important;
+}
+.builder-back {
+  min-height: 54px !important;
+  padding: 0 10px !important;
+  border-radius: 999px !important;
+  color: #77757c !important;
+  font-size: 15px !important;
+}
+.builder-next,
+.builder-generate {
+  min-width: 0 !important;
+  min-height: 54px !important;
+  max-width: none !important;
+  justify-self: stretch !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, var(--prod-orange), var(--prod-orange-2)) !important;
+  color: #fff !important;
+  box-shadow: 0 10px 24px rgba(255,116,23,.20) !important;
+}
+.builder-generate { width: 100% !important; margin-top: 14px !important; }
+
+/* -------------------------------------------------------------------------- */
+/* 4. Loading: a self-contained full-screen cinematic state.                  */
+/* The app chrome is also behind an opaque high-z-index surface as fallback.  */
+/* -------------------------------------------------------------------------- */
+body:has(.generation-screen) { overflow: hidden !important; }
+body:has(.generation-screen) .glass-header,
+body:has(.generation-screen) .bottom-nav,
+body:has(.generation-screen) .glass-menu,
+body:has(.generation-screen) .menu-backdrop {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.generation-screen {
+  position: fixed !important;
+  z-index: 100000 !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  background:
+    radial-gradient(circle at 72% 14%, rgba(156,70,19,.28), transparent 34rem),
+    #050505 !important;
+  isolation: isolate !important;
+}
+.generation-content { width: 100% !important; height: 100% !important; }
+.generation-video { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+.generation-logo { max-width: 154px !important; }
+.generation-stage { max-width: min(82vw, 460px) !important; font-size: 15px !important; }
+
+/* -------------------------------------------------------------------------- */
+/* 5. Bottom sheets: Airport / Dates / Travelers.                             */
+/* Every action remains visible on 375x812 and 414x896.                       */
+/* -------------------------------------------------------------------------- */
+.portal-overlay.selector-overlay {
+  position: fixed !important;
+  z-index: 12000 !important;
+  inset: 0 !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: rgba(6,5,5,.58) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(.92) !important;
+  backdrop-filter: blur(18px) saturate(.92) !important;
+}
+.selector-shell {
+  position: relative !important;
+  width: min(760px, 100%) !important;
+  height: min(88dvh, 790px) !important;
+  min-height: min(68dvh, 540px) !important;
+  max-height: 88dvh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 15px 14px max(12px, calc(env(safe-area-inset-bottom) + 8px)) !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255,255,255,.9) !important;
+  border-bottom: 0 !important;
+  border-radius: 34px 34px 0 0 !important;
+  background: #f5f4f2 !important;
+  box-shadow: 0 -26px 80px rgba(0,0,0,.36), inset 0 .5px 0 rgba(255,255,255,.98) !important;
+}
+.selector-shell::before {
+  content: "" !important;
+  flex: 0 0 auto !important;
+  width: 40px !important;
+  height: 5px !important;
+  margin: -5px auto 3px !important;
+  border-radius: 999px !important;
+  background: #d8d6d4 !important;
+}
+.airport-shell { height: min(76dvh, 660px) !important; min-height: min(58dvh, 470px) !important; }
+.traveler-selector-shell { height: min(82dvh, 690px) !important; min-height: min(70dvh, 560px) !important; }
+
+.selector-closebar {
+  position: absolute !important;
+  z-index: 20 !important;
+  top: 14px !important;
+  right: 14px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+.selector-closebar .portal-close {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 50% !important;
+  border: 1px solid var(--prod-line) !important;
+  background: #ebe9e7 !important;
+  color: #5f5e63 !important;
+}
+.selector-summary-stack {
+  flex: 0 0 auto !important;
+  display: grid !important;
+  gap: 7px !important;
+  margin: 2px 52px 0 0 !important;
+}
+.selector-summary-stack .portal-summary-row {
+  min-height: 48px !important;
+  padding: 0 14px !important;
+  border-radius: 17px !important;
+  border: 1px solid rgba(60,60,67,.075) !important;
+  background: #ebe9e7 !important;
+  box-shadow: none !important;
+}
+.selector-summary-stack .portal-summary-row span,
+.selector-summary-stack .portal-summary-row strong { font-size: 12px !important; }
+.selector-summary-stack .portal-summary-row strong {
+  max-width: 68% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+.selector-card {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: auto !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding: 20px 18px 14px !important;
+  border: 0 !important;
+  border-radius: 26px !important;
+  background: #fff !important;
+  box-shadow: inset 0 0 0 1px rgba(60,60,67,.065) !important;
+}
+.selector-card h2 {
+  margin: 0 54px 16px 0 !important;
+  color: #151517 !important;
+  font-size: 32px !important;
+  line-height: 1 !important;
+  letter-spacing: -.052em !important;
+}
+.selector-bottom-actions {
+  position: relative !important;
+  z-index: 5 !important;
+  flex: 0 0 auto !important;
+  min-height: 60px !important;
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(148px, .9fr) !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 3px 2px 0 !important;
+  background: #f5f4f2 !important;
+}
+.selector-bottom-actions .portal-reset {
+  min-width: 0 !important;
+  min-height: 52px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  color: #66656a !important;
+  font-size: 14px !important;
+  font-weight: 680 !important;
+  text-align: left !important;
+}
+.selector-bottom-actions .portal-primary,
+.traveler-bottom-actions .traveler-done {
+  min-width: 0 !important;
+  width: 100% !important;
+  min-height: 52px !important;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
+  background: linear-gradient(135deg, var(--prod-orange), var(--prod-orange-2)) !important;
+  color: #fff !important;
+  font-size: 15px !important;
+  font-weight: 740 !important;
+}
+.selector-bottom-actions .portal-primary:disabled {
+  background: #d8d6d4 !important;
+  color: #9d9ba0 !important;
+  box-shadow: none !important;
+}
+
+/* Date selector. */
+.calendar-card .calendar-mode {
+  min-height: 48px !important;
+  margin: 0 0 14px !important;
+  padding: 4px !important;
+  border-radius: 999px !important;
+  background: #efedeb !important;
+}
+.calendar-card .calendar-mode button { height: 40px !important; border-radius: 999px !important; font-size: 14px !important; }
+.weekday-row { margin: 0 0 6px !important; }
+.weekday-row span { min-height: 26px !important; font-size: 12px !important; }
+.months-scroll { gap: 22px !important; }
+.calendar-month h3 { margin: 0 0 8px !important; font-size: 17px !important; }
+.calendar-grid { row-gap: 3px !important; }
+.calendar-grid button { min-height: 39px !important; font-size: 14px !important; }
+.calendar-grid button.selected { background: linear-gradient(135deg, var(--prod-orange), var(--prod-orange-2)) !important; color: #fff !important; }
+.calendar-grid button.in-range::before { top: 6px !important; bottom: 6px !important; background: #fff0e5 !important; }
+.calendar-card .date-flex-pills {
+  position: sticky !important;
+  z-index: 4 !important;
+  bottom: -14px !important;
+  display: flex !important;
+  gap: 7px !important;
+  margin: 18px -18px -14px !important;
+  padding: 10px 18px 12px !important;
+  overflow-x: auto !important;
+  background: rgba(255,255,255,.97) !important;
+  box-shadow: 0 -10px 24px rgba(255,255,255,.92) !important;
+  scrollbar-width: none !important;
+}
+.calendar-card .date-flex-pills::-webkit-scrollbar { display: none !important; }
+.calendar-card .date-flex-pills button {
+  flex: 0 0 auto !important;
+  min-height: 40px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  font-size: 11px !important;
+  white-space: nowrap !important;
+}
+
+/* Travelers. */
+.traveler-card .portal-traveler-row {
+  min-height: 70px !important;
+  padding: 10px 0 !important;
+  border-bottom: 1px solid rgba(60,60,67,.09) !important;
+}
+.traveler-card .portal-traveler-row:last-child { border-bottom: 0 !important; }
+.traveler-card .portal-traveler-row > div:first-child { min-width: 0 !important; }
+.traveler-card .portal-traveler-row strong { font-size: 15px !important; }
+.traveler-card .portal-traveler-row span { font-size: 11px !important; }
+.traveler-card .portal-stepper { flex: none !important; gap: 9px !important; }
+.traveler-card .portal-stepper button {
+  width: 40px !important;
+  height: 40px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #f0efed !important;
+}
+.traveler-card .portal-stepper strong { min-width: 20px !important; font-size: 16px !important; }
+
+/* Airport. */
+.airport-picker-card { padding-top: 20px !important; }
+.airport-current-selection {
+  min-height: 46px !important;
+  margin: -2px 0 9px !important;
+  padding: 0 13px !important;
+  border-radius: 16px !important;
+}
+.airport-picker-card .airport-search-field {
+  min-height: 56px !important;
+  grid-template-columns: 23px minmax(0,1fr) 32px !important;
+  gap: 10px !important;
+  padding: 0 13px !important;
+  border: 1px solid rgba(60,60,67,.08) !important;
+  border-radius: 19px !important;
+  background: #efeeec !important;
+}
+.airport-picker-card .airport-search-field input { min-width: 0 !important; font-size: 16px !important; font-weight: 650 !important; }
+.airport-picker-card .airport-results { display: grid !important; gap: 7px !important; margin-top: 10px !important; }
+.airport-picker-card .airport-option {
+  min-height: 66px !important;
+  grid-template-columns: 42px minmax(0,1fr) !important;
+  gap: 11px !important;
+  padding: 10px 12px !important;
+  border: 1px solid rgba(60,60,67,.075) !important;
+  border-radius: 19px !important;
+  background: #faf9f8 !important;
+}
+.airport-picker-card .airport-option strong { font-size: 14px !important; line-height: 1.25 !important; }
+.airport-picker-card .airport-option small { font-size: 10.5px !important; line-height: 1.35 !important; }
+.airport-state { min-height: 72px !important; font-size: 12px !important; }
+
+/* -------------------------------------------------------------------------- */
+/* 6. Generated result: clear cards and a readable vertical information flow. */
+/* -------------------------------------------------------------------------- */
+.builder-results-page { max-width: 760px !important; }
+.builder-results-page .app-page-header { margin-bottom: 14px !important; }
+.builder-results-page .plan-tabs,
+.results-section .plan-tabs {
+  display: grid !important;
+  grid-auto-flow: column !important;
+  grid-auto-columns: minmax(92px, 1fr) !important;
+  grid-template-columns: none !important;
+  gap: 5px !important;
+  margin: 0 0 12px !important;
+  padding: 5px !important;
+  overflow-x: auto !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  border-radius: 25px !important;
+  background: rgba(255,255,255,.09) !important;
+  scrollbar-width: none !important;
+}
+.builder-results-page .plan-tabs::-webkit-scrollbar,
+.results-section .plan-tabs::-webkit-scrollbar { display: none !important; }
+.builder-results-page .plan-tabs button,
+.results-section .plan-tabs button {
+  min-width: 92px !important;
+  min-height: 58px !important;
+  padding: 7px 6px !important;
+  border-radius: 20px !important;
+  color: rgba(255,255,255,.62) !important;
+}
+.builder-results-page .plan-tabs button span,
+.results-section .plan-tabs button span { font-size: 10px !important; }
+.builder-results-page .plan-tabs button strong,
+.results-section .plan-tabs button strong { margin-top: 3px !important; font-size: 14px !important; }
+.builder-results-page .plan-tabs button.active,
+.results-section .plan-tabs button.active {
+  background: #f7f6f4 !important;
+  color: #151517 !important;
+  box-shadow: 0 6px 18px rgba(0,0,0,.15) !important;
+}
+
+.journey-card {
+  position: relative !important;
+  overflow: hidden !important;
+  margin-bottom: 8px !important;
+  border: 1px solid rgba(255,255,255,.76) !important;
+  border-radius: 34px !important;
+  background: #f7f6f4 !important;
+  color: var(--prod-ink) !important;
+  box-shadow: var(--prod-shadow) !important;
+}
+.price-hero {
+  min-height: 126px !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  padding: 20px !important;
+  color: #fff !important;
+  background:
+    radial-gradient(circle at 90% 8%, rgba(255,126,33,.36), transparent 15rem),
+    linear-gradient(145deg, #171310, #24201d) !important;
+}
+.price-hero > div:first-child { min-width: 0 !important; }
+.price-hero p { margin-bottom: 3px !important; font-size: 11px !important; }
+.price-hero strong { font-size: clamp(38px, 10vw, 50px) !important; line-height: .95 !important; }
+.price-hero span { font-size: 11px !important; }
+.total-pill {
+  flex: 0 1 auto !important;
+  max-width: 46% !important;
+  padding: 9px 12px !important;
+  border-radius: 999px !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  white-space: normal !important;
+}
+.research-state { margin: 14px 14px 0 !important; padding: 12px 14px !important; border-radius: 18px !important; }
+
+.package-summary-list,
+.journey-list.package-summary-list {
+  display: grid !important;
+  gap: 8px !important;
+  padding: 14px !important;
+}
+.package-summary-list .journey-row {
+  min-height: 76px !important;
+  display: grid !important;
+  grid-template-columns: 44px minmax(0,1fr) auto !important;
+  align-items: center !important;
+  gap: 11px !important;
+  padding: 12px !important;
+  border: 1px solid rgba(60,60,67,.075) !important;
+  border-radius: 21px !important;
+  background: #fff !important;
+}
+.package-summary-list .journey-row > div { min-width: 0 !important; }
+.package-summary-list .journey-row small { display: block !important; font-size: 10px !important; }
+.package-summary-list .journey-row strong {
+  display: block !important;
+  overflow: hidden !important;
+  color: #171719 !important;
+  font-size: 15px !important;
+  line-height: 1.22 !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+.package-summary-list .journey-row span:not(.color-icon) {
+  display: block !important;
+  overflow: hidden !important;
+  margin-top: 3px !important;
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+.package-summary-list .change-link {
+  min-height: 36px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  background: #efedeb !important;
+  color: #55545a !important;
+  font-size: 10px !important;
+  font-weight: 720 !important;
+  white-space: nowrap !important;
+}
+.package-meta-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+  gap: 8px !important;
+  padding: 0 14px 14px !important;
+}
+.package-meta-grid > div {
+  min-width: 0 !important;
+  min-height: 70px !important;
+  padding: 13px !important;
+  border: 1px solid rgba(60,60,67,.075) !important;
+  border-radius: 20px !important;
+  background: #fff !important;
+}
+.package-meta-grid small { display: block !important; color: #8a888e !important; font-size: 10px !important; }
+.package-meta-grid strong { display: block !important; margin-top: 4px !important; color: #171719 !important; font-size: 14px !important; line-height: 1.28 !important; overflow-wrap: anywhere !important; }
+
+/* Included = a real list, not tiny pills. */
+.included-block {
+  margin: 0 14px 14px !important;
+  padding: 18px !important;
+  border: 1px solid rgba(60,60,67,.075) !important;
+  border-radius: 24px !important;
+  background: #fff !important;
+}
+.included-block h3 {
+  margin: 0 0 10px !important;
+  color: #171719 !important;
+  font-size: 22px !important;
+  line-height: 1.1 !important;
+  letter-spacing: -.035em !important;
+}
+.included-services {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 0 !important;
+  border-top: 1px solid rgba(60,60,67,.075) !important;
+}
+.included-services span {
+  min-height: 50px !important;
+  display: grid !important;
+  grid-template-columns: 24px minmax(0,1fr) !important;
+  align-items: center !important;
+  gap: 10px !important;
+  padding: 10px 2px !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(60,60,67,.075) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: #454449 !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+  line-height: 1.3 !important;
+}
+.included-services span:last-child { border-bottom: 0 !important; }
+.included-services span svg {
+  width: 19px !important;
+  height: 19px !important;
+  color: var(--prod-orange) !important;
+}
+.care-copy {
+  margin: 12px 0 0 !important;
+  padding: 14px !important;
+  border: 1px solid rgba(60,60,67,.065) !important;
+  border-radius: 18px !important;
+  background: #f2f0ee !important;
+  color: #6f6d72 !important;
+  font-size: 12px !important;
+  line-height: 1.48 !important;
+}
+.care-copy strong { display: block !important; margin-bottom: 4px !important; color: #202023 !important; font-size: 14px !important; }
+
+.together-card {
+  margin: 0 14px 14px !important;
+  padding: 18px !important;
+  border: 1px solid rgba(255,116,23,.15) !important;
+  border-radius: 24px !important;
+  background: linear-gradient(145deg, #fff8f2, #fff) !important;
+}
+.together-heading h3 { font-size: 23px !important; }
+.together-card > p { font-size: 12px !important; line-height: 1.45 !important; }
+.party-preview-grid { gap: 7px !important; }
+.party-preview-grid > div { min-height: 72px !important; border-radius: 17px !important; }
+.secondary-cta { min-height: 50px !important; border-radius: 999px !important; background: #171719 !important; color: #fff !important; }
+.customize-cta,
+.booking-continue {
+  width: calc(100% - 28px) !important;
+  min-height: 54px !important;
+  margin: 0 14px 12px !important;
+  border-radius: 999px !important;
+}
+.customize-cta { background: #eae8e6 !important; border-color: rgba(60,60,67,.08) !important; color: #39383c !important; }
+.booking-continue { min-height: 58px !important; background: linear-gradient(135deg, var(--prod-orange), var(--prod-orange-2)) !important; color: #fff !important; }
+.sources { margin: 0 14px 12px !important; border-radius: 20px !important; }
+
+/* Unknown/generated itinerary markup gets constrained instead of exploding. */
+.journey-card :is([class*="itinerary"], [class*="day-plan"], [class*="route-plan"], [class*="timeline"], [class*="schedule"]) {
+  max-width: calc(100% - 28px) !important;
+  margin: 0 14px 14px !important;
+  padding: 18px !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(60,60,67,.075) !important;
+  border-radius: 24px !important;
+  background: #fff !important;
+  color: #171719 !important;
+}
+.journey-card :is([class*="itinerary"], [class*="day-plan"], [class*="route-plan"], [class*="timeline"], [class*="schedule"]) :is(svg, img) {
+  width: 22px !important;
+  height: 22px !important;
+  max-width: 22px !important;
+  max-height: 22px !important;
+  object-fit: contain !important;
+}
+.journey-card :is([class*="itinerary"], [class*="day-plan"], [class*="route-plan"], [class*="timeline"], [class*="schedule"]) :is(h2,h3,h4,strong) {
+  overflow-wrap: anywhere !important;
+  line-height: 1.18 !important;
+}
+.journey-card :is([class*="itinerary"], [class*="day-plan"], [class*="route-plan"], [class*="timeline"], [class*="schedule"]) p {
+  color: #76747a !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+}
+/* Last-resort normalization for raw direct children in older generated markup. */
+.journey-card > :is(h2,h3,h4) {
+  margin: 18px 18px 7px !important;
+  color: #171719 !important;
+  font-size: 22px !important;
+  line-height: 1.1 !important;
+  letter-spacing: -.035em !important;
+}
+.journey-card > p {
+  margin: 0 18px 12px !important;
+  color: #77767b !important;
+  font-size: 13px !important;
+  line-height: 1.48 !important;
+}
+.journey-card > svg {
+  width: 22px !important;
+  height: 22px !important;
+  max-width: 22px !important;
+  max-height: 22px !important;
+  margin: 4px 18px !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 7. Flight/hotel/customization sheets.                                      */
+/* -------------------------------------------------------------------------- */
+.package-sheet-overlay {
+  z-index: 13000 !important;
+  align-items: end !important;
+}
+.package-sheet-scrim {
+  background: rgba(6,5,5,.58) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  backdrop-filter: blur(16px) !important;
+}
+.package-sheet {
+  width: min(760px, 100%) !important;
+  max-height: min(86dvh, 760px) !important;
+  padding: 10px 14px max(14px, calc(env(safe-area-inset-bottom) + 10px)) !important;
+  overflow: hidden !important;
+  border-radius: 34px 34px 0 0 !important;
+  background: #f5f4f2 !important;
+}
+.package-sheet-header {
+  position: relative !important;
+  z-index: 3 !important;
+  flex: 0 0 auto !important;
+  padding: 0 2px 12px !important;
+}
+.package-sheet-header h2 { max-width: 520px !important; font-size: 28px !important; line-height: 1.05 !important; }
+.package-sheet-header p { font-size: 11px !important; }
+.package-sheet-header > button {
+  min-height: 40px !important;
+  padding: 0 14px !important;
+  border-radius: 999px !important;
+  background: #e9e7e5 !important;
+}
+.package-option-list,
+.customize-list {
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  padding-bottom: 6px !important;
+}
+.package-option-list { display: grid !important; gap: 8px !important; }
+.package-option-row {
+  grid-template-columns: 46px minmax(0,1fr) !important;
+  gap: 12px !important;
+  margin: 0 !important;
+  padding: 13px !important;
+  border: 1px solid rgba(60,60,67,.075) !important;
+  border-radius: 21px !important;
+  background: #fff !important;
+}
+.package-option-row.selected { border-color: rgba(255,116,23,.42) !important; background: #fff8f2 !important; }
+.package-option-icon { width: 46px !important; height: 46px !important; border-radius: 15px !important; background: #efedeb !important; }
+.package-option-copy { min-width: 0 !important; }
+.package-option-copy > strong { display: block !important; color: #18181a !important; font-size: 15px !important; line-height: 1.25 !important; white-space: normal !important; overflow-wrap: anywhere !important; }
+.package-option-copy > small { display: block !important; margin-top: 4px !important; color: #77767b !important; font-size: 10.5px !important; line-height: 1.4 !important; }
+.package-option-price {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) auto !important;
+  align-items: end !important;
+  gap: 3px 10px !important;
+  margin-top: 9px !important;
+}
+.package-option-price > small { grid-column: 1 / -1 !important; color: #8a888e !important; font-size: 9.5px !important; }
+.package-option-price b { min-width: 0 !important; color: #18181a !important; font-size: 20px !important; white-space: normal !important; }
+.package-option-price b em { font-size: 9.5px !important; }
+.package-option-price > span { align-self: end !important; color: #77767b !important; font-size: 10px !important; text-align: right !important; white-space: normal !important; }
+.customize-sheet { display: flex !important; flex-direction: column !important; }
+.customize-row { min-height: 70px !important; padding: 12px 10px !important; }
+.customize-apply { flex: 0 0 auto !important; min-height: 54px !important; margin-top: 10px !important; border-radius: 999px !important; }
+
+/* -------------------------------------------------------------------------- */
+/* 8. Booking / Support: same visual language as the homepage.                */
+/* -------------------------------------------------------------------------- */
+.booking-status-card,
+.booking-summary-card,
+.care-panel,
+.support-care-card,
+.support-chat-card,
+.settings-card {
+  border: 1px solid rgba(255,255,255,.76) !important;
+  background: rgba(248,247,245,.985) !important;
+  color: #171719 !important;
+  box-shadow: var(--prod-shadow) !important;
+}
+.booking-status-card,
+.booking-summary-card,
+.care-panel { border-radius: 30px !important; }
+.booking-status-card { padding: 20px !important; }
+.booking-status-top h2 { font-size: 24px !important; }
+.booking-timeline {
+  overflow-x: auto !important;
+  gap: 0 !important;
+  padding-bottom: 4px !important;
+  scrollbar-width: none !important;
+}
+.booking-timeline::-webkit-scrollbar { display: none !important; }
+.booking-timeline > div { min-width: 76px !important; }
+.booking-timeline small { font-size: 8.5px !important; line-height: 1.15 !important; }
+.booking-summary-card { margin-top: 12px !important; padding: 20px !important; }
+.booking-route { min-width: 0 !important; }
+.booking-route > div { min-width: 0 !important; }
+.booking-route strong,
+.booking-route small { overflow-wrap: anywhere !important; }
+.booking-facts { display: grid !important; gap: 7px !important; }
+.booking-facts span { padding: 10px 12px !important; border-radius: 16px !important; background: #efedeb !important; font-size: 11px !important; }
+.booking-price { margin-top: 14px !important; padding-top: 14px !important; }
+.booking-price strong { font-size: 34px !important; }
+.care-panel { min-height: 100px !important; margin-top: 12px !important; padding: 16px !important; }
+.booking-support-link { min-height: 50px !important; margin-top: 12px !important; border-radius: 999px !important; }
+
+.support-care-card,
+.support-chat-card,
+.settings-card { border-radius: 30px !important; }
+.support-care-card { min-height: 0 !important; grid-template-columns: 58px minmax(0,1fr) !important; gap: 16px !important; padding: 20px !important; }
+.support-big-icon { width: 56px !important; height: 56px !important; border-radius: 19px !important; }
+.support-care-card h2,
+.support-chat-card h2,
+.settings-card h2 { font-size: 22px !important; }
+.support-care-card p,
+.support-chat-card p { font-size: 12px !important; line-height: 1.46 !important; }
+.support-chat-card,
+.settings-card { margin-top: 12px !important; padding: 18px !important; }
+.settings-row { min-height: 56px !important; }
+.settings-languages { overflow-x: auto !important; scrollbar-width: none !important; }
+.settings-languages::-webkit-scrollbar { display: none !important; }
+.support-foundation-note { margin: 16px 8px 0 !important; color: rgba(255,255,255,.50) !important; }
+
+.empty-booking {
+  min-height: calc(100dvh - 180px) !important;
+  padding-top: 0 !important;
+  align-content: center !important;
+  color: #fff !important;
+}
+.empty-booking h1 { color: #fff !important; font-size: 38px !important; }
+.empty-booking p { color: rgba(255,255,255,.58) !important; }
+.empty-booking .primary-button { min-height: 56px !important; border-radius: 999px !important; }
+
+/* -------------------------------------------------------------------------- */
+/* 9. Global icon containment inside product UI.                              */
+/* -------------------------------------------------------------------------- */
+.app-page svg,
+.portal-overlay svg,
+.package-sheet-overlay svg { flex: 0 0 auto !important; }
+.app-page :is(.builder-field-icon,.service-card-icon,.color-icon,.status-check,.support-big-icon,.empty-state-icon) svg,
+.portal-overlay :is(.portal-close,.airport-option-icon,.portal-stepper) svg,
+.portal-overlay .airport-search-field > svg,
+.package-sheet-overlay :is(.package-option-icon,.locked-check) svg {
+  width: 22px !important;
+  height: 22px !important;
+  max-width: 22px !important;
+  max-height: 22px !important;
+}
+.app-page :is(.support-big-icon,.empty-state-icon) svg {
+  width: 28px !important;
+  height: 28px !important;
+  max-width: 28px !important;
+  max-height: 28px !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/* 10. Device-specific QA gates.                                              */
+/* -------------------------------------------------------------------------- */
+@media (max-width: 620px) {
+  .app-page { width: calc(100% - 20px) !important; padding-top: 28px !important; }
+  .app-page-header { margin-inline: 6px !important; }
+  .builder-step-card { padding: 17px !important; border-radius: 30px !important; }
+  .builder-step-card > h2 { font-size: 30px !important; }
+  .builder-progress > div { min-height: 56px !important; }
+  .builder-progress small { font-size: 7.8px !important; }
+  .bottom-nav { width: calc(100% - 20px) !important; }
+  .selector-shell { width: 100% !important; }
+  .package-summary-list .journey-row {
+    grid-template-columns: 42px minmax(0,1fr) !important;
+  }
+  .package-summary-list .journey-row .change-link {
+    grid-column: 2 !important;
+    justify-self: start !important;
+    margin-top: 4px !important;
+  }
+  .package-meta-grid { grid-template-columns: 1fr 1fr !important; }
+}
+
+/* iPhone 13 mini width and similarly narrow devices. */
+@media (max-width: 390px) {
+  body:has(.app-page) .glass-header {
+    width: calc(100% - 18px) !important;
+    height: 66px !important;
+    padding-left: 16px !important;
+  }
+  body:has(.app-page) .glass-header .brand-logo { width: 118px !important; height: 42px !important; }
+  body:has(.app-page) .glass-header .round-control { width: 48px !important; height: 48px !important; }
+  .app-page { width: calc(100% - 16px) !important; padding-top: 24px !important; }
+  .app-page-header h1 { font-size: 40px !important; }
+  .app-page-header > p:last-child { font-size: 13px !important; }
+  .builder-progress { gap: 2px !important; padding: 4px !important; }
+  .builder-progress > div { min-height: 54px !important; padding-inline: 2px !important; }
+  .builder-progress small { font-size: 7.2px !important; }
+  .builder-step-card { padding: 15px !important; border-radius: 28px !important; }
+  .builder-step-card > h2 { font-size: 28px !important; }
+  .segment-control button { font-size: 11px !important; }
+  .builder-step-actions { gap: 8px !important; }
+  .bottom-nav { width: calc(100% - 16px) !important; min-height: 62px !important; }
+  .bottom-nav a { min-height: 52px !important; font-size: 8.5px !important; }
+
+  .selector-shell {
+    height: 88dvh !important;
+    max-height: 88dvh !important;
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    border-radius: 30px 30px 0 0 !important;
+  }
+  .airport-shell { height: 76dvh !important; }
+  .traveler-selector-shell { height: 82dvh !important; }
+  .selector-card { padding: 18px 15px 12px !important; border-radius: 24px !important; }
+  .selector-card h2 { font-size: 30px !important; }
+  .selector-summary-stack { margin-right: 48px !important; }
+  .selector-bottom-actions { grid-template-columns: minmax(0,1fr) 142px !important; }
+  .selector-bottom-actions .portal-reset { font-size: 13px !important; padding-left: 10px !important; }
+  .selector-bottom-actions .portal-primary,
+  .traveler-bottom-actions .traveler-done { font-size: 14px !important; padding-inline: 14px !important; }
+  .calendar-card .date-flex-pills { margin-left: -15px !important; margin-right: -15px !important; padding-left: 15px !important; padding-right: 15px !important; }
+  .calendar-grid button { min-height: 37px !important; }
+  .traveler-card .portal-stepper { gap: 7px !important; }
+  .traveler-card .portal-stepper button { width: 38px !important; height: 38px !important; }
+
+  .price-hero { padding: 18px !important; }
+  .price-hero strong { font-size: 38px !important; }
+  .package-meta-grid { grid-template-columns: 1fr !important; }
+  .party-preview-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  .package-sheet { padding-left: 10px !important; padding-right: 10px !important; border-radius: 30px 30px 0 0 !important; }
+  .package-sheet-header h2 { font-size: 26px !important; }
+  .package-option-row { padding: 12px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .selector-shell,
+  .portal-overlay.selector-overlay,
+  .package-sheet { animation: none !important; }
+}
+
+/* v8 QA corrections discovered in 375x812 / 414x896 rendering. */
+.price-hero,
+.price-hero > div,
+.price-hero p,
+.price-hero strong,
+.price-hero span { color: #fff !important; }
+.price-hero .total-pill { color: #fff !important; }
+
+@media (max-width: 620px) {
+  .package-builder-page { padding-top: 20px !important; }
+  .package-builder-page .app-page-header { margin-bottom: 10px !important; }
+  .package-builder-page .app-page-header h1 { font-size: 40px !important; }
+  .package-builder-page .app-page-header > p:last-child { display: none !important; }
+  .package-builder-page .builder-progress > div { min-height: 50px !important; }
+  .package-builder-page .builder-progress small { font-size: 7.4px !important; }
+  .package-builder-page .builder-step-card { padding: 15px !important; }
+  .package-builder-page .builder-step-card > h2 { margin-bottom: 14px !important; font-size: 28px !important; }
+  .package-builder-page .builder-field { min-height: 62px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
+  .package-builder-page .builder-field-icon { width: 40px !important; height: 40px !important; }
+  .package-builder-page .builder-control-block { margin-top: 11px !important; }
+  .package-builder-page .segment-control { min-height: 46px !important; }
+  .package-builder-page .segment-control button { min-height: 38px !important; }
+  .package-builder-page .builder-step-actions { margin-top: 12px !important; }
+  .package-builder-page .builder-next,
+  .package-builder-page .builder-back { min-height: 50px !important; }
+
+  .builder-results-page .plan-tabs,
+  .results-section .plan-tabs {
+    grid-auto-columns: minmax(84px,1fr) !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .builder-results-page .plan-tabs,
+  .results-section .plan-tabs {
+    grid-auto-flow: row !important;
+    grid-template-columns: repeat(4,minmax(0,1fr)) !important;
+    grid-auto-columns: auto !important;
+    overflow-x: hidden !important;
+  }
+  .builder-results-page .plan-tabs button,
+  .results-section .plan-tabs button {
+    min-width: 0 !important;
+  }
+}
+
+/* v8 production QA: the 4-step builder is a focused wizard. Persistent nav must
+   never cover its Back/Next actions on short iPhone viewports. Results restore nav. */
+body:has(.package-builder-page) .bottom-nav {
+  display: none !important;
+}
+
+body:has(.package-builder-page) .app-page {
+  padding-bottom: max(26px, env(safe-area-inset-bottom)) !important;
+}

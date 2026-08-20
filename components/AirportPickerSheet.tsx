@@ -1,13 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import type { Airport } from "@/lib/airports/types";
 import type { Language } from "@/lib/domain";
 import { PlaneIcon, SearchIcon, XIcon } from "@/components/Icons";
 
+const airportCopy: Record<Language, { placeholder: string; searching: string; empty: string; current: string }> = {
+  ru: { placeholder: "Город, аэропорт или IATA", searching: "Ищем аэропорты…", empty: "Аэропорт не найден", current: "Сейчас" },
+  uz: { placeholder: "Shahar, aeroport yoki IATA", searching: "Aeroportlar qidirilmoqda…", empty: "Aeroport topilmadi", current: "Hozir" },
+  "uz-cyrl": { placeholder: "Шаҳар, аэропорт ёки IATA", searching: "Аэропортлар қидирилмоқда…", empty: "Аэропорт топилмади", current: "Ҳозир" },
+  en: { placeholder: "City, airport or IATA", searching: "Searching airports…", empty: "No matching airport", current: "Current" },
+};
+
 export function AirportPickerSheet({
   open,
-  lang: _lang,
+  lang,
   title,
   initialText,
   onClose,
@@ -20,7 +28,10 @@ export function AirportPickerSheet({
   onClose: () => void;
   onSelect: (airport: Airport) => void;
 }) {
-  void _lang;
+  const pathname = usePathname();
+  const routeSegment = pathname.split("/").filter(Boolean)[0] as Language | undefined;
+  const resolvedLang: Language = lang ?? (routeSegment && routeSegment in airportCopy ? routeSegment : "ru");
+  const t = airportCopy[resolvedLang];
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Airport[]>([]);
   const [loading, setLoading] = useState(false);
@@ -64,22 +75,22 @@ export function AirportPickerSheet({
 
       <section className="portal-card selector-card airport-picker-card">
         <h2>{title}</h2>
-        {initialText ? <div className="airport-current-selection"><span>{title}</span><strong>{initialText}</strong></div> : null}
+        {initialText ? <div className="airport-current-selection"><span>{t.current}</span><strong>{initialText}</strong></div> : null}
         <div className="airport-search-field">
           <SearchIcon />
           <input
             autoFocus
             value={query}
             onChange={(event: React.ChangeEvent<HTMLInputElement>) => void search(event.target.value)}
-            placeholder="Город, аэропорт или IATA"
+            placeholder={t.placeholder}
             autoComplete="off"
             spellCheck={false}
           />
           {query ? <button type="button" onClick={() => void search("")} aria-label="Clear"><XIcon /></button> : null}
         </div>
         <div className="airport-results">
-          {loading ? <div className="airport-state"><span className="spinner" /> Searching airports…</div> : null}
-          {!loading && query.trim().length >= 2 && results.length === 0 ? <div className="airport-state">No matching commercial airport</div> : null}
+          {loading ? <div className="airport-state"><span className="spinner" /> {t.searching}</div> : null}
+          {!loading && query.trim().length >= 2 && results.length === 0 ? <div className="airport-state">{t.empty}</div> : null}
           {results.map((airport) => <button key={`${airport.iata}-${airport.icao ?? ""}`} type="button" className="airport-option" onClick={() => onSelect(airport)}>
             <span className="airport-option-icon"><PlaneIcon /></span>
             <span>
