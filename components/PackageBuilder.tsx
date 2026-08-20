@@ -28,6 +28,9 @@ import {
   PlaneIcon,
   PlusIcon,
   SparkIcon,
+  RouteIcon,
+  ShieldCheckIcon,
+  LayersIcon,
 } from "@/components/Icons";
 import { AirportPickerSheet } from "@/components/AirportPickerSheet";
 import { DateSheet } from "@/components/DateSheet";
@@ -127,6 +130,183 @@ const ui = {
   },
 } as const;
 
+const builderMarketing: Record<Language, {
+  kicker: string;
+  badgeOptions: string;
+  badgePrice: string;
+  snapshot: string;
+  valueKicker: string;
+  valueTitleOne: string;
+  valueTitlePair: string;
+  valueTitleGroup: string;
+  valueTextOne: string;
+  valueTextPair: string;
+  valueTextGroup: string;
+  optimal: string;
+  careKicker: string;
+  careTitle: string;
+  careText: string;
+  included: string;
+  howKicker: string;
+  howTitle: string;
+  howText: string;
+  how1Title: string;
+  how1Text: string;
+  how2Title: string;
+  how2Text: string;
+  how3Title: string;
+  how3Text: string;
+  stepHints: [string, string, string, string];
+  resultKicker: string;
+  resultTrustTitle: string;
+  resultTrustText: string;
+}> = {
+  ru: {
+    kicker: "ПЕРСОНАЛЬНАЯ УМРА",
+    badgeOptions: "4 варианта поездки",
+    badgePrice: "Одна итоговая цена",
+    snapshot: "ВАША ПОЕЗДКА",
+    valueKicker: "УМНАЯ СТОИМОСТЬ",
+    valueTitleOne: "Вдвоём обычно выгоднее.",
+    valueTitlePair: "Двое — оптимальный баланс.",
+    valueTitleGroup: "Общие расходы распределяются.",
+    valueTextOne: "Добавьте супругу, родственника или друга: трансфер, номер и часть сервисов распределяются между путешественниками.",
+    valueTextPair: "Вы уже используете наиболее выгодную механику поездки: общие расходы распределяются между двумя путешественниками.",
+    valueTextGroup: "Чем больше путешественников делят общие расходы, тем ниже может быть стоимость на человека.",
+    optimal: "Оптимально для двоих",
+    careKicker: "IUMRAH CARE",
+    careTitle: "Поддержка остаётся с вами.",
+    careText: "Мы не исчезаем после генерации пакета. Команда iumrah сопровождает поездку удалённо на каждом этапе.",
+    included: "Включено в пакет",
+    howKicker: "КАК ЭТО РАБОТАЕТ",
+    howTitle: "Вы выбираете. iumrah собирает.",
+    howText: "Четыре коротких шага вместо десятков вкладок, переписок и отдельных расчётов.",
+    how1Title: "Задайте маршрут",
+    how1Text: "Даты, города и путешественники.",
+    how2Title: "Настройте поездку",
+    how2Text: "Сервисы и уровень проживания.",
+    how3Title: "Получите 4 варианта",
+    how3Text: "Эконом, Стандарт, Комфорт и Люкс.",
+    stepHints: [
+      "Сначала маршрут — остальное iumrah соберёт вокруг него.",
+      "Оставьте только те сервисы, которые действительно нужны.",
+      "Выберите уровень — конкретные варианты система подберёт после расчёта.",
+      "Проверьте параметры. До бронирования никаких обязательств.",
+    ],
+    resultKicker: "ВАША УМРА ГОТОВА",
+    resultTrustTitle: "Вы решаете, когда продолжать.",
+    resultTrustText: "Сравните четыре уровня, замените рейс или отель и переходите к бронированию только когда вариант вам подходит.",
+  },
+  uz: {
+    kicker: "SHAXSIY UMRA",
+    badgeOptions: "4 ta safar varianti",
+    badgePrice: "Bitta yakuniy narx",
+    snapshot: "SIZNING SAFARINGIZ",
+    valueKicker: "AQILLI NARX",
+    valueTitleOne: "Ikki kishi bilan odatda foydaliroq.",
+    valueTitlePair: "Ikki kishi — optimal muvozanat.",
+    valueTitleGroup: "Umumiy xarajatlar bo‘linadi.",
+    valueTextOne: "Turmush o‘rtog‘ingiz, qarindoshingiz yoki do‘stingizni qo‘shing: transfer, xona va ayrim xizmatlar xarajati sayohatchilar o‘rtasida bo‘linadi.",
+    valueTextPair: "Siz safarning eng foydali mexanikasidan foydalanayapsiz: umumiy xarajatlar ikki sayohatchi o‘rtasida bo‘linadi.",
+    valueTextGroup: "Umumiy xarajatlarni ko‘proq sayohatchi bo‘lsa, bir kishiga tushadigan narx pasayishi mumkin.",
+    optimal: "Ikki kishi uchun optimal",
+    careKicker: "IUMRAH CARE",
+    careTitle: "Yordam safar davomida siz bilan.",
+    careText: "Paket yaratilgandan keyin ham yo‘qolib qolmaymiz. iumrah jamoasi safarning har bir bosqichida masofadan yordam beradi.",
+    included: "Paketga kiritilgan",
+    howKicker: "QANDAY ISHLAYDI",
+    howTitle: "Siz tanlaysiz. iumrah yig‘adi.",
+    howText: "O‘nlab sahifalar, yozishmalar va alohida hisob-kitoblar o‘rniga to‘rtta qisqa qadam.",
+    how1Title: "Yo‘nalishni belgilang",
+    how1Text: "Sanalar, shaharlar va sayohatchilar.",
+    how2Title: "Safarni sozlang",
+    how2Text: "Xizmatlar va yashash darajasi.",
+    how3Title: "4 variantni oling",
+    how3Text: "Ekonom, Standart, Komfort va Lyuks.",
+    stepHints: [
+      "Avval yo‘nalish — qolganini iumrah uning atrofida yig‘adi.",
+      "Faqat sizga haqiqatan kerak bo‘lgan xizmatlarni qoldiring.",
+      "Darajani tanlang — aniq variantlarni tizim hisobdan keyin topadi.",
+      "Parametrlarni tekshiring. Bron qilmaguningizcha majburiyat yo‘q.",
+    ],
+    resultKicker: "UMRANGIZ TAYYOR",
+    resultTrustTitle: "Qachon davom etishni siz hal qilasiz.",
+    resultTrustText: "To‘rtta darajani solishtiring, reys yoki mehmonxonani almashtiring va faqat mos variant topilganda bron qilishga o‘ting.",
+  },
+  "uz-cyrl": {
+    kicker: "ШАХСИЙ УМРА",
+    badgeOptions: "4 та сафар варианти",
+    badgePrice: "Битта якуний нарх",
+    snapshot: "СИЗНИНГ САФАРИНГИЗ",
+    valueKicker: "АҚЛЛИ НАРХ",
+    valueTitleOne: "Икки киши билан одатда фойдалироқ.",
+    valueTitlePair: "Икки киши — оптимал мувозанат.",
+    valueTitleGroup: "Умумий харажатлар бўлинади.",
+    valueTextOne: "Турмуш ўртоғингиз, қариндошингиз ёки дўстингизни қўшинг: трансфер, хона ва айрим хизматлар харажати саёҳатчилар ўртасида бўлинади.",
+    valueTextPair: "Сиз сафарнинг энг фойдали механикасидан фойдаланяпсиз: умумий харажатлар икки саёҳатчи ўртасида бўлинади.",
+    valueTextGroup: "Умумий харажатларни кўпроқ саёҳатчи бўлса, бир киши учун нарх пасайиши мумкин.",
+    optimal: "Икки киши учун оптимал",
+    careKicker: "IUMRAH CARE",
+    careTitle: "Ёрдам сафар давомида сиз билан.",
+    careText: "Пакет яратилгандан кейин ҳам йўқолиб қолмаймиз. iumrah жамоаси сафарнинг ҳар бир босқичида масофадан ёрдам беради.",
+    included: "Пакетга киритилган",
+    howKicker: "ҚАНДАЙ ИШЛАЙДИ",
+    howTitle: "Сиз танлайсиз. iumrah йиғади.",
+    howText: "Ўнлаб саҳифалар, ёзишмалар ва алоҳида ҳисоб-китоблар ўрнига тўртта қисқа қадам.",
+    how1Title: "Йўналишни белгиланг",
+    how1Text: "Саналар, шаҳарлар ва саёҳатчилар.",
+    how2Title: "Сафарни созланг",
+    how2Text: "Хизматлар ва яшаш даражаси.",
+    how3Title: "4 вариантни олинг",
+    how3Text: "Эконом, Стандарт, Комфорт ва Люкс.",
+    stepHints: [
+      "Аввал йўналиш — қолганини iumrah унинг атрофида йиғади.",
+      "Фақат сизга ҳақиқатан керак бўлган хизматларни қолдиринг.",
+      "Даражани танланг — аниқ вариантларни тизим ҳисобдан кейин топади.",
+      "Параметрларни текширинг. Брон қилмагунча мажбурият йўқ.",
+    ],
+    resultKicker: "УМРАНГИЗ ТАЙЁР",
+    resultTrustTitle: "Қачон давом этишни сиз ҳал қиласиз.",
+    resultTrustText: "Тўртта даражани солиштиринг, рейс ёки меҳмонхонани алмаштиринг ва фақат мос вариант топилганда брон қилишга ўтинг.",
+  },
+  en: {
+    kicker: "PERSONAL UMRAH",
+    badgeOptions: "4 journey options",
+    badgePrice: "One final price",
+    snapshot: "YOUR JOURNEY",
+    valueKicker: "SMARTER VALUE",
+    valueTitleOne: "Two travellers usually work better.",
+    valueTitlePair: "Two is the sweet spot.",
+    valueTitleGroup: "Shared costs go further.",
+    valueTextOne: "Add your spouse, relative or friend: transfer, room and some shared services can be split between travellers.",
+    valueTextPair: "You are already using the journey’s strongest value mechanic: shared costs are split between two travellers.",
+    valueTextGroup: "When more travellers share common costs, the price per person can become lower.",
+    optimal: "Optimal for two",
+    careKicker: "IUMRAH CARE",
+    careTitle: "Support stays with you.",
+    careText: "We do not disappear after the package is generated. The iumrah team supports your journey remotely at every stage.",
+    included: "Included in your package",
+    howKicker: "HOW IT WORKS",
+    howTitle: "You choose. iumrah assembles.",
+    howText: "Four short steps instead of dozens of tabs, messages and separate calculations.",
+    how1Title: "Set your route",
+    how1Text: "Dates, cities and travellers.",
+    how2Title: "Shape the journey",
+    how2Text: "Services and stay level.",
+    how3Title: "Get 4 options",
+    how3Text: "Economy, Standard, Comfort and Luxury.",
+    stepHints: [
+      "Start with the route — iumrah will assemble everything around it.",
+      "Keep only the services that genuinely matter to your journey.",
+      "Choose the level — the system finds concrete options after calculation.",
+      "Review the details. There is no commitment until you book.",
+    ],
+    resultKicker: "YOUR UMRAH IS READY",
+    resultTrustTitle: "You decide when to continue.",
+    resultTrustText: "Compare all four levels, swap the flight or hotel, and move to booking only when the journey feels right.",
+  },
+};
+
 type Ui = { [K in keyof typeof ui.ru]: string };
 function t(lang: Language): Ui { return ui[lang]; }
 
@@ -158,6 +338,7 @@ const TAS: Airport = { iata: "TAS", icao: "UTTT", name: "Tashkent International 
 
 export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
   const copy = t(lang);
+  const marketing = builderMarketing[lang];
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [origin, setOrigin] = useState<Airport | null>(TAS);
@@ -285,7 +466,12 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
   if (loading) return <GenerationScreen lang={lang} ready={ready} />;
 
   if (journey && selectedPlan && selection) return <main className="app-page builder-results-page">
-    <header className="app-page-header"><p className="eyebrow">IUMRAH JOURNEY</p><h1>{copy.resultTitle}</h1><p>{journey.route.originCode} → {journey.route.outboundDestination} · {journey.route.returnOrigin} → {journey.route.originCode}</p></header>
+    <header className="app-page-header builder-result-hero"><p className="eyebrow">{marketing.resultKicker}</p><h1>{copy.resultTitle}</h1><p>{journey.route.originCode} → {journey.route.outboundDestination} · {journey.route.returnOrigin} → {journey.route.originCode}</p></header>
+    <div className="result-glance-strip">
+      <span><CalendarIcon /><small>{text.dates}</small><strong>{dateLabel}</strong></span>
+      <span><PeopleIcon /><small>{text.pilgrims}</small><strong>{totalTravellers}</strong></span>
+      <span><RouteIcon /><small>{copy.route}</small><strong>{input.includeMadinah ? copy.makkahMadinah : copy.makkahOnly}</strong></span>
+    </div>
     <div className="plan-tabs four">{planIds.map((id) => <button key={id} type="button" className={activePlan === id ? "active" : ""} onClick={() => setActivePlan(id)}><span>{planLabel(id, text)}</span><strong>{money(journey.plans[id].perPilgrimUsd)}</strong></button>)}</div>
     <article className={`journey-card${recalculating ? " repricing" : ""}`}>
       <div className="price-hero"><div><p>{planLabel(activePlan, text)}</p><strong>{money(selectedPlan.perPilgrimUsd)}</strong><span>{text.perPilgrim}</span></div><div className="total-pill">{money(selectedPlan.totalUsd)} · {text.total}</div></div>
@@ -298,6 +484,7 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
       <section className="included-block"><h3>{text.included}</h3><ul className="included-services included-services-list">{selectedPlan.includedServices.map((service) => <li key={service}><span className="included-check"><CheckIcon /></span><strong>{serviceLabel(service, text)}</strong></li>)}</ul><p className="care-copy"><strong>{text.care}</strong>{text.careText}</p></section>
       {selectedPlan.partyPreviews.length ? <section className="together-card"><div className="together-heading"><div><small>IUMRAH SHARED COST</small><h3>{text.togetherTitle}</h3></div><PeopleIcon /></div><p>{text.togetherText}</p><div className="party-preview-grid">{selectedPlan.partyPreviews.map((preview, index) => <div key={preview.travellers} className={preview.travellers === totalTravellers ? "current" : ""}><small>{previewLabels[index]}</small><strong>{money(preview.perPilgrimUsd)}</strong><span>{text.perPilgrim}</span></div>)}</div>{selectedPlan.groupSavingsUsd > 0 ? <div className="savings-line"><strong>{text.savingsPrefix} {money(selectedPlan.groupSavingsUsd)}</strong><span>{text.savingsSuffix}</span></div> : null}<button className="secondary-cta" type="button" disabled={recalculating} onClick={addPilgrim}>{text.addPilgrim}</button></section> : null}
       <button className="customize-cta" type="button" onClick={() => setCustomizeOpen(true)}><SparkIcon />{text.customize}<ChevronIcon /></button>
+      <section className="result-trust-card"><span className="result-trust-icon"><ShieldCheckIcon /></span><div><small>IUMRAH CONTROL</small><h3>{marketing.resultTrustTitle}</h3><p>{marketing.resultTrustText}</p></div></section>
       {currentSources.length ? <details className="sources"><summary>{text.sources}</summary><div>{currentSources.slice(0, 8).map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer"><span>{source.title}</span><small>{text.verified}</small></a>)}</div></details> : null}
       <button className="primary-button booking-continue" type="button" onClick={createBooking}>{copy.continueBooking}<ArrowRightIcon /></button>
       {recalculating ? <div className="reprice-mask"><span className="spinner" /><strong>{text.recalculating}</strong></div> : null}
@@ -306,11 +493,19 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
     {customizeOpen ? <CustomizeTripSheet value={selectedPlan.customization} includeMadinah={input.includeMadinah} text={text} busy={recalculating} onApply={applyCustomization} onClose={() => setCustomizeOpen(false)} /> : null}
   </main>;
 
-  return <main className="app-page package-builder-page">
-    <header className="app-page-header"><p className="eyebrow">IUMRAH PACKAGE BUILDER</p><h1>{copy.title}</h1><p>{copy.subtitle}</p></header>
-    <div className="builder-progress">{stepNames.map((name, index) => <div key={name} className={step === index + 1 ? "active" : step > index + 1 ? "done" : ""}><span>{step > index + 1 ? <CheckIcon /> : index + 1}</span><small>{name}</small></div>)}</div>
+  const originCode = input.originCode ?? origin?.iata ?? "TAS";
+  const routeCode = input.includeMadinah ? (input.arrivalAirportCode === "MED" ? `${originCode} → MED → JED` : `${originCode} → JED → MED`) : `${originCode} → JED`;
+  const valueTitle = totalTravellers <= 1 ? marketing.valueTitleOne : totalTravellers === 2 ? marketing.valueTitlePair : marketing.valueTitleGroup;
+  const valueText = totalTravellers <= 1 ? marketing.valueTextOne : totalTravellers === 2 ? marketing.valueTextPair : marketing.valueTextGroup;
 
-    <section className="builder-step-card">
+  return <main className="app-page package-builder-page">
+    <header className="app-page-header builder-page-hero"><p className="eyebrow">{marketing.kicker}</p><h1>{copy.title}</h1><p>{copy.subtitle}</p><div className="builder-hero-badges"><span><SparkIcon />{marketing.badgeOptions}</span><span><ShieldCheckIcon />{marketing.badgePrice}</span></div></header>
+
+    <div className="builder-workspace-grid">
+      <div className="builder-primary-column">
+        <div className="builder-progress">{stepNames.map((name, index) => <div key={name} className={step === index + 1 ? "active" : step > index + 1 ? "done" : ""}><span>{step > index + 1 ? <CheckIcon /> : index + 1}</span><small>{name}</small></div>)}</div>
+
+        <section className="builder-step-card">
       {step === 1 ? <>
         <h2>{copy.basics}</h2>
         <button className={`builder-field${!origin && error ? " invalid" : ""}`} type="button" onClick={() => setAirportOpen(true)}><span className="builder-field-icon blue"><PlaneIcon /></span><span><small>{copy.departure}</small><strong>{origin ? `${origin.city || origin.name} (${origin.iata})` : copy.invalidAirport}</strong></span><ChevronIcon /></button>
@@ -356,7 +551,45 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
       </> : null}
 
       {error ? <p className="form-error" role="alert">{error}</p> : null}
+      <div className="builder-step-hint"><SparkIcon /><span>{marketing.stepHints[step - 1]}</span></div>
       <div className="builder-step-actions">{step > 1 ? <button className="builder-back" type="button" onClick={() => setStep((current) => Math.max(1, current - 1))}>{copy.back}</button> : <span />}{step < 4 ? <button className="builder-next" type="button" onClick={nextStep}>{copy.next}<ArrowRightIcon /></button> : <span />}</div>
+        </section>
+      </div>
+
+      <aside className="builder-side-column">
+        <section className="builder-live-route-card">
+          <div className="builder-side-kicker"><span className="builder-side-icon"><RouteIcon /></span><small>{marketing.snapshot}</small></div>
+          <h2>{routeCode}</h2>
+          <div className="builder-route-line" aria-hidden="true"><span /><i /><span /></div>
+          <div className="builder-trip-facts">
+            <span><CalendarIcon /><small>{dateLabel}</small></span>
+            <span><PeopleIcon /><small>{totalTravellers} · {input.travelers.rooms} {text.rooms.toLowerCase()}</small></span>
+            <span><BedIcon /><small>{planLabel(input.preferredPlan ?? "comfort", text)}</small></span>
+          </div>
+          <div className="builder-night-split"><div><small>{text.makkah}</small><strong>{makkahNights}</strong><span>{copy.nightsMakkah.toLowerCase()}</span></div>{input.includeMadinah ? <div><small>{text.madinah}</small><strong>{madinahNights}</strong><span>{copy.nightsMadinah.toLowerCase()}</span></div> : null}</div>
+        </section>
+
+        <section className="builder-editorial-card builder-value-editorial">
+          <div className="builder-value-orbit" aria-hidden="true"><span><PeopleIcon /></span><i /><span><PeopleIcon /></span></div>
+          <p className="builder-side-label">{marketing.valueKicker}</p>
+          <h3>{valueTitle}</h3>
+          <p>{valueText}</p>
+          <span className={`builder-optimal-pill${totalTravellers === 2 ? " active" : ""}`}><CheckIcon />{marketing.optimal}</span>
+        </section>
+
+        <section className="builder-editorial-card builder-care-editorial">
+          <div className="builder-care-top"><span className="builder-care-dot" /><small>{marketing.careKicker}</small><em>{marketing.included}</em></div>
+          <span className="builder-care-icon"><HeadsetIcon /></span>
+          <h3>{marketing.careTitle}</h3>
+          <p>{marketing.careText}</p>
+          <div className="builder-care-glass"><ShieldCheckIcon /><span>24/7</span><small>{copy.care}</small></div>
+        </section>
+      </aside>
+    </div>
+
+    <section className="builder-how-card">
+      <div className="builder-how-copy"><p className="builder-side-label">{marketing.howKicker}</p><h2>{marketing.howTitle}</h2><p>{marketing.howText}</p></div>
+      <div className="builder-how-steps"><div><span><RouteIcon /></span><strong>{marketing.how1Title}</strong><small>{marketing.how1Text}</small></div><div><span><LayersIcon /></span><strong>{marketing.how2Title}</strong><small>{marketing.how2Text}</small></div><div><span><SparkIcon /></span><strong>{marketing.how3Title}</strong><small>{marketing.how3Text}</small></div></div>
     </section>
 
     {airportOpen ? <AirportPickerSheet open title={copy.departure} initialText={origin?.city ?? ""} onClose={() => setAirportOpen(false)} onSelect={(airport) => { setOrigin(airport); setInput({ ...input, from: airport.city || airport.name, originCode: airport.iata }); setAirportOpen(false); }} /> : null}
