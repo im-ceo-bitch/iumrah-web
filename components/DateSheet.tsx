@@ -77,7 +77,6 @@ export function DateSheet({ lang, from = "", startDate, endDate, flexibleDays, o
 
   return (
     <div className="portal-overlay selector-overlay" role="dialog" aria-modal="true" aria-label={t.title}>
-      <button className="selector-scrim" type="button" onClick={onClose} aria-label="Close" />
       <div className="portal-shell selector-shell">
         <div className="selector-closebar">
           <button className="portal-close" type="button" onClick={onClose} aria-label="Close"><XIcon /></button>
@@ -113,8 +112,17 @@ export function DateSheet({ lang, from = "", startDate, endDate, flexibleDays, o
                       const selectedStart = iso === draftStart;
                       const selectedEnd = iso === draftEnd;
                       const inRange = Boolean(draftStart && draftEnd && iso > draftStart && iso < draftEnd);
+                      const column = (mondayOffset + i) % 7;
+                      const rangeStart = Boolean(selectedStart && draftEnd && column < 6);
+                      const rangeEnd = Boolean(selectedEnd && draftStart && column > 0);
+                      const stateClass = [
+                        selectedStart || selectedEnd ? "selected" : "",
+                        inRange ? "in-range" : "",
+                        rangeStart ? "range-start" : "",
+                        rangeEnd ? "range-end" : "",
+                      ].filter(Boolean).join(" ");
                       return (
-                        <button key={iso} type="button" disabled={disabled} className={`${selectedStart || selectedEnd ? "selected" : ""} ${inRange ? "in-range" : ""}`} onClick={() => choose(iso)} aria-pressed={selectedStart || selectedEnd}>
+                        <button key={iso} type="button" disabled={disabled} className={stateClass} onClick={() => choose(iso)} aria-pressed={selectedStart || selectedEnd}>
                           {day}
                         </button>
                       );

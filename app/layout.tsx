@@ -8,5 +8,5 @@ export const metadata: Metadata = {
   applicationName: "iumrah",
   appleWebApp: { capable: true, title: "iumrah", statusBarStyle: "black-translucent" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", colorScheme: "light dark", themeColor: "#0e0d0c" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", colorScheme: "light dark", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#0d0b0a" }, { media: "(prefers-color-scheme: dark)", color: "#09090b" }] };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="ru" suppressHydrationWarning><body>{children}</body></html>; }
