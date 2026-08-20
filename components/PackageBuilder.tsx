@@ -1,6 +1,7 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useState, type MouseEvent } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Airport } from "@/lib/airports/types";
 import type {
@@ -41,6 +42,15 @@ import { GenerationScreen } from "@/components/GenerationScreen";
 
 const planIds: PlanId[] = ["economy", "standard", "comfort", "luxury"];
 type OptionSheetKind = "flight" | "makkah" | "madinah";
+
+function localBookingToken(seed: string) {
+  let hash = 2166136261;
+  for (let index = 0; index < seed.length; index += 1) {
+    hash ^= seed.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(36).toUpperCase().padStart(7, "0").slice(-7);
+}
 
 const ui = {
   ru: {
@@ -504,6 +514,7 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
   const [optionSheet, setOptionSheet] = useState<OptionSheetKind | null>(null);
   const [customizeOpen, setCustomizeOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [bookingPending, setBookingPending] = useState(false);
 
   const totalTravellers = input.travelers.adults + input.travelers.children + input.travelers.infants;
   const totalNights = numberOfNights(input.startDate, input.endDate);
@@ -582,11 +593,25 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
     await reprice({ ...input, travelers: { ...input.travelers, adults, rooms } });
   }
 
-  function createBooking(event: MouseEvent<HTMLButtonElement>) {
-    if (!journey || !selectedPlan) return;
-    const eventToken = Math.round(event.timeStamp).toString(36).toUpperCase().padStart(6, "0").slice(-6);
-    const booking = {
-      id: `IUM-${journey.input.startDate.slice(0, 4)}-${eventToken}`,
+  async function createBooking() {
+    if (!journey || !selectedPlan || bookingPending) return;
+    const fallbackToken = localBookingToken([
+      journey.input.startDate,
+      journey.input.endDate,
+      journey.route.originCode,
+      journey.route.outboundDestination,
+      journey.route.returnOrigin,
+      activePlan,
+      selectedPlan.selection.flightId,
+      selectedPlan.selection.makkahHotelId,
+      selectedPlan.selection.madinahHotelId ?? "",
+      String(journey.input.travelers.adults),
+      String(journey.input.travelers.children),
+      String(journey.input.travelers.infants),
+      String(journey.input.travelers.rooms),
+    ].join("|"));
+    const draft = {
+      id: `IUM-${journey.input.startDate.slice(0, 4)}-${fallbackToken}`,
       status: "PACKAGE_GENERATED",
       createdAt: new Date().toISOString(),
       planId: activePlan,
@@ -601,8 +626,27 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
       hotelNames: { makkah: selectedMakkah?.name ?? "", madinah: selectedMadinah?.name ?? "" },
       flight: selectedFlight?.airline ?? "",
     };
-    localStorage.setItem("iumrah.booking.v1", JSON.stringify(booking));
-    router.push(`/${lang}/booking`);
+
+    setBookingPending(true);
+    try {
+      const response = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lang, booking: draft }),
+      });
+      const data = await response.json() as { booking?: typeof draft; accessToken?: string };
+      if (!response.ok || !data.booking || !data.accessToken) throw new Error("BOOKING_CREATE_FAILED");
+      localStorage.setItem("iumrah.booking.v2", JSON.stringify({ id: data.booking.id, accessToken: data.accessToken, booking: data.booking }));
+      localStorage.setItem("iumrah.booking.v1", JSON.stringify(data.booking));
+    } catch {
+      // Keep the booking journey usable if the database is temporarily unavailable.
+      // The admin will only see server-persisted bookings.
+      localStorage.removeItem("iumrah.booking.v2");
+      localStorage.setItem("iumrah.booking.v1", JSON.stringify(draft));
+    } finally {
+      setBookingPending(false);
+      router.push(`/${lang}/booking`);
+    }
   }
 
   const previewLabels = [text.previewSolo, text.previewTwo, text.previewThree, text.previewFour];
@@ -662,7 +706,7 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
                 <span><CheckIcon />{resultCopy.assureIncluded}</span>
                 <span><ShieldCheckIcon />{resultCopy.assureNoPayment}</span>
               </div>
-              <button className="result-v3-price-cta" type="button" onClick={createBooking}>{resultCopy.continue}<ArrowRightIcon /></button>
+              <button className="result-v3-price-cta" type="button" onClick={createBooking} disabled={bookingPending}>{resultCopy.continue}<ArrowRightIcon /></button>
             </div>
 
             <section className="result-v3-package-section">
@@ -737,7 +781,7 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
             <h2>{resultCopy.nextTitle}</h2>
             <p>{resultCopy.nextText}</p>
             <div className="result-v3-booking-price"><span><small>{resultCopy.totalLabel}</small><strong>{money(activeTotal)}</strong></span><em>{totalTravellers} · {text.pilgrims.toLowerCase()}</em></div>
-            <button type="button" onClick={createBooking}>{resultCopy.continue}<ArrowRightIcon /></button>
+            <button type="button" onClick={createBooking} disabled={bookingPending}>{resultCopy.continue}<ArrowRightIcon /></button>
             <small className="result-v3-no-payment"><ShieldCheckIcon />{resultCopy.noPayment}</small>
           </section>
         </aside>
@@ -745,7 +789,7 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
 
       <div className="result-v3-mobile-cta">
         <span><small>{resultCopy.totalLabel}</small><strong>{money(activeTotal)}</strong></span>
-        <button type="button" onClick={createBooking}>{resultCopy.continue}<ArrowRightIcon /></button>
+        <button type="button" onClick={createBooking} disabled={bookingPending}>{resultCopy.continue}<ArrowRightIcon /></button>
       </div>
 
       {optionSheet ? <PackageOptionSheet kind={optionSheet} journey={journey} selection={selection} quotes={optionSheet === "flight" ? selectedPlan.alternativeQuotes.flights : optionSheet === "makkah" ? selectedPlan.alternativeQuotes.makkahHotels : selectedPlan.alternativeQuotes.madinahHotels} text={text} busy={recalculating} onChoose={chooseOption} onClose={() => setOptionSheet(null)} /> : null}

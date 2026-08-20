@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import type { Language, PackageCustomization, PackageServiceId } from "@/lib/domain";
 import {
   ArrowRightIcon,
@@ -19,13 +19,14 @@ import {
 import { JourneyItinerary } from "@/components/JourneyItinerary";
 
 const STORAGE_KEY = "iumrah.booking.v1";
+const STORAGE_KEY_V2 = "iumrah.booking.v2";
 const EMPTY = "";
 
 function subscribe(callback: () => void) {
   window.addEventListener("storage", callback);
   return () => window.removeEventListener("storage", callback);
 }
-function getSnapshot() { return window.localStorage.getItem(STORAGE_KEY) ?? EMPTY; }
+function getSnapshot() { return window.localStorage.getItem(STORAGE_KEY_V2) ?? window.localStorage.getItem(STORAGE_KEY) ?? EMPTY; }
 function getServerSnapshot() { return EMPTY; }
 
 type BookingDraft = {
@@ -155,6 +156,23 @@ function normalizeBooking(raw: string): BookingDraft | null {
   }
 }
 
+type BookingStoredV2 = {
+  id: string;
+  accessToken: string;
+  booking: unknown;
+};
+
+function parseStoredV2(raw: string): BookingStoredV2 | null {
+  if (!raw) return null;
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!isRecord(value) || typeof value.id !== "string" || typeof value.accessToken !== "string" || !("booking" in value)) return null;
+    return { id: value.id, accessToken: value.accessToken, booking: value.booking };
+  } catch {
+    return null;
+  }
+}
+
 const content = {
   ru: {
     eyebrow: "IUMRAH BOOKING",
@@ -173,7 +191,7 @@ const content = {
     supportSub: "Есть вопрос по пакету или следующему шагу? iumrah Care поможет завершить оформление.", supportCta: "Написать iumrah Care",
     status: {
       PACKAGE_GENERATED: ["Ожидаем подтверждение наличия", "Запрос принят. Сейчас проверяется доступность рейса, проживания и остальных компонентов пакета."],
-      AVAILABILITY_CHECK: ["Подтверждаем наличие", "Проверяем актуальную доступность рейса, проживания и компонентов пакета перед оплатой."],
+      AVAILABILITY_CHECK: ["Ожидаем подтверждения наличия", "Сейчас проверяется актуальная доступность рейса, проживания и остальных компонентов пакета перед оплатой."],
       PAYMENT_PENDING: ["Готово к оплате", "Наличие подтверждено. Можно переходить к следующему этапу оформления."],
       BOOKING_CONFIRMED: ["Бронирование подтверждено", "Рейс и проживание подтверждены для вашей поездки."],
       READY_TO_TRAVEL: ["Готово к поездке", "Маршрут и основные детали поездки подготовлены."],
@@ -205,7 +223,7 @@ const content = {
     supportSub: "Paket yoki keyingi qadam bo‘yicha savol bormi? iumrah Care rasmiylashtirishni yakunlashga yordam beradi.", supportCta: "iumrah Care’ga yozish",
     status: {
       PACKAGE_GENERATED: ["Mavjudlik tasdig‘i kutilmoqda", "So‘rov qabul qilindi. Hozir parvoz, yashash va paket komponentlarining mavjudligi tekshiriladi."],
-      AVAILABILITY_CHECK: ["Mavjudlik tasdiqlanmoqda", "To‘lovdan oldin parvoz, yashash va paket komponentlarining dolzarb mavjudligi tekshirilmoqda."],
+      AVAILABILITY_CHECK: ["Mavjudlik tasdig‘i kutilmoqda", "Hozir to‘lovdan oldin parvoz, yashash va paketning qolgan qismlari mavjudligi tekshirilmoqda."],
       PAYMENT_PENDING: ["To‘lovga tayyor", "Mavjudlik tasdiqlandi. Rasmiylashtirishning keyingi bosqichiga o‘tishingiz mumkin."],
       BOOKING_CONFIRMED: ["Bron tasdiqlandi", "Parvoz va yashash safaringiz uchun tasdiqlandi."],
       READY_TO_TRAVEL: ["Safarga tayyor", "Yo‘nalish va safarning asosiy tafsilotlari tayyor."],
@@ -237,7 +255,7 @@ const content = {
     supportSub: "Пакет ёки кейинги қадам бўйича савол борми? iumrah Care расмийлаштиришни якунлашга ёрдам беради.", supportCta: "iumrah Care’га ёзиш",
     status: {
       PACKAGE_GENERATED: ["Мавжудлик тасдиғи кутилмоқда", "Сўров қабул қилинди. Ҳозир парвоз, яшаш ва пакет компонентларининг мавжудлиги текширилади."],
-      AVAILABILITY_CHECK: ["Мавжудлик тасдиқланмоқда", "Тўловдан олдин парвоз, яшаш ва пакет компонентларининг долзарб мавжудлиги текширилмоқда."],
+      AVAILABILITY_CHECK: ["Мавжудлик тасдиғи кутилмоқда", "Ҳозир тўловдан олдин парвоз, яшаш ва пакетнинг қолган қисмлари мавжудлиги текширилмоқда."],
       PAYMENT_PENDING: ["Тўловга тайёр", "Мавжудлик тасдиқланди. Расмийлаштиришнинг кейинги босқичига ўтишингиз мумкин."],
       BOOKING_CONFIRMED: ["Брон тасдиқланди", "Парвоз ва яшаш сафарингиз учун тасдиқланди."],
       READY_TO_TRAVEL: ["Сафарга тайёр", "Йўналиш ва сафарнинг асосий тафсилотлари тайёр."],
@@ -269,7 +287,7 @@ const content = {
     supportSub: "Have a question about the package or next step? iumrah Care can help you finish the booking.", supportCta: "Message iumrah Care",
     status: {
       PACKAGE_GENERATED: ["Awaiting availability confirmation", "Your request is received. Flight, stay, and package component availability are now being checked."],
-      AVAILABILITY_CHECK: ["Confirming availability", "Current flight, stay, and package component availability are being verified before payment."],
+      AVAILABILITY_CHECK: ["Waiting for availability confirmation", "Flight, stay, and the remaining package components are being checked before payment."],
       PAYMENT_PENDING: ["Ready for payment", "Availability is confirmed. You can continue to the next booking step."],
       BOOKING_CONFIRMED: ["Booking confirmed", "Flight and stay are confirmed for your journey."],
       READY_TO_TRAVEL: ["Ready to travel", "Your route and key journey details are prepared."],
@@ -322,7 +340,52 @@ function formatCreated(iso: string, lang: Language) {
 export function BookingPage({ lang }: { lang: Language }) {
   const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const text = content[lang];
-  const booking = normalizeBooking(raw);
+  const storedBooking = parseStoredV2(raw);
+  const localBooking = storedBooking
+    ? normalizeBooking(JSON.stringify(storedBooking.booking))
+    : normalizeBooking(raw);
+  const [remoteBooking, setRemoteBooking] = useState<BookingDraft | null>(null);
+  const booking = storedBooking && remoteBooking?.id === storedBooking.id
+    ? remoteBooking
+    : localBooking;
+
+  useEffect(() => {
+    const stored = parseStoredV2(raw);
+    if (!stored) return;
+    const bookingId = stored.id;
+    const accessToken = stored.accessToken;
+    let active = true;
+    let timer: number | null = null;
+
+    async function refresh() {
+      if (!active || document.visibilityState === "hidden") return;
+      try {
+        const response = await fetch(`/api/bookings/${encodeURIComponent(bookingId)}`, {
+          headers: { "x-booking-token": accessToken },
+          cache: "no-store",
+        });
+        const data = await response.json() as { booking?: unknown };
+        if (!response.ok || !data.booking) throw new Error("BOOKING_SYNC_FAILED");
+        const normalized = normalizeBooking(JSON.stringify(data.booking));
+        if (!active || !normalized) return;
+        setRemoteBooking(normalized);
+        localStorage.setItem(STORAGE_KEY_V2, JSON.stringify({ ...stored, booking: data.booking }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data.booking));
+      } catch {
+        // Keep the locally stored booking visible while connectivity recovers.
+      }
+    }
+
+    void refresh();
+    timer = window.setInterval(() => { void refresh(); }, 20_000);
+    const onVisible = () => { if (document.visibilityState === "visible") void refresh(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      active = false;
+      if (timer !== null) window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [raw]);
 
   if (!booking) return <main className="app-page booking-v4-page booking-v4-empty">
     <section className="booking-v4-empty-card">
