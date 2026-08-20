@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   title: { default: "iumrah — Personal Umrah", template: "%s — iumrah" },
   description: "Build a personal Umrah package with flights, Makkah, Madinah and iumrah Care in one Journey.",
   applicationName: "iumrah",
-  appleWebApp: { capable: true, title: "iumrah", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "iumrah", statusBarStyle: "black-translucent" },
 };
-export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", colorScheme: "light dark", themeColor: [{ media: "(prefers-color-scheme: light)", color: "#f5f5f7" }, { media: "(prefers-color-scheme: dark)", color: "#09090b" }] };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", colorScheme: "light dark", themeColor: "#0e0d0c" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) { return <html lang="ru" suppressHydrationWarning><body>{children}</body></html>; }

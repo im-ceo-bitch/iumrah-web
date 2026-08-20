@@ -6182,3 +6182,147 @@ body:has(.package-builder-page) .bottom-nav {
 body:has(.package-builder-page) .app-page {
   padding-bottom: max(26px, env(safe-area-inset-bottom)) !important;
 }
+
+/* ========================================================================== */
+/* 2026-08-20 v9 conversion polish                                           */
+/* Calendar readability, checkout-critical included list, clean top chrome.   */
+/* UI/UX only. No pricing/package/business logic.                             */
+/* ========================================================================== */
+
+/* iOS/Safari safe-area must continue the dark product surface instead of
+   exposing the legacy light document background above the workspace header. */
+html,
+html:has(.app-page) {
+  background: #0e0d0c !important;
+}
+body:has(.app-page) .glass-header {
+  border: 0 !important;
+}
+
+/* Date-range rendering: never put a spanning pseudo-layer across day labels.
+   Each intermediate day owns its background, so every numeral stays readable
+   on narrow Safari viewports and while the range updates. */
+.calendar-grid button.in-range::before {
+  display: none !important;
+}
+.calendar-grid button.in-range:not(.selected) {
+  z-index: 1 !important;
+  border-radius: 0 !important;
+  background: #fff0e5 !important;
+  color: #252528 !important;
+  opacity: 1 !important;
+  text-decoration: none !important;
+}
+.calendar-grid button.selected {
+  z-index: 3 !important;
+  border-radius: 50% !important;
+  color: #fff !important;
+  opacity: 1 !important;
+  text-decoration: none !important;
+}
+.calendar-grid button:not(:disabled) {
+  color: #252528;
+}
+.calendar-grid button.selected:not(:disabled) {
+  color: #fff !important;
+}
+
+/* Checkout-critical included-services block: a deliberate benefits checklist,
+   not chips and not a spreadsheet. */
+.included-block {
+  margin: 0 14px 16px !important;
+  padding: 20px !important;
+  border: 1px solid rgba(60,60,67,.07) !important;
+  border-radius: 28px !important;
+  background: linear-gradient(180deg, #ffffff 0%, #fbfaf8 100%) !important;
+  box-shadow: 0 12px 30px rgba(20,16,12,.055), inset 0 .5px 0 rgba(255,255,255,.98) !important;
+}
+.included-block h3 {
+  margin: 0 0 16px !important;
+  max-width: 15ch !important;
+  color: #151517 !important;
+  font-size: clamp(24px, 6.2vw, 30px) !important;
+  line-height: 1.02 !important;
+  letter-spacing: -.045em !important;
+  font-weight: 780 !important;
+}
+.included-services {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 8px !important;
+  border: 0 !important;
+}
+.included-services span {
+  min-height: 62px !important;
+  display: grid !important;
+  grid-template-columns: 38px minmax(0,1fr) !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 10px 13px !important;
+  border: 1px solid rgba(60,60,67,.065) !important;
+  border-radius: 18px !important;
+  background: #f5f4f2 !important;
+  color: #242427 !important;
+  font-size: 15px !important;
+  font-weight: 710 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -.012em !important;
+}
+.included-services span:last-child {
+  border-bottom: 1px solid rgba(60,60,67,.065) !important;
+}
+.included-services span svg {
+  width: 36px !important;
+  height: 36px !important;
+  max-width: 36px !important;
+  max-height: 36px !important;
+  padding: 9px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, var(--prod-orange), var(--prod-orange-2)) !important;
+  color: #fff !important;
+  stroke-width: 2.35 !important;
+  box-shadow: 0 7px 15px rgba(255,116,23,.20) !important;
+}
+.included-block .care-copy {
+  margin: 12px 0 0 !important;
+  padding: 15px 16px !important;
+  border: 1px solid rgba(255,116,23,.12) !important;
+  border-radius: 18px !important;
+  background: #fff7f0 !important;
+  color: #6b6764 !important;
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+}
+.included-block .care-copy strong {
+  display: block !important;
+  margin-bottom: 4px !important;
+  color: #252326 !important;
+  font-size: 15px !important;
+  font-weight: 760 !important;
+}
+
+@media (max-width: 390px) {
+  .included-block {
+    margin-inline: 10px !important;
+    padding: 16px !important;
+    border-radius: 24px !important;
+  }
+  .included-block h3 {
+    font-size: 25px !important;
+  }
+  .included-services span {
+    min-height: 58px !important;
+    grid-template-columns: 34px minmax(0,1fr) !important;
+    gap: 10px !important;
+    padding: 9px 11px !important;
+    border-radius: 16px !important;
+    font-size: 14px !important;
+  }
+  .included-services span svg {
+    width: 32px !important;
+    height: 32px !important;
+    max-width: 32px !important;
+    max-height: 32px !important;
+    padding: 8px !important;
+  }
+}
