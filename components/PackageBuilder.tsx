@@ -305,6 +305,149 @@ const builderMarketing: Record<Language, {
     resultTrustTitle: "You decide when to continue.",
     resultTrustText: "Compare all four levels, swap the flight or hotel, and move to booking only when the journey feels right.",
   },
+
+};
+
+const resultExperience: Record<Language, {
+  title: string;
+  subtitle: string;
+  chooseLevel: string;
+  chooseLevelText: string;
+  balanced: string;
+  selected: string;
+  perPerson: string;
+  tripTotal: string;
+  priceNote: string;
+  assureEdit: string;
+  assureIncluded: string;
+  assureNoPayment: string;
+  routeTitle: string;
+  routeText: string;
+  roomLabel: string;
+  transferLabel: string;
+  includedTitle: string;
+  includedText: string;
+  careTitle: string;
+  careText: string;
+  nextKicker: string;
+  nextTitle: string;
+  nextText: string;
+  continue: string;
+  noPayment: string;
+  totalLabel: string;
+}> = {
+  ru: {
+    title: "Ваш маршрут готов.",
+    subtitle: "Сравните четыре уровня, замените рейс или отель и продолжайте только с тем вариантом, который действительно вам подходит.",
+    chooseLevel: "Выберите уровень",
+    chooseLevelText: "Цена ниже указана на одного путешественника.",
+    balanced: "Баланс",
+    selected: "Выбран",
+    perPerson: "на человека",
+    tripTotal: "за всю поездку",
+    priceNote: "Одна собранная стоимость поездки",
+    assureEdit: "Можно изменить",
+    assureIncluded: "Основное уже внутри",
+    assureNoPayment: "Без оплаты сейчас",
+    routeTitle: "Ваш пакет",
+    routeText: "Рейс и отели можно заменить — стоимость пересчитается автоматически.",
+    roomLabel: "Размещение",
+    transferLabel: "Трансфер",
+    includedTitle: "Всё необходимое уже внутри",
+    includedText: "Ключевые части поездки собраны в одном пакете, чтобы вам не пришлось бронировать их по отдельности.",
+    careTitle: "iumrah Care остаётся с вами",
+    careText: "Поддержка не заканчивается после выбора пакета. Команда iumrah остаётся рядом на ключевых этапах поездки.",
+    nextKicker: "СЛЕДУЮЩИЙ ШАГ",
+    nextTitle: "Продолжите с этим вариантом.",
+    nextText: "На следующем шаге вы проверите данные бронирования. На этой странице оплата не списывается.",
+    continue: "Перейти к бронированию",
+    noPayment: "Сейчас без оплаты",
+    totalLabel: "Итого",
+  },
+  uz: {
+    title: "Safaringiz tayyor.",
+    subtitle: "To‘rtta darajani solishtiring, reys yoki mehmonxonani almashtiring va faqat sizga mos variant bilan davom eting.",
+    chooseLevel: "Darajani tanlang",
+    chooseLevelText: "Quyidagi narx bir sayohatchi uchun ko‘rsatilgan.",
+    balanced: "Muvozanat",
+    selected: "Tanlangan",
+    perPerson: "bir kishiga",
+    tripTotal: "butun safar uchun",
+    priceNote: "Safar uchun bitta yig‘ilgan narx",
+    assureEdit: "O‘zgartirish mumkin",
+    assureIncluded: "Asosiy xizmatlar ichida",
+    assureNoPayment: "Hozir to‘lov yo‘q",
+    routeTitle: "Sizning paketingiz",
+    routeText: "Reys va mehmonxonani almashtirishingiz mumkin — narx avtomatik qayta hisoblanadi.",
+    roomLabel: "Joylashuv",
+    transferLabel: "Transfer",
+    includedTitle: "Kerakli xizmatlar allaqachon ichida",
+    includedText: "Safarning asosiy qismlari bitta paketga yig‘ilgan — ularni alohida bron qilishingiz shart emas.",
+    careTitle: "iumrah Care siz bilan qoladi",
+    careText: "Yordam paket tanlangandan keyin tugamaydi. iumrah jamoasi safarning muhim bosqichlarida siz bilan qoladi.",
+    nextKicker: "KEYINGI QADAM",
+    nextTitle: "Shu variant bilan davom eting.",
+    nextText: "Keyingi bosqichda bron ma’lumotlarini tekshirasiz. Bu sahifada to‘lov olinmaydi.",
+    continue: "Bron qilishga o‘tish",
+    noPayment: "Hozir to‘lov yo‘q",
+    totalLabel: "Jami",
+  },
+  "uz-cyrl": {
+    title: "Сафарингиз тайёр.",
+    subtitle: "Тўртта даражани солиштиринг, рейс ёки меҳмонхонани алмаштиринг ва фақат сизга мос вариант билан давом этинг.",
+    chooseLevel: "Даражани танланг",
+    chooseLevelText: "Қуйидаги нарх бир саёҳатчи учун кўрсатилган.",
+    balanced: "Мувозанат",
+    selected: "Танланган",
+    perPerson: "бир киши учун",
+    tripTotal: "бутун сафар учун",
+    priceNote: "Сафар учун битта йиғилган нарх",
+    assureEdit: "Ўзгартириш мумкин",
+    assureIncluded: "Асосий хизматлар ичида",
+    assureNoPayment: "Ҳозир тўлов йўқ",
+    routeTitle: "Сизнинг пакетингиз",
+    routeText: "Рейс ва меҳмонхонани алмаштиришингиз мумкин — нарх автоматик қайта ҳисобланади.",
+    roomLabel: "Жойлашув",
+    transferLabel: "Трансфер",
+    includedTitle: "Керакли хизматлар аллақачон ичида",
+    includedText: "Сафарнинг асосий қисмлари битта пакетга йиғилган — уларни алоҳида брон қилишингиз шарт эмас.",
+    careTitle: "iumrah Care сиз билан қолади",
+    careText: "Ёрдам пакет танлангандан кейин тугамайди. iumrah жамоаси сафарнинг муҳим босқичларида сиз билан қолади.",
+    nextKicker: "КЕЙИНГИ ҚАДАМ",
+    nextTitle: "Шу вариант билан давом этинг.",
+    nextText: "Кейинги босқичда брон маълумотларини текширасиз. Бу саҳифада тўлов олинмайди.",
+    continue: "Брон қилишга ўтиш",
+    noPayment: "Ҳозир тўлов йўқ",
+    totalLabel: "Жами",
+  },
+  en: {
+    title: "Your journey is ready.",
+    subtitle: "Compare all four levels, swap the flight or hotel, and continue only with the option that genuinely fits you.",
+    chooseLevel: "Choose your level",
+    chooseLevelText: "Prices below are shown per traveller.",
+    balanced: "Balanced",
+    selected: "Selected",
+    perPerson: "per traveller",
+    tripTotal: "for the whole journey",
+    priceNote: "One assembled journey price",
+    assureEdit: "Fully editable",
+    assureIncluded: "Essentials included",
+    assureNoPayment: "No payment now",
+    routeTitle: "Your package",
+    routeText: "Swap the flight or hotel at any time — the package price recalculates automatically.",
+    roomLabel: "Stay",
+    transferLabel: "Transfer",
+    includedTitle: "Everything essential is already inside",
+    includedText: "The key parts of your journey are assembled into one package, so you do not have to book them separately.",
+    careTitle: "iumrah Care stays with you",
+    careText: "Support does not end when you choose a package. The iumrah team stays with you through the key stages of the journey.",
+    nextKicker: "NEXT STEP",
+    nextTitle: "Continue with this option.",
+    nextText: "You will review the booking details on the next step. No payment is taken on this page.",
+    continue: "Continue to booking",
+    noPayment: "No payment now",
+    totalLabel: "Total",
+  },
 };
 
 type Ui = { [K in keyof typeof ui.ru]: string };
@@ -465,33 +608,148 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
 
   if (loading) return <GenerationScreen lang={lang} ready={ready} />;
 
-  if (journey && selectedPlan && selection) return <main className="app-page builder-results-page">
-    <header className="app-page-header builder-result-hero"><p className="eyebrow">{marketing.resultKicker}</p><h1>{copy.resultTitle}</h1><p>{journey.route.originCode} → {journey.route.outboundDestination} · {journey.route.returnOrigin} → {journey.route.originCode}</p></header>
-    <div className="result-glance-strip">
-      <span><CalendarIcon /><small>{text.dates}</small><strong>{dateLabel}</strong></span>
-      <span><PeopleIcon /><small>{text.pilgrims}</small><strong>{totalTravellers}</strong></span>
-      <span><RouteIcon /><small>{copy.route}</small><strong>{input.includeMadinah ? copy.makkahMadinah : copy.makkahOnly}</strong></span>
-    </div>
-    <div className="plan-tabs four">{planIds.map((id) => <button key={id} type="button" className={activePlan === id ? "active" : ""} onClick={() => setActivePlan(id)}><span>{planLabel(id, text)}</span><strong>{money(journey.plans[id].perPilgrimUsd)}</strong></button>)}</div>
-    <article className={`journey-card${recalculating ? " repricing" : ""}`}>
-      <div className="price-hero"><div><p>{planLabel(activePlan, text)}</p><strong>{money(selectedPlan.perPilgrimUsd)}</strong><span>{text.perPilgrim}</span></div><div className="total-pill">{money(selectedPlan.totalUsd)} · {text.total}</div></div>
-      <div className="journey-list package-summary-list">
-        <div className="journey-row"><span className="color-icon blue"><PlaneIcon /></span><div><small>{text.flight}</small><strong>{selectedFlight?.airline ?? "—"}</strong><span>{selectedFlight?.outboundOrigin} → {selectedFlight?.outboundDestination} · {selectedFlight?.returnOrigin} → {selectedFlight?.returnDestination}</span></div><button type="button" className="change-link" onClick={() => setOptionSheet("flight")}>{text.change}</button></div>
-        <div className="journey-row"><span className="color-icon purple"><BedIcon /></span><div><small>{text.makkah}</small><strong>{selectedMakkah?.name ?? "—"}</strong><span>{selectedMakkah?.stars}★{selectedMakkah?.distanceMeters ? ` · ${selectedMakkah.distanceMeters} m` : ""}</span></div><button type="button" className="change-link" onClick={() => setOptionSheet("makkah")}>{text.change}</button></div>
-        {input.includeMadinah ? <div className="journey-row"><span className="color-icon orange"><BedIcon /></span><div><small>{text.madinah}</small><strong>{selectedMadinah?.name ?? "—"}</strong><span>{selectedMadinah?.stars}★{selectedMadinah?.distanceMeters ? ` · ${selectedMadinah.distanceMeters} m` : ""}</span></div><button type="button" className="change-link" onClick={() => setOptionSheet("madinah")}>{text.change}</button></div> : null}
+  if (journey && selectedPlan && selection) {
+    const resultCopy = resultExperience[lang];
+    const activePrice = journey.plans[activePlan].perPilgrimUsd;
+    const activeTotal = selectedPlan.totalUsd;
+    const routeSummary = `${journey.route.originCode} → ${journey.route.outboundDestination} · ${journey.route.returnOrigin} → ${journey.route.originCode}`;
+
+    return <main className="app-page builder-results-page result-v3-page">
+      <header className="result-v3-header">
+        <p className="eyebrow">{marketing.resultKicker}</p>
+        <h1>{resultCopy.title}</h1>
+        <p>{resultCopy.subtitle}</p>
+      </header>
+
+      <section className="result-v3-tripbar" aria-label={resultCopy.routeTitle}>
+        <div className="result-v3-tripbar-route"><RouteIcon /><span><small>{copy.route}</small><strong>{routeSummary}</strong></span></div>
+        <div><CalendarIcon /><span><small>{text.dates}</small><strong>{dateLabel}</strong></span></div>
+        <div><PeopleIcon /><span><small>{text.pilgrims}</small><strong>{totalTravellers}</strong></span></div>
+      </section>
+
+      <section className="result-v3-level-section">
+        <div className="result-v3-section-heading">
+          <div><small>IUMRAH PACKAGES</small><h2>{resultCopy.chooseLevel}</h2></div>
+          <p>{resultCopy.chooseLevelText}</p>
+        </div>
+        <div className="result-v3-plan-grid">
+          {planIds.map((id) => <button key={id} type="button" className={activePlan === id ? "active" : ""} onClick={() => setActivePlan(id)}>
+            <span className="result-v3-plan-top"><span>{planLabel(id, text)}</span>{id === "standard" ? <small>{resultCopy.balanced}</small> : null}</span>
+            <strong>{money(journey.plans[id].perPilgrimUsd)}</strong>
+            <em>{activePlan === id ? resultCopy.selected : resultCopy.perPerson}</em>
+          </button>)}
+        </div>
+      </section>
+
+      <div className="result-v3-layout">
+        <div className="result-v3-main-column">
+          <article className={`result-v3-product${recalculating ? " repricing" : ""}`}>
+            <div className="result-v3-price-card">
+              <div className="result-v3-price-copy">
+                <p>{planLabel(activePlan, text)} · {resultCopy.priceNote}</p>
+                <strong>{money(activePrice)}</strong>
+                <span>{resultCopy.perPerson}</span>
+              </div>
+              <div className="result-v3-total-card">
+                <small>{resultCopy.totalLabel}</small>
+                <strong>{money(activeTotal)}</strong>
+                <span>{resultCopy.tripTotal}</span>
+              </div>
+              <div className="result-v3-assurance-row">
+                <span><SparkIcon />{resultCopy.assureEdit}</span>
+                <span><CheckIcon />{resultCopy.assureIncluded}</span>
+                <span><ShieldCheckIcon />{resultCopy.assureNoPayment}</span>
+              </div>
+              <button className="result-v3-price-cta" type="button" onClick={createBooking}>{resultCopy.continue}<ArrowRightIcon /></button>
+            </div>
+
+            <section className="result-v3-package-section">
+              <div className="result-v3-section-heading compact">
+                <div><small>YOUR JOURNEY</small><h2>{resultCopy.routeTitle}</h2></div>
+                <p>{resultCopy.routeText}</p>
+              </div>
+
+              <div className="result-v3-choice-grid">
+                <article className="result-v3-choice-card flight-card">
+                  <div className="result-v3-choice-media flight-media">
+                    {selectedFlight?.logoUrl ? <img src={selectedFlight.logoUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <PlaneIcon />}
+                  </div>
+                  <div className="result-v3-choice-body"><small>{text.flight}</small><h3>{selectedFlight?.airline ?? "—"}</h3><p>{selectedFlight?.outboundOrigin} → {selectedFlight?.outboundDestination} · {selectedFlight?.returnOrigin} → {selectedFlight?.returnDestination}</p></div>
+                  <button type="button" onClick={() => setOptionSheet("flight")}>{text.change}<ChevronIcon /></button>
+                </article>
+
+                <article className="result-v3-choice-card hotel-card">
+                  <div className={`result-v3-choice-media hotel-media${selectedMakkah?.imageUrl ? " has-image" : ""}`}>
+                    {selectedMakkah?.imageUrl ? <img src={selectedMakkah.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <BedIcon />}
+                  </div>
+                  <div className="result-v3-choice-body"><small>{text.makkah}</small><h3>{selectedMakkah?.name ?? "—"}</h3><p>{selectedMakkah?.stars}★{selectedMakkah?.distanceMeters ? ` · ${selectedMakkah.distanceMeters} m` : ""}</p></div>
+                  <button type="button" onClick={() => setOptionSheet("makkah")}>{text.change}<ChevronIcon /></button>
+                </article>
+
+                {input.includeMadinah ? <article className="result-v3-choice-card hotel-card">
+                  <div className={`result-v3-choice-media hotel-media madinah${selectedMadinah?.imageUrl ? " has-image" : ""}`}>
+                    {selectedMadinah?.imageUrl ? <img src={selectedMadinah.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <BedIcon />}
+                  </div>
+                  <div className="result-v3-choice-body"><small>{text.madinah}</small><h3>{selectedMadinah?.name ?? "—"}</h3><p>{selectedMadinah?.stars}★{selectedMadinah?.distanceMeters ? ` · ${selectedMadinah.distanceMeters} m` : ""}</p></div>
+                  <button type="button" onClick={() => setOptionSheet("madinah")}>{text.change}<ChevronIcon /></button>
+                </article> : null}
+              </div>
+
+              <div className="result-v3-meta-grid">
+                <div><span className="result-v3-meta-icon"><BedIcon /></span><small>{resultCopy.roomLabel}</small><strong>{selectedPlan.roomConfiguration.label}</strong></div>
+                <div><span className="result-v3-meta-icon"><RouteIcon /></span><small>{resultCopy.transferLabel}</small><strong>{selectedPlan.vehicleConfiguration.vehicles} × {selectedPlan.vehicleConfiguration.type}</strong></div>
+              </div>
+            </section>
+
+            <section className="result-v3-included">
+              <div className="result-v3-section-heading compact">
+                <div><small>INCLUDED</small><h2>{resultCopy.includedTitle}</h2></div>
+                <p>{resultCopy.includedText}</p>
+              </div>
+              <ul>{selectedPlan.includedServices.map((service) => <li key={service}><span><CheckIcon /></span><strong>{serviceLabel(service, text)}</strong></li>)}</ul>
+              <button className="result-v3-customize" type="button" onClick={() => setCustomizeOpen(true)}><SparkIcon /><span>{text.customize}</span><ChevronIcon /></button>
+            </section>
+
+            {recalculating ? <div className="reprice-mask"><span className="spinner" /><strong>{text.recalculating}</strong></div> : null}
+          </article>
+
+          {selectedPlan.partyPreviews.length ? <section className="result-v3-shared-card">
+            <div className="result-v3-shared-copy"><small>IUMRAH SHARED COST</small><h2>{text.togetherTitle}</h2><p>{text.togetherText}</p></div>
+            <div className="result-v3-party-grid">{selectedPlan.partyPreviews.map((preview, index) => <div key={preview.travellers} className={preview.travellers === totalTravellers ? "current" : ""}><small>{previewLabels[index]}</small><strong>{money(preview.perPilgrimUsd)}</strong><span>{text.perPilgrim}</span></div>)}</div>
+            {selectedPlan.groupSavingsUsd > 0 ? <div className="result-v3-savings"><SparkIcon /><span><strong>{text.savingsPrefix} {money(selectedPlan.groupSavingsUsd)}</strong><small>{text.savingsSuffix}</small></span></div> : null}
+            <button className="result-v3-add-person" type="button" disabled={recalculating} onClick={addPilgrim}><PeopleIcon />{text.addPilgrim}<ArrowRightIcon /></button>
+          </section> : null}
+
+          <section className="result-v3-care-card">
+            <span className="result-v3-care-icon"><HeadsetIcon /></span>
+            <div><small>IUMRAH CARE 24/7</small><h2>{resultCopy.careTitle}</h2><p>{resultCopy.careText}</p></div>
+            <span className="result-v3-care-status"><i />{marketing.included}</span>
+          </section>
+
+          {currentSources.length ? <details className="result-v3-sources"><summary>{text.sources}</summary><div>{currentSources.slice(0, 8).map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer"><span>{source.title}</span><small>{text.verified}</small></a>)}</div></details> : null}
+        </div>
+
+        <aside className="result-v3-booking-column">
+          <section className="result-v3-booking-card">
+            <p className="eyebrow">{resultCopy.nextKicker}</p>
+            <h2>{resultCopy.nextTitle}</h2>
+            <p>{resultCopy.nextText}</p>
+            <div className="result-v3-booking-price"><span><small>{resultCopy.totalLabel}</small><strong>{money(activeTotal)}</strong></span><em>{totalTravellers} · {text.pilgrims.toLowerCase()}</em></div>
+            <button type="button" onClick={createBooking}>{resultCopy.continue}<ArrowRightIcon /></button>
+            <small className="result-v3-no-payment"><ShieldCheckIcon />{resultCopy.noPayment}</small>
+          </section>
+        </aside>
       </div>
-      <div className="package-meta-grid"><div><small>{text.room}</small><strong>{selectedPlan.roomConfiguration.label}</strong></div><div><small>{text.vehicle}</small><strong>{selectedPlan.vehicleConfiguration.vehicles} × {selectedPlan.vehicleConfiguration.type}</strong></div></div>
-      <section className="included-block"><h3>{text.included}</h3><ul className="included-services included-services-list">{selectedPlan.includedServices.map((service) => <li key={service}><span className="included-check"><CheckIcon /></span><strong>{serviceLabel(service, text)}</strong></li>)}</ul><p className="care-copy"><strong>{text.care}</strong>{text.careText}</p></section>
-      {selectedPlan.partyPreviews.length ? <section className="together-card"><div className="together-heading"><div><small>IUMRAH SHARED COST</small><h3>{text.togetherTitle}</h3></div><PeopleIcon /></div><p>{text.togetherText}</p><div className="party-preview-grid">{selectedPlan.partyPreviews.map((preview, index) => <div key={preview.travellers} className={preview.travellers === totalTravellers ? "current" : ""}><small>{previewLabels[index]}</small><strong>{money(preview.perPilgrimUsd)}</strong><span>{text.perPilgrim}</span></div>)}</div>{selectedPlan.groupSavingsUsd > 0 ? <div className="savings-line"><strong>{text.savingsPrefix} {money(selectedPlan.groupSavingsUsd)}</strong><span>{text.savingsSuffix}</span></div> : null}<button className="secondary-cta" type="button" disabled={recalculating} onClick={addPilgrim}>{text.addPilgrim}</button></section> : null}
-      <button className="customize-cta" type="button" onClick={() => setCustomizeOpen(true)}><SparkIcon />{text.customize}<ChevronIcon /></button>
-      <section className="result-trust-card"><span className="result-trust-icon"><ShieldCheckIcon /></span><div><small>IUMRAH CONTROL</small><h3>{marketing.resultTrustTitle}</h3><p>{marketing.resultTrustText}</p></div></section>
-      {currentSources.length ? <details className="sources"><summary>{text.sources}</summary><div>{currentSources.slice(0, 8).map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer"><span>{source.title}</span><small>{text.verified}</small></a>)}</div></details> : null}
-      <button className="primary-button booking-continue" type="button" onClick={createBooking}>{copy.continueBooking}<ArrowRightIcon /></button>
-      {recalculating ? <div className="reprice-mask"><span className="spinner" /><strong>{text.recalculating}</strong></div> : null}
-    </article>
-    {optionSheet ? <PackageOptionSheet kind={optionSheet} journey={journey} selection={selection} quotes={optionSheet === "flight" ? selectedPlan.alternativeQuotes.flights : optionSheet === "makkah" ? selectedPlan.alternativeQuotes.makkahHotels : selectedPlan.alternativeQuotes.madinahHotels} text={text} busy={recalculating} onChoose={chooseOption} onClose={() => setOptionSheet(null)} /> : null}
-    {customizeOpen ? <CustomizeTripSheet value={selectedPlan.customization} includeMadinah={input.includeMadinah} text={text} busy={recalculating} onApply={applyCustomization} onClose={() => setCustomizeOpen(false)} /> : null}
-  </main>;
+
+      <div className="result-v3-mobile-cta">
+        <span><small>{resultCopy.totalLabel}</small><strong>{money(activeTotal)}</strong></span>
+        <button type="button" onClick={createBooking}>{resultCopy.continue}<ArrowRightIcon /></button>
+      </div>
+
+      {optionSheet ? <PackageOptionSheet kind={optionSheet} journey={journey} selection={selection} quotes={optionSheet === "flight" ? selectedPlan.alternativeQuotes.flights : optionSheet === "makkah" ? selectedPlan.alternativeQuotes.makkahHotels : selectedPlan.alternativeQuotes.madinahHotels} text={text} busy={recalculating} onChoose={chooseOption} onClose={() => setOptionSheet(null)} /> : null}
+      {customizeOpen ? <CustomizeTripSheet value={selectedPlan.customization} includeMadinah={input.includeMadinah} text={text} busy={recalculating} onApply={applyCustomization} onClose={() => setCustomizeOpen(false)} /> : null}
+    </main>;
+  }
 
   const originCode = input.originCode ?? origin?.iata ?? "TAS";
   const routeCode = input.includeMadinah ? (input.arrivalAirportCode === "MED" ? `${originCode} → MED → JED` : `${originCode} → JED → MED`) : `${originCode} → JED`;
