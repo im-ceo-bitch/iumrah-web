@@ -11631,3 +11631,23 @@ body:has(.support-v11-page) .bottom-nav{bottom:max(10px,env(safe-area-inset-bott
 
 /* v11 pill lock: every conventional admin control is fully rounded; data rows stay cards. */
 .admin-v11-page button:not(.admin-v9-booking-row){border-radius:999px!important}
+
+/* ========================================================================== */
+/* 2026-08-21 v12 — Support micro-polish                                      */
+/* Remove the light collapsed-margin rail above the floating header while     */
+/* preserving the breathing room, and keep the chat card icon-free/clean.    */
+/* ========================================================================== */
+body:has(.support-v11-page) {
+  display: flow-root !important;
+  background: #0d0d0e !important;
+}
+.support-v11-page .support-v10-chat-card {
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0 !important;
+}
+.support-v11-page .support-v10-chat-copy {
+  padding-top: 0 !important;
+}
+.support-v11-page .support-v10-chat-open {
+  grid-column: 1 !important;
+}

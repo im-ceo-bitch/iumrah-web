@@ -160,7 +160,6 @@ export function SupportPage({ lang }: { lang: Language }) {
     </section>
 
     <section className={`support-v10-chat-card ${bookingLink ? "available" : "locked"}`}>
-      <div className="support-v10-chat-icon"><MessageIcon /></div>
       <div className="support-v10-chat-copy"><p className="eyebrow">{text.chatKicker}</p><h2>{bookingLink ? text.chatTitle : text.chatLocked}</h2><p>{bookingLink ? text.chatText : text.chatLockedText}</p>{bookingLink ? <small>{bookingLink.id}</small> : null}</div>
       {bookingLink ? <button type="button" className="support-v10-chat-open" onClick={openChat}><span><i />{text.chatOnline}</span><strong>{text.chatOpen}</strong><ArrowRightIcon /></button> : <Link className="support-v10-chat-open muted" href={`/${lang}/build`}><strong>{text.buildCta}</strong><ArrowRightIcon /></Link>}
     </section>
