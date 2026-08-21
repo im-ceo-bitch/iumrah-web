@@ -625,6 +625,14 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
       includedServices: selectedPlan.includedServices,
       hotelNames: { makkah: selectedMakkah?.name ?? "", madinah: selectedMadinah?.name ?? "" },
       flight: selectedFlight?.airline ?? "",
+      selectionDetails: {
+        generatedAt: journey.generatedAt,
+        pricingMode: journey.catalog.pricingMode,
+        pricingNote: journey.catalog.pricingNote,
+        flight: selectedFlight,
+        makkahHotel: selectedMakkah,
+        madinahHotel: selectedMadinah,
+      },
     };
 
     setBookingPending(true);

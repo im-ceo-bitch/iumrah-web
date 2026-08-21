@@ -150,7 +150,7 @@ export function SupportPage({ lang }: { lang: Language }) {
     { n: "01", title: text.before, body: text.beforeText }, { n: "02", title: text.during, body: text.duringText }, { n: "03", title: text.after, body: text.afterText },
   ];
 
-  return <main className="app-page support-page support-v2-page support-v10-page">
+  return <main className="app-page support-page support-v2-page support-v10-page support-v11-page">
     <header className="support-v2-hero"><p className="eyebrow">{text.eyebrow}</p><h1>{text.title}</h1><p>{text.subtitle}</p></header>
 
     <section className="support-v2-care-card">

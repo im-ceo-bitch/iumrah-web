@@ -1,5 +1,15 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import type { Language, PackageCustomization, PackageServiceId, PackageSelection, PlanId, TripInput } from "@/lib/domain";
+import type {
+  FlightCandidate,
+  HotelCandidate,
+  Language,
+  PackageCustomization,
+  PackageServiceId,
+  PackageSelection,
+  PlanId,
+  PricingMode,
+  TripInput,
+} from "@/lib/domain";
 
 export const bookingStatuses = [
   "AVAILABILITY_CHECK",
@@ -40,6 +50,14 @@ export type BookingPayload = {
   includedServices: PackageServiceId[];
   hotelNames: { makkah: string; madinah: string };
   flight: string;
+  selectionDetails?: {
+    generatedAt?: string;
+    pricingMode?: PricingMode;
+    pricingNote?: string;
+    flight?: FlightCandidate | null;
+    makkahHotel?: HotelCandidate | null;
+    madinahHotel?: HotelCandidate | null;
+  };
 };
 
 export type BookingSummary = {
