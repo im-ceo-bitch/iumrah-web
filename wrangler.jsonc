@@ -15,14 +15,15 @@
       "binding": "DB"
     }
   ],
+  "r2_buckets": [
+    {
+      "binding": "PASSPORTS"
+    }
+  ],
   "routes": [
     {
       "pattern": "iumrah.app/*",
       "zone_name": "iumrah.app"
-    },
-    {
-      "pattern": "ceo.iumrah.app",
-      "custom_domain": true
     }
   ],
   "secrets": {

@@ -9,34 +9,35 @@ import {
   type PlanId,
   type PricingMode,
   type SourceEvidence,
+  type TripInput,
 } from "@/lib/domain";
 import {
   cents,
   ensureBookingSchema,
   getBookingDb,
+  getPassportBucket,
   hashBookingToken,
   makeBookingId,
   makeBookingToken,
   normalizeLanguage,
   type BookingPayload,
+  type BookingTravelerDetails,
 } from "@/lib/booking-store";
 
 export const dynamic = "force-dynamic";
 
 const plans = new Set<PlanId>(["economy", "standard", "comfort", "luxury"]);
-const services = new Set<PackageServiceId>([
-  "flight", "makkahHotel", "madinahHotel", "visa", "meals", "transfer",
-  "accompaniment", "ziyaratMakkah", "ziyaratMadinah", "care", "esim",
-]);
+const services = new Set<PackageServiceId>(["flight", "makkahHotel", "madinahHotel", "visa", "meals", "transfer", "accompaniment", "ziyaratMakkah", "ziyaratMadinah", "care", "esim"]);
+const FILE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
+const MAX_FILE_BYTES = 6 * 1024 * 1024;
 
-function record(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
+function record(value: unknown): value is Record<string, unknown> { return typeof value === "object" && value !== null; }
 function string(value: unknown, max = 180) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
 function finite(value: unknown) { return typeof value === "number" && Number.isFinite(value) ? value : NaN; }
-
 function optionalString(value: unknown, max = 220) { return typeof value === "string" ? value.trim().slice(0, max) : null; }
 function currency(value: unknown): "USD" | "SAR" { return value === "SAR" ? "SAR" : "USD"; }
+function dateOnly(value: unknown) { const result = string(value, 10); return /^\d{4}-\d{2}-\d{2}$/.test(result) ? result : ""; }
+
 function evidence(value: unknown): SourceEvidence[] {
   if (!Array.isArray(value)) return [];
   return value.slice(0, 8).flatMap((item) => {
@@ -66,7 +67,7 @@ function hotelDetails(value: unknown): HotelCandidate | null {
   if (!record(value)) return null;
   const id = string(value.id, 180); const name = string(value.name, 220); const rawStars = Math.round(finite(value.stars) || 3);
   if (!id || !name) return null;
-  const stars = (rawStars >= 5 ? 5 : rawStars <= 2 ? 2 : rawStars) as 2 | 3 | 4 | 5;
+  const stars = Math.max(1, Math.min(5, rawStars)) as 1 | 2 | 3 | 4 | 5;
   const rawRating = finite(value.rating); const rawDistance = finite(value.distanceMeters);
   return {
     id, city: value.city === "madinah" ? "madinah" : "makkah", name, stars,
@@ -79,128 +80,137 @@ function selectionDetails(value: unknown): BookingPayload["selectionDetails"] | 
   if (!record(value)) return undefined;
   const mode = value.pricingMode;
   const pricingMode: PricingMode = mode === "live" || mode === "search" || mode === "mixed" ? mode : "estimate";
-  return {
-    generatedAt: string(value.generatedAt, 80) || undefined,
-    pricingMode,
-    pricingNote: string(value.pricingNote, 500) || undefined,
-    flight: flightDetails(value.flight),
-    makkahHotel: hotelDetails(value.makkahHotel),
-    madinahHotel: hotelDetails(value.madinahHotel),
-  };
+  return { generatedAt: string(value.generatedAt, 80) || undefined, pricingMode, pricingNote: string(value.pricingNote, 500) || undefined, flight: flightDetails(value.flight), makkahHotel: hotelDetails(value.makkahHotel), madinahHotel: hotelDetails(value.madinahHotel) };
 }
-
 function customization(value: unknown): PackageCustomization | null {
   if (!record(value)) return null;
-  return {
-    accompaniment: Boolean(value.accompaniment),
-    guideMeetingPoint: value.guideMeetingPoint === "airport" ? "airport" : "hotel",
-    ziyaratMakkah: Boolean(value.ziyaratMakkah),
-    ziyaratMadinah: Boolean(value.ziyaratMadinah),
-    meals: Boolean(value.meals),
-    esim: Boolean(value.esim),
-  };
+  return { accompaniment: Boolean(value.accompaniment), guideMeetingPoint: value.guideMeetingPoint === "airport" ? "airport" : "hotel", ziyaratMakkah: Boolean(value.ziyaratMakkah), ziyaratMadinah: Boolean(value.ziyaratMadinah), meals: Boolean(value.meals), esim: Boolean(value.esim) };
 }
-
 function selection(value: unknown): PackageSelection | undefined {
   if (!record(value)) return undefined;
-  const flightId = string(value.flightId, 160);
-  const makkahHotelId = string(value.makkahHotelId, 160);
-  const madinahHotelId = value.madinahHotelId === null ? null : string(value.madinahHotelId, 160);
+  const flightId = string(value.flightId, 160); const makkahHotelId = string(value.makkahHotelId, 160); const madinahHotelId = value.madinahHotelId === null ? null : string(value.madinahHotelId, 160);
   if (!flightId || !makkahHotelId) return undefined;
   return { flightId, makkahHotelId, madinahHotelId };
+}
+function sixMonthsAfter(iso: string) {
+  const date = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return "";
+  date.setUTCMonth(date.getUTCMonth() + 6);
+  return date.toISOString().slice(0, 10);
+}
+function travelerDetails(value: unknown, input: TripInput): BookingTravelerDetails | undefined | null {
+  if (value === undefined) return undefined;
+  if (!record(value) || !record(value.contact) || !Array.isArray(value.travelers)) return null;
+  const expected = input.travelers.adults + input.travelers.children + input.travelers.infants;
+  if (value.travelers.length !== expected || expected < 1 || expected > 16) return null;
+  const contact = value.contact;
+  const email = string(contact.email, 180); const phone = string(contact.phone, 60); const emergencyName = string(contact.emergencyName, 180); const emergencyPhone = string(contact.emergencyPhone, 60);
+  if (!/^\S+@\S+\.\S+$/.test(email) || !phone || !emergencyName || !emergencyPhone) return null;
+  const minExpiry = sixMonthsAfter(input.startDate);
+  const parsed = value.travelers.map((item, index) => {
+    if (!record(item)) return null;
+    const kind = item.kind === "child" ? "child" : item.kind === "infant" ? "infant" : item.kind === "adult" ? "adult" : null;
+    const gender = item.gender === "female" ? "female" : item.gender === "male" ? "male" : null;
+    const firstName = string(item.firstName, 100), lastName = string(item.lastName, 100), passportNumber = string(item.passportNumber, 60).toUpperCase().replace(/\s+/g, "");
+    const birthDate = dateOnly(item.birthDate), passportIssueDate = dateOnly(item.passportIssueDate), passportExpiryDate = dateOnly(item.passportExpiryDate);
+    const placeOfBirth = string(item.placeOfBirth, 160), nationality = string(item.nationality, 100), countryOfResidence = string(item.countryOfResidence, 100), passportIssuingCountry = string(item.passportIssuingCountry, 100);
+    if (!kind || !gender || !firstName || !lastName || !birthDate || !placeOfBirth || !nationality || !countryOfResidence || !passportNumber || !passportIssueDate || !passportExpiryDate || !passportIssuingCountry) return null;
+    if (minExpiry && passportExpiryDate < minExpiry) return null;
+    return { index, kind, firstName, middleName: string(item.middleName, 100), lastName, gender, birthDate, placeOfBirth, nationality, countryOfResidence, passportNumber, passportIssueDate, passportExpiryDate, passportIssuingCountry };
+  });
+  if (parsed.some((item) => !item)) return null;
+  return {
+    contact: { email, phone, whatsapp: string(contact.whatsapp, 60), emergencyName, emergencyPhone, emergencyRelation: string(contact.emergencyRelation, 100), notes: string(contact.notes, 1200) },
+    travelers: parsed as BookingTravelerDetails["travelers"],
+    consentAt: string(value.consentAt, 80) || new Date().toISOString(),
+  };
 }
 
 function parsePayload(value: unknown): Omit<BookingPayload, "id" | "status" | "createdAt"> | null {
   if (!record(value) || !isTripInput(value.input) || !record(value.route) || !record(value.stay)) return null;
   const planId = value.planId;
   if (typeof planId !== "string" || !plans.has(planId as PlanId)) return null;
-  const totalUsd = finite(value.totalUsd);
-  const perPilgrimUsd = finite(value.perPilgrimUsd);
+  const totalUsd = finite(value.totalUsd), perPilgrimUsd = finite(value.perPilgrimUsd);
   if (!Number.isFinite(totalUsd) || !Number.isFinite(perPilgrimUsd) || totalUsd <= 0 || perPilgrimUsd <= 0 || totalUsd > 250000 || perPilgrimUsd > 100000) return null;
-
   const route = value.route;
-  const originCode = string(route.originCode, 3).toUpperCase();
-  const outboundDestination = route.outboundDestination;
-  const returnOrigin = route.returnOrigin;
+  const originCode = string(route.originCode, 3).toUpperCase(); const outboundDestination = route.outboundDestination; const returnOrigin = route.returnOrigin;
   if (!/^[A-Z]{3}$/.test(originCode) || (outboundDestination !== "JED" && outboundDestination !== "MED") || (returnOrigin !== "JED" && returnOrigin !== "MED")) return null;
-
-  const stay = value.stay;
-  const rawCustomization = customization(value.customization);
-  if (!rawCustomization) return null;
-
+  const stay = value.stay; const rawCustomization = customization(value.customization); if (!rawCustomization) return null;
+  const rawTravelerDetails = travelerDetails(value.travelerDetails, value.input); if (rawTravelerDetails === null) return null;
   const rawHotels = record(value.hotelNames) ? value.hotelNames : {};
-  const includedServices = Array.isArray(value.includedServices)
-    ? value.includedServices.filter((item): item is PackageServiceId => typeof item === "string" && services.has(item as PackageServiceId)).slice(0, 20)
-    : [];
-
+  const includedServices = Array.isArray(value.includedServices) ? value.includedServices.filter((item): item is PackageServiceId => typeof item === "string" && services.has(item as PackageServiceId)).slice(0, 20) : [];
   return {
-    planId: planId as PlanId,
-    totalUsd,
-    perPilgrimUsd,
-    input: value.input,
+    planId: planId as PlanId, totalUsd, perPilgrimUsd, input: value.input,
     route: { originCode, outboundDestination, returnOrigin },
-    stay: {
-      totalDays: Math.max(0, finite(stay.totalDays) || 0),
-      totalNights: Math.max(0, finite(stay.totalNights) || 0),
-      makkahCheckIn: string(stay.makkahCheckIn, 10) || value.input.startDate,
-      makkahCheckOut: string(stay.makkahCheckOut, 10) || value.input.endDate,
-      makkahNights: Math.max(0, finite(stay.makkahNights) || 0),
-      madinahCheckIn: typeof stay.madinahCheckIn === "string" ? stay.madinahCheckIn.slice(0, 10) : null,
-      madinahCheckOut: typeof stay.madinahCheckOut === "string" ? stay.madinahCheckOut.slice(0, 10) : null,
-      madinahNights: Math.max(0, finite(stay.madinahNights) || 0),
-    },
-    selection: selection(value.selection),
-    customization: rawCustomization,
-    includedServices,
-    hotelNames: { makkah: string(rawHotels.makkah, 200), madinah: string(rawHotels.madinah, 200) },
-    flight: string(value.flight, 200),
-    selectionDetails: selectionDetails(value.selectionDetails),
+    stay: { totalDays: Math.max(0, finite(stay.totalDays) || 0), totalNights: Math.max(0, finite(stay.totalNights) || 0), makkahCheckIn: string(stay.makkahCheckIn, 10) || value.input.startDate, makkahCheckOut: string(stay.makkahCheckOut, 10) || value.input.endDate, makkahNights: Math.max(0, finite(stay.makkahNights) || 0), madinahCheckIn: typeof stay.madinahCheckIn === "string" ? stay.madinahCheckIn.slice(0, 10) : null, madinahCheckOut: typeof stay.madinahCheckOut === "string" ? stay.madinahCheckOut.slice(0, 10) : null, madinahNights: Math.max(0, finite(stay.madinahNights) || 0) },
+    selection: selection(value.selection), customization: rawCustomization, includedServices,
+    hotelNames: { makkah: string(rawHotels.makkah, 200), madinah: string(rawHotels.madinah, 200) }, flight: string(value.flight, 200),
+    travelerDetails: rawTravelerDetails, selectionDetails: selectionDetails(value.selectionDetails),
   };
 }
 
+function extension(contentType: string) { return contentType === "application/pdf" ? "pdf" : contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg"; }
+function safeFileName(value: string) { return value.replace(/[^a-zA-Z0-9._ -]/g, "_").slice(0, 160) || "passport"; }
+
 export async function POST(request: Request) {
+  const contentType = request.headers.get("content-type") ?? "";
+  const multipart = contentType.toLowerCase().includes("multipart/form-data");
   const length = Number(request.headers.get("content-length") ?? 0);
-  if (length > 96_000) return NextResponse.json({ error: "PAYLOAD_TOO_LARGE" }, { status: 413 });
+  if ((!multipart && length > 160_000) || (multipart && length > 70_000_000)) return NextResponse.json({ error: "PAYLOAD_TOO_LARGE" }, { status: 413 });
 
-  let body: unknown;
-  try { body = await request.json(); } catch { return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400 }); }
-  const input = record(body) ? parsePayload(body.booking) : null;
+  let rawBooking: unknown; let rawLang: unknown; let form: FormData | null = null;
+  try {
+    if (multipart) {
+      form = await request.formData(); rawLang = form.get("lang"); const raw = form.get("booking"); if (typeof raw !== "string") throw new Error("INVALID_BOOKING"); rawBooking = JSON.parse(raw) as unknown;
+    } else {
+      const body: unknown = await request.json(); rawBooking = record(body) ? body.booking : undefined; rawLang = record(body) ? body.lang : undefined;
+    }
+  } catch { return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400 }); }
+
+  const input = parsePayload(rawBooking);
   if (!input) return NextResponse.json({ error: "INVALID_BOOKING" }, { status: 400, headers: { "Cache-Control": "no-store" } });
-
   const db = getBookingDb();
   if (!db) return NextResponse.json({ error: "BOOKING_DB_NOT_CONFIGURED" }, { status: 503, headers: { "Cache-Control": "no-store" } });
 
+  const travelerCount = input.input.travelers.adults + input.input.travelers.children + input.input.travelers.infants;
+  const passportFiles: File[] = [];
+  if (multipart) {
+    if (!input.travelerDetails) return NextResponse.json({ error: "TRAVELER_DETAILS_REQUIRED" }, { status: 400 });
+    for (let index = 0; index < travelerCount; index += 1) {
+      const item = form?.get(`passport_${index}`);
+      if (!(item instanceof File) || !FILE_TYPES.has(item.type) || item.size <= 0 || item.size > MAX_FILE_BYTES) return NextResponse.json({ error: "PASSPORT_FILE_REQUIRED", travelerIndex: index }, { status: 400 });
+      passportFiles.push(item);
+    }
+  }
+
+  const bucket = multipart ? getPassportBucket() : null;
+  if (multipart && !bucket) return NextResponse.json({ error: "DOCUMENT_STORAGE_NOT_CONFIGURED" }, { status: 503 });
+
+  const uploadedKeys: string[] = [];
   try {
     await ensureBookingSchema(db);
-    const now = new Date().toISOString();
-    const id = makeBookingId(input.input.startDate.slice(0, 4));
-    const accessToken = makeBookingToken();
-    const accessTokenHash = await hashBookingToken(accessToken);
-    const lang = normalizeLanguage(record(body) ? body.lang : undefined);
-    const status = "AVAILABILITY_CHECK" as const;
+    const now = new Date().toISOString(); const id = makeBookingId(input.input.startDate.slice(0, 4)); const accessToken = makeBookingToken(); const accessTokenHash = await hashBookingToken(accessToken); const lang = normalizeLanguage(rawLang); const status = "AVAILABILITY_CHECK" as const;
     const booking: BookingPayload = { ...input, id, status, createdAt: now, updatedAt: now };
-    const travelerCount = input.input.travelers.adults + input.input.travelers.children + input.input.travelers.infants;
+    const documentRows: Array<{ travelerIndex: number; key: string; fileName: string; contentType: string; size: number }> = [];
 
-    await db.batch([
-      db.prepare(`INSERT INTO bookings (
-        id, access_token_hash, status, created_at, updated_at, lang, plan_id,
-        total_cents, per_pilgrim_cents, traveler_count, rooms, origin_code,
-        outbound_destination, return_origin, start_date, end_date, flight_name,
-        makkah_hotel, madinah_hotel, payload_json
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-        .bind(
-          id, accessTokenHash, status, now, now, lang, input.planId,
-          cents(input.totalUsd), cents(input.perPilgrimUsd), travelerCount, input.input.travelers.rooms,
-          input.route.originCode, input.route.outboundDestination, input.route.returnOrigin,
-          input.input.startDate, input.input.endDate, input.flight,
-          input.hotelNames.makkah, input.hotelNames.madinah, JSON.stringify(booking),
-        ),
-      db.prepare("INSERT INTO booking_events (booking_id, status, actor_type, actor_id, note, created_at) VALUES (?, ?, 'system', 'booking-api', ?, ?)")
-        .bind(id, status, "Booking submitted; availability confirmation started.", now),
-    ]);
+    if (bucket) {
+      for (let index = 0; index < passportFiles.length; index += 1) {
+        const file = passportFiles[index]; const key = `${id}/traveler-${index + 1}/passport-${crypto.randomUUID()}.${extension(file.type)}`;
+        await bucket.put(key, file.stream(), { httpMetadata: { contentType: file.type }, customMetadata: { bookingId: id, travelerIndex: String(index), kind: "passport" } });
+        uploadedKeys.push(key); documentRows.push({ travelerIndex: index, key, fileName: safeFileName(file.name), contentType: file.type, size: file.size });
+      }
+    }
 
+    const statements = [
+      db.prepare(`INSERT INTO bookings (id, access_token_hash, status, created_at, updated_at, lang, plan_id, total_cents, per_pilgrim_cents, traveler_count, rooms, origin_code, outbound_destination, return_origin, start_date, end_date, flight_name, makkah_hotel, madinah_hotel, payload_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .bind(id, accessTokenHash, status, now, now, lang, input.planId, cents(input.totalUsd), cents(input.perPilgrimUsd), travelerCount, input.input.travelers.rooms, input.route.originCode, input.route.outboundDestination, input.route.returnOrigin, input.input.startDate, input.input.endDate, input.flight, input.hotelNames.makkah, input.hotelNames.madinah, JSON.stringify(booking)),
+      db.prepare("INSERT INTO booking_events (booking_id, status, actor_type, actor_id, note, created_at) VALUES (?, ?, 'system', 'booking-api', ?, ?)").bind(id, status, input.travelerDetails ? "Traveller and passport details submitted; availability confirmation started." : "Booking submitted; availability confirmation started.", now),
+      ...documentRows.map((doc) => db.prepare("INSERT INTO booking_documents (booking_id, traveler_index, kind, r2_key, file_name, content_type, size_bytes, created_at) VALUES (?, ?, 'passport', ?, ?, ?, ?, ?)").bind(id, doc.travelerIndex, doc.key, doc.fileName, doc.contentType, doc.size, now)),
+    ];
+    await db.batch(statements);
     return NextResponse.json({ booking, accessToken }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
+    if (bucket) await Promise.allSettled(uploadedKeys.map((key) => bucket.delete(key)));
     console.error("booking-create-failed", error);
     return NextResponse.json({ error: "BOOKING_CREATE_FAILED" }, { status: 500, headers: { "Cache-Control": "no-store" } });
   }

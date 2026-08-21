@@ -45,11 +45,11 @@ export function AdminBookingDetailPage({ id }: { id: string }) {
   if (state === "loading") return <main className="admin-route-page"><div className="admin-v11-detail-loading"><i /><h2>Загружаем все данные поездки…</h2></div></main>;
   if (state === "error" || !detail) return <main className="admin-route-page"><div className="admin-v11-detail-loading"><BookingIcon /><h2>Не удалось открыть бронь</h2><button type="button" onClick={() => void load()}>Повторить</button></div></main>;
 
-  const { booking, payload, events } = detail;
+  const { booking, payload, events, documents = [] } = detail;
   const input = payload.input; const stay = payload.stay; const custom = payload.customization; const selected = payload.selectionDetails;
   const flight = selected?.flight; const next = nextStatus[booking.status];
-  const hotelPref = input?.hotelPreference === "5" ? "Только 5★" : input?.hotelPreference === "4+" ? "4★ и выше" : "Любой уровень";
-  const stayPref = input?.stayPreference === "near" ? "Ближе к Хараму" : input?.stayPreference === "walkable" ? "Пешая доступность" : "Оптимальная цена";
+  const hotelPref = input?.hotelPreference ? `${input.hotelPreference}★` : "—";
+  const travelerDetails = payload.travelerDetails;
 
   return <main className="admin-route-page admin-v11-booking-detail-page"><div className="admin-route-shell">
     <header className="admin-route-topbar"><Link href="/admin" className="admin-v11-back">← Брони</Link><div><small>BOOKING CONTROL</small><strong>{booking.id}</strong></div><Link className="admin-v11-booking-link" href={`/admin/chats/${encodeURIComponent(booking.id)}`}><HeadsetIcon /> Чат</Link></header>
@@ -61,10 +61,34 @@ export function AdminBookingDetailPage({ id }: { id: string }) {
     <section className="admin-v11-detail-section"><header><span>01</span><div><small>ПАЛОМНИКИ И ВХОДНЫЕ ДАННЫЕ</small><h2>Что выбрал пользователь</h2></div></header><div className="admin-v11-detail-grid">
       <Fact label="Откуда" value={input?.from || booking.originCode} wide /><Fact label="Аэропорт вылета" value={input?.originCode || booking.originCode} /><Fact label="Аэропорт прибытия" value={input?.arrivalAirportCode || booking.outboundDestination} />
       <Fact label="Взрослые" value={input?.travelers.adults ?? booking.travelerCount} /><Fact label="Дети" value={input?.travelers.children ?? 0} /><Fact label="Младенцы" value={input?.travelers.infants ?? 0} /><Fact label="Комнаты" value={input?.travelers.rooms ?? booking.rooms} />
-      <Fact label="Класс перелёта" value={input?.cabinClass === "business" ? "Бизнес" : "Эконом"} /><Fact label="Гибкость дат" value={`±${input?.flexibleDays ?? 0} дн.`} /><Fact label="Медина" value={yesNo(input?.includeMadinah)} /><Fact label="Отель" value={hotelPref} /><Fact label="Приоритет проживания" value={stayPref} /><Fact label="Предпочтённый тариф" value={input?.preferredPlan ? planCopy[input.preferredPlan] : planCopy[booking.planId]} />
+      <Fact label="Класс перелёта" value={input?.cabinClass === "business" ? "Бизнес" : "Эконом"} /><Fact label="Гибкость дат" value={`±${input?.flexibleDays ?? 0} дн.`} /><Fact label="Медина" value={yesNo(input?.includeMadinah)} /><Fact label="Звёздность отеля" value={hotelPref} /><Fact label="Предпочтённый тариф" value={input?.preferredPlan ? planCopy[input.preferredPlan] : planCopy[booking.planId]} />
     </div></section>
 
-    <section className="admin-v11-detail-section"><header><span>02</span><div><small>МАРШРУТ И ПРОЖИВАНИЕ</small><h2>Каждая дата и ночь</h2></div></header><div className="admin-v11-detail-grid">
+    <section className="admin-v11-detail-section admin-v14-traveler-data"><header><span>02</span><div><small>ДАННЫЕ ДЛЯ ОФОРМЛЕНИЯ</small><h2>Паспорта и контакты</h2></div></header>
+      {travelerDetails ? <>
+        <div className="admin-v11-detail-grid admin-v14-contact-grid">
+          <Fact label="Email" value={travelerDetails.contact.email} /><Fact label="Телефон" value={travelerDetails.contact.phone} /><Fact label="WhatsApp" value={travelerDetails.contact.whatsapp || "—"} />
+          <Fact label="Экстренный контакт" value={travelerDetails.contact.emergencyName} /><Fact label="Телефон экстренного контакта" value={travelerDetails.contact.emergencyPhone} /><Fact label="Кем приходится" value={travelerDetails.contact.emergencyRelation || "—"} />
+          <Fact label="Комментарий" value={travelerDetails.contact.notes || "—"} wide /><Fact label="Согласие получено" value={dateLabel(travelerDetails.consentAt, true)} />
+        </div>
+        <div className="admin-v14-traveler-list">
+          {travelerDetails.travelers.map((traveler, travelerIndex) => {
+            const passport = documents.find((document) => document.travelerIndex === travelerIndex && document.kind === "passport");
+            const kindLabel = traveler.kind === "adult" ? "Взрослый" : traveler.kind === "child" ? "Ребёнок" : "Младенец";
+            return <article className="admin-v14-traveler-card" key={`${traveler.passportNumber}-${travelerIndex}`}>
+              <header><div><small>ПАЛОМНИК {travelerIndex + 1} · {kindLabel.toUpperCase()}</small><h3>{traveler.lastName} {traveler.firstName} {traveler.middleName}</h3></div>{passport ? <a href={passport.downloadUrl} target="_blank" rel="noreferrer">Открыть паспорт</a> : <span>Паспорт не загружен</span>}</header>
+              <div className="admin-v11-detail-grid">
+                <Fact label="Пол" value={traveler.gender === "male" ? "Мужской" : "Женский"} /><Fact label="Дата рождения" value={dateLabel(traveler.birthDate)} /><Fact label="Место рождения" value={traveler.placeOfBirth} /><Fact label="Гражданство" value={traveler.nationality} /><Fact label="Страна проживания" value={traveler.countryOfResidence} />
+                <Fact label="Номер паспорта" value={traveler.passportNumber} /><Fact label="Страна выдачи" value={traveler.passportIssuingCountry} /><Fact label="Дата выдачи" value={dateLabel(traveler.passportIssueDate)} /><Fact label="Действителен до" value={dateLabel(traveler.passportExpiryDate)} />
+                {passport ? <Fact label="Файл" value={`${passport.fileName} · ${Math.max(1, Math.round(passport.sizeBytes / 1024))} KB`} wide /> : null}
+              </div>
+            </article>;
+          })}
+        </div>
+      </> : <p className="admin-v11-legacy-note">У этой заявки нет паспортных данных. Она была создана до внедрения формы оформления.</p>}
+    </section>
+
+    <section className="admin-v11-detail-section"><header><span>03</span><div><small>МАРШРУТ И ПРОЖИВАНИЕ</small><h2>Каждая дата и ночь</h2></div></header><div className="admin-v11-detail-grid">
       <Fact label="Полный маршрут" value={`${booking.originCode} → ${booking.outboundDestination} · ${booking.returnOrigin} → ${booking.originCode}`} wide /><Fact label="Всего дней" value={stay?.totalDays ?? "—"} /><Fact label="Всего ночей" value={stay?.totalNights ?? "—"} />
       <Fact label="Мекка · check-in" value={stay?.makkahCheckIn ? dateLabel(stay.makkahCheckIn) : "—"} /><Fact label="Мекка · check-out" value={stay?.makkahCheckOut ? dateLabel(stay.makkahCheckOut) : "—"} /><Fact label="Мекка · ночей" value={stay?.makkahNights ?? input?.makkahNights ?? "—"} />
       <Fact label="Медина · check-in" value={stay?.madinahCheckIn ? dateLabel(stay.madinahCheckIn) : "Не включена"} /><Fact label="Медина · check-out" value={stay?.madinahCheckOut ? dateLabel(stay.madinahCheckOut) : "Не включена"} /><Fact label="Медина · ночей" value={stay?.madinahNights ?? input?.madinahNights ?? 0} />
@@ -74,9 +98,9 @@ export function AdminBookingDetailPage({ id }: { id: string }) {
 
     <div className="admin-v11-components-grid"><HotelBlock title="ОТЕЛЬ · МЕККА" hotel={selected?.makkahHotel} fallback={booking.makkahHotel} />{input?.includeMadinah || booking.madinahHotel ? <HotelBlock title="ОТЕЛЬ · МЕДИНА" hotel={selected?.madinahHotel} fallback={booking.madinahHotel} /> : null}</div>
 
-    <section className="admin-v11-detail-section"><header><span>03</span><div><small>СЕРВИСЫ И НАСТРОЙКИ</small><h2>Что входит в пакет</h2></div></header><div className="admin-v11-service-pills">{(payload.includedServices ?? []).map((service) => <span key={service}><CheckIcon />{serviceCopy[service] || service}</span>)}</div><div className="admin-v11-detail-grid settings"><Fact label="Сопровождение" value={yesNo(custom?.accompaniment)} /><Fact label="Встреча гида" value={custom?.guideMeetingPoint === "airport" ? "Аэропорт" : "Отель"} /><Fact label="Зиярат · Мекка" value={yesNo(custom?.ziyaratMakkah)} /><Fact label="Зиярат · Медина" value={yesNo(custom?.ziyaratMadinah)} /><Fact label="Питание" value={yesNo(custom?.meals)} /><Fact label="eSIM" value={yesNo(custom?.esim)} /></div></section>
+    <section className="admin-v11-detail-section"><header><span>04</span><div><small>СЕРВИСЫ И НАСТРОЙКИ</small><h2>Что входит в пакет</h2></div></header><div className="admin-v11-service-pills">{(payload.includedServices ?? []).map((service) => <span key={service}><CheckIcon />{serviceCopy[service] || service}</span>)}</div><div className="admin-v11-detail-grid settings"><Fact label="Сопровождение" value={yesNo(custom?.accompaniment)} /><Fact label="Встреча гида" value={custom?.guideMeetingPoint === "airport" ? "Аэропорт" : "Отель"} /><Fact label="Зиярат · Мекка" value={yesNo(custom?.ziyaratMakkah)} /><Fact label="Зиярат · Медина" value={yesNo(custom?.ziyaratMadinah)} /><Fact label="Питание" value={yesNo(custom?.meals)} /><Fact label="eSIM" value={yesNo(custom?.esim)} /></div></section>
 
-    <section className="admin-v11-detail-section technical"><header><span>04</span><div><small>ТЕХНИЧЕСКИЕ ДАННЫЕ</small><h2>IDs и происхождение расчёта</h2></div></header><div className="admin-v11-detail-grid"><Fact label="Booking ID" value={booking.id} wide /><Fact label="Flight selection ID" value={payload.selection?.flightId || "—"} wide /><Fact label="Makkah hotel ID" value={payload.selection?.makkahHotelId || "—"} wide /><Fact label="Madinah hotel ID" value={payload.selection?.madinahHotelId || "—"} wide /><Fact label="Pricing mode" value={selected?.pricingMode || "legacy"} /><Fact label="Сгенерировано" value={selected?.generatedAt ? dateLabel(selected.generatedAt, true) : "—"} /><Fact label="Последнее обновление" value={dateLabel(booking.updatedAt, true)} /><Fact label="Язык" value={languageCopy[booking.lang]} /><Fact label="Примечание расчёта" value={selected?.pricingNote || "—"} wide /></div></section>
+    <section className="admin-v11-detail-section technical"><header><span>05</span><div><small>ТЕХНИЧЕСКИЕ ДАННЫЕ</small><h2>IDs и происхождение расчёта</h2></div></header><div className="admin-v11-detail-grid"><Fact label="Booking ID" value={booking.id} wide /><Fact label="Flight selection ID" value={payload.selection?.flightId || "—"} wide /><Fact label="Makkah hotel ID" value={payload.selection?.makkahHotelId || "—"} wide /><Fact label="Madinah hotel ID" value={payload.selection?.madinahHotelId || "—"} wide /><Fact label="Pricing mode" value={selected?.pricingMode || "legacy"} /><Fact label="Сгенерировано" value={selected?.generatedAt ? dateLabel(selected.generatedAt, true) : "—"} /><Fact label="Последнее обновление" value={dateLabel(booking.updatedAt, true)} /><Fact label="Язык" value={languageCopy[booking.lang]} /><Fact label="Примечание расчёта" value={selected?.pricingNote || "—"} wide /></div></section>
 
     <section className="admin-v11-history"><header><span>ИСТОРИЯ</span><h2>Состояние заявки</h2></header>{events.map((event) => <div key={event.id}><i /><span><strong>{statusCopy[event.status].label}</strong><small>{dateLabel(event.createdAt, true)} · {event.actorType === "staff" ? event.actorId : "system"}</small>{event.note ? <em>{event.note}</em> : null}</span></div>)}</section>
   </div></main>;

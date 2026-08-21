@@ -650,23 +650,13 @@ export function PackageBuilder({ lang, text, initialInput }: { lang: Language; t
 
     setBookingPending(true);
     try {
-      const response = await fetch("/api/bookings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lang, booking: draft }),
-      });
-      const data = await response.json() as { booking?: typeof draft; accessToken?: string };
-      if (!response.ok || !data.booking || !data.accessToken) throw new Error("BOOKING_CREATE_FAILED");
-      localStorage.setItem("iumrah.booking.v2", JSON.stringify({ id: data.booking.id, accessToken: data.accessToken, booking: data.booking }));
-      localStorage.setItem("iumrah.booking.v1", JSON.stringify(data.booking));
-    } catch {
-      // Keep the booking journey usable if the database is temporarily unavailable.
-      // The admin will only see server-persisted bookings.
-      localStorage.removeItem("iumrah.booking.v2");
-      localStorage.setItem("iumrah.booking.v1", JSON.stringify(draft));
+      // The booking is created on the server only after traveller and passport
+      // details are completed on the next screen. This prevents incomplete
+      // requests from appearing in the admin queue.
+      localStorage.setItem("iumrah.booking.pending.v1", JSON.stringify(draft));
+      router.push(`/${lang}/booking`);
     } finally {
       setBookingPending(false);
-      router.push(`/${lang}/booking`);
     }
   }
 

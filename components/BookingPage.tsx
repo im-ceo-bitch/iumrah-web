@@ -17,16 +17,21 @@ import {
   SparkIcon,
 } from "@/components/Icons";
 import { JourneyItinerary } from "@/components/JourneyItinerary";
+import { BookingTravelerForm, type CheckoutDraft } from "@/components/BookingTravelerForm";
 
 const STORAGE_KEY = "iumrah.booking.v1";
 const STORAGE_KEY_V2 = "iumrah.booking.v2";
+const PENDING_KEY = "iumrah.booking.pending.v1";
+const STORAGE_EVENT = "iumrah-booking-storage";
 const EMPTY = "";
 
 function subscribe(callback: () => void) {
   window.addEventListener("storage", callback);
-  return () => window.removeEventListener("storage", callback);
+  window.addEventListener(STORAGE_EVENT, callback);
+  return () => { window.removeEventListener("storage", callback); window.removeEventListener(STORAGE_EVENT, callback); };
 }
 function getSnapshot() { return window.localStorage.getItem(STORAGE_KEY_V2) ?? window.localStorage.getItem(STORAGE_KEY) ?? EMPTY; }
+function getPendingSnapshot() { return window.localStorage.getItem(PENDING_KEY) ?? EMPTY; }
 function getServerSnapshot() { return EMPTY; }
 
 type BookingDraft = {
@@ -171,6 +176,18 @@ function parseStoredV2(raw: string): BookingStoredV2 | null {
   } catch {
     return null;
   }
+}
+
+
+function parseCheckoutDraft(raw: string): CheckoutDraft | null {
+  if (!raw) return null;
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!isRecord(value) || !isRecord(value.input) || !isRecord(value.route) || !isRecord(value.stay) || !isRecord(value.input.travelers)) return null;
+    if (typeof value.planId !== "string" || typeof value.totalUsd !== "number" || typeof value.perPilgrimUsd !== "number") return null;
+    if (typeof value.input.startDate !== "string" || typeof value.input.endDate !== "string") return null;
+    return value as unknown as CheckoutDraft;
+  } catch { return null; }
 }
 
 const content = {
@@ -339,6 +356,8 @@ function formatCreated(iso: string, lang: Language) {
 
 export function BookingPage({ lang }: { lang: Language }) {
   const raw = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const pendingRaw = useSyncExternalStore(subscribe, getPendingSnapshot, getServerSnapshot);
+  const pendingBooking = parseCheckoutDraft(pendingRaw);
   const text = content[lang];
   const storedBooking = parseStoredV2(raw);
   const localBooking = storedBooking
@@ -386,6 +405,8 @@ export function BookingPage({ lang }: { lang: Language }) {
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [raw]);
+
+  if (pendingBooking) return <BookingTravelerForm lang={lang} draft={pendingBooking} />;
 
   if (!booking) return <main className="app-page booking-v4-page booking-v4-empty">
     <section className="booking-v4-empty-card">

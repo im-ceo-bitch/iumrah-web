@@ -21,6 +21,19 @@ export const bookingStatuses = [
 
 export type BookingStatus = (typeof bookingStatuses)[number];
 
+
+export type BookingTravelerKind = "adult" | "child" | "infant";
+export type BookingTraveler = {
+  index: number; kind: BookingTravelerKind; firstName: string; middleName: string; lastName: string; gender: "male" | "female";
+  birthDate: string; placeOfBirth: string; nationality: string; countryOfResidence: string; passportNumber: string; passportIssueDate: string; passportExpiryDate: string; passportIssuingCountry: string;
+};
+export type BookingTravelerDetails = {
+  contact: { email: string; phone: string; whatsapp: string; emergencyName: string; emergencyPhone: string; emergencyRelation: string; notes: string };
+  travelers: BookingTraveler[];
+  consentAt: string;
+};
+export type BookingDocument = { id: number; bookingId: string; travelerIndex: number; kind: "passport"; fileName: string; contentType: string; sizeBytes: number; createdAt: string; downloadUrl: string };
+
 export type BookingPayload = {
   id: string;
   status: BookingStatus | "PACKAGE_GENERATED";
@@ -50,6 +63,7 @@ export type BookingPayload = {
   includedServices: PackageServiceId[];
   hotelNames: { makkah: string; madinah: string };
   flight: string;
+  travelerDetails?: BookingTravelerDetails;
   selectionDetails?: {
     generatedAt?: string;
     pricingMode?: PricingMode;
@@ -104,11 +118,26 @@ export type D1Database = {
   batch: (statements: D1PreparedStatement[]) => Promise<unknown[]>;
 };
 
+export type R2ObjectBody = { body: ReadableStream<Uint8Array>; httpMetadata?: { contentType?: string }; customMetadata?: Record<string, string> };
+export type R2Bucket = {
+  put: (key: string, value: ReadableStream | ArrayBuffer | Blob, options?: { httpMetadata?: { contentType?: string }; customMetadata?: Record<string, string> }) => Promise<unknown>;
+  get: (key: string) => Promise<R2ObjectBody | null>;
+  delete: (key: string) => Promise<void>;
+};
+
 type CloudflareBookingEnv = {
   DB?: D1Database;
+  PASSPORTS?: R2Bucket;
 };
 
 let schemaReady: Promise<void> | null = null;
+
+export function getPassportBucket(): R2Bucket | null {
+  try {
+    const env = getCloudflareContext().env as unknown as CloudflareBookingEnv;
+    return env.PASSPORTS ?? null;
+  } catch { return null; }
+}
 
 export function getBookingDb(): D1Database | null {
   try {
@@ -159,6 +188,19 @@ export async function ensureBookingSchema(db: D1Database) {
           FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
         )`),
         db.prepare("CREATE INDEX IF NOT EXISTS idx_booking_events_booking ON booking_events(booking_id, created_at DESC)"),
+        db.prepare(`CREATE TABLE IF NOT EXISTS booking_documents (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          booking_id TEXT NOT NULL,
+          traveler_index INTEGER NOT NULL,
+          kind TEXT NOT NULL,
+          r2_key TEXT NOT NULL,
+          file_name TEXT NOT NULL,
+          content_type TEXT NOT NULL,
+          size_bytes INTEGER NOT NULL,
+          created_at TEXT NOT NULL,
+          FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE CASCADE
+        )`),
+        db.prepare("CREATE INDEX IF NOT EXISTS idx_booking_documents_booking ON booking_documents(booking_id, traveler_index, id)"),
       ]);
     })().catch((error) => {
       schemaReady = null;

@@ -41,7 +41,7 @@ export type FlightDetails = {
   outboundDuration?: string | null; returnDuration?: string | null; logoUrl?: string | null; evidence: Evidence[];
 };
 export type HotelDetails = {
-  id: string; city: "makkah" | "madinah"; name: string; stars: 2 | 3 | 4 | 5; rating: number | null; distanceMeters: number | null;
+  id: string; city: "makkah" | "madinah"; name: string; stars: 1 | 2 | 3 | 4 | 5; rating: number | null; distanceMeters: number | null;
   checkIn: string; checkOut: string; totalPrice: number; currency: "USD" | "SAR"; imageUrl?: string | null; evidence: Evidence[];
 };
 
@@ -51,7 +51,7 @@ export type BookingPayload = {
   input?: {
     from: string; originCode?: string; arrivalAirportCode?: "JED" | "MED"; cabinClass?: "economy" | "business"; preferredPlan?: AdminPlanId;
     stayPreference?: "value" | "near" | "walkable"; makkahNights?: number; madinahNights?: number; startDate: string; endDate: string;
-    flexibleDays: 0 | 1 | 2; hotelPreference: "any" | "4+" | "5"; includeMadinah: boolean;
+    flexibleDays: 0 | 1 | 2; hotelPreference: "1" | "2" | "3" | "4" | "5"; includeMadinah: boolean;
     travelers: { adults: number; children: number; infants: number; rooms: number };
   };
   route?: { originCode: string; outboundDestination: "JED" | "MED"; returnOrigin: "JED" | "MED" };
@@ -61,13 +61,19 @@ export type BookingPayload = {
   includedServices?: string[];
   hotelNames?: { makkah: string; madinah: string };
   flight?: string;
+  travelerDetails?: {
+    contact: { email: string; phone: string; whatsapp: string; emergencyName: string; emergencyPhone: string; emergencyRelation: string; notes: string };
+    travelers: Array<{ index: number; kind: "adult" | "child" | "infant"; firstName: string; middleName: string; lastName: string; gender: "male" | "female"; birthDate: string; placeOfBirth: string; nationality: string; countryOfResidence: string; passportNumber: string; passportIssueDate: string; passportExpiryDate: string; passportIssuingCountry: string }>;
+    consentAt: string;
+  };
   selectionDetails?: {
     generatedAt?: string; pricingMode?: "live" | "search" | "mixed" | "estimate"; pricingNote?: string;
     flight?: FlightDetails | null; makkahHotel?: HotelDetails | null; madinahHotel?: HotelDetails | null;
   };
 };
 
-export type BookingDetail = { booking: BookingSummary; payload: BookingPayload; events: BookingEvent[] };
+export type BookingDocument = { id: number; bookingId: string; travelerIndex: number; kind: "passport"; fileName: string; contentType: string; sizeBytes: number; createdAt: string; downloadUrl: string };
+export type BookingDetail = { booking: BookingSummary; payload: BookingPayload; events: BookingEvent[]; documents?: BookingDocument[] };
 export type ChatMessage = { id: number; bookingId: string; senderType: "pilgrim" | "staff"; senderId: string; body: string; createdAt: string };
 export type ChatThread = { booking: BookingSummary; lastMessageAt: string; lastMessagePreview: string; lastSenderType: "pilgrim" | "staff" | null; unreadForStaff: boolean };
 export type ChatDetail = { booking: BookingSummary; messages: ChatMessage[] };

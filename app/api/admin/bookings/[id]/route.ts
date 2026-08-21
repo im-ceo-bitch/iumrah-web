@@ -46,7 +46,14 @@ export async function GET(request: Request, { params }: Params) {
       createdAt: String(item.created_at ?? ""),
     }));
     const payload = JSON.parse(String(row.payload_json ?? "{}")) as BookingPayload;
-    return NextResponse.json({ booking: rowToSummary(row), payload, events }, { headers: { "Cache-Control": "no-store" } });
+    const documentRows = await db.prepare("SELECT id, traveler_index, kind, file_name, content_type, size_bytes, created_at FROM booking_documents WHERE booking_id = ? ORDER BY traveler_index ASC, id ASC")
+      .bind(id).all<Record<string, unknown>>();
+    const documents = documentRows.results.map((item) => ({
+      id: Number(item.id ?? 0), bookingId: id, travelerIndex: Number(item.traveler_index ?? 0), kind: "passport" as const,
+      fileName: String(item.file_name ?? "passport"), contentType: String(item.content_type ?? "application/octet-stream"), sizeBytes: Number(item.size_bytes ?? 0), createdAt: String(item.created_at ?? ""),
+      downloadUrl: `/api/admin/bookings/${encodeURIComponent(id)}/documents/${Number(item.id ?? 0)}`,
+    }));
+    return NextResponse.json({ booking: rowToSummary(row), payload, events, documents }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("admin-booking-read-failed", error);
     return NextResponse.json({ error: "BOOKING_READ_FAILED" }, { status: 500, headers: { "Cache-Control": "no-store" } });
