@@ -17,12 +17,8 @@
   ],
   "routes": [
     {
-      "pattern": "iumrah.app",
-      "custom_domain": true
-    },
-    {
-      "pattern": "ceo.iumrah.app",
-      "custom_domain": true
+      "pattern": "iumrah.app/*",
+      "zone_name": "iumrah.app"
     }
   ],
   "secrets": {
