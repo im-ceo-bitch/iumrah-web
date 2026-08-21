@@ -27,7 +27,7 @@ function quality(hotel: HotelCandidate, preference: TripInput["stayPreference"] 
   const distance = hotel.distanceMeters ?? 1600;
   const ratingScore = Math.max(0, Math.min(1, (rating - 7.2) / 2.5));
   const distanceScore = 1 - Math.min(1, distance / 2000);
-  const starScore = (hotel.stars - 2) / 3;
+  const starScore = (hotel.stars - 1) / 4;
   if (preference === "value") return ratingScore * 0.45 + distanceScore * 0.2 + starScore * 0.35;
   if (preference === "walkable") return ratingScore * 0.2 + distanceScore * 0.65 + starScore * 0.15;
   return ratingScore * 0.25 + distanceScore * 0.55 + starScore * 0.2;
@@ -40,24 +40,14 @@ function flightConvenience(catalog: SearchCatalog, id: string) {
   return Math.max(0, 1 - stops * 0.28);
 }
 
-function minimumStars(planId: PlanId) {
-  if (planId === "luxury") return 5;
-  if (planId === "comfort") return 3;
-  if (planId === "standard") return 2;
-  return 2;
+function eligibleHotels(hotels: HotelCandidate[], input: TripInput) {
+  const requestedStars = Number(input.hotelPreference);
+  return hotels.filter((hotel) => hotel.stars === requestedStars);
 }
 
-function eligibleHotels(hotels: HotelCandidate[], planId: PlanId) {
-  const minimum = minimumStars(planId);
-  const eligible = hotels.filter((hotel) => hotel.stars >= minimum);
-  if (eligible.length) return eligible;
-  const highest = Math.max(...hotels.map((hotel) => hotel.stars));
-  return hotels.filter((hotel) => hotel.stars === highest);
-}
-
-function combinations(catalog: SearchCatalog, input: TripInput, planId: PlanId): PackageSelection[] {
-  const makkah = eligibleHotels(catalog.makkahHotels, planId);
-  const madinah = input.includeMadinah ? eligibleHotels(catalog.madinahHotels, planId) : [];
+function combinations(catalog: SearchCatalog, input: TripInput): PackageSelection[] {
+  const makkah = eligibleHotels(catalog.makkahHotels, input);
+  const madinah = input.includeMadinah ? eligibleHotels(catalog.madinahHotels, input) : [];
   const result: PackageSelection[] = [];
 
   for (const flight of catalog.flights) {
@@ -101,7 +91,7 @@ function scoreSelection(catalog: SearchCatalog, input: TripInput, planId: PlanId
 }
 
 function selectPlan(input: TripInput, catalog: SearchCatalog, planId: PlanId, customization?: PackageCustomization) {
-  const selections = combinations(catalog, input, planId);
+  const selections = combinations(catalog, input);
   if (!selections.length) throw new Error(`No candidates for ${planId}`);
 
   const metrics = selections.map((selection) => ({ selection, ...scoreSelection(catalog, input, planId, selection) }));

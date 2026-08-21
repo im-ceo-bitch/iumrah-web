@@ -87,7 +87,7 @@ export function Generator({ lang, text }: { lang: Language; text: Copy }) {
     startDate: INITIAL_START,
     endDate: INITIAL_END,
     flexibleDays: 0,
-    hotelPreference: "4+",
+    hotelPreference: "3",
     includeMadinah: true,
     travelers: { adults: 2, children: 0, infants: 0, rooms: 1 },
   });
@@ -114,7 +114,20 @@ export function Generator({ lang, text }: { lang: Language; text: Copy }) {
 
   function generate() {
     setError(null);
-    router.push(`/${lang}/build`);
+    const params = new URLSearchParams({
+      from: origin.city || origin.name,
+      origin: origin.iata,
+      start: input.startDate,
+      end: input.endDate,
+      flex: String(input.flexibleDays),
+      hotel: input.hotelPreference,
+      madinah: input.includeMadinah ? "1" : "0",
+      adults: String(input.travelers.adults),
+      children: String(input.travelers.children),
+      infants: String(input.travelers.infants),
+      rooms: String(input.travelers.rooms),
+    });
+    router.push(`/${lang}/build?${params.toString()}`);
   }
 
   async function reprice(nextInput: TripInput, override?: Partial<Record<PlanId, RepricePlanInput>>) {
@@ -201,7 +214,23 @@ export function Generator({ lang, text }: { lang: Language; text: Copy }) {
       </div>
 
       <div className="hotel-block"><div className="field-label"><span>{text.route}</span><PinIcon /></div><div className="segment-control two"><button type="button" className={!input.includeMadinah ? "selected" : ""} onClick={() => setInput({ ...input, includeMadinah: false })}>{text.makkahOnly}</button><button type="button" className={input.includeMadinah ? "selected" : ""} onClick={() => setInput({ ...input, includeMadinah: true })}>{text.makkahMadinah}</button></div></div>
-      <div className="hotel-block"><div className="field-label"><span>{text.hotel}</span><BedIcon /></div><div className="segment-control three">{(["any", "4+", "5"] as HotelPreference[]).map((value) => <button key={value} type="button" className={input.hotelPreference === value ? "selected" : ""} onClick={() => setInput({ ...input, hotelPreference: value })}>{value === "any" ? text.any : value === "4+" ? text.four : text.five}</button>)}</div></div>
+      <div className="hotel-block hotel-star-block">
+        <div className="field-label"><span>{text.hotel}</span><BedIcon /></div>
+        <div className="hotel-star-picker" role="radiogroup" aria-label={text.hotel}>
+          {(["1", "2", "3", "4", "5"] as HotelPreference[]).map((value) => (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={input.hotelPreference === value}
+              className={input.hotelPreference === value ? "selected" : ""}
+              onClick={() => setInput({ ...input, hotelPreference: value })}
+            >
+              {value}<span aria-hidden="true">★</span>
+            </button>
+          ))}
+        </div>
+      </div>
       <button className="primary-button build-button" type="button" onClick={generate}><SparkIcon />{text.build}</button>
       {error && <p className="form-error" role="alert">{error}</p>}
       <p className="builder-note">{text.noGroup}</p>

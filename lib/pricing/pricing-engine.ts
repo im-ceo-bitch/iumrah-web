@@ -250,11 +250,16 @@ function alternativeQuotes(
     return { id, totalUsd: result.totalUsd, perPilgrimUsd: result.perPilgrimUsd };
   };
 
+  const requestedStars = Number(input.hotelPreference);
   return {
     flights: catalog.flights.map((item) => quote({ ...selection, flightId: item.id })),
-    makkahHotels: catalog.makkahHotels.map((item) => quote({ ...selection, makkahHotelId: item.id })),
+    makkahHotels: catalog.makkahHotels
+      .filter((item) => item.stars === requestedStars)
+      .map((item) => quote({ ...selection, makkahHotelId: item.id })),
     madinahHotels: input.includeMadinah
-      ? catalog.madinahHotels.map((item) => quote({ ...selection, madinahHotelId: item.id }))
+      ? catalog.madinahHotels
+          .filter((item) => item.stars === requestedStars)
+          .map((item) => quote({ ...selection, madinahHotelId: item.id }))
       : [],
   };
 }

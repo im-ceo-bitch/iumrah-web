@@ -2,7 +2,7 @@ export const languages = ["ru", "uz", "uz-cyrl", "en"] as const;
 export type Language = (typeof languages)[number];
 export const defaultLanguage: Language = "ru";
 
-export type HotelPreference = "any" | "4+" | "5";
+export type HotelPreference = "1" | "2" | "3" | "4" | "5";
 export type PlanId = "economy" | "standard" | "comfort" | "luxury";
 export type Currency = "USD" | "SAR";
 export type CabinClass = "economy" | "business";
@@ -70,7 +70,7 @@ export type HotelCandidate = {
   id: string;
   city: "makkah" | "madinah";
   name: string;
-  stars: 2 | 3 | 4 | 5;
+  stars: 1 | 2 | 3 | 4 | 5;
   rating: number | null;
   distanceMeters: number | null;
   checkIn: string;
@@ -236,7 +236,7 @@ export function isTripInput(value: unknown): value is TripInput {
     (input.preferredPlan === undefined || input.preferredPlan === "economy" || input.preferredPlan === "standard" || input.preferredPlan === "comfort" || input.preferredPlan === "luxury") &&
     (input.stayPreference === undefined || input.stayPreference === "value" || input.stayPreference === "near" || input.stayPreference === "walkable") &&
     (input.flexibleDays === 0 || input.flexibleDays === 1 || input.flexibleDays === 2) &&
-    (input.hotelPreference === "any" || input.hotelPreference === "4+" || input.hotelPreference === "5") &&
+    (input.hotelPreference === "1" || input.hotelPreference === "2" || input.hotelPreference === "3" || input.hotelPreference === "4" || input.hotelPreference === "5") &&
     typeof input.includeMadinah === "boolean" &&
     integer(travelers.adults, 1, 10) &&
     integer(travelers.children, 0, 8) &&

@@ -65,23 +65,39 @@ export function buildEstimatedCatalog(input: TripInput): SearchCatalog {
 
     const cityLabel = city === "makkah" ? "Makkah" : "Madinah";
     const cityFactor = city === "makkah" ? 1 : 0.86;
-    const tiers: Array<{ stars: 2 | 3 | 4 | 5; nightly: number; distance: number }> = [
-      { stars: 2, nightly: 62, distance: 1800 },
-      { stars: 3, nightly: 82, distance: 1200 },
-      { stars: 4, nightly: 112, distance: 750 },
-      { stars: 5, nightly: 175, distance: 350 },
+    const stars = Number(input.hotelPreference) as HotelCandidate["stars"];
+    const baseNightly: Record<HotelCandidate["stars"], number> = {
+      1: 44,
+      2: 62,
+      3: 82,
+      4: 112,
+      5: 175,
+    };
+    const baseDistance: Record<HotelCandidate["stars"], number> = {
+      1: 2600,
+      2: 1900,
+      3: 1250,
+      4: 760,
+      5: 360,
+    };
+    const variants = [
+      { price: 0.86, distance: 1.26 },
+      { price: 0.94, distance: 1.12 },
+      { price: 1.00, distance: 1.00 },
+      { price: 1.11, distance: 0.84 },
+      { price: 1.24, distance: 0.68 },
     ];
 
-    return tiers.map((tier, index) => ({
-      id: `estimate-${city}-${index + 1}`,
+    return variants.map((variant, index) => ({
+      id: `estimate-${city}-${stars}star-${index + 1}`,
       city,
-      name: `${cityLabel} ${tier.stars}★ hotel estimate`,
-      stars: tier.stars,
+      name: `${cityLabel} ${stars}★ hotel estimate · ${index + 1}`,
+      stars,
       rating: null,
-      distanceMeters: tier.distance,
+      distanceMeters: Math.max(180, Math.round(baseDistance[stars] * variant.distance)),
       checkIn,
       checkOut,
-      totalPrice: round5(tier.nightly * cityFactor * nights * monthFactor(input.startDate)),
+      totalPrice: round5(baseNightly[stars] * variant.price * cityFactor * nights * monthFactor(input.startDate)),
       currency: "USD",
       evidence: [],
     }));

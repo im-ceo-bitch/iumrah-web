@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import type { Airport } from "@/lib/airports/types";
 import type {
   GeneratedJourney,
+  HotelPreference,
   Language,
   PackageCustomization,
   PackageSelection,
@@ -41,6 +42,7 @@ import { CustomizeTripSheet } from "@/components/CustomizeTripSheet";
 import { GenerationScreen } from "@/components/GenerationScreen";
 
 const planIds: PlanId[] = ["economy", "standard", "comfort", "luxury"];
+const hotelStarOptions: HotelPreference[] = ["1", "2", "3", "4", "5"];
 type OptionSheetKind = "flight" | "makkah" | "madinah";
 
 function localBookingToken(seed: string) {
@@ -86,6 +88,7 @@ const ui = {
     esim: "eSIM по запросу",
     esimSub: "Не включена по умолчанию в этой версии.",
     packageLevel: "Предпочтительный уровень",
+    hotelStars: "Звёздность отеля",
     stayStyle: "Приоритет размещения",
     value: "Best value",
     near: "Ближе к Хараму",
@@ -111,7 +114,7 @@ const ui = {
     guide: "Hamrohlik", guideSub: "Kutib olish, yetib kelishda yordam va Umra davomida hamrohlik.", meeting: "Gid bilan uchrashuv", airport: "Aeroportda", hotel: "Mehmonxonada",
     ziyarat: "Ziyorat dasturi", ziyaratSub: "Yo‘nalishingiz bo‘yicha Makka va Madinada.", transfer: "To‘liq transfer", transferSub: "Aeroport, shaharlar va yo‘nalish bo‘yicha transferlar.",
     care: "iumrah Care 24/7", careSub: "iumrah xodimlari safarning har bir bosqichida sizni masofadan qo‘llab-quvvatlaydi.", meals: "Ovqatlanish", mealsSub: "Tanlangan paket darajasiga mos ravishda kiritilgan.", esim: "eSIM so‘rov bo‘yicha", esimSub: "Bu versiyada standart holatda o‘chiq.",
-    packageLevel: "Afzal paket darajasi", stayStyle: "Joylashuv ustuvorligi", value: "Eng yaxshi qiymat", near: "Haramga yaqin", walkable: "Piyoda",
+    packageLevel: "Afzal paket darajasi", hotelStars: "Mehmonxona yulduzlari", stayStyle: "Joylashuv ustuvorligi", value: "Eng yaxshi qiymat", near: "Haramga yaqin", walkable: "Piyoda",
     nightsMakkah: "Makkadagi tunlar", nightsMadinah: "Madinadagi tunlar", next: "Keyingi", back: "Orqaga", generate: "Safarni yaratish", summary: "Safarni tekshiring", allIncluded: "Standart holatda barcha zarur xizmatlar kiritilgan.", invalidAirport: "Davom etish uchun ro‘yxatdan haqiqiy aeroportni tanlang.", sameAirport: "Uchish va kelish aeroportlari har xil bo‘lishi kerak.", resultTitle: "Sizning variantlaringiz", continueBooking: "Bron qilishga o‘tish",
   },
   "uz-cyrl": {
@@ -123,7 +126,7 @@ const ui = {
     guide: "Ҳамроҳлик", guideSub: "Кутиб олиш, етиб келишда ёрдам ва Умра давомида ҳамроҳлик.", meeting: "Гид билан учрашув", airport: "Аэропортда", hotel: "Меҳмонхонада",
     ziyarat: "Зиёрат дастури", ziyaratSub: "Йўналишингиз бўйича Макка ва Мадинада.", transfer: "Тўлиқ трансфер", transferSub: "Аэропорт, шаҳарлар ва йўналиш бўйича трансферлар.",
     care: "iumrah Care 24/7", careSub: "iumrah ходимлари сафарнинг ҳар бир босқичида сизни масофадан қўллаб-қувватлайди.", meals: "Овқатланиш", mealsSub: "Танланган пакет даражасига мос равишда киритилган.", esim: "eSIM сўров бўйича", esimSub: "Бу версияда стандарт ҳолатда ўчиқ.",
-    packageLevel: "Афзал пакет даражаси", stayStyle: "Жойлашув устуворлиги", value: "Энг яхши қиймат", near: "Ҳарамга яқин", walkable: "Пиёда",
+    packageLevel: "Афзал пакет даражаси", hotelStars: "Меҳмонхона юлдузлари", stayStyle: "Жойлашув устуворлиги", value: "Энг яхши қиймат", near: "Ҳарамга яқин", walkable: "Пиёда",
     nightsMakkah: "Маккадаги тунлар", nightsMadinah: "Мадинадаги тунлар", next: "Кейинги", back: "Орқага", generate: "Сафарни яратиш", summary: "Сафарни текширинг", allIncluded: "Стандарт ҳолатда барча зарур хизматлар киритилган.", invalidAirport: "Давом этиш учун рўйхатдан ҳақиқий аэропортни танланг.", sameAirport: "Учиш ва келиш аэропортлари ҳар хил бўлиши керак.", resultTitle: "Сизнинг вариантларингиз", continueBooking: "Брон қилишга ўтиш",
   },
   en: {
@@ -135,7 +138,7 @@ const ui = {
     guide: "Accompaniment", guideSub: "Arrival meeting, assistance and Umrah accompaniment.", meeting: "Guide meeting", airport: "At airport", hotel: "At hotel",
     ziyarat: "Ziyarat programme", ziyaratSub: "Makkah and Madinah according to your route.", transfer: "Full transfer", transferSub: "Airport, cities and route transfers.",
     care: "iumrah Care 24/7", careSub: "iumrah staff support you remotely at every stage of the journey.", meals: "Meals", mealsSub: "Included according to your package level.", esim: "eSIM on request", esimSub: "Off by default in this version.",
-    packageLevel: "Preferred package level", stayStyle: "Stay priority", value: "Best value", near: "Near Haram", walkable: "Walkable",
+    packageLevel: "Preferred package level", hotelStars: "Hotel stars", stayStyle: "Stay priority", value: "Best value", near: "Near Haram", walkable: "Walkable",
     nightsMakkah: "Nights in Makkah", nightsMadinah: "Nights in Madinah", next: "Next", back: "Back", generate: "Generate journey", summary: "Review your journey", allIncluded: "Everything essential is included by default.", invalidAirport: "Choose a real airport from the list to continue.", sameAirport: "Departure and arrival airports must be different.", resultTitle: "Your options", continueBooking: "Continue to booking",
   },
 } as const;
@@ -489,20 +492,30 @@ const initialStart = initial.toISOString().slice(0, 10);
 const initialEnd = addDays(initialStart, 7);
 const TAS: Airport = { iata: "TAS", icao: "UTTT", name: "Tashkent International Airport", city: "Tashkent", country: "Uzbekistan", countryCode: "UZ", region: "Tashkent", lat: 41.2579, lon: 69.2812, type: "large", score: 0, aliases: ["Toshkent", "Ташкент"] };
 
-export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
+export function PackageBuilder({ lang, text, initialInput }: { lang: Language; text: Copy; initialInput?: Partial<TripInput> }) {
   const copy = t(lang);
   const marketing = builderMarketing[lang];
   const router = useRouter();
+  const defaultInput: TripInput = {
+    from: "Tashkent", originCode: "TAS", arrivalAirportCode: "JED", cabinClass: "economy", preferredPlan: "comfort", stayPreference: "near",
+    startDate: initialStart, endDate: initialEnd, flexibleDays: 0, hotelPreference: "3", includeMadinah: true,
+    travelers: { adults: 2, children: 0, infants: 0, rooms: 1 },
+  };
+  const seededInput: TripInput = {
+    ...defaultInput,
+    ...initialInput,
+    travelers: { ...defaultInput.travelers, ...(initialInput?.travelers ?? {}) },
+  };
+  const seedCode = seededInput.originCode?.trim().toUpperCase();
+  const seededOrigin: Airport = seedCode && seedCode !== "TAS"
+    ? { ...TAS, iata: seedCode, name: seededInput.from || seedCode, city: seededInput.from || seedCode, aliases: [] }
+    : { ...TAS, city: seededInput.from || TAS.city, name: seededInput.from || TAS.name };
   const [step, setStep] = useState(1);
-  const [origin, setOrigin] = useState<Airport | null>(TAS);
+  const [origin, setOrigin] = useState<Airport | null>(seededOrigin);
   const [airportOpen, setAirportOpen] = useState(false);
   const [dateOpen, setDateOpen] = useState(false);
   const [travelerOpen, setTravelerOpen] = useState(false);
-  const [input, setInput] = useState<TripInput>({
-    from: "Tashkent", originCode: "TAS", arrivalAirportCode: "JED", cabinClass: "economy", preferredPlan: "comfort", stayPreference: "near",
-    startDate: initialStart, endDate: initialEnd, flexibleDays: 0, hotelPreference: "4+", includeMadinah: true,
-    travelers: { adults: 2, children: 0, infants: 0, rooms: 1 },
-  });
+  const [input, setInput] = useState<TripInput>(seededInput);
   const [customization, setCustomization] = useState<PackageCustomization>({
     accompaniment: true, guideMeetingPoint: "airport", ziyaratMakkah: true, ziyaratMadinah: true, meals: true, esim: false,
   });
@@ -842,7 +855,23 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
       {step === 3 ? <>
         <h2>{copy.stay}</h2>
         <div className="builder-control-block"><label>{copy.packageLevel}</label><div className="plan-choice-grid">{planIds.map((id) => <button key={id} type="button" className={(input.preferredPlan ?? "comfort") === id ? "selected" : ""} onClick={() => setInput({ ...input, preferredPlan: id })}>{planLabel(id, text)}</button>)}</div></div>
-        <div className="builder-control-block"><label>{copy.stayStyle}</label><div className="segment-control three"><button className={(input.stayPreference ?? "near") === "value" ? "selected" : ""} type="button" onClick={() => setInput({ ...input, stayPreference: "value" })}>{copy.value}</button><button className={input.stayPreference === "near" || !input.stayPreference ? "selected" : ""} type="button" onClick={() => setInput({ ...input, stayPreference: "near" })}>{copy.near}</button><button className={input.stayPreference === "walkable" ? "selected" : ""} type="button" onClick={() => setInput({ ...input, stayPreference: "walkable" })}>{copy.walkable}</button></div></div>
+        <div className="builder-control-block hotel-stars-control">
+          <label>{copy.hotelStars}</label>
+          <div className="hotel-star-picker" role="radiogroup" aria-label={copy.hotelStars}>
+            {hotelStarOptions.map((value) => (
+              <button
+                key={value}
+                type="button"
+                role="radio"
+                aria-checked={input.hotelPreference === value}
+                className={input.hotelPreference === value ? "selected" : ""}
+                onClick={() => setInput({ ...input, hotelPreference: value })}
+              >
+                {value}<span aria-hidden="true">★</span>
+              </button>
+            ))}
+          </div>
+        </div>
         {input.includeMadinah ? <div className="night-grid"><CounterCard label={copy.nightsMakkah} value={makkahNights} min={1} max={totalNights - 1} onChange={setMakkahNights}/><CounterCard label={copy.nightsMadinah} value={madinahNights} min={1} max={totalNights - 1} onChange={(value) => setMakkahNights(totalNights - value)}/></div> : <CounterCard label={copy.nightsMakkah} value={totalNights} min={totalNights} max={totalNights} onChange={() => undefined}/>}
         <div className="stay-preview-card"><BedIcon /><div><small>{text.room}</small><strong>{input.travelers.rooms} {text.rooms.toLowerCase()} · {totalTravellers} {text.pilgrims.toLowerCase()}</strong></div></div>
       </> : null}
@@ -856,6 +885,7 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
           <ReviewRow label={copy.route} value={input.includeMadinah ? `${copy.makkahMadinah} · ${input.arrivalAirportCode ?? "JED"}` : copy.makkahOnly} />
           <ReviewRow label={copy.cabin} value={input.cabinClass === "business" ? copy.businessCabin : copy.economyCabin} />
           <ReviewRow label={copy.packageLevel} value={planLabel(input.preferredPlan ?? "comfort", text)} />
+          <ReviewRow label={copy.hotelStars} value={`${input.hotelPreference}★`} />
           <ReviewRow label={copy.guide} value={customization.accompaniment ? `${text.included} · ${customization.guideMeetingPoint === "airport" ? copy.airport : copy.hotel}` : "—"} />
           <ReviewRow label={copy.care} value={text.included} />
         </div>
@@ -876,7 +906,7 @@ export function PackageBuilder({ lang, text }: { lang: Language; text: Copy }) {
           <div className="builder-trip-facts">
             <span><CalendarIcon /><small>{dateLabel}</small></span>
             <span><PeopleIcon /><small>{totalTravellers} · {input.travelers.rooms} {text.rooms.toLowerCase()}</small></span>
-            <span><BedIcon /><small>{planLabel(input.preferredPlan ?? "comfort", text)}</small></span>
+            <span><BedIcon /><small>{planLabel(input.preferredPlan ?? "comfort", text)} · {input.hotelPreference}★</small></span>
           </div>
           <div className="builder-night-split"><div><small>{text.makkah}</small><strong>{makkahNights}</strong><span>{copy.nightsMakkah.toLowerCase()}</span></div>{input.includeMadinah ? <div><small>{text.madinah}</small><strong>{madinahNights}</strong><span>{copy.nightsMadinah.toLowerCase()}</span></div> : null}</div>
         </section>

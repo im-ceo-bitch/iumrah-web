@@ -2,7 +2,6 @@ import type { TripInput } from "@/lib/domain";
 import { outboundAirport, returnAirport, splitStay } from "@/lib/trip-utils";
 
 const TAVILY_SEARCH_URL = "https://api.tavily.com/search";
-const TAVILY_EXTRACT_URL = "https://api.tavily.com/extract";
 const TAVILY_USAGE_URL = "https://api.tavily.com/usage";
 const REQUEST_TIMEOUT_MS = 20_000;
 const MAX_RESULTS_PER_QUERY = 10;
@@ -68,17 +67,6 @@ type TavilySearchResponse = {
   detail?: { error?: string };
 };
 
-type TavilyExtractResult = {
-  url?: string;
-  raw_content?: string | null;
-  images?: string[];
-};
-
-type TavilyExtractResponse = {
-  results?: TavilyExtractResult[];
-  failed_results?: Array<{ url?: string; error?: string }>;
-};
-
 type TavilyUsageResponse = {
   key?: { usage?: number; limit?: number };
 };
@@ -131,22 +119,22 @@ function searchSpecs(input: TripInput): SearchSpec[] {
   const specs: SearchSpec[] = [
     {
       kind: "outbound-flight",
-      query: `${origin} to ${outbound} ${input.startDate}${flexible} ${cabin} flights airline departure arrival time duration stops fare price USD SAR Skyscanner Trip.com Kayak Expedia`,
+      query: `${origin} to ${outbound} ${cabin} flight ${input.startDate}${flexible} ticket fare price USD SAR airline Skyscanner Trip.com Kayak Expedia`,
     },
     {
       kind: "return-flight",
-      query: `${returnOrigin} to ${origin} ${input.endDate}${flexible} ${cabin} flights airline departure arrival time duration stops fare price USD SAR Skyscanner Trip.com Kayak Expedia`,
+      query: `${returnOrigin} to ${origin} ${cabin} flight ${input.endDate}${flexible} ticket fare price USD SAR airline Skyscanner Trip.com Kayak Expedia`,
     },
     {
       kind: "makkah-hotel",
-      query: `Makkah hotels ${stay.makkahCheckIn} ${stay.makkahCheckOut} exact hotel name 2 3 4 5 star one room price USD SAR Booking.com Agoda Trip.com Expedia Hotels.com`,
+      query: `Makkah ${input.hotelPreference} star hotel ${stay.makkahCheckIn} ${stay.makkahCheckOut} one room hotel price USD SAR Booking.com Agoda Trip.com`,
     },
   ];
 
   if (input.includeMadinah && stay.madinahCheckIn && stay.madinahCheckOut) {
     specs.push({
       kind: "madinah-hotel",
-      query: `Madinah hotels ${stay.madinahCheckIn} ${stay.madinahCheckOut} exact hotel name 2 3 4 5 star one room price USD SAR Booking.com Agoda Trip.com Expedia Hotels.com`,
+      query: `Madinah ${input.hotelPreference} star hotel ${stay.madinahCheckIn} ${stay.madinahCheckOut} one room hotel price USD SAR Booking.com Agoda Trip.com`,
     });
   }
 
@@ -204,7 +192,8 @@ async function runSearch(spec: SearchSpec, apiKey?: string) {
         max_results: MAX_RESULTS_PER_QUERY,
         include_answer: false,
         include_raw_content: true,
-        include_images: false,
+        include_images: true,
+        include_image_descriptions: false,
         include_favicon: true,
         auto_parameters: false,
         include_usage: true,
@@ -263,109 +252,21 @@ function normalizeResult(result: TavilyResult) {
   const content = [snippet, raw].filter(Boolean).join("\n\n").trim();
   if (!title || !url || !content) return null;
 
+  const imageUrls = (result.images ?? [])
+    .map((image) => safeHttpUrl(typeof image === "string" ? image : image.url))
+    .filter((image): image is string => Boolean(image))
+    .slice(0, 4);
+
   return {
     title,
     url,
     content: content.slice(0, 6_000),
     score: typeof result.score === "number" && Number.isFinite(result.score) ? result.score : null,
     faviconUrl: safeHttpUrl(result.favicon),
-    imageUrls: [],
+    imageUrls,
   };
 }
 
-function rankExtractedImages(images: string[]) {
-  const unique = new Set<string>();
-  const ranked: Array<{ url: string; score: number }> = [];
-
-  for (const raw of images) {
-    const url = safeHttpUrl(raw);
-    if (!url || unique.has(url)) continue;
-    unique.add(url);
-
-    const lower = url.toLowerCase();
-    if (/\.(svg|gif)(\?|$)/.test(lower)) continue;
-    if (/(favicon|sprite|avatar|badge|icon[-_.\/]|\/icons?\/|logo[-_.\/])/i.test(lower)) continue;
-
-    let score = 0;
-    if (/\.(jpe?g|webp|png)(\?|$)/.test(lower)) score += 3;
-    if (/(hotel|property|room|exterior|lobby|gallery|photo|image)/i.test(lower)) score += 2;
-    if (/(hero|large|xl|1200|1600|1920)/i.test(lower)) score += 1;
-    ranked.push({ url, score });
-  }
-
-  return ranked
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 6)
-    .map((item) => item.url);
-}
-
-async function extractImages(urls: string[], apiKey: string) {
-  const response = await fetchWithTimeout(TAVILY_EXTRACT_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
-      urls,
-      include_images: true,
-      extract_depth: "basic",
-    }),
-  });
-
-  const rawBody = await response.text();
-  let payload: TavilyExtractResponse = {};
-  try {
-    payload = JSON.parse(rawBody) as TavilyExtractResponse;
-  } catch {
-    return new Map<string, string[]>();
-  }
-  if (!response.ok || !Array.isArray(payload.results)) return new Map<string, string[]>();
-
-  const result = new Map<string, string[]>();
-  for (const item of payload.results) {
-    const url = safeHttpUrl(item.url);
-    if (!url || !Array.isArray(item.images)) continue;
-    const images = rankExtractedImages(item.images);
-    if (images.length) result.set(url, images);
-  }
-  return result;
-}
-
-/**
- * Search-level images are not tied to one hotel result. For exact hotel
- * photography, hydrate only the hotel URLs that Gemini actually selected.
- */
-export async function hydrateHotelSourceImages(
-  sources: TavilySource[],
-  sourceIds: string[],
-  apiKey?: string,
-): Promise<TavilySource[]> {
-  const key = apiKey?.trim();
-  if (!key || sourceIds.length === 0) return sources;
-
-  const wanted = new Set(sourceIds);
-  const urls = sources
-    .filter((source) => wanted.has(source.id) && (source.kind === "makkah-hotel" || source.kind === "madinah-hotel"))
-    .map((source) => source.url)
-    .filter((url, index, list) => list.indexOf(url) === index)
-    .slice(0, 20);
-
-  if (!urls.length) return sources;
-
-  try {
-    const images = await extractImages(urls, key);
-    if (!images.size) return sources;
-    return sources.map((source) => {
-      const extracted = images.get(source.url);
-      return extracted?.length ? { ...source, imageUrls: extracted } : source;
-    });
-  } catch {
-    // Image hydration is presentation enrichment only. Do not fail package
-    // generation when a supplier page blocks extraction or quota is exhausted.
-    return sources;
-  }
-}
 export async function researchTrip(input: TripInput, apiKey?: string): Promise<TavilyResearch> {
   const key = apiKey?.trim() || undefined;
   const specs = searchSpecs(input);
