@@ -1,37 +1,15 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
 import styles from "./abdulaziz.module.css";
 
-const projects = [
-  {
-    number: "01",
-    title: "iumrah",
-    meta: "Travel infrastructure / Product",
-    description: "An independent Umrah experience built around clarity, care and a better way to assemble the whole journey.",
-    href: "/ru",
-  },
-  {
-    number: "02",
-    title: "Auto Sale Umar",
-    meta: "Automotive / Digital experience",
-    description: "A premium digital layer for a physical automotive business — catalogue, operations, status and showroom experience.",
-  },
-  {
-    number: "03",
-    title: "Next systems",
-    meta: "Research / Future",
-    description: "Ideas around travel, connectivity and software that remove friction instead of adding another interface.",
-  },
-];
-
-const principles = ["Less noise.", "More intent.", "Make it useful.", "Make it feel inevitable."];
+const disciplines = ["Product", "Automotive", "Motorsport", "Systems"];
 
 function ArrowUpRight() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -39,7 +17,16 @@ function ArrowUpRight() {
 function ArrowDown() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 5v14m0 0-5-5m5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M12 5v14m0 0-5-5m5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function Crosshair() {
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="20" r="7" fill="none" stroke="currentColor" strokeWidth="1" />
+      <path d="M20 2v10M20 28v10M2 20h10M28 20h10" fill="none" stroke="currentColor" strokeWidth="1" />
     </svg>
   );
 }
@@ -47,54 +34,52 @@ function ArrowDown() {
 export function AbdulazizExperience() {
   const pageRef = useRef<HTMLElement | null>(null);
   const progressRef = useRef<HTMLSpanElement | null>(null);
-  const cursorRef = useRef<HTMLDivElement | null>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [introDone, setIntroDone] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setIntroDone(true), 780);
     const root = pageRef.current;
-    if (!root) return () => window.clearTimeout(timer);
+    const introTimer = window.setTimeout(() => setIntroDone(true), 920);
+    if (!root) return () => window.clearTimeout(introTimer);
 
     const revealItems = Array.from(root.querySelectorAll<HTMLElement>("[data-reveal]"));
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            (entry.target as HTMLElement).dataset.visible = "true";
-            observer.unobserve(entry.target);
-          }
+          if (!entry.isIntersecting) return;
+          (entry.target as HTMLElement).dataset.visible = "true";
+          observer.unobserve(entry.target);
         });
       },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+      { threshold: 0.14, rootMargin: "0px 0px -7% 0px" },
     );
     revealItems.forEach((item) => observer.observe(item));
 
     let raf = 0;
-    const updateScroll = () => {
+    const update = () => {
       raf = 0;
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      if (progressRef.current) progressRef.current.style.transform = `scaleX(${progress})`;
+      const scrollY = window.scrollY;
+      const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${Math.min(1, scrollY / max)})`;
+      root.style.setProperty("--hero-shift", `${Math.min(110, scrollY * 0.13)}px`);
+      root.style.setProperty("--hero-copy-shift", `${Math.min(48, scrollY * 0.055)}px`);
     };
+
     const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(updateScroll);
+      if (!raf) raf = window.requestAnimationFrame(update);
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      const x = event.clientX;
-      const y = event.clientY;
-      root.style.setProperty("--pointer-x", `${x}px`);
-      root.style.setProperty("--pointer-y", `${y}px`);
-      if (cursorRef.current) cursorRef.current.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      root.style.setProperty("--pointer-x", `${event.clientX}px`);
+      root.style.setProperty("--pointer-y", `${event.clientY}px`);
     };
 
-    updateScroll();
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("pointermove", onPointerMove, { passive: true });
 
     return () => {
-      window.clearTimeout(timer);
+      window.clearTimeout(introTimer);
       observer.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onPointerMove);
@@ -102,57 +87,39 @@ export function AbdulazizExperience() {
     };
   }, []);
 
-  const tilt = (event: ReactPointerEvent<HTMLElement>) => {
-    if (event.pointerType === "touch") return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const px = (event.clientX - rect.left) / rect.width;
-    const py = (event.clientY - rect.top) / rect.height;
-    event.currentTarget.style.setProperty("--tilt-x", `${(0.5 - py) * 5}deg`);
-    event.currentTarget.style.setProperty("--tilt-y", `${(px - 0.5) * 6}deg`);
-    event.currentTarget.style.setProperty("--shine-x", `${px * 100}%`);
-    event.currentTarget.style.setProperty("--shine-y", `${py * 100}%`);
-  };
-
-  const resetTilt = (event: ReactPointerEvent<HTMLElement>) => {
-    event.currentTarget.style.setProperty("--tilt-x", "0deg");
-    event.currentTarget.style.setProperty("--tilt-y", "0deg");
-  };
-
   return (
-    <main ref={pageRef} className={styles.page}>
+    <main ref={pageRef} className={styles.page} lang="en">
       <div className={`${styles.intro} ${introDone ? styles.introDone : ""}`} aria-hidden="true">
-        <div className={styles.introMark}>A.</div>
+        <div className={styles.introTop}><span>ABDULAZIZ</span><span>PERSONAL / 2026</span></div>
+        <div className={styles.introCenter}>A.</div>
         <div className={styles.introRail}><span /></div>
-        <div className={styles.introMeta}>PERSONAL / 001</div>
       </div>
 
-      <div className={styles.cursor} ref={cursorRef} aria-hidden="true" />
       <div className={styles.pointerGlow} aria-hidden="true" />
       <div className={styles.progress} aria-hidden="true"><span ref={progressRef} /></div>
 
       <header className={styles.header}>
-        <a className={styles.brand} href="#top" aria-label="Abdulaziz — home">
+        <a href="#top" className={styles.brand} aria-label="Abdulaziz home">
           <span className={styles.brandMark}>A.</span>
-          <span className={styles.brandName}>ABDULAZIZ</span>
+          <span className={styles.brandText}>ABDULAZIZ</span>
         </a>
 
         <nav className={styles.desktopNav} aria-label="Primary navigation">
-          <a href="#work">Work</a>
-          <a href="#story">Story</a>
-          <a href="#principles">Principles</a>
+          <a href="#profile">Profile</a>
+          <a href="#automotive">Automotive</a>
+          <a href="#iumrah">iumrah</a>
         </nav>
 
-        <Link className={styles.headerCta} href="/ru">
-          <span>iumrah</span>
-          <ArrowUpRight />
-        </Link>
+        <a className={styles.domainBadge} href="https://iumrah.app" target="_blank" rel="noreferrer">
+          iumrah.app <ArrowUpRight />
+        </a>
 
         <button
           className={`${styles.menuButton} ${menuOpen ? styles.menuButtonOpen : ""}`}
           type="button"
           aria-label="Toggle navigation"
           aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
+          onClick={() => setMenuOpen((value) => !value)}
         >
           <i />
           <i />
@@ -160,166 +127,180 @@ export function AbdulazizExperience() {
       </header>
 
       <div className={`${styles.mobileMenu} ${menuOpen ? styles.mobileMenuOpen : ""}`}>
-        <a href="#work" onClick={() => setMenuOpen(false)}>Work <span>01</span></a>
-        <a href="#story" onClick={() => setMenuOpen(false)}>Story <span>02</span></a>
-        <a href="#principles" onClick={() => setMenuOpen(false)}>Principles <span>03</span></a>
-        <Link href="/ru" onClick={() => setMenuOpen(false)}>iumrah <ArrowUpRight /></Link>
+        <a href="#profile" onClick={() => setMenuOpen(false)}><span>01</span> Profile</a>
+        <a href="#automotive" onClick={() => setMenuOpen(false)}><span>02</span> Automotive</a>
+        <a href="#iumrah" onClick={() => setMenuOpen(false)}><span>03</span> iumrah</a>
+        <a href="https://iumrah.app" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>Open iumrah <ArrowUpRight /></a>
       </div>
 
       <section className={styles.hero} id="top">
-        <div className={styles.heroFrame}>
-          <div className={styles.heroNoise} aria-hidden="true" />
-          <div className={styles.heroOrb} aria-hidden="true">
-            <div className={styles.orbRingOne} />
-            <div className={styles.orbRingTwo} />
-            <div className={styles.orbCore}>
-              <span>A</span>
-            </div>
-          </div>
+        <div className={styles.heroMedia} aria-hidden="true">
+          <Image src="/ceo/assets/portrait.webp" alt="" fill sizes="100vw" priority unoptimized />
+          <div className={styles.heroMediaShade} />
+        </div>
 
-          <div className={styles.heroCopy} data-reveal>
-            <p className={styles.eyebrow}><span /> PERSONAL DIGITAL PRESENCE · 2026</p>
-            <h1>
-              I build digital things
-              <span> I want to exist.</span>
-            </h1>
-            <p className={styles.heroLead}>
-              Product, direction and systems — shaped with more attention to how they feel, not only how they function.
-            </p>
-          </div>
+        <div className={styles.heroGrid} aria-hidden="true" />
+        <div className={styles.heroTechnical} aria-hidden="true">
+          <span>PERSONAL SYSTEM / 001</span>
+          <span>TASHKENT · 2026</span>
+          <span>40°N / 69°E</span>
+        </div>
 
-          <div className={styles.heroSide} data-reveal>
-            <span className={styles.sideNumber}>001</span>
-            <p>Based in Tashkent.<br />Building beyond it.</p>
+        <div className={styles.heroCopy} data-reveal>
+          <p className={styles.eyebrow}><span /> PERSONAL DIGITAL PRESENCE</p>
+          <h1>ABDULAZIZ</h1>
+          <div className={styles.heroDescriptor}>
+            <p>Product builder.<br />Automotive mind.<br />Motorsport energy.</p>
+            <p>I like things that are engineered with intent — from an interface to a machine.</p>
           </div>
+        </div>
 
-          <a className={styles.scrollCue} href="#story" aria-label="Scroll to story">
-            <span>Explore</span>
-            <ArrowDown />
+        <div className={styles.heroBottom}>
+          <a href="#profile" className={styles.scrollCue}>
+            <span>Enter</span><ArrowDown />
           </a>
-
-          <div className={styles.heroIndex} aria-label="Areas of work">
-            <div><b>01</b><span>Product systems</span></div>
-            <div><b>02</b><span>Service design</span></div>
-            <div><b>03</b><span>Digital direction</span></div>
-            <div><b>04</b><span>Building iumrah</span></div>
+          <div className={styles.disciplineRail} aria-label="Areas of interest">
+            {disciplines.map((item, index) => <span key={item}><b>0{index + 1}</b>{item}</span>)}
           </div>
         </div>
-
-        <div className={styles.brandStrip} aria-hidden="true">
-          <span>IUMRAH</span><i />
-          <span>AUTO SALE UMAR</span><i />
-          <span>PRODUCT</span><i />
-          <span>EXPERIENCE</span><i />
-          <span>2026</span>
-        </div>
       </section>
 
-      <section className={styles.statement} id="story">
-        <div className={styles.sectionGrid}>
-          <div data-reveal>
-            <p className={styles.kicker}>Behind the work</p>
-            <h2>I care about the feeling <em>before</em> the feature.</h2>
+      <section className={styles.profile} id="profile">
+        <div className={styles.profileHeader} data-reveal>
+          <p className={styles.kicker}>01 / PROFILE</p>
+          <p className={styles.micro}>A PERSONAL OPERATING PRINCIPLE</p>
+        </div>
+
+        <div className={styles.profileStatement} data-reveal>
+          <h2>I am interested in the point where <em>performance</em>, taste and real-world use become one system.</h2>
+        </div>
+
+        <div className={styles.profileDetail}>
+          <div className={styles.profileImage} data-reveal>
+            <Image src="/ceo/assets/eye-study.webp" alt="Monochrome eye study" fill sizes="(max-width: 760px) 100vw, 42vw" unoptimized />
+            <div className={styles.imageLabel}><span>OBSERVATION</span><span>DETAIL / 02</span></div>
           </div>
-          <div className={styles.statementCopy} data-reveal>
-            <p>
-              My work grew from seeing real service up close — where promises, operations and human experience do not always meet. That tension pushed me toward product: build the system better, then make the interface feel just as considered.
-            </p>
-            <span>Service → systems → experience.</span>
-          </div>
-        </div>
 
-        <div className={styles.visualGrid}>
-          <article className={`${styles.visualCard} ${styles.visualCardOne}`} data-reveal onPointerMove={tilt} onPointerLeave={resetTilt}>
-            <div className={styles.cardShine} />
-            <div className={styles.metalForm} aria-hidden="true"><i /><i /><i /></div>
-            <div className={styles.visualMeta}><span>01 / SERVICE</span><b>Care is a system.</b></div>
-          </article>
-
-          <article className={`${styles.visualCard} ${styles.visualCardTwo}`} data-reveal onPointerMove={tilt} onPointerLeave={resetTilt}>
-            <div className={styles.cardShine} />
-            <div className={styles.typeForm} aria-hidden="true">A</div>
-            <div className={styles.visualMeta}><span>02 / TASTE</span><b>Make it unmistakable.</b></div>
-          </article>
-
-          <article className={`${styles.visualCard} ${styles.visualCardThree}`} data-reveal onPointerMove={tilt} onPointerLeave={resetTilt}>
-            <div className={styles.cardShine} />
-            <div className={styles.stackForm} aria-hidden="true"><i /><i /><i /><i /></div>
-            <div className={styles.visualMeta}><span>03 / SYSTEMS</span><b>Structure creates freedom.</b></div>
-          </article>
-        </div>
-      </section>
-
-      <section className={styles.work} id="work">
-        <div className={styles.workHeading} data-reveal>
-          <p className={styles.kicker}>Selected worlds</p>
-          <h2>Things I am building.</h2>
-          <span>Not a portfolio. A snapshot of direction.</span>
-        </div>
-
-        <div className={styles.projectList}>
-          {projects.map((project) => {
-            const content = (
-              <>
-                <div className={styles.projectTop}>
-                  <span>{project.number}</span>
-                  <span>{project.meta}</span>
-                  <ArrowUpRight />
-                </div>
-                <div className={styles.projectBody}>
-                  <h3>{project.title}</h3>
-                  <p>{project.description}</p>
-                </div>
-              </>
-            );
-
-            if (project.href) {
-              return <Link key={project.number} className={styles.project} href={project.href} data-reveal>{content}</Link>;
-            }
-            return <article key={project.number} className={styles.project} data-reveal>{content}</article>;
-          })}
-        </div>
-      </section>
-
-      <section className={styles.origin}>
-        <div className={styles.originVisual} data-reveal aria-hidden="true">
-          <div className={styles.originCircle} />
-          <div className={styles.originWord}>MAKKAH</div>
-          <span>21°25&apos;N</span>
-          <span>39°49&apos;E</span>
-        </div>
-        <div className={styles.originCopy} data-reveal>
-          <p className={styles.kicker}>Where one idea became serious</p>
-          <h2>It started with service, not software.</h2>
-          <p>
-            iumrah began after spending time close to Umrah pilgrims and the reality behind their journeys. The ambition is simple: make independent Umrah clearer, calmer and better cared for — then keep raising the standard.
-          </p>
-          <Link href="/ru">See what iumrah is becoming <ArrowUpRight /></Link>
-        </div>
-      </section>
-
-      <section className={styles.principles} id="principles">
-        <div className={styles.principlesTop} data-reveal>
-          <p className={styles.kicker}>Personal operating principles</p>
-          <span>04 lines I keep coming back to.</span>
-        </div>
-        <div className={styles.principleList}>
-          {principles.map((principle, index) => (
-            <div key={principle} data-reveal>
-              <span>0{index + 1}</span>
-              <h2>{principle}</h2>
+          <div className={styles.profileCopy} data-reveal>
+            <p className={styles.bigCopy}>I do not separate design from operation. If something looks precise but feels confusing, it is unfinished.</p>
+            <p>That is how I approach products, service and the environments around them: understand the real friction first, then make the experience cleaner, faster and more deliberate.</p>
+            <div className={styles.profileFacts}>
+              <div><span>Building</span><b>iumrah</b></div>
+              <div><span>Working in</span><b>Auto Sale Umar</b></div>
+              <div><span>Interests</span><b>Cars / Motorsport / Product</b></div>
+              <div><span>Base</span><b>Tashkent</b></div>
             </div>
-          ))}
+          </div>
         </div>
       </section>
 
-      <section className={styles.outro}>
-        <div className={styles.outroInner} data-reveal>
-          <p>ABDULAZIZ / PERSONAL DIGITAL PRESENCE</p>
-          <h2>Build with taste.<br /><span>Move with intent.</span></h2>
-          <div className={styles.outroBottom}>
-            <span>ceo.iumrah.app</span>
-            <a href="#top">Back to top <ArrowUpRight /></a>
+      <section className={styles.automotive} id="automotive">
+        <div className={styles.sectionTopDark} data-reveal>
+          <p className={styles.kickerDark}>02 / AUTOMOTIVE</p>
+          <p className={styles.microDark}>ENGINEERING / MOTION / CONTROL</p>
+        </div>
+
+        <div className={styles.autoLead} data-reveal>
+          <h2>Cars are where engineering becomes <span>emotion.</span></h2>
+          <p>I love cars and motorsport because nothing is accidental: aero, balance, feedback, timing, control. The best machines make complexity feel immediate.</p>
+        </div>
+
+        <figure className={styles.telemetryHero} data-reveal>
+          <Image src="/ceo/assets/ferrari-sf26.webp" alt="Ferrari Formula 1 technical artwork" fill sizes="100vw" unoptimized />
+          <div className={styles.telemetryOverlay} aria-hidden="true">
+            <span className={styles.telemetryA}>AERO / 01</span>
+            <span className={styles.telemetryB}>FLOW MAP</span>
+            <span className={styles.telemetryC}>CONTROL</span>
+            <Crosshair />
+          </div>
+        </figure>
+
+        <div className={styles.autoGrid}>
+          <article className={styles.autoStory} data-reveal>
+            <p className={styles.autoIndex}>AUTO SALE UMAR / CURRENT</p>
+            <h3>Close to the cars.<br />Close to the customer.</h3>
+            <p>I work inside Auto Sale Umar, where the digital experience has to connect with a real showroom, real inventory and real buying decisions. That proximity keeps product thinking grounded.</p>
+            <a href="https://autosaleumar.com" target="_blank" rel="noreferrer">Visit Auto Sale Umar <ArrowUpRight /></a>
+          </article>
+
+          <figure className={`${styles.autoVisual} ${styles.porscheVisual}`} data-reveal>
+            <Image src="/ceo/assets/porsche-gt3rs.webp" alt="Porsche GT3 RS technical artwork" fill sizes="(max-width: 760px) 100vw, 50vw" unoptimized />
+            <figcaption><span>PRECISION</span><b>GT3 RS / ENGINEERED FOR PURPOSE</b></figcaption>
+          </figure>
+
+          <figure className={`${styles.autoVisual} ${styles.f1Visual}`} data-reveal>
+            <Image src="/ceo/assets/f1-night.webp" alt="Formula 1 cars on track" fill sizes="(max-width: 760px) 100vw, 42vw" unoptimized />
+            <figcaption><span>MOTION</span><b>NO STATIC THINKING.</b></figcaption>
+          </figure>
+
+          <div className={styles.autoManifesto} data-reveal>
+            <div><span>01</span><b>Precision</b><p>Small decisions compound.</p></div>
+            <div><span>02</span><b>Feedback</b><p>Reality is the best interface test.</p></div>
+            <div><span>03</span><b>Control</b><p>Speed without control is noise.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.focusSection}>
+        <div className={styles.focusVisual} data-reveal>
+          <Image src="/ceo/assets/focus.webp" alt="Classical sculpture with the word Focus" fill sizes="100vw" unoptimized />
+        </div>
+        <div className={styles.focusCopy} data-reveal>
+          <p className={styles.kicker}>03 / FOCUS</p>
+          <h2>Less decoration.<br />More <em>direction.</em></h2>
+          <p>I am drawn to products and brands that know exactly what they are. The goal is not to make more screens. The goal is to make every layer feel deliberate.</p>
+        </div>
+      </section>
+
+      <section className={styles.iumrah} id="iumrah">
+        <div className={styles.iumrahTop} data-reveal>
+          <p className={styles.kicker}>04 / IUMRAH</p>
+          <p className={styles.micro}>BORN FROM A REAL SERVICE PROBLEM</p>
+        </div>
+
+        <div className={styles.iumrahHero}>
+          <div className={styles.iumrahBrandCard} data-reveal>
+            <Image src="/ceo/assets/iumrah-project.webp" alt="iumrah Project logo" fill sizes="(max-width: 760px) 100vw, 38vw" unoptimized />
+          </div>
+          <div className={styles.iumrahHeadline} data-reveal>
+            <p>MAKKAH / SERVICE / PRODUCT</p>
+            <h2>iumrah did not begin as a travel brand. It began as a response to what pilgrims were actually experiencing.</h2>
+          </div>
+        </div>
+
+        <div className={styles.storyGrid}>
+          <div className={styles.storyMap} data-reveal>
+            <Image src="/ceo/assets/world-map.webp" alt="Dotted world map" fill sizes="(max-width: 760px) 100vw, 48vw" unoptimized />
+            <span>FROM MAKKAH → FOR INDEPENDENT PILGRIMS</span>
+          </div>
+
+          <div className={styles.storyCopy} data-reveal>
+            <span className={styles.storyNumber}>01 — WHY</span>
+            <p className={styles.storyLead}>After more than a year in Makkah, I kept seeing the same gap: pilgrims arrived with promises of care, but the real experience often depended on fragmented agencies, middlemen and last-minute coordination.</p>
+            <p>iumrah came from that frustration. The idea was to build a better independent Umrah experience — clearer choices, transparent trip assembly, useful guidance and support that exists when it is actually needed.</p>
+            <p>What started as service thinking is becoming a product system: a platform that can assemble the journey around the pilgrim instead of forcing the pilgrim to navigate the industry.</p>
+            <a href="https://iumrah.app" target="_blank" rel="noreferrer">Open iumrah <ArrowUpRight /></a>
+          </div>
+        </div>
+
+        <div className={styles.iumrahPrinciple} data-reveal>
+          <span>THE PRINCIPLE</span>
+          <p>Care should not be a promise in a brochure.<br /><strong>It should be designed into the system.</strong></p>
+        </div>
+      </section>
+
+      <section className={styles.closing}>
+        <div className={styles.closingTexture} aria-hidden="true" />
+        <div className={styles.closingTop} data-reveal>
+          <span>ABDULAZIZ / PERSONAL SITE</span>
+          <span>CEO.IUMRAH.APP</span>
+        </div>
+        <div className={styles.closingWord} data-reveal>MOVE.</div>
+        <div className={styles.closingBottom} data-reveal>
+          <p>Build with intent.<br />Keep moving.</p>
+          <div>
+            <a href="https://iumrah.app" target="_blank" rel="noreferrer">iumrah <ArrowUpRight /></a>
+            <a href="https://autosaleumar.com" target="_blank" rel="noreferrer">Auto Sale Umar <ArrowUpRight /></a>
           </div>
         </div>
       </section>

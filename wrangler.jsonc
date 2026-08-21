@@ -19,6 +19,10 @@
     {
       "pattern": "iumrah.app/*",
       "zone_name": "iumrah.app"
+    },
+    {
+      "pattern": "ceo.iumrah.app",
+      "custom_domain": true
     }
   ],
   "secrets": {
