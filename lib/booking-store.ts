@@ -74,14 +74,14 @@ export type BookingEvent = {
 
 type D1Value = string | number | null;
 
-type D1PreparedStatement = {
+export type D1PreparedStatement = {
   bind: (...values: D1Value[]) => D1PreparedStatement;
   first: <T = Record<string, unknown>>() => Promise<T | null>;
   all: <T = Record<string, unknown>>() => Promise<{ results: T[] }>;
   run: () => Promise<unknown>;
 };
 
-type D1Database = {
+export type D1Database = {
   prepare: (query: string) => D1PreparedStatement;
   batch: (statements: D1PreparedStatement[]) => Promise<unknown[]>;
 };
