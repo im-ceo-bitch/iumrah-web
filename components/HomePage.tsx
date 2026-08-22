@@ -200,6 +200,45 @@ const showcaseCopy: Record<Language, ShowcaseCopy> = {
   },
 };
 
+type MissionTeaserCopy = {
+  eyebrow: string;
+  title: string;
+  text: string;
+  points: string[];
+  cta: string;
+};
+
+const missionTeaserCopy: Record<Language, MissionTeaserCopy> = {
+  ru: {
+    eyebrow: "ПОЧЕМУ IUMRAH PROJECT",
+    title: "Рождённый в Мекке. Создан для гостей Аллаха.",
+    text: "iumrah появилась не из идеи сделать ещё один туристический сервис. Она выросла из реального опыта рядом с паломниками и из желания дать человеку возможность пройти Умру достойно, спокойно и независимо.",
+    points: ["Born in Makkah", "Built for the Guests of Allah", "Independent Umrah"],
+    cta: "Открыть историю",
+  },
+  uz: {
+    eyebrow: "NEGA IUMRAH PROJECT",
+    title: "Makkada tug‘ilgan. Alloh mehmonlari uchun yaratilgan.",
+    text: "iumrah yana bir turistik servis bo‘lish uchun yaratilmagan. U ziyoratchilar yonidagi haqiqiy tajriba va Umrani munosib, xotirjam hamda mustaqil o‘tish imkonini berish istagidan tug‘ildi.",
+    points: ["Born in Makkah", "Built for the Guests of Allah", "Independent Umrah"],
+    cta: "Hikoyani ochish",
+  },
+  "uz-cyrl": {
+    eyebrow: "НЕГА IUMRAH PROJECT",
+    title: "Маккада туғилган. Аллоҳ меҳмонлари учун яратилган.",
+    text: "iumrah яна бир туристик сервис бўлиш учун яратилмаган. У зиёратчилар ёнидаги ҳақиқий тажриба ва Умрани муносиб, хотиржам ҳамда мустақил ўтиш имконини бериш истагидан туғилди.",
+    points: ["Born in Makkah", "Built for the Guests of Allah", "Independent Umrah"],
+    cta: "Ҳикояни очиш",
+  },
+  en: {
+    eyebrow: "WHY IUMRAH PROJECT",
+    title: "Born in Makkah. Built for the Guests of Allah.",
+    text: "iumrah did not come from the idea of launching another travel service. It came from real experience beside pilgrims and from the desire to help a person perform Umrah with dignity, calm and independence.",
+    points: ["Born in Makkah", "Built for the Guests of Allah", "Independent Umrah"],
+    cta: "Open our story",
+  },
+};
+
 function RouteVisual({ copy }: { copy: ShowcaseCopy }) {
   return <div className="route-visual" aria-hidden="true">
     <div className="route-halo route-halo-a" />
@@ -280,6 +319,7 @@ function PackageVisual({ copy }: { copy: ShowcaseCopy }) {
 
 export function HomePage({ lang, text }: { lang: Language; text: Copy }) {
   const showcase = showcaseCopy[lang];
+  const mission = missionTeaserCopy[lang];
 
   return <main className="home-page">
     <section className="home-hero">
@@ -290,7 +330,7 @@ export function HomePage({ lang, text }: { lang: Language; text: Copy }) {
           <h1>{text.titleA}<br/><span>{text.titleB}</span></h1>
           <p>{text.subtitle}</p>
           <div className="hero-actions">
-            <a className="hero-primary" href={`/${lang}/build`}>{text.navBuild}<ArrowRightIcon /></a>
+            <a className="hero-primary" href="#build">{text.navBuild}<ArrowRightIcon /></a>
             <a className="hero-secondary" href="#how">{text.navHow}</a>
           </div>
         </div>
@@ -340,11 +380,39 @@ export function HomePage({ lang, text }: { lang: Language; text: Copy }) {
             <p className="story-kicker">{showcase.allKicker}</p>
             <h3>{showcase.allTitle}</h3>
             <p>{showcase.allText}</p>
-            <a className="story-cta" href={`/${lang}/build`}>{showcase.cta}<ArrowRightIcon /></a>
+            <a className="story-cta" href="#build">{showcase.cta}<ArrowRightIcon /></a>
           </div>
           <PackageVisual copy={showcase} />
         </article>
       </div>
+    </section>
+
+    <section className="home-mission-feature">
+      <article className="mission-feature-card">
+        <div className="mission-feature-copy">
+          <p className="eyebrow">{mission.eyebrow}</p>
+          <h2>{mission.title}</h2>
+          <p>{mission.text}</p>
+          <div className="mission-feature-points">
+            {mission.points.map((point) => (
+              <span key={point}>{point}</span>
+            ))}
+          </div>
+          <a className="mission-feature-link" href={`/${lang}/project`}>
+            {mission.cta}
+            <ArrowRightIcon />
+          </a>
+        </div>
+        <div className="mission-feature-visual" aria-hidden="true">
+          <div className="mission-visual-glow mission-visual-glow-a" />
+          <div className="mission-visual-glow mission-visual-glow-b" />
+          <div className="mission-visual-frame">
+            <span className="mission-visual-kicker">iumrah Project</span>
+            <strong>Born in Makkah</strong>
+            <small>Independent Umrah</small>
+          </div>
+        </div>
+      </article>
     </section>
 
     <footer><img src="/iumrah-logo-wide.png" alt="iumrah Project" /><span>iumrah.app</span></footer>
