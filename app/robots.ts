@@ -5,8 +5,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/admin", "/*/login"],
+      disallow: ["/api/", "/admin", "/*/login", "/*/booking"],
     },
     sitemap: "https://iumrah.app/sitemap.xml",
+    host: "https://iumrah.app",
   };
 }

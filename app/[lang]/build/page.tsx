@@ -1,11 +1,19 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BottomNav } from "@/components/BottomNav";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PackageBuilder } from "@/components/PackageBuilder";
 import { isLanguage, type HotelPreference, type Language, type TripInput } from "@/lib/domain";
 import { copy } from "@/lib/i18n";
+import { pageMetadata } from "@/lib/seo";
 
 type SearchParams = Record<string, string | string[] | undefined>;
+export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+  const { lang } = await params;
+  if (!isLanguage(lang)) return {};
+  return pageMetadata(lang, "build");
+}
+
 
 function one(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
