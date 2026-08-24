@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { Language } from "@/lib/domain";
 
 export const SITE_URL = "https://iumrah.app";
+export const PROJECT_SITE_URL = "https://iumrahproject.com";
 export const SITE_NAME = "iumrah";
 
 const hrefLang: Record<Language, string> = {
@@ -174,6 +175,76 @@ export function pageMetadata(lang: Language, page: SeoPage): Metadata {
       title: ogTitle,
       description: content.description,
       images: ["/iumrah-logo-square.png"],
+    },
+  };
+}
+
+
+function projectDomainRoute(lang: Language) {
+  return lang === "en" ? "/" : `/${lang}`;
+}
+
+export function projectDomainAlternates() {
+  const languages = Object.fromEntries(
+    (Object.keys(hrefLang) as Language[]).map((lang) => [
+      hrefLang[lang],
+      `${PROJECT_SITE_URL}${projectDomainRoute(lang)}`,
+    ]),
+  );
+
+  return {
+    ...languages,
+    "x-default": `${PROJECT_SITE_URL}/`,
+  };
+}
+
+export function projectDomainMetadata(lang: Language): Metadata {
+  const content = seoCopy.project[lang];
+  const canonical = `${PROJECT_SITE_URL}${projectDomainRoute(lang)}`;
+  const ogTitle = `${content.title} | iumrah Project`;
+
+  return {
+    title: content.title,
+    description: content.description,
+    alternates: {
+      canonical,
+      languages: projectDomainAlternates(),
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+        "max-video-preview": -1,
+      },
+    },
+    openGraph: {
+      type: "website",
+      url: canonical,
+      siteName: "iumrah Project",
+      title: ogTitle,
+      description: content.description,
+      locale: openGraphLocale[lang],
+      alternateLocale: (Object.keys(openGraphLocale) as Language[])
+        .filter((code) => code !== lang)
+        .map((code) => openGraphLocale[code]),
+      images: [
+        {
+          url: `${SITE_URL}/iumrah-logo-square.png`,
+          width: 512,
+          height: 512,
+          alt: "iumrah Project",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ogTitle,
+      description: content.description,
+      images: [`${SITE_URL}/iumrah-logo-square.png`],
     },
   };
 }

@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
+import { headers } from "next/headers";
 import { languages, type Language } from "@/lib/domain";
 
-const base = "https://iumrah.app";
+const mainBase = "https://iumrah.app";
+const projectBase = "https://iumrahproject.com";
+
 const hrefLang: Record<Language, string> = {
   en: "en",
   ru: "ru",
@@ -16,24 +19,52 @@ const publicPages = [
   { suffix: "/support", changeFrequency: "monthly" as const, priority: 0.65 },
 ];
 
-function alternates(suffix: string) {
+function mainAlternates(suffix: string) {
   return {
     languages: {
       ...Object.fromEntries(
-        languages.map((lang) => [hrefLang[lang], `${base}/${lang}${suffix}`]),
+        languages.map((lang) => [hrefLang[lang], `${mainBase}/${lang}${suffix}`]),
       ),
-      "x-default": `${base}/en${suffix}`,
+      "x-default": `${mainBase}/en${suffix}`,
     },
   };
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+function projectPath(lang: Language) {
+  return lang === "en" ? "/" : `/${lang}`;
+}
+
+function projectAlternates() {
+  return {
+    languages: {
+      ...Object.fromEntries(
+        languages.map((lang) => [hrefLang[lang], `${projectBase}${projectPath(lang)}`]),
+      ),
+      "x-default": `${projectBase}/`,
+    },
+  };
+}
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const host = ((await headers()).get("host") ?? "")
+    .split(":")[0]
+    .toLowerCase();
+
+  if (host === "iumrahproject.com" || host === "www.iumrahproject.com") {
+    return languages.map((lang) => ({
+      url: `${projectBase}${projectPath(lang)}`,
+      changeFrequency: "monthly" as const,
+      priority: lang === "en" ? 1 : 0.85,
+      alternates: projectAlternates(),
+    }));
+  }
+
   return publicPages.flatMap((page) =>
     languages.map((lang) => ({
-      url: `${base}/${lang}${page.suffix}`,
+      url: `${mainBase}/${lang}${page.suffix}`,
       changeFrequency: page.changeFrequency,
       priority: page.priority,
-      alternates: alternates(page.suffix),
+      alternates: mainAlternates(page.suffix),
     })),
   );
 }

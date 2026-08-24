@@ -223,8 +223,16 @@ const storyPageCopy: Record<Language, StoryPageCopy> = {
   },
 };
 
-export function ProjectStoryPage({ lang }: { lang: Language }) {
+export function ProjectStoryPage({
+  lang,
+  mainSiteUrl,
+}: {
+  lang: Language;
+  mainSiteUrl?: string;
+}) {
   const content = storyPageCopy[lang];
+  const buildHref = mainSiteUrl ? `${mainSiteUrl}/${lang}/build` : `/${lang}#build`;
+  const homeHref = mainSiteUrl ? (lang === "en" ? "/" : `/${lang}`) : `/${lang}`;
 
   return (
     <main className="project-page">
@@ -250,11 +258,11 @@ export function ProjectStoryPage({ lang }: { lang: Language }) {
             </div>
 
             <div className="project-story-actions">
-              <a className="project-story-button primary" href={`/${lang}#build`}>
+              <a className="project-story-button primary" href={buildHref}>
                 {content.ctaBuild}
                 <ArrowRightIcon />
               </a>
-              <a className="project-story-button secondary" href={`/${lang}`}>
+              <a className="project-story-button secondary" href={homeHref}>
                 {content.ctaHome}
               </a>
             </div>
