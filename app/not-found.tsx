@@ -1,2 +1,2 @@
 import Link from "next/link";
-export default function NotFound() { return <main className="not-found"><div><p className="eyebrow">IUMRAH</p><h1>404</h1><p>Страница не найдена.</p><Link href="/ru">На главную</Link></div></main>; }
+export default function NotFound(){return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",fontFamily:"-apple-system,BlinkMacSystemFont,sans-serif"}}><div style={{textAlign:"center"}}><h1 style={{fontSize:72,letterSpacing:"-.07em",margin:0}}>404</h1><p style={{color:"#777"}}>This page is not part of the new design preview.</p><Link href="/" style={{display:"inline-block",padding:"12px 18px",borderRadius:999,background:"#111",color:"#fff"}}>Back home</Link></div></main>}
