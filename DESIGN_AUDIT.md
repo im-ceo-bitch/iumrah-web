@@ -306,7 +306,7 @@ Do not redesign all screens at once.
 1. Tokens and accessibility foundation — completed in this pass.
 2. Core reusable components — completed in this pass for new/migrated UI.
 3. Shared navigation/shell polish — completed.
-4. Home — migrate after its visual direction is explicitly approved.
+4. Home — completed.
 5. Generator stage by stage: origin → flights → hotels → transfer → ready.
 6. Booking states.
 7. Care/chat.
@@ -325,6 +325,39 @@ Completed after the foundation pass:
 - Bottom navigation now uses semantic list structure, one selected-state treatment and centralized safe-area clearance.
 - Active navigation continues to expose `aria-current="page"`.
 - Keyboard users receive a skip-to-content link.
-- Page-local business UI, Home composition, Generator stages, Booking states and Support content were intentionally not redesigned in this pass.
+- During the shell pass, page-local business UI, Home composition, Generator stages, Booking states and Support content were intentionally left unchanged. Home has since been migrated in the following section.
 
-Next migration target: Home as the first primary page, using the system without creating page-specific substitutes for buttons, cards, spacing, navigation or typography.
+Next migration target: Generator, starting with origin/dates and preserving PackageEngine/API behaviour.
+
+
+## 22. Migration status — Home
+
+Completed after the shared shell/navigation pass.
+
+### Problems replaced
+
+- Removed the Home dependency on the previous dark photo-first hero composition.
+- Removed the 2×2 / three-card feature-grid logic that made the page read like a generic dashboard/AI landing page.
+- Removed Home-specific button styling from the active Home implementation; CTAs now use the shared `ButtonLink` primitive.
+- Replaced ad-hoc Home geometry with system containers, spacing, radii, typography and semantic category colors.
+- Replaced raw UI glyphs in the active Home implementation with `Symbol`.
+- Reworked the page around actual Iumrah journey UI rather than decorative feature cards.
+
+### Current Home hierarchy
+
+1. Brand identity and one primary value proposition.
+2. Product preview showing the journey as the visual hero.
+3. Category overview that explains what belongs to the same trip.
+4. Full route/timeline product section.
+5. Care section showing contextual support.
+6. One photographic closing moment and CTA.
+
+### Intentional decisions
+
+- Home uses a white storytelling surface while transactional flows may retain the neutral app background.
+- Product-category color is limited to icon cues.
+- The route and Care sections are not converted into interchangeable generic cards; each composition reflects its function.
+- The page does not introduce a global top header or footer. Their product role remains a later shared-system decision.
+- Existing legacy Home rules in `globals.css` are not treated as precedent. They can be deleted after a repository-wide usage check during cleanup; no new Home code depends on them.
+
+Next migration target: Generator, starting with the origin/dates entry stage while preserving PackageEngine and all API/business logic.

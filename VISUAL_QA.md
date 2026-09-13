@@ -104,3 +104,18 @@ If yes, the task is not finished.
 - Labels do not overflow at 320–390px widths.
 - Keyboard focus and skip-to-content are visible.
 - Feature CSS must not override `.bottom-nav-*` or shell clearance.
+
+
+## Home migration checks
+
+- Hero has exactly one visually dominant CTA.
+- Product preview, not decorative photography, is the primary hero visual.
+- Category colors remain small scanning cues and do not become section backgrounds.
+- No generic three-card feature grid is introduced.
+- Device/product preview remains decorative for accessibility; the meaningful journey content is repeated once in the semantic route section.
+- Home has no horizontal overflow at 390 / 430 / 768 / 1024 / 1440px.
+- Hero headline remains readable without oversized mobile typography.
+- Route timeline recomposes on mobile rather than compressing the desktop layout.
+- Care messaging remains readable and does not become a nested-card stack.
+- Closing photography keeps sufficient text contrast and does not dominate the whole page.
+- BottomNav clearance remains owned by `AppShell`; Home does not add page-specific dock padding.

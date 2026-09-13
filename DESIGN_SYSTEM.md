@@ -595,7 +595,7 @@ Migration order:
 1. Tokens.
 2. Core components.
 3. Shared shell/navigation.
-4. Home.
+4. Home — migrated to the system.
 5. Generator stages one at a time.
 6. Booking.
 7. Care.
@@ -661,3 +661,24 @@ Rules:
 - Do not introduce a site-wide top header or footer until their product role is approved; when approved, build each once as shared system components.
 
 New page code must not use `app-shell-native`, create a second floating dock, or redefine `.bottom-nav-*` styles in feature CSS.
+
+
+## 25. Home / Product Storytelling — implemented
+
+Home is the first migrated primary page and defines how Iumrah presents the product publicly.
+
+Rules established by the migration:
+
+- Home is a **product story**, not a dashboard and not a generic SaaS landing page.
+- The primary visual subject is the real journey structure: dates, route, flights, hotels, transfer and Care.
+- Use a clean white storytelling surface for Home; transactional app flows continue to use `--color-background` where separation helps scanning.
+- Hero hierarchy: one H1, one supporting paragraph, one Primary CTA. A secondary text action may coexist only when clearly lower emphasis.
+- Product-category accents are small navigation/scanning cues, never full-section decoration.
+- Avoid three-identical-feature-card patterns. Prefer one strong product composition followed by structured product sections.
+- Home may use a device/product mockup, but it must represent Iumrah UI and consume the same tokens/icons as the live product. Do not add a decorative phone simply to fill space.
+- Home section transitions alternate only when the change supports hierarchy: white storytelling surface → neutral product surface → white support surface.
+- Photography is reserved for a deliberate brand/emotional moment; it must not compete with the product UI throughout the page.
+- Home-specific composition lives in `components/home`; global primitives remain in `components/ui`. Do not move domain storytelling layouts into the primitive layer.
+- The Home page must not redefine BottomNav, shell clearance, button variants, global radii or global typography tokens.
+
+This direction should guide future marketing/product-story pages: product first, restrained color, few surfaces, strong hierarchy, and no generic AI landing-page motifs.
