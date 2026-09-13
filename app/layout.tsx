@@ -2,15 +2,16 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "iumrah — Independent Umrah",
-  description: "Build and book your Umrah package with direct flights, curated hotels and iumrah Care.",
+  title: "iumrah — Private Umrah, built around you",
+  description: "Build a private Umrah package with direct flights, curated hotels, private transfers and iumrah Care.",
+  applicationName: "iumrah",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#f6f7f9",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

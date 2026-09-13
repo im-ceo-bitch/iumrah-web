@@ -33,3 +33,25 @@
 @media(min-width:700px){.hotelStack{grid-template-columns:1fr 1fr}.hotelCard{align-self:start}.hotelPhotoWrap{height:220px}}
 @media(max-width:680px){.content{width:calc(100% - 18px)}.generatorHeader{top:max(6px,env(safe-area-inset-top));border-radius:27px}.stageContent{padding-bottom:135px}.hotelGrid{grid-template-columns:1fr}.hotelPhotoWrap{height:220px}.hotelActions{grid-template-columns:1fr 1fr}.sheetBackdrop{padding-top:max(28px,env(safe-area-inset-top))}.hotelSheet{max-height:94vh;border-radius:30px 30px 0 0}.hotelGallery img{height:285px}.packageComparison{flex-basis:92%;min-height:470px}.stageContent>.primaryCTA{bottom:88px}.readyDetailBody{padding-left:16px}.flightDetailPair>div{grid-template-columns:42px 52px 1fr}}
 .readyDetailExpanded{background:#fff;box-shadow:0 10px 30px rgba(28,31,37,.045);outline:1px solid rgba(17,17,20,.035)}
+
+/* 2026 web redesign alignment */
+.page{background:#fff;padding-top:34px}
+.content{width:min(820px,calc(100% - 32px))}
+.generatorHeader{top:max(10px,env(safe-area-inset-top));border-radius:29px;background:rgba(248,248,250,.86);border-color:rgba(255,255,255,.95);box-shadow:0 18px 48px rgba(22,25,31,.08);backdrop-filter:blur(28px) saturate(1.25);-webkit-backdrop-filter:blur(28px) saturate(1.25)}
+.backButton{background:#fff;border-color:rgba(20,22,28,.04);box-shadow:0 6px 18px rgba(25,28,34,.06)}
+.backChevron{transform:rotate(180deg)}
+.closeSymbol{transform:rotate(45deg)}
+.stageTile{background:#eceef2;border-color:transparent}.stageTileActive{background:#fff;color:#0f1012;box-shadow:0 10px 28px rgba(25,28,35,.12)}
+.progressSegments span{height:4px;background:#dfe1e5}.progressSegments .progressDone{background:#111216}
+.stageContent{gap:16px}.intro{padding-top:32px}.intro h1,.readyIntro h1{font-size:clamp(48px,7vw,68px);letter-spacing:-.065em}.intro p,.readyIntro p{font-size:14px;color:#777981}
+.card{border-radius:32px;border:1px solid rgba(18,19,22,.045);box-shadow:0 16px 48px rgba(25,28,35,.055)}
+.iconBadge{background:#e6f3ff;color:#3c9dde}.orangeBadge{background:#f0e5ff;color:#9652da}.directSection{box-shadow:0 18px 50px rgba(25,28,35,.055)}
+.flightCard,.completeFlightCard{border-radius:26px;box-shadow:0 10px 30px rgba(25,28,35,.04)}
+.flightCardSelected{border-color:rgba(36,37,42,.14);box-shadow:0 16px 40px rgba(25,28,35,.08),0 0 0 3px rgba(17,18,22,.035)}
+.routePlane{display:grid;place-items:center;color:#3f9fe3}.arrowCircle,.selectedCheck{display:grid;place-items:center}.arrowCircle{background:#f0f1f4;color:#64676f}.selectedCheck{background:#111216;color:#fff}
+.recommendBadge{gap:5px}.hotelFacts span,.hotelActions button{display:flex;align-items:center;justify-content:center;gap:5px}.hotelActions button{font-size:10px}
+.sheetClose{display:grid;place-items:center}.hotelDetailIdentity p{display:flex;align-items:center;gap:5px}
+.vehicleAvailable,.vehicleChoice{display:inline-flex!important;align-items:center;gap:5px}
+.primaryCTA{box-shadow:0 15px 36px rgba(9,10,12,.18)}
+.readySeal{display:grid!important;place-items:center!important}
+@media(max-width:720px){.page{padding-top:10px}.generatorHeader{top:max(74px,env(safe-area-inset-top))}.content{width:calc(100% - 18px)}}

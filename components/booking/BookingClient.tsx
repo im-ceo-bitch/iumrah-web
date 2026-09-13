@@ -259,7 +259,7 @@ export function BookingClient() {
             </div>
             <div className="checkout-route-line">
               <div><small>{draft.originCode}</small><strong>{formatTripDate(draft.journey.outbound.departure_at)}</strong><span>{draft.journey.outbound.airline} {draft.journey.outbound.flight_number}</span></div>
-              <i><span />✈<span /></i>
+              <i><span /><Symbol name="airplane" size={14} /><span /></i>
               <div className="route-right"><small>MED · JED</small><strong>{formatTripDate(draft.journey.inbound.departure_at)}</strong><span>{draft.journey.inbound.airline} {draft.journey.inbound.flight_number}</span></div>
             </div>
             <div className="checkout-hotel-pair">
@@ -277,7 +277,7 @@ export function BookingClient() {
           <button type="button" className="checkout-policy-card" onClick={() => setRefundOpen((value) => !value)} aria-expanded={refundOpen}>
             <span className="notice-icon neutral"><Symbol name="shield" size={19} /></span>
             <div><strong>Возврат Umrah-пакета</strong><small>Каждый компонент рассчитывается отдельно по своим условиям.</small></div>
-            <span className={`policy-chevron ${refundOpen ? "open" : ""}`}>›</span>
+            <span className={`policy-chevron ${refundOpen ? "open" : ""}`}><Symbol name="chevron" size={15} /></span>
           </button>
           {refundOpen ? <section className="refund-detail-card">{refundRows.map(([title, body]) => <div key={title}><strong>{title}</strong><p>{body}</p></div>)}</section> : null}
 
@@ -290,7 +290,7 @@ export function BookingClient() {
           <section className="checkout-included-card">
             <span className="booking-eyebrow">ВАШ ПАКЕТ</span>
             <h2>Всё в одной поездке</h2>
-            <div className="checkout-included-list">{included.map(([icon, title, body]) => <div key={title}><span className="checkout-included-icon"><Symbol name={icon} size={17} /></span><p><strong>{title}</strong><small>{body}</small></p><i>✓</i></div>)}</div>
+            <div className="checkout-included-list">{included.map(([icon, title, body]) => <div key={title}><span className="checkout-included-icon"><Symbol name={icon} size={17} /></span><p><strong>{title}</strong><small>{body}</small></p><i><Symbol name="check" size={10} /></i></div>)}</div>
           </section>
 
           {error ? <div className="inline-error booking-inline-message">{error}</div> : null}
@@ -319,7 +319,7 @@ export function BookingClient() {
         <div className="profile-sheet-backdrop" role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) setProfileOpen(false); }}>
           <section className="profile-sheet" role="dialog" aria-modal="true" aria-labelledby="profile-sheet-title">
             <span className="profile-sheet-handle" />
-            <div className="profile-sheet-top"><button type="button" onClick={() => setProfileOpen(false)} aria-label="Закрыть">×</button><strong id="profile-sheet-title">Данные паломника</strong><span /></div>
+            <div className="profile-sheet-top"><button type="button" onClick={() => setProfileOpen(false)} aria-label="Закрыть"><Symbol name="plus" size={16} className="profile-close-symbol" /></button><strong id="profile-sheet-title">Данные паломника</strong><span /></div>
             <div className="profile-sheet-copy"><span className="booking-eyebrow">ДЛЯ БРОНИРОВАНИЯ</span><h2>Как с Вами связаться?</h2><p>Имя и контакт нужны iumrah Care только для этой поездки.</p></div>
             <div className="profile-native-form">
               <label><span>Имя</span><input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" placeholder="Ваше имя" /></label>

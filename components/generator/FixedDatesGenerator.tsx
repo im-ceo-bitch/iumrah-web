@@ -108,7 +108,7 @@ function remoteAirlineLogoSrc(code: string) {
 
 function airlineInitials(name: string, code: string) {
   const normalized = name.trim().split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
-  return normalized || code.trim().slice(0, 2).toUpperCase() || "✈";
+  return normalized || code.trim().slice(0, 2).toUpperCase() || "IA";
 }
 
 function AirlineMark({ name, code, size = 46 }: { name: string; code: string; size?: number }) {
@@ -137,7 +137,7 @@ function GeneratorHeader({ stage, onBack, currentPrice }: { stage: GeneratorStag
       <div className={styles.stageCarousel}>
         {onBack ? (
           <button type="button" className={styles.backButton} onClick={onBack} aria-label="Назад">
-            <span className={styles.backChevron}>‹</span>
+            <Symbol name="chevron" size={18} className={styles.backChevron} />
           </button>
         ) : <span className={styles.backButtonPlaceholder} />}
         <div className={styles.stageOrbit}>
@@ -196,10 +196,10 @@ function FlightCard({ recommendation, selected, kind, onSelect }: { recommendati
       <div className={styles.flightDate}><Symbol name="calendar" size={17} /><strong>{formatLongTripDate(recommendation.outboundDate)}</strong></div>
       <div className={styles.flightRoute}>
         <div><strong>{formatTime(leg.departure_at)}</strong><span>{leg.origin}</span></div>
-        <div className={styles.routeLine}><span className={styles.routeDot} /><i /><span className={styles.routePlane}>✈</span><i /><span className={styles.routeDot} /><small>{formatDuration(leg.duration_minutes)} · без пересадок</small></div>
+        <div className={styles.routeLine}><span className={styles.routeDot} /><i /><span className={styles.routePlane}><Symbol name="airplane" size={15} /></span><i /><span className={styles.routeDot} /><small>{formatDuration(leg.duration_minutes)} · без пересадок</small></div>
         <div className={styles.routeEnd}><strong>{formatTime(leg.arrival_at)}</strong><span>{leg.destination}</span></div>
       </div>
-      <div className={styles.flightCardBottom}><span>{kind === "outbound" ? "В Медину" : "Домой"}</span><b>{selected ? "Выбрано" : "Выбрать рейс"}</b><span className={selected ? styles.selectedCheck : styles.arrowCircle}>{selected ? "✓" : "→"}</span></div>
+      <div className={styles.flightCardBottom}><span>{kind === "outbound" ? "В Медину" : "Домой"}</span><b>{selected ? "Выбрано" : "Выбрать рейс"}</b><span className={selected ? styles.selectedCheck : styles.arrowCircle}><Symbol name={selected ? "check" : "chevron"} size={13} /></span></div>
     </button>
   );
 }
@@ -215,7 +215,7 @@ function CompleteFlightCard({ recommendation, selected, onSelect }: { recommenda
       </div>
       <div className={styles.completeLeg}><span>Туда</span><strong>{formatTripDate(recommendation.outboundDate)}</strong><b>{recommendation.outbound.origin} → {recommendation.outbound.destination}</b></div>
       <div className={styles.completeLeg}><span>Обратно</span><strong>{formatTripDate(recommendation.inboundDate ?? "")}</strong><b>{inbound.origin} → {inbound.destination}</b></div>
-      <div className={styles.flightCardBottom}><span>Опубликовано iumrah</span><b>{selected ? "Даты выбраны" : "Выбрать эти даты"}</b><span className={selected ? styles.selectedCheck : styles.arrowCircle}>{selected ? "✓" : "→"}</span></div>
+      <div className={styles.flightCardBottom}><span>Опубликовано iumrah</span><b>{selected ? "Даты выбраны" : "Выбрать эти даты"}</b><span className={selected ? styles.selectedCheck : styles.arrowCircle}><Symbol name={selected ? "check" : "chevron"} size={13} /></span></div>
     </button>
   );
 }
@@ -240,16 +240,16 @@ function MealPlan({
   return (
     <div className={styles.hotelMealPlan}>
       <div className={styles.hotelMealHeader}>
-        <span className={styles.mealIcon}>⌁</span>
+        <span className={styles.mealIcon}><Symbol name="sparkles" size={15} /></span>
         <div><strong>Питание в отеле</strong><small>{city === "makkah" ? "Мекка · завтрак, обед и ужин" : "Медина · завтрак и ужин"}</small></div>
       </div>
       <div className={styles.hotelMealRow}>
-        <div><b>☕</b><p><strong>Завтрак</strong><small>Включено · без доплаты</small></p></div>
-        <span className={styles.includedCheck}>✓</span>
+        <div><b><Symbol name="heart" size={14} /></b><p><strong>Завтрак</strong><small>Включено · без доплаты</small></p></div>
+        <span className={styles.includedCheck}><Symbol name="check" size={11} /></span>
       </div>
       {rows.map((row) => (
         <label className={styles.hotelMealRow} key={row.key}>
-          <div><b>{row.title === "Обед" ? "☀" : "☾"}</b><p><strong>{row.title}</strong><small>${mealUnit} · за человека / день</small></p></div>
+          <div><b><Symbol name="sparkles" size={13} /></b><p><strong>{row.title}</strong><small>${mealUnit} · за человека / день</small></p></div>
           <input type="checkbox" checked={meals[row.key]} onChange={(event) => onChange({ ...meals, [row.key]: event.target.checked })} />
           <i />
         </label>
@@ -296,22 +296,22 @@ function HotelCard({
       </div>
       <div className={styles.hotelInfo}>
         <div className={styles.hotelRecommendationRow}>
-          <span className={styles.recommendBadge}>✦&nbsp; Рекомендуем iumrah</span>
-          <span className={styles.hotelSelectedSeal}>✓</span>
+          <span className={styles.recommendBadge}><Symbol name="sparkles" size={11} /> Рекомендуем iumrah</span>
+          <span className={styles.hotelSelectedSeal}><Symbol name="check" size={12} /></span>
         </div>
         <div className={styles.hotelIdentity}>
           <small>PRIMARY HOTEL · {hotel.stars ?? "—"}★ · {city}</small>
           <h2>{hotel.name}</h2>
         </div>
         <div className={styles.hotelFacts}>
-          <span>⌖ {hotel.city || city}</span>
-          <span>▰ {room?.name ?? "Подходящий номер"}</span>
+          <span><Symbol name="location" size={12} /> {hotel.city || city}</span>
+          <span><Symbol name="bed" size={12} /> {room?.name ?? "Подходящий номер"}</span>
           <span>{nights} ноч.</span>
         </div>
         <MealPlan city={role} tier={tier} meals={meals} mealUnit={mealUnit} onChange={onMealsChange} />
         <div className={styles.hotelActions}>
-          <button type="button" onClick={onDetails}>ⓘ&nbsp; Подробнее</button>
-          <button type="button" onClick={onChangeHotel}>↻&nbsp; Изменить отель</button>
+          <button type="button" onClick={onDetails}><Symbol name="globe" size={13} /> Подробнее</button>
+          <button type="button" onClick={onChangeHotel}><Symbol name="sparkles" size={13} /> Изменить отель</button>
         </div>
       </div>
     </article>
@@ -346,7 +346,7 @@ function HotelSheet({
       <section className={styles.hotelSheet} role="dialog" aria-modal="true" aria-label={mode === "detail" ? current.name : `Изменить отель · ${city}`}>
         <div className={styles.sheetHandle} />
         <div className={styles.sheetTopbar}>
-          <button type="button" className={styles.sheetClose} onClick={onClose}>×</button>
+          <button type="button" className={styles.sheetClose} onClick={onClose}><Symbol name="plus" size={17} className={styles.closeSymbol} /></button>
           <strong>{mode === "detail" ? "Отель" : `Выбор · ${city}`}</strong>
           <span />
         </div>
@@ -361,7 +361,7 @@ function HotelSheet({
             <div className={styles.hotelDetailIdentity}>
               <span>{"★".repeat(Math.max(1, Math.min(5, current.stars ?? 3)))}</span>
               <h2>{current.name}</h2>
-              <p>⌖ {current.address || current.city || city}</p>
+              <p><Symbol name="location" size={12} /> {current.address || current.city || city}</p>
             </div>
             <div className={styles.hotelDetailBody}>
               <h3>Об отеле</h3>
@@ -386,7 +386,7 @@ function HotelSheet({
                       <img src={cover} alt="" />
                     </span>
                     <span className={styles.hotelChoiceText}><small>{hotel.stars ?? "—"}★ · {hotel.city || city}</small><strong>{hotel.name}</strong><em>{hotel.rating ? `${hotel.rating.toFixed(1)} рейтинг` : "iumrah Hotels"}</em></span>
-                    <span className={styles.hotelChoiceAction}>{selecting === hotel.id ? <span className={styles.spinnerDark} /> : selected ? "✓" : "→"}</span>
+                    <span className={styles.hotelChoiceAction}>{selecting === hotel.id ? <span className={styles.spinnerDark} /> : <Symbol name={selected ? "check" : "chevron"} size={12} />}</span>
                   </button>
                 );
               })}
@@ -411,7 +411,7 @@ function ReadyDetailRow({ icon, title, subtitle, expanded, onToggle, children }:
       <button type="button" onClick={onToggle}>
         <span className={styles.readyDetailIcon}><Symbol name={icon} size={18} /></span>
         <span className={styles.readyDetailText}><small>{title}</small><strong>{subtitle}</strong></span>
-        <span className={styles.readyDetailChevron}>{expanded ? "−" : "+"}</span>
+        <span className={styles.readyDetailChevron}><Symbol name={expanded ? "minus" : "plus"} size={13} /></span>
       </button>
       {expanded ? <div className={styles.readyDetailBody}>{children}</div> : null}
     </div>
@@ -419,7 +419,7 @@ function ReadyDetailRow({ icon, title, subtitle, expanded, onToggle, children }:
 }
 
 function PrimaryCTA({ children, disabled, busy, onClick }: { children: React.ReactNode; disabled?: boolean; busy?: boolean; onClick: () => void }) {
-  return <button type="button" className={styles.primaryCTA} disabled={disabled || busy} onClick={onClick}>{busy ? <span className={styles.spinner} /> : null}<span>{children}</span>{!busy ? <span className={styles.ctaArrow}>→</span> : null}</button>;
+  return <button type="button" className={styles.primaryCTA} disabled={disabled || busy} onClick={onClick}>{busy ? <span className={styles.spinner} /> : null}<span>{children}</span>{!busy ? <span className={styles.ctaArrow}><Symbol name="chevron" size={15} /></span> : null}</button>;
 }
 
 export function FixedDatesGenerator() {
@@ -798,7 +798,7 @@ export function FixedDatesGenerator() {
 
             <section className={styles.card}>
               <div className={styles.sectionTitle}><span className={styles.iconBadge}><Symbol name="sparkles" size={19} /></span><div><h2>Формат пакета</h2><p>Уровень отелей и сервиса</p></div></div>
-              <div className={styles.tierList}>{tiers.map((item) => { const selected = tier === item.id; return <button key={item.id} type="button" className={`${styles.tierRow} ${selected ? styles.tierSelected : ""}`} onClick={() => { setTier(item.id); setMeals(defaultMeals); resetAfterTripChange(); }}><span className={selected ? styles.radioOn : styles.radioOff}>{selected ? "✓" : ""}</span><div><strong>{item.title}{item.id === "standard" ? <em>Популярно</em> : null}</strong>{selected ? <p>{item.subtitle}</p> : null}</div><b>{item.stars}</b></button>; })}</div>
+              <div className={styles.tierList}>{tiers.map((item) => { const selected = tier === item.id; return <button key={item.id} type="button" className={`${styles.tierRow} ${selected ? styles.tierSelected : ""}`} onClick={() => { setTier(item.id); setMeals(defaultMeals); resetAfterTripChange(); }}><span className={selected ? styles.radioOn : styles.radioOff}>{selected ? <Symbol name="check" size={10} /> : null}</span><div><strong>{item.title}{item.id === "standard" ? <em>Популярно</em> : null}</strong>{selected ? <p>{item.subtitle}</p> : null}</div><b>{item.stars}</b></button>; })}</div>
             </section>
 
             {error ? <div className={styles.errorCard}>{error}</div> : null}
@@ -822,7 +822,7 @@ export function FixedDatesGenerator() {
               />
             </div>
 
-            {!selectableMeals ? <section className={styles.miniInfoCard}><span className={styles.iconBadge}>✓</span><div><strong>Питание соответствует выбранной категории</strong><p>Для Economy и Standard дополнительные платные приёмы пищи не добавляются. В Comfort и Luxury завтрак включён, а обед и ужин можно выбрать отдельно.</p></div></section> : null}
+            {!selectableMeals ? <section className={styles.miniInfoCard}><span className={styles.iconBadge}><Symbol name="check" size={16} /></span><div><strong>Питание соответствует выбранной категории</strong><p>Для Economy и Standard дополнительные платные приёмы пищи не добавляются. В Comfort и Luxury завтрак включён, а обед и ужин можно выбрать отдельно.</p></div></section> : null}
 
             <section className={styles.tripRecap}><div><span>Прямые рейсы</span><strong>{journey.outbound.airline} · {journey.outbound.flight_number}</strong><small>{formatTripDate(journey.outbound.departure_at)} → {formatTripDate(journey.inbound.departure_at)}</small></div><div><span>Размещение</span><strong>{stay.totalDays} дней · {stay.totalNights} ночей</strong><small>{stay.madinahNights} Медина · {stay.makkahNights} Мекка</small></div></section>
             {error ? <div className={styles.errorCard}>{error}</div> : null}
@@ -835,7 +835,7 @@ export function FixedDatesGenerator() {
             {matching ? <section className={styles.matchingCard}><div className={styles.matchRings}><span /><span /><span /><Symbol name="car" size={30} /></div><span>IUMRAH TRANSFER</span><h2>Подбираем транспорт для вашей группы</h2><p>{travelerCount} паломн. · {travelers.rooms} номер.</p></section> : null}
             <section className={styles.intro}><span>IUMRAH TRANSFER</span><h1>Ваш маршрут на месте.</h1><p>Выберите автомобиль. Локальные поездки, встреча и трансферы остаются частью одного пакета.</p></section>
 
-            <div className={styles.vehicleScroller}>{vehicles.map((vehicle) => { const selected = vehicle.id === transferVehicle; return <button type="button" key={vehicle.id} className={`${styles.vehicleCard} ${selected ? styles.vehicleSelected : ""} ${vehicle.id === "yukon" ? styles.vehicleVip : ""}`} onClick={() => setTransferVehicle(vehicle.id)}><div className={styles.vehicleBackdrop}><span>{vehicle.className}</span><b>{String(vehicles.findIndex((item) => item.id === vehicle.id) + 1).padStart(2, "0")}</b><Image src={vehicle.image} alt={vehicle.title} width={680} height={420} className={styles.vehicleImage} /></div><div className={styles.vehicleInfo}><div><small>{vehicle.className}</small><h3>{vehicle.title}</h3></div><span className={selected ? styles.vehicleAvailable : styles.vehicleChoice}>{selected ? "✓ Выбрано" : "Выбрать"}</span><p>{vehicle.description}</p><div className={styles.vehicleMetrics}><span><Symbol name="person" size={15} /> до {vehicle.people}</span><span>▣ {vehicle.luggage} багажа</span><strong>{vehicle.delta}</strong></div></div></button>; })}</div>
+            <div className={styles.vehicleScroller}>{vehicles.map((vehicle) => { const selected = vehicle.id === transferVehicle; return <button type="button" key={vehicle.id} className={`${styles.vehicleCard} ${selected ? styles.vehicleSelected : ""} ${vehicle.id === "yukon" ? styles.vehicleVip : ""}`} onClick={() => setTransferVehicle(vehicle.id)}><div className={styles.vehicleBackdrop}><span>{vehicle.className}</span><b>{String(vehicles.findIndex((item) => item.id === vehicle.id) + 1).padStart(2, "0")}</b><Image src={vehicle.image} alt={vehicle.title} width={680} height={420} className={styles.vehicleImage} /></div><div className={styles.vehicleInfo}><div><small>{vehicle.className}</small><h3>{vehicle.title}</h3></div><span className={selected ? styles.vehicleAvailable : styles.vehicleChoice}>{selected ? <><Symbol name="check" size={11} /> Выбрано</> : <>Выбрать <Symbol name="chevron" size={10} /></>}</span><p>{vehicle.description}</p><div className={styles.vehicleMetrics}><span><Symbol name="person" size={15} /> до {vehicle.people}</span><span><Symbol name="globe" size={13} /> {vehicle.luggage} багажа</span><strong>{vehicle.delta}</strong></div></div></button>; })}</div>
 
             <section className={styles.haramainCard}>
               <div className={styles.haramainHero}><Image src="/iumrah/haramain-hero.jpg" alt="Haramain High Speed Railway" fill sizes="(max-width: 760px) 100vw, 760px" className={styles.haramainPhoto} /><div className={styles.haramainShade} /><Image src="/iumrah/haramain-mark.png" alt="" width={52} height={52} className={styles.haramainMark} /><div><span>Медина → Мекка</span><h2>Haramain High Speed Railway</h2></div></div>
@@ -850,9 +850,9 @@ export function FixedDatesGenerator() {
 
         {stage === "ready" && journey && hotels && stay && quote ? (
           <div className={styles.stageContent}>
-            <section className={styles.readyIntro}><span className={styles.readySeal}>✓</span><span>ПАКЕТ ГОТОВ</span><h1>Ваша приватная Умра собрана.</h1><p>Все компоненты проверены сервером. Вы можете сравнить категории и закрепить выбранный пакет бронированием.</p></section>
+            <section className={styles.readyIntro}><span className={styles.readySeal}><Symbol name="check" size={20} /></span><span>ПАКЕТ ГОТОВ</span><h1>Ваша приватная Умра собрана.</h1><p>Все компоненты проверены сервером. Вы можете сравнить категории и закрепить выбранный пакет бронированием.</p></section>
 
-            <div className={styles.comparisonScroller} ref={comparisonScrollerRef}>{tiers.map((item) => { const option = comparisons[item.id]; const isCurrent = item.id === tier; return <article key={item.id} data-tier={item.id} className={`${styles.packageComparison} ${styles[`tier_${item.id}`]} ${isCurrent ? styles.packageCurrent : ""}`}><div className={styles.packageTop}><span>{item.title.toUpperCase()}</span>{isCurrent ? <b>Текущий</b> : null}<em>{travelerCount} чел.</em></div>{option ? <><strong className={styles.packagePrice}>{formatMoney(option.quote.totalPackagePrice, option.quote.currency)}</strong><span className={styles.packagePer}>{formatMoney(option.quote.pricePerPerson, option.quote.currency)} / человек</span><h3>{item.stars} · {item.title}</h3><p>{item.subtitle}</p><ul><li>Прямые опубликованные рейсы</li><li>Primary Hotels в Мекке и Медине</li><li>Visa · Transfer · Ziyarat · Care</li></ul>{!isCurrent ? <button type="button" onClick={() => selectComparison(option)}>Выбрать {item.title}<span>→</span></button> : <button type="button" onClick={() => router.push("/booking")}>Продолжить бронирование<span>→</span></button>}</> : <div className={styles.comparisonPending}>{comparisonLoading ? "Считаем серверную цену…" : "Категория временно недоступна"}</div>}</article>; })}</div>
+            <div className={styles.comparisonScroller} ref={comparisonScrollerRef}>{tiers.map((item) => { const option = comparisons[item.id]; const isCurrent = item.id === tier; return <article key={item.id} data-tier={item.id} className={`${styles.packageComparison} ${styles[`tier_${item.id}`]} ${isCurrent ? styles.packageCurrent : ""}`}><div className={styles.packageTop}><span>{item.title.toUpperCase()}</span>{isCurrent ? <b>Текущий</b> : null}<em>{travelerCount} чел.</em></div>{option ? <><strong className={styles.packagePrice}>{formatMoney(option.quote.totalPackagePrice, option.quote.currency)}</strong><span className={styles.packagePer}>{formatMoney(option.quote.pricePerPerson, option.quote.currency)} / человек</span><h3>{item.stars} · {item.title}</h3><p>{item.subtitle}</p><ul><li>Прямые опубликованные рейсы</li><li>Primary Hotels в Мекке и Медине</li><li>Visa · Transfer · Ziyarat · Care</li></ul>{!isCurrent ? <button type="button" onClick={() => selectComparison(option)}>Выбрать {item.title}<span><Symbol name="chevron" size={12} /></span></button> : <button type="button" onClick={() => router.push("/booking")}>Продолжить бронирование<span><Symbol name="chevron" size={12} /></span></button>}</> : <div className={styles.comparisonPending}>{comparisonLoading ? "Считаем серверную цену…" : "Категория временно недоступна"}</div>}</article>; })}</div>
 
             <section className={styles.readySummary}>
               <div className={styles.summaryRoute}><div><span>{journey.outbound.origin}</span><strong>{formatTime(journey.outbound.departure_at)}</strong><small>{formatTripDate(journey.outbound.departure_at)}</small></div><i>→ MED · JED →</i><div><span>{journey.inbound.destination}</span><strong>{formatTime(journey.inbound.arrival_at)}</strong><small>{formatTripDate(journey.inbound.departure_at)}</small></div></div>

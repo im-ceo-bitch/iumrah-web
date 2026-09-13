@@ -8,7 +8,7 @@ const items: Array<{ href: string; label: string; icon: SymbolName; matches: (pa
   { href: "/", label: "Главная", icon: "sparkles", matches: (path) => path === "/" },
   { href: "/generator", label: "Собрать", icon: "airplane", matches: (path) => path.startsWith("/generator") },
   { href: "/booking", label: "Бронь", icon: "calendar", matches: (path) => path.startsWith("/booking") },
-  { href: "/support", label: "Поддержка", icon: "message", matches: (path) => path.startsWith("/support") },
+  { href: "/support", label: "Care", icon: "message", matches: (path) => path.startsWith("/support") },
 ];
 
 export function BottomNav() {
