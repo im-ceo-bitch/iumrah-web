@@ -1,23 +1,9 @@
-# iumrah Web — clean design foundation
+# Iumrah web Fixed Dates update v2
 
-This repository intentionally removes the previous public UI and frontend architecture.
+Cumulative root update for the Iumrah web repository.
 
-## Preserved
-- `app/api/**` backend routes
-- booking/chat/staff auth storage
-- Gemini/Tavily/package/pricing backend logic
-- airport data/search
-- Cloudflare/OpenNext configuration
+Includes Home, Fixed Dates generator, Booking, Support/Care, bottom navigation,
+server-authoritative PackageEngine quotes, canonical booking reconciliation,
+and React 19 / Next 16 ESLint fixes discovered by the repository CI.
 
-## New design-only frontend
-- `/`
-- `/plan`
-- `/journey`
-- `/care`
-
-These four pages are intentionally disconnected from product logic. They exist only to approve the new iumrah visual language before rebuilding the product architecture.
-
-
-## Icon system
-
-The clean-slate preview uses Flutter's CupertinoIcons font for the web UI via the shared `components/design/Symbol.tsx` adapter. The visible glyphs are real Cupertino icon glyphs (SF-Symbol-style naming/codepoints), not emoji or Unicode stand-ins. The font is loaded from the Flutter `cupertino_icons` asset through jsDelivr for this design preview. For production, pin/vendor the exact font asset or replace selected web glyphs with approved exported assets. Native iOS should continue to use `Image(systemName:)` / SF Symbols directly.
+Upload this ZIP itself to the repository root. Do not extract it manually.

@@ -64,6 +64,8 @@ export type BookingPayload = {
   hotelNames: { makkah: string; madinah: string };
   flight: string;
   travelerDetails?: BookingTravelerDetails;
+  generatorTrace?: Record<string, unknown>;
+  pilgrimProfile?: { firstName: string; lastName: string; telegram: string; whatsapp: string };
   selectionDetails?: {
     generatedAt?: string;
     pricingMode?: PricingMode;

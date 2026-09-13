@@ -13,44 +13,38 @@ export type SymbolName =
   | "message"
   | "location"
   | "chevron"
-  | "plus";
+  | "plus"
+  | "minus"
+  | "check"
+  | "shield"
+  | "phone"
+  | "globe";
 
-// CupertinoIcons codepoints from Flutter's official cupertino_icons asset.
-// This keeps the website icon language aligned with iOS-style Cupertino glyphs
-// instead of approximating symbols with Unicode characters.
 const codepoints: Record<SymbolName, number> = {
   sparkles: 0xf7e8,
   airplane: 0xf4d4,
-  bed: 0xf589, // bed_double_fill
-  car: 0xf36f, // car_fill
-  train: 0xf36d, // transport fallback: Cupertino bus glyph
-  map: 0xf704, // map_fill
+  bed: 0xf589,
+  car: 0xf36f,
+  train: 0xf36d,
+  map: 0xf704,
   calendar: 0xf5b0,
-  person: 0xf74d, // person_crop_circle_fill
-  heart: 0xf443, // heart_fill
-  message: 0xf5a6, // bubble_left_fill
-  location: 0xf6f1, // location_fill
-  chevron: 0xf3d1, // chevron_forward
+  person: 0xf74d,
+  heart: 0xf443,
+  message: 0xf5a6,
+  location: 0xf6f1,
+  chevron: 0xf3d1,
   plus: 0xf489,
+  minus: 0xf463,
+  check: 0xf3fd,
+  shield: 0xf4c7,
+  phone: 0xf4b8,
+  globe: 0xf7b0,
 };
 
-export function Symbol({
-  name,
-  size = 20,
-  className,
-}: {
-  name: SymbolName;
-  size?: number;
-  className?: string;
-}) {
+export function Symbol({ name, size = 20, className }: { name: SymbolName; size?: number; className?: string }) {
   const style: CSSProperties = { fontSize: size, width: size, height: size };
-
   return (
-    <span
-      aria-hidden="true"
-      className={className ? `ui-symbol ${className}` : "ui-symbol"}
-      style={style}
-    >
+    <span aria-hidden="true" className={className ? `ui-symbol ${className}` : "ui-symbol"} style={style}>
       {String.fromCodePoint(codepoints[name])}
     </span>
   );

@@ -27,7 +27,7 @@ import {
 export const dynamic = "force-dynamic";
 
 const plans = new Set<PlanId>(["economy", "standard", "comfort", "luxury"]);
-const services = new Set<PackageServiceId>(["flight", "makkahHotel", "madinahHotel", "visa", "meals", "transfer", "accompaniment", "ziyaratMakkah", "ziyaratMadinah", "care", "esim"]);
+const services = new Set<PackageServiceId>(["flight", "makkahHotel", "madinahHotel", "visa", "meals", "transfer", "accompaniment", "ziyaratMakkah", "ziyaratMadinah", "care", "haramainTrain", "esim"]);
 const FILE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
 const MAX_FILE_BYTES = 6 * 1024 * 1024;
 
@@ -86,6 +86,27 @@ function customization(value: unknown): PackageCustomization | null {
   if (!record(value)) return null;
   return { accompaniment: Boolean(value.accompaniment), guideMeetingPoint: value.guideMeetingPoint === "airport" ? "airport" : "hotel", ziyaratMakkah: Boolean(value.ziyaratMakkah), ziyaratMadinah: Boolean(value.ziyaratMadinah), meals: Boolean(value.meals), esim: Boolean(value.esim) };
 }
+function generatorTrace(value: unknown): Record<string, unknown> | undefined {
+  if (!record(value)) return undefined;
+  try {
+    const json = JSON.stringify(value);
+    if (json.length > 32_000) return undefined;
+    return JSON.parse(json) as Record<string, unknown>;
+  } catch {
+    return undefined;
+  }
+}
+
+function pilgrimProfile(value: unknown): BookingPayload["pilgrimProfile"] | undefined {
+  if (!record(value)) return undefined;
+  const firstName = string(value.firstName, 120);
+  const lastName = string(value.lastName, 120);
+  const telegram = string(value.telegram, 120);
+  const whatsapp = string(value.whatsapp, 100);
+  if (!firstName && !lastName && !telegram && !whatsapp) return undefined;
+  return { firstName, lastName, telegram, whatsapp };
+}
+
 function selection(value: unknown): PackageSelection | undefined {
   if (!record(value)) return undefined;
   const flightId = string(value.flightId, 160); const makkahHotelId = string(value.makkahHotelId, 160); const madinahHotelId = value.madinahHotelId === null ? null : string(value.madinahHotelId, 160);
@@ -145,7 +166,10 @@ function parsePayload(value: unknown): Omit<BookingPayload, "id" | "status" | "c
     stay: { totalDays: Math.max(0, finite(stay.totalDays) || 0), totalNights: Math.max(0, finite(stay.totalNights) || 0), makkahCheckIn: string(stay.makkahCheckIn, 10) || value.input.startDate, makkahCheckOut: string(stay.makkahCheckOut, 10) || value.input.endDate, makkahNights: Math.max(0, finite(stay.makkahNights) || 0), madinahCheckIn: typeof stay.madinahCheckIn === "string" ? stay.madinahCheckIn.slice(0, 10) : null, madinahCheckOut: typeof stay.madinahCheckOut === "string" ? stay.madinahCheckOut.slice(0, 10) : null, madinahNights: Math.max(0, finite(stay.madinahNights) || 0) },
     selection: selection(value.selection), customization: rawCustomization, includedServices,
     hotelNames: { makkah: string(rawHotels.makkah, 200), madinah: string(rawHotels.madinah, 200) }, flight: string(value.flight, 200),
-    travelerDetails: rawTravelerDetails, selectionDetails: selectionDetails(value.selectionDetails),
+    travelerDetails: rawTravelerDetails,
+    generatorTrace: generatorTrace(value.generatorTrace),
+    pilgrimProfile: pilgrimProfile(value.pilgrimProfile),
+    selectionDetails: selectionDetails(value.selectionDetails),
   };
 }
 

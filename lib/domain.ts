@@ -27,7 +27,7 @@ export type TripInput = {
   madinahNights?: number;
   startDate: string;
   endDate: string;
-  flexibleDays: 0 | 1 | 2;
+  flexibleDays: 0 | 1 | 2 | 3;
   hotelPreference: HotelPreference;
   includeMadinah: boolean;
   travelers: Travelers;
@@ -119,6 +119,7 @@ export type PackageServiceId =
   | "ziyaratMakkah"
   | "ziyaratMadinah"
   | "care"
+  | "haramainTrain"
   | "esim";
 
 export type RoomConfiguration = {
@@ -235,12 +236,14 @@ export function isTripInput(value: unknown): value is TripInput {
     (input.cabinClass === undefined || input.cabinClass === "economy" || input.cabinClass === "business") &&
     (input.preferredPlan === undefined || input.preferredPlan === "economy" || input.preferredPlan === "standard" || input.preferredPlan === "comfort" || input.preferredPlan === "luxury") &&
     (input.stayPreference === undefined || input.stayPreference === "value" || input.stayPreference === "near" || input.stayPreference === "walkable") &&
-    (input.flexibleDays === 0 || input.flexibleDays === 1 || input.flexibleDays === 2) &&
+    (input.flexibleDays === 0 || input.flexibleDays === 1 || input.flexibleDays === 2 || input.flexibleDays === 3) &&
     (input.hotelPreference === "1" || input.hotelPreference === "2" || input.hotelPreference === "3" || input.hotelPreference === "4" || input.hotelPreference === "5") &&
     typeof input.includeMadinah === "boolean" &&
-    integer(travelers.adults, 1, 10) &&
+    integer(travelers.adults, 1, 9) &&
     integer(travelers.children, 0, 8) &&
-    integer(travelers.infants, 0, 4) &&
-    integer(travelers.rooms, 1, 6)
+    integer(travelers.infants, 0, 8) &&
+    integer(travelers.rooms, 1, 9) &&
+    travelers.adults + travelers.children + travelers.infants <= 9 &&
+    travelers.infants <= travelers.adults
   );
 }
