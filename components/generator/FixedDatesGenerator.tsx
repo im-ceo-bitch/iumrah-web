@@ -1,122 +1,481 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Symbol } from "@/components/design/Symbol";
+import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import type { Airport } from "@/lib/airports/types";
 import {
+  fetchCuratedRecommendations,
   fetchHotelDetail,
-  fetchPrimaryHotel,
-  fetchRoomCategories,
-  fetchStorefrontFlights,
+  fetchHotelsByCity,
   formatDuration,
+  formatLongTripDate,
   formatMoney,
   formatTime,
   formatTripDate,
-  hotelStarsForTier,
-  preferredRoomId,
+  publishedFlightGroups,
   requestPackageQuote,
+  resolveHotelRoom,
+  resolveHotelsForTier,
+  selectableHotelStarsForTier,
+  resolvePublishedSelection,
   savePackageDraft,
   stayPlanForJourney,
+  type CuratedFlightRecommendation,
   type DirectJourneyOption,
+  type HotelSummary,
   type MealSelection,
   type PackageQuote,
   type PackageTier,
+  type PublishedFlightSelection,
   type TravelerSelection,
   type WebPackageDraft,
 } from "@/lib/web-package";
+import styles from "./FixedDatesGenerator.module.css";
 
-const tiers: Array<{ id: PackageTier; title: string; subtitle: string; tone: string }> = [
-  { id: "economy", title: "Economy", subtitle: "2★ · разумный минимум", tone: "mint" },
-  { id: "standard", title: "Standard", subtitle: "3★ · сбалансированный", tone: "blue" },
-  { id: "comfort", title: "Comfort", subtitle: "4★ · больше комфорта", tone: "violet" },
-  { id: "luxury", title: "Luxury", subtitle: "5★ · премиальный уровень", tone: "peach" },
-];
+type GeneratorStage = "trip" | "hotel" | "transfer" | "ready";
+type FlightDisplayMode = "separate" | "complete";
+type TransferVehicle = "malibu" | "carnival" | "yukon";
+type HotelBundle = Awaited<ReturnType<typeof resolveHotelsForTier>>;
+
+type ComparisonOption = {
+  tier: PackageTier;
+  quote: PackageQuote;
+  hotels: HotelBundle;
+};
 
 const initialTravelers: TravelerSelection = { adults: 2, children: 0, infants: 0, rooms: 1 };
 const defaultMeals: MealSelection = { makkahLunch: false, makkahDinner: false, madinahDinner: false };
 
-function travelerTotal(value: TravelerSelection) {
+const stages: Array<{ id: GeneratorStage; icon: SymbolName; label: string }> = [
+  { id: "trip", icon: "calendar", label: "Поездка" },
+  { id: "hotel", icon: "bed", label: "Отели" },
+  { id: "transfer", icon: "car", label: "Трансфер" },
+  { id: "ready", icon: "check", label: "Готово" },
+];
+
+const tiers: Array<{ id: PackageTier; title: string; stars: string; subtitle: string }> = [
+  { id: "economy", title: "Economy", stars: "2★ · 1★", subtitle: "Самое необходимое для самостоятельной Умры." },
+  { id: "standard", title: "Standard", stars: "3★", subtitle: "Оптимальный баланс цены, расположения и сервиса." },
+  { id: "comfort", title: "Comfort", stars: "4★", subtitle: "Комфортные отели и завтрак уже включён." },
+  { id: "luxury", title: "Luxury", stars: "5★", subtitle: "Премиальный уровень проживания и сервиса." },
+];
+
+const vehicles: Array<{
+  id: TransferVehicle;
+  title: string;
+  className: string;
+  image: string;
+  people: number;
+  luggage: number;
+  description: string;
+  delta: string;
+}> = [
+  { id: "malibu", title: "Chevrolet Malibu", className: "PRIVATE", image: "/iumrah/transfer-malibu.png", people: 3, luggage: 2, description: "Приватный седан для пары или небольшой семьи.", delta: "Включено" },
+  { id: "carnival", title: "Kia Carnival", className: "FAMILY", image: "/iumrah/transfer-carnival.png", people: 7, luggage: 5, description: "Рекомендуем для семьи: больше пространства и багажа.", delta: "Включено" },
+  { id: "yukon", title: "GMC Yukon", className: "VIP", image: "/iumrah/transfer-yukon.png", people: 6, luggage: 5, description: "VIP SUV для премиального приватного путешествия.", delta: "+$750" },
+];
+
+const defaultAirport: Airport = {
+  iata: "TAS", icao: "UTTT", name: "Tashkent International Airport", city: "Tashkent", country: "Uzbekistan", countryCode: "UZ", region: "Tashkent", lat: 41.2579, lon: 69.2812, type: "large", score: 1000, aliases: [],
+};
+
+function totalTravelers(value: TravelerSelection) {
   return value.adults + value.children + value.infants;
 }
 
+function friendlyGeneratorError(error: unknown, fallback: string) {
+  const raw = error instanceof Error ? error.message.trim() : "";
+  if (!raw) return fallback;
+  if (/D1_ERROR|SQLITE_ERROR|near \"%\"|INTERNAL_SERVER_ERROR|WORKER_EXCEPTION/i.test(raw)) return fallback;
+  if (/PRIMARY_HOTEL|HOTEL.*UNAVAILABLE|HOTELS_UNAVAILABLE/i.test(raw)) return "Сейчас не удалось загрузить актуальные отели. Попробуйте ещё раз через несколько секунд.";
+  if (/FLIGHT|RECOMMENDATION|PUBLISHED/i.test(raw)) return "Сейчас не удалось обновить опубликованные рейсы. Попробуйте ещё раз.";
+  if (/QUOTE|PRICE|PRICING/i.test(raw)) return "Не удалось получить актуальную цену пакета. Попробуйте пересчитать ещё раз.";
+  return raw;
+}
 
-function FlightTimeline({ leg, direction }: { leg: DirectJourneyOption["outbound"]; direction: "out" | "back" }) {
+function localAirlineLogoSrc(code: string) {
+  return code.trim().toUpperCase() === "C6" ? "/iumrah/centrum-air-logo.png" : null;
+}
+
+function remoteAirlineLogoSrc(code: string) {
+  const normalized = code.trim().toUpperCase();
+  return /^[A-Z0-9]{2}$/.test(normalized)
+    ? `https://www.gstatic.com/flights/airline_logos/70px/${normalized}.png`
+    : null;
+}
+
+function airlineInitials(name: string, code: string) {
+  const normalized = name.trim().split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+  return normalized || code.trim().slice(0, 2).toUpperCase() || "✈";
+}
+
+function AirlineMark({ name, code, size = 46 }: { name: string; code: string; size?: number }) {
+  const localSrc = localAirlineLogoSrc(code);
+  const remoteSrc = remoteAirlineLogoSrc(code);
   return (
-    <div className="flight-timeline">
-      <div className="flight-time-block">
-        <strong>{formatTime(leg.departure_at)}</strong>
-        <span>{leg.origin}</span>
+    <span className={styles.airlineMark} style={{ width: size, height: size }}>
+      <b>{airlineInitials(name, code)}</b>
+      {localSrc ? (
+        <Image src={localSrc} alt="" width={size} height={size} className={styles.airlineLogo} />
+      ) : remoteSrc ? (
+        <>
+          {/* Match iOS AirlineLogoView: verified IATA carriers use the Google Flights mark. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={remoteSrc} alt="" className={styles.airlineLogo} onError={(event) => { event.currentTarget.style.display = "none"; }} />
+        </>
+      ) : null}
+    </span>
+  );
+}
+
+function GeneratorHeader({ stage, onBack, currentPrice }: { stage: GeneratorStage; onBack?: () => void; currentPrice?: string }) {
+  const activeIndex = stages.findIndex((item) => item.id === stage);
+  return (
+    <header className={styles.generatorHeader}>
+      <div className={styles.stageCarousel}>
+        {onBack ? (
+          <button type="button" className={styles.backButton} onClick={onBack} aria-label="Назад">
+            <span className={styles.backChevron}>‹</span>
+          </button>
+        ) : <span className={styles.backButtonPlaceholder} />}
+        <div className={styles.stageOrbit}>
+          {stages.map((item, index) => {
+            const distance = index - activeIndex;
+            const active = index === activeIndex;
+            return (
+              <div
+                key={item.id}
+                className={`${styles.stageTile} ${active ? styles.stageTileActive : ""}`}
+                style={{ transform: `translateX(${distance * 58}px) scale(${active ? 1 : Math.max(.72, 1 - Math.abs(distance) * .09)})`, opacity: active ? 1 : Math.max(.22, .68 - Math.abs(distance) * .15), zIndex: active ? 9 : 5 - Math.abs(distance) }}
+              >
+                <Symbol name={item.icon} size={active ? 25 : 21} />
+              </div>
+            );
+          })}
+        </div>
       </div>
-      <div className="flight-line-wrap">
-        <div className="flight-line"><span /></div>
-        <small>{formatDuration(leg.duration_minutes)} · без пересадок</small>
+      <div className={styles.progressRow}>
+        <div className={styles.progressSegments}>
+          {stages.map((item, index) => <span key={item.id} className={index <= activeIndex ? styles.progressDone : ""} />)}
+        </div>
+        <div className={styles.progressMeta}>
+          <strong>{stages[activeIndex]?.label}</strong>
+          {currentPrice ? <span>{currentPrice}</span> : <span>{activeIndex + 1} / {stages.length}</span>}
+        </div>
       </div>
-      <div className="flight-time-block align-right">
-        <strong>{formatTime(leg.arrival_at)}</strong>
-        <span>{leg.destination}</span>
+    </header>
+  );
+}
+
+function Counter({ label, subtitle, value, min, max, onChange }: { label: string; subtitle?: string; value: number; min: number; max: number; onChange: (next: number) => void }) {
+  return (
+    <div className={styles.counterRow}>
+      <div><strong>{label}</strong>{subtitle ? <small>{subtitle}</small> : null}</div>
+      <div className={styles.counterControl}>
+        <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min}><Symbol name="minus" size={16} /></button>
+        <b>{value}</b>
+        <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max}><Symbol name="plus" size={16} /></button>
       </div>
-      <span className={direction === "out" ? "route-badge route-badge-out" : "route-badge route-badge-back"}>
-        {direction === "out" ? "В Медину" : "Домой"}
-      </span>
     </div>
   );
 }
 
-function Counter({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (value: number) => void }) {
+function FlightCard({ recommendation, selected, kind, onSelect }: { recommendation: CuratedFlightRecommendation; selected: boolean; kind: "outbound" | "return"; onSelect: () => void }) {
+  const leg = recommendation.outbound;
   return (
-    <div className="counter-row">
-      <span>{label}</span>
-      <div className="counter-controls">
-        <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min} aria-label={`Уменьшить ${label}`}>
-          <Symbol name="minus" size={16} />
-        </button>
-        <strong>{value}</strong>
-        <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max} aria-label={`Увеличить ${label}`}>
-          <Symbol name="plus" size={16} />
-        </button>
+    <button type="button" className={`${styles.flightCard} ${selected ? styles.flightCardSelected : ""}`} onClick={onSelect}>
+      <div className={styles.flightCardTop}>
+        <div className={styles.airlineIdentity}>
+          <AirlineMark name={leg.airline} code={leg.airline_code} />
+          <div><strong>{leg.airline || "Авиакомпания"}</strong><span>{leg.flight_number}</span></div>
+        </div>
+        <span className={styles.directBadge}>ПРЯМОЙ</span>
       </div>
+      <div className={styles.flightDate}><Symbol name="calendar" size={17} /><strong>{formatLongTripDate(recommendation.outboundDate)}</strong></div>
+      <div className={styles.flightRoute}>
+        <div><strong>{formatTime(leg.departure_at)}</strong><span>{leg.origin}</span></div>
+        <div className={styles.routeLine}><span className={styles.routeDot} /><i /><span className={styles.routePlane}>✈</span><i /><span className={styles.routeDot} /><small>{formatDuration(leg.duration_minutes)} · без пересадок</small></div>
+        <div className={styles.routeEnd}><strong>{formatTime(leg.arrival_at)}</strong><span>{leg.destination}</span></div>
+      </div>
+      <div className={styles.flightCardBottom}><span>{kind === "outbound" ? "В Медину" : "Домой"}</span><b>{selected ? "Выбрано" : "Выбрать рейс"}</b><span className={selected ? styles.selectedCheck : styles.arrowCircle}>{selected ? "✓" : "→"}</span></div>
+    </button>
+  );
+}
+
+function CompleteFlightCard({ recommendation, selected, onSelect }: { recommendation: CuratedFlightRecommendation; selected: boolean; onSelect: () => void }) {
+  const inbound = recommendation.inbound;
+  if (!inbound) return null;
+  return (
+    <button type="button" className={`${styles.completeFlightCard} ${selected ? styles.flightCardSelected : ""}`} onClick={onSelect}>
+      <div className={styles.flightCardTop}>
+        <div className={styles.airlineIdentity}><AirlineMark name={recommendation.outbound.airline} code={recommendation.outbound.airline_code} /><div><strong>{recommendation.outbound.airline}</strong><span>{recommendation.flightNumbers.join(" · ")}</span></div></div>
+        <span className={styles.directBadge}>ТУДА-ОБРАТНО</span>
+      </div>
+      <div className={styles.completeLeg}><span>Туда</span><strong>{formatTripDate(recommendation.outboundDate)}</strong><b>{recommendation.outbound.origin} → {recommendation.outbound.destination}</b></div>
+      <div className={styles.completeLeg}><span>Обратно</span><strong>{formatTripDate(recommendation.inboundDate ?? "")}</strong><b>{inbound.origin} → {inbound.destination}</b></div>
+      <div className={styles.flightCardBottom}><span>Опубликовано iumrah</span><b>{selected ? "Даты выбраны" : "Выбрать эти даты"}</b><span className={selected ? styles.selectedCheck : styles.arrowCircle}>{selected ? "✓" : "→"}</span></div>
+    </button>
+  );
+}
+
+function MealPlan({
+  city,
+  tier,
+  meals,
+  mealUnit,
+  onChange,
+}: {
+  city: "makkah" | "madinah";
+  tier: PackageTier;
+  meals: MealSelection;
+  mealUnit: number;
+  onChange: (next: MealSelection) => void;
+}) {
+  if (tier !== "comfort" && tier !== "luxury") return null;
+  const rows: Array<{ key: keyof MealSelection; title: string }> = city === "makkah"
+    ? [{ key: "makkahLunch", title: "Обед" }, { key: "makkahDinner", title: "Ужин" }]
+    : [{ key: "madinahDinner", title: "Ужин" }];
+  return (
+    <div className={styles.hotelMealPlan}>
+      <div className={styles.hotelMealHeader}>
+        <span className={styles.mealIcon}>⌁</span>
+        <div><strong>Питание в отеле</strong><small>{city === "makkah" ? "Мекка · завтрак, обед и ужин" : "Медина · завтрак и ужин"}</small></div>
+      </div>
+      <div className={styles.hotelMealRow}>
+        <div><b>☕</b><p><strong>Завтрак</strong><small>Включено · без доплаты</small></p></div>
+        <span className={styles.includedCheck}>✓</span>
+      </div>
+      {rows.map((row) => (
+        <label className={styles.hotelMealRow} key={row.key}>
+          <div><b>{row.title === "Обед" ? "☀" : "☾"}</b><p><strong>{row.title}</strong><small>${mealUnit} · за человека / день</small></p></div>
+          <input type="checkbox" checked={meals[row.key]} onChange={(event) => onChange({ ...meals, [row.key]: event.target.checked })} />
+          <i />
+        </label>
+      ))}
     </div>
   );
+}
+
+function HotelCard({
+  role,
+  city,
+  hotel,
+  nights,
+  roomId,
+  tier,
+  meals,
+  mealUnit,
+  onMealsChange,
+  onDetails,
+  onChangeHotel,
+}: {
+  role: "makkah" | "madinah";
+  city: string;
+  hotel: HotelSummary;
+  nights: number;
+  roomId: string | null;
+  tier: PackageTier;
+  meals: MealSelection;
+  mealUnit: number;
+  onMealsChange: (next: MealSelection) => void;
+  onDetails: () => void;
+  onChangeHotel: () => void;
+}) {
+  const cover = hotel.images.find((image) => image.isCover)?.url ?? hotel.images[0]?.url ?? "/iumrah/hotels-showcase.jpeg";
+  const room = hotel.rooms.find((item) => item.id === roomId);
+  return (
+    <article className={styles.hotelCard}>
+      <div className={styles.hotelPhotoShell}>
+        <div className={styles.hotelPhotoWrap}>
+          {/* External hotel URLs are intentionally not coupled to next/image host allowlists. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={cover} alt={hotel.name} className={styles.hotelPhoto} />
+        </div>
+      </div>
+      <div className={styles.hotelInfo}>
+        <div className={styles.hotelRecommendationRow}>
+          <span className={styles.recommendBadge}>✦&nbsp; Рекомендуем iumrah</span>
+          <span className={styles.hotelSelectedSeal}>✓</span>
+        </div>
+        <div className={styles.hotelIdentity}>
+          <small>PRIMARY HOTEL · {hotel.stars ?? "—"}★ · {city}</small>
+          <h2>{hotel.name}</h2>
+        </div>
+        <div className={styles.hotelFacts}>
+          <span>⌖ {hotel.city || city}</span>
+          <span>▰ {room?.name ?? "Подходящий номер"}</span>
+          <span>{nights} ноч.</span>
+        </div>
+        <MealPlan city={role} tier={tier} meals={meals} mealUnit={mealUnit} onChange={onMealsChange} />
+        <div className={styles.hotelActions}>
+          <button type="button" onClick={onDetails}>ⓘ&nbsp; Подробнее</button>
+          <button type="button" onClick={onChangeHotel}>↻&nbsp; Изменить отель</button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function HotelSheet({
+  mode,
+  role,
+  current,
+  choices,
+  tier,
+  loading,
+  selecting,
+  onClose,
+  onSelect,
+}: {
+  mode: "detail" | "select";
+  role: "makkah" | "madinah";
+  current: HotelSummary;
+  choices: HotelSummary[];
+  tier: PackageTier;
+  loading: boolean;
+  selecting: string | null;
+  onClose: () => void;
+  onSelect: (hotel: HotelSummary) => void;
+}) {
+  const city = role === "makkah" ? "Мекка" : "Медина";
+  const images = current.images.length ? current.images : [{ id: "fallback", url: "/iumrah/hotels-showcase.jpeg", isCover: true, position: 0 }];
+  return (
+    <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}>
+      <section className={styles.hotelSheet} role="dialog" aria-modal="true" aria-label={mode === "detail" ? current.name : `Изменить отель · ${city}`}>
+        <div className={styles.sheetHandle} />
+        <div className={styles.sheetTopbar}>
+          <button type="button" className={styles.sheetClose} onClick={onClose}>×</button>
+          <strong>{mode === "detail" ? "Отель" : `Выбор · ${city}`}</strong>
+          <span />
+        </div>
+        {mode === "detail" ? (
+          <div className={styles.hotelDetailContent}>
+            <div className={styles.hotelGallery}>
+              {images.slice(0, 6).map((image) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={image.id} src={image.url} alt="" />
+              ))}
+            </div>
+            <div className={styles.hotelDetailIdentity}>
+              <span>{"★".repeat(Math.max(1, Math.min(5, current.stars ?? 3)))}</span>
+              <h2>{current.name}</h2>
+              <p>⌖ {current.address || current.city || city}</p>
+            </div>
+            <div className={styles.hotelDetailBody}>
+              <h3>Об отеле</h3>
+              <p>{current.description || "Этот отель опубликован в каталоге iumrah и доступен для выбранного уровня поездки."}</p>
+              {current.amenities.length ? <div className={styles.amenityChips}>{current.amenities.slice(0, 10).map((item) => <span key={item}>{item}</span>)}</div> : null}
+            </div>
+            <button type="button" className={styles.sheetPrimary} onClick={onClose}>Готово</button>
+          </div>
+        ) : (
+          <div className={styles.hotelChoiceContent}>
+            <div className={styles.sheetIntro}><span>{tier.toUpperCase()} · {selectableHotelStarsForTier(tier).join("★ / ")}★</span><h2>Выберите отель в городе {city}.</h2><p>Как в приложении: показываем только уровень проживания, допустимый выбранной категорией пакета.</p></div>
+            {loading ? <div className={styles.sheetLoading}><span className={styles.spinnerDark} /> Загружаем каталог…</div> : null}
+            {!loading && !choices.length ? <div className={styles.sheetLoading}>Для этой категории сейчас нет опубликованных вариантов.</div> : null}
+            <div className={styles.hotelChoiceList}>
+              {choices.map((hotel) => {
+                const cover = hotel.images.find((image) => image.isCover)?.url ?? hotel.images[0]?.url ?? "/iumrah/hotels-showcase.jpeg";
+                const selected = hotel.id === current.id;
+                return (
+                  <button type="button" key={hotel.id} className={`${styles.hotelChoiceCard} ${selected ? styles.hotelChoiceSelected : ""}`} disabled={Boolean(selecting)} onClick={() => onSelect(hotel)}>
+                    <span className={styles.hotelChoicePhoto}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={cover} alt="" />
+                    </span>
+                    <span className={styles.hotelChoiceText}><small>{hotel.stars ?? "—"}★ · {hotel.city || city}</small><strong>{hotel.name}</strong><em>{hotel.rating ? `${hotel.rating.toFixed(1)} рейтинг` : "iumrah Hotels"}</em></span>
+                    <span className={styles.hotelChoiceAction}>{selecting === hotel.id ? <span className={styles.spinnerDark} /> : selected ? "✓" : "→"}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
+
+function ReadyDetailRow({ icon, title, subtitle, expanded, onToggle, children }: {
+  icon: SymbolName;
+  title: string;
+  subtitle: string;
+  expanded: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={`${styles.readyDetailRow} ${expanded ? styles.readyDetailExpanded : ""}`}>
+      <button type="button" onClick={onToggle}>
+        <span className={styles.readyDetailIcon}><Symbol name={icon} size={18} /></span>
+        <span className={styles.readyDetailText}><small>{title}</small><strong>{subtitle}</strong></span>
+        <span className={styles.readyDetailChevron}>{expanded ? "−" : "+"}</span>
+      </button>
+      {expanded ? <div className={styles.readyDetailBody}>{children}</div> : null}
+    </div>
+  );
+}
+
+function PrimaryCTA({ children, disabled, busy, onClick }: { children: React.ReactNode; disabled?: boolean; busy?: boolean; onClick: () => void }) {
+  return <button type="button" className={styles.primaryCTA} disabled={disabled || busy} onClick={onClick}>{busy ? <span className={styles.spinner} /> : null}<span>{children}</span>{!busy ? <span className={styles.ctaArrow}>→</span> : null}</button>;
 }
 
 export function FixedDatesGenerator() {
   const router = useRouter();
+  const comparisonScrollerRef = useRef<HTMLDivElement>(null);
+  const [stage, setStage] = useState<GeneratorStage>("trip");
+  const [origin, setOrigin] = useState<Airport>(defaultAirport);
   const [airportQuery, setAirportQuery] = useState("TAS · Ташкент");
-  const [origin, setOrigin] = useState<Airport | null>({
-    iata: "TAS", icao: "UTTT", name: "Tashkent International Airport", city: "Tashkent", country: "Uzbekistan", countryCode: "UZ", region: "Tashkent", lat: 41.2579, lon: 69.2812, type: "large", score: 1000, aliases: [],
-  });
   const [airportResults, setAirportResults] = useState<Airport[]>([]);
-  const [journeys, setJourneys] = useState<DirectJourneyOption[]>([]);
-  const [selectedJourneyId, setSelectedJourneyId] = useState("");
+  const [recommendations, setRecommendations] = useState<CuratedFlightRecommendation[]>([]);
+  const [flightMode, setFlightMode] = useState<FlightDisplayMode>("separate");
+  const [selection, setSelection] = useState<PublishedFlightSelection>({ completeID: null, outboundID: null, returnID: null });
   const [tier, setTier] = useState<PackageTier>("standard");
   const [travelers, setTravelers] = useState<TravelerSelection>(initialTravelers);
+  const [journey, setJourney] = useState<DirectJourneyOption | null>(null);
+  const [hotels, setHotels] = useState<HotelBundle | null>(null);
   const [meals, setMeals] = useState<MealSelection>(defaultMeals);
-  const [transferVehicle, setTransferVehicle] = useState<"malibu" | "carnival" | "yukon" | null>("malibu");
+  const [hotelSheet, setHotelSheet] = useState<{ mode: "detail" | "select"; role: "makkah" | "madinah" } | null>(null);
+  const [hotelChoices, setHotelChoices] = useState<HotelSummary[]>([]);
+  const [hotelChoicesLoading, setHotelChoicesLoading] = useState(false);
+  const [selectingHotel, setSelectingHotel] = useState<string | null>(null);
+  const [transferVehicle, setTransferVehicle] = useState<TransferVehicle>("carnival");
   const [haramainEnabled, setHaramainEnabled] = useState(true);
+  const [haramainFareClass, setHaramainFareClass] = useState<"economy" | "business">("economy");
+  const [quote, setQuote] = useState<PackageQuote | null>(null);
+  const [matching, setMatching] = useState(false);
   const [loadingFlights, setLoadingFlights] = useState(false);
-  const [building, setBuilding] = useState(false);
+  const [loadingStage, setLoadingStage] = useState(false);
+  const [quoteLoading, setQuoteLoading] = useState(false);
+  const [comparisons, setComparisons] = useState<Partial<Record<PackageTier, ComparisonOption>>>({});
+  const [comparisonLoading, setComparisonLoading] = useState(false);
+  const [expandedReady, setExpandedReady] = useState<"flight" | "madinah" | "makkah" | "transfer" | null>(null);
   const [error, setError] = useState("");
-  const [draft, setDraft] = useState<WebPackageDraft | null>(null);
 
-  const selectedJourney = useMemo(() => journeys.find((item) => item.id === selectedJourneyId) ?? null, [journeys, selectedJourneyId]);
-  const stay = useMemo(() => selectedJourney ? stayPlanForJourney(selectedJourney) : null, [selectedJourney]);
-  const people = travelerTotal(travelers);
-  const comfortMeals = tier === "comfort" || tier === "luxury";
+  const groups = useMemo(() => publishedFlightGroups(recommendations, origin.iata), [recommendations, origin.iata]);
+  const selectedOutbound = useMemo(() => groups.outbound.find((item) => item.id === selection.outboundID) ?? null, [groups.outbound, selection.outboundID]);
+  const returnFlights = useMemo(() => groups.returns.filter((item) => !selectedOutbound || item.outboundDate >= selectedOutbound.outboundDate), [groups.returns, selectedOutbound]);
+  const travelerCount = totalTravelers(travelers);
+  const stay = useMemo(() => journey ? stayPlanForJourney(journey) : null, [journey]);
+  const selectableMeals = tier === "comfort" || tier === "luxury";
+  const mealUnit = tier === "luxury" ? 50 : 30;
+  const currentVehicle = vehicles.find((item) => item.id === transferVehicle) ?? vehicles[1];
+  const haramainTicketCount = Math.min(9, travelers.adults + travelers.children);
 
-  const loadFlights = useCallback(async (code: string) => {
+  const loadRecommendations = useCallback(async (code: string) => {
     setLoadingFlights(true);
     setError("");
-    setDraft(null);
     try {
-      const next = await fetchStorefrontFlights(code);
-      setJourneys(next);
-      setSelectedJourneyId(next[0]?.id ?? "");
-      if (!next.length) setError("Для этого города пока нет опубликованной пары прямых рейсов через Медину и Джидду.");
+      const next = await fetchCuratedRecommendations(code);
+      setRecommendations(next);
+      const nextGroups = publishedFlightGroups(next, code);
+      setFlightMode(nextGroups.complete.length && !nextGroups.outbound.length ? "complete" : "separate");
+      setSelection({ completeID: null, outboundID: null, returnID: null });
     } catch (requestError) {
-      setJourneys([]);
-      setSelectedJourneyId("");
-      setError(requestError instanceof Error ? requestError.message : "Не удалось загрузить прямые рейсы.");
+      setRecommendations([]);
+      setError(friendlyGeneratorError(requestError, "Не удалось загрузить опубликованные рейсы. Попробуйте ещё раз."));
     } finally {
       setLoadingFlights(false);
     }
@@ -124,274 +483,412 @@ export function FixedDatesGenerator() {
 
   useEffect(() => {
     let cancelled = false;
-    queueMicrotask(() => {
-      if (!cancelled) void loadFlights("TAS");
-    });
+    queueMicrotask(() => { if (!cancelled) void loadRecommendations("TAS"); });
     return () => { cancelled = true; };
-  }, [loadFlights]);
+  }, [loadRecommendations]);
 
-  const shouldSearchAirports = airportQuery.trim().length >= 2 && !(origin?.iata && airportQuery.startsWith(origin.iata));
-
+  const shouldSearchAirports = airportQuery.trim().length >= 2 && !airportQuery.startsWith(`${origin.iata} ·`);
   useEffect(() => {
     if (!shouldSearchAirports) return;
-    const handle = window.setTimeout(async () => {
+    const timer = window.setTimeout(async () => {
       try {
         const response = await fetch(`/api/airports?q=${encodeURIComponent(airportQuery)}&limit=6`);
         const body = await response.json() as { airports?: Airport[] };
         setAirportResults(body.airports ?? []);
-      } catch {
-        setAirportResults([]);
-      }
+      } catch { setAirportResults([]); }
     }, 180);
-    return () => window.clearTimeout(handle);
+    return () => window.clearTimeout(timer);
   }, [airportQuery, shouldSearchAirports]);
+
+  function resetAfterTripChange() {
+    setJourney(null);
+    setHotels(null);
+    setQuote(null);
+    setComparisons({});
+    setMeals(defaultMeals);
+  }
 
   function chooseAirport(airport: Airport) {
     setOrigin(airport);
     setAirportQuery(`${airport.iata} · ${airport.city}`);
     setAirportResults([]);
-    void loadFlights(airport.iata);
+    setSelection({ completeID: null, outboundID: null, returnID: null });
+    resetAfterTripChange();
+    void loadRecommendations(airport.iata);
   }
 
-  function setTravelerField(field: keyof TravelerSelection, value: number) {
+  function updateTraveler(field: keyof TravelerSelection, value: number) {
     setTravelers((current) => {
       const next = { ...current, [field]: value };
-      const total = travelerTotal(next);
-      if (total > 9) return current;
+      if (totalTravelers(next) > 9) return current;
       if (next.infants > next.adults) next.infants = next.adults;
       return next;
     });
-    setDraft(null);
+    resetAfterTripChange();
   }
 
-  async function buildPackage() {
-    if (!origin || !selectedJourney || !stay) return;
-    setBuilding(true);
+  const tripComplete = flightMode === "complete" ? Boolean(selection.completeID) : Boolean(selection.outboundID && selection.returnID);
+
+  async function continueToHotels() {
+    if (!tripComplete) return;
+    setLoadingStage(true);
     setError("");
     try {
-      const [makkahPrimary, madinahPrimary] = await Promise.all([
-        fetchPrimaryHotel(tier, "Makkah"),
-        fetchPrimaryHotel(tier, "Madinah"),
+      const [resolvedJourney, hotelBundle] = await Promise.all([
+        resolvePublishedSelection({ selection, travelerCount, origin: origin.iata }),
+        resolveHotelsForTier(tier, travelers),
       ]);
-      const [makkahHotel, madinahHotel, makkahCategories, madinahCategories] = await Promise.all([
-        fetchHotelDetail(makkahPrimary.hotelId),
-        fetchHotelDetail(madinahPrimary.hotelId),
-        fetchRoomCategories(makkahPrimary.hotelId),
-        fetchRoomCategories(madinahPrimary.hotelId),
-      ]);
-      const makkahRoomId = preferredRoomId(makkahCategories, travelers) ?? makkahPrimary.roomId;
-      const madinahRoomId = preferredRoomId(madinahCategories, travelers) ?? madinahPrimary.roomId;
-      const quote: PackageQuote = await requestPackageQuote({
-        tier,
-        travelers,
-        journey: selectedJourney,
-        stay,
-        meals: comfortMeals ? meals : defaultMeals,
-        transferVehicle,
-        haramainEnabled,
-        haramainFareClass: "economy",
-        haramainTicketCount: Math.min(9, travelers.adults + travelers.children),
-        makkahHotelId: makkahHotel.id,
-        makkahRoomId,
-        madinahHotelId: madinahHotel.id,
-        madinahRoomId,
-      });
-      const result: WebPackageDraft = {
-        version: 1,
-        createdAt: new Date().toISOString(),
-        originCode: origin.iata,
-        tier,
-        travelers,
-        journey: selectedJourney,
-        stay,
-        meals: comfortMeals ? meals : defaultMeals,
-        transferVehicle,
-        haramainEnabled,
-        haramainFareClass: "economy",
-        haramainTicketCount: Math.min(9, travelers.adults + travelers.children),
-        makkahHotel,
-        madinahHotel,
-        makkahRoomId,
-        madinahRoomId,
-        quote,
-      };
-      setDraft(result);
-      savePackageDraft(result);
-      window.setTimeout(() => document.getElementById("package-result")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+      setJourney(resolvedJourney);
+      setHotels(hotelBundle);
+      setQuote(null);
+      setStage("hotel");
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Не удалось собрать пакет. Попробуйте ещё раз.");
+      setError(friendlyGeneratorError(requestError, "Не удалось подготовить следующий шаг. Попробуйте ещё раз."));
+    } finally { setLoadingStage(false); }
+  }
+
+  async function openHotelSheet(mode: "detail" | "select", role: "makkah" | "madinah") {
+    setHotelSheet({ mode, role });
+    if (mode !== "select") return;
+    setHotelChoicesLoading(true);
+    setHotelChoices([]);
+    try {
+      const city = role === "makkah" ? "Makkah" : "Madinah";
+      const allowed = new Set(selectableHotelStarsForTier(tier));
+      const all = await fetchHotelsByCity(city);
+      const primaryStars = selectableHotelStarsForTier(tier)[0];
+      const filtered = all
+        .filter((hotel) => hotel.stars != null && allowed.has(hotel.stars))
+        .sort((a, b) => {
+          const aPrimary = a.stars === primaryStars ? 1 : 0;
+          const bPrimary = b.stars === primaryStars ? 1 : 0;
+          if (aPrimary !== bPrimary) return bPrimary - aPrimary;
+          const rating = (b.rating ?? 0) - (a.rating ?? 0);
+          return rating || a.name.localeCompare(b.name);
+        });
+      setHotelChoices(filtered);
+    } catch (requestError) {
+      setError(friendlyGeneratorError(requestError, "Не удалось загрузить каталог отелей. Попробуйте ещё раз."));
     } finally {
-      setBuilding(false);
+      setHotelChoicesLoading(false);
     }
   }
 
+  async function selectHotel(role: "makkah" | "madinah", hotel: HotelSummary) {
+    if (!hotels || selectingHotel) return;
+    setSelectingHotel(hotel.id);
+    setError("");
+    try {
+      const [detail, roomId] = await Promise.all([
+        fetchHotelDetail(hotel.id),
+        resolveHotelRoom(hotel.id, travelers),
+      ]);
+      setHotels((current) => {
+        if (!current) return current;
+        return role === "makkah"
+          ? { ...current, makkahHotel: detail, makkahRoomId: roomId }
+          : { ...current, madinahHotel: detail, madinahRoomId: roomId };
+      });
+      setQuote(null);
+      setComparisons({});
+      setHotelSheet(null);
+    } catch (requestError) {
+      setError(friendlyGeneratorError(requestError, "Не удалось выбрать этот отель. Попробуйте ещё раз."));
+    } finally {
+      setSelectingHotel(null);
+    }
+  }
+
+  async function continueToTransfer() {
+    if (!journey || !hotels || !stay) return;
+    setError("");
+    setStage("transfer");
+    setMatching(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.setTimeout(() => setMatching(false), 1250);
+    setQuoteLoading(true);
+    try {
+      const nextQuote = await requestPackageQuote({
+        tier, travelers, journey, stay,
+        meals: selectableMeals ? meals : defaultMeals,
+        transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount,
+        makkahHotelId: hotels.makkahHotel.id, makkahRoomId: hotels.makkahRoomId,
+        madinahHotelId: hotels.madinahHotel.id, madinahRoomId: hotels.madinahRoomId,
+      });
+      setQuote(nextQuote);
+    } catch (requestError) {
+      setError(friendlyGeneratorError(requestError, "Не удалось обновить пакет. Попробуйте ещё раз."));
+    } finally { setQuoteLoading(false); }
+  }
+
+  const refreshTransferQuote = useCallback(async () => {
+    if (!journey || !hotels || !stay || stage !== "transfer") return;
+    setQuoteLoading(true);
+    setError("");
+    try {
+      const nextQuote = await requestPackageQuote({
+        tier, travelers, journey, stay,
+        meals: selectableMeals ? meals : defaultMeals,
+        transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount,
+        makkahHotelId: hotels.makkahHotel.id, makkahRoomId: hotels.makkahRoomId,
+        madinahHotelId: hotels.madinahHotel.id, madinahRoomId: hotels.madinahRoomId,
+      });
+      setQuote(nextQuote);
+    } catch (requestError) { setError(friendlyGeneratorError(requestError, "Не удалось пересчитать пакет. Попробуйте ещё раз.")); }
+    finally { setQuoteLoading(false); }
+  }, [journey, hotels, stay, stage, tier, travelers, selectableMeals, meals, transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount]);
+
+  useEffect(() => {
+    if (stage !== "ready") return;
+    const frame = window.requestAnimationFrame(() => {
+      const target = comparisonScrollerRef.current?.querySelector<HTMLElement>(`[data-tier="${tier}"]`);
+      target?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [stage, tier]);
+
+  useEffect(() => {
+    if (stage !== "transfer" || !journey || !hotels || !stay) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => { if (!cancelled) void refreshTransferQuote(); }, 180);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [stage, journey, hotels, stay, transferVehicle, haramainEnabled, haramainFareClass, refreshTransferQuote]);
+
+  function makeDraft(optionTier: PackageTier, optionHotels: HotelBundle, optionQuote: PackageQuote): WebPackageDraft | null {
+    if (!journey || !stay) return null;
+    const optionMeals = optionTier === "comfort" || optionTier === "luxury" ? meals : defaultMeals;
+    return {
+      version: 1,
+      createdAt: new Date().toISOString(),
+      originCode: origin.iata,
+      tier: optionTier,
+      travelers,
+      journey,
+      stay,
+      meals: optionMeals,
+      transferVehicle,
+      haramainEnabled,
+      haramainFareClass,
+      haramainTicketCount,
+      makkahHotel: optionHotels.makkahHotel,
+      madinahHotel: optionHotels.madinahHotel,
+      makkahRoomId: optionHotels.makkahRoomId,
+      madinahRoomId: optionHotels.madinahRoomId,
+      quote: optionQuote,
+    };
+  }
+
+  async function loadComparisons(currentDraft: WebPackageDraft) {
+    if (!journey || !stay) return;
+    setComparisonLoading(true);
+    const initial: Partial<Record<PackageTier, ComparisonOption>> = {
+      [currentDraft.tier]: { tier: currentDraft.tier, quote: currentDraft.quote, hotels: { makkahHotel: currentDraft.makkahHotel, madinahHotel: currentDraft.madinahHotel, makkahRoomId: currentDraft.makkahRoomId, madinahRoomId: currentDraft.madinahRoomId } },
+    };
+    setComparisons(initial);
+    const otherTiers = tiers.map((item) => item.id).filter((value) => value !== currentDraft.tier);
+    const results = await Promise.allSettled(otherTiers.map(async (otherTier) => {
+      const optionHotels = await resolveHotelsForTier(otherTier, travelers);
+      const optionQuote = await requestPackageQuote({
+        tier: otherTier, travelers, journey, stay,
+        meals: otherTier === "comfort" || otherTier === "luxury" ? meals : defaultMeals,
+        transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount,
+        makkahHotelId: optionHotels.makkahHotel.id, makkahRoomId: optionHotels.makkahRoomId,
+        madinahHotelId: optionHotels.madinahHotel.id, madinahRoomId: optionHotels.madinahRoomId,
+      });
+      return { tier: otherTier, quote: optionQuote, hotels: optionHotels } satisfies ComparisonOption;
+    }));
+    const merged = { ...initial };
+    for (const result of results) if (result.status === "fulfilled") merged[result.value.tier] = result.value;
+    setComparisons(merged);
+    setComparisonLoading(false);
+  }
+
+  async function finishPackage() {
+    if (!journey || !hotels || !stay) return;
+    setLoadingStage(true);
+    setError("");
+    try {
+      const finalQuote = await requestPackageQuote({
+        tier, travelers, journey, stay,
+        meals: selectableMeals ? meals : defaultMeals,
+        transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount,
+        makkahHotelId: hotels.makkahHotel.id, makkahRoomId: hotels.makkahRoomId,
+        madinahHotelId: hotels.madinahHotel.id, madinahRoomId: hotels.madinahRoomId,
+      });
+      const draft = makeDraft(tier, hotels, finalQuote);
+      if (!draft) return;
+      setQuote(finalQuote);
+      savePackageDraft(draft);
+      setStage("ready");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      void loadComparisons(draft);
+    } catch (requestError) { setError(friendlyGeneratorError(requestError, "Не удалось собрать пакет. Попробуйте ещё раз.")); }
+    finally { setLoadingStage(false); }
+  }
+
+  function selectComparison(option: ComparisonOption) {
+    const draft = makeDraft(option.tier, option.hotels, option.quote);
+    if (!draft) return;
+    setTier(option.tier);
+    setHotels(option.hotels);
+    setQuote(option.quote);
+    if (option.tier !== "comfort" && option.tier !== "luxury") setMeals(defaultMeals);
+    savePackageDraft(draft);
+  }
+
+  function back() {
+    setError("");
+    if (stage === "ready") setStage("transfer");
+    else if (stage === "transfer") setStage("hotel");
+    else if (stage === "hotel") setStage("trip");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   return (
-    <div className="generator-page page-width">
-      <section className="generator-hero">
-        <div className="flow-kicker"><span className="flow-dot" /> Fixed Dates · прямые рейсы</div>
-        <h1>Соберите Умру.<br /><span>Спокойно и прозрачно.</span></h1>
-        <p>Вы выбираете опубликованный прямой маршрут, уровень поездки и детали. iumrah подбирает Primary Hotels и рассчитывает единую стоимость пакета.</p>
-      </section>
+    <div className={styles.page}>
+      <div className={styles.content}>
+        <GeneratorHeader stage={stage} onBack={stage === "trip" ? undefined : back} currentPrice={quote ? formatMoney(quote.totalPackagePrice, quote.currency) : undefined} />
 
-      <div className="generator-layout">
-        <div className="generator-main-column">
-          <section className="flow-section">
-            <div className="flow-section-head">
-              <div><span className="step-number">01</span><h2>Откуда летите</h2></div>
-              <span className="section-state">Прямые рейсы</span>
-            </div>
-            <div className="airport-search-wrap">
-              <Symbol name="location" size={18} />
-              <input value={airportQuery} onChange={(event) => { setAirportQuery(event.target.value); setOrigin(null); }} placeholder="Город или аэропорт" />
-              {origin && <span className="airport-code-pill">{origin.iata}</span>}
-              {shouldSearchAirports && airportResults.length > 0 && (
-                <div className="airport-results">
-                  {airportResults.map((airport) => (
-                    <button type="button" key={airport.iata} onClick={() => chooseAirport(airport)}>
-                      <strong>{airport.iata}</strong><span>{airport.city} · {airport.country}</span>
-                    </button>
-                  ))}
+        {stage === "trip" ? (
+          <div className={styles.stageContent}>
+            <section className={styles.intro}><span>IUMRAH CONFIGURATOR</span><h1>Соберите свою Умру.</h1><p>Сначала выберите прямые опубликованные рейсы. Авиабилет не показывается отдельной ценой — он войдёт в итог вашего приватного пакета.</p></section>
+
+            <section className={styles.card}>
+              <div className={styles.sectionTitle}><span className={styles.iconBadge}><Symbol name="airplane" size={19} /></span><div><h2>Маршрут</h2><p>Откуда вы начинаете путешествие</p></div></div>
+              <div className={styles.airportField}>
+                <Symbol name="location" size={21} />
+                <input value={airportQuery} onChange={(event) => { setAirportQuery(event.target.value); setAirportResults([]); }} aria-label="Аэропорт вылета" />
+                <b>{origin.iata}</b>
+                {airportResults.length ? <div className={styles.airportResults}>{airportResults.map((airport) => <button key={`${airport.iata}-${airport.name}`} type="button" onClick={() => chooseAirport(airport)}><strong>{airport.iata}</strong><span>{airport.city}<small>{airport.name}</small></span></button>)}</div> : null}
+              </div>
+              <div className={styles.routeSummary}><div><small>Вылет</small><b>{origin.iata}</b></div><span>→</span><div><small>Сначала</small><b>MED</b></div><span>·</span><div><small>Домой</small><b>JED → {origin.iata}</b></div></div>
+            </section>
+
+            <section className={`${styles.card} ${styles.directSection}`}>
+              <div className={styles.sectionTitleRow}>
+                <div className={styles.sectionTitle}><span className={`${styles.iconBadge} ${styles.orangeBadge}`}><Symbol name="airplane" size={19} /></span><div><h2>Актуальные прямые рейсы</h2><p>Выберите удобные даты по опубликованным рейсам</p></div></div>
+                <span className={styles.iumrahPill}>iumrah</span>
+              </div>
+              <div className={styles.segmented}>
+                <button type="button" className={flightMode === "separate" ? styles.segmentActive : ""} onClick={() => { setFlightMode("separate"); setSelection({ completeID: null, outboundID: null, returnID: null }); }}>В одну сторону</button>
+                <button type="button" className={flightMode === "complete" ? styles.segmentActive : ""} disabled={!groups.complete.length} onClick={() => { setFlightMode("complete"); setSelection({ completeID: null, outboundID: null, returnID: null }); }}>Туда-обратно</button>
+              </div>
+              {loadingFlights ? <div className={styles.loadingPanel}><span className={styles.spinnerDark} /> Загружаем опубликованные рейсы…</div> : null}
+              {!loadingFlights && flightMode === "separate" ? (
+                <div className={styles.flightRows}>
+                  <div className={styles.flightRowBlock}><div className={styles.rowHeading}><div><b>Туда</b><span>{origin.iata} → MED</span></div><em>{groups.outbound.length}</em></div><div className={styles.horizontalScroller}>{groups.outbound.map((item) => <FlightCard key={item.id} recommendation={item} kind="outbound" selected={selection.outboundID === item.id} onSelect={() => { setSelection({ completeID: null, outboundID: item.id, returnID: null }); resetAfterTripChange(); }} />)}</div></div>
+                  <div className={styles.softDivider} />
+                  <div className={styles.flightRowBlock}><div className={styles.rowHeading}><div><b>Обратно</b><span>JED → {origin.iata}</span></div><em>{returnFlights.length}</em></div>{returnFlights.length ? <div className={styles.horizontalScroller}>{returnFlights.map((item) => <FlightCard key={item.id} recommendation={item} kind="return" selected={selection.returnID === item.id} onSelect={() => { setSelection((current) => ({ ...current, completeID: null, returnID: item.id })); resetAfterTripChange(); }} />)}</div> : <div className={styles.hintPanel}>Нет совместимых опубликованных рейсов обратно для выбранной даты.</div>}</div>
                 </div>
-              )}
-            </div>
-          </section>
+              ) : null}
+              {!loadingFlights && flightMode === "complete" ? <div className={styles.horizontalScroller}>{groups.complete.map((item) => <CompleteFlightCard key={item.id} recommendation={item} selected={selection.completeID === item.id} onSelect={() => { setSelection({ completeID: item.id, outboundID: null, returnID: null }); resetAfterTripChange(); }} />)}</div> : null}
+              {!loadingFlights && !recommendations.length ? <div className={styles.hintPanel}>Для этого города пока нет опубликованных прямых рейсов.</div> : null}
+            </section>
 
-          <section className="flow-section">
-            <div className="flow-section-head">
-              <div><span className="step-number">02</span><h2>Выберите даты</h2></div>
-              <span className="section-state">MED → Makkah → JED</span>
-            </div>
-            {loadingFlights ? (
-              <div className="loading-card"><span className="spinner" /><strong>Ищем опубликованные прямые рейсы…</strong><small>Без внешнего поиска и скрытых пересадок</small></div>
-            ) : journeys.length ? (
-              <div className="journey-cards">
-                {journeys.map((journey) => {
-                  const selected = journey.id === selectedJourneyId;
-                  const journeyStay = stayPlanForJourney(journey);
-                  return (
-                    <button type="button" className={selected ? "journey-card is-selected" : "journey-card"} key={journey.id} onClick={() => { setSelectedJourneyId(journey.id); setDraft(null); }}>
-                      <div className="journey-card-top">
-                        <div>
-                          <span className="journey-dates">{formatTripDate(journey.outbound.departure_at)} — {formatTripDate(journey.inbound.departure_at)}</span>
-                          <strong>{journeyStay.totalNights} ночей · {journey.outbound.airline}{journey.inbound.airline !== journey.outbound.airline ? ` + ${journey.inbound.airline}` : ""}</strong>
-                        </div>
-                        <span className={selected ? "select-mark is-selected" : "select-mark"}><Symbol name="check" size={13} /></span>
-                      </div>
-                      <FlightTimeline leg={journey.outbound} direction="out" />
-                      <FlightTimeline leg={journey.inbound} direction="back" />
-                      <div className="journey-card-foot">
-                        <span>Published Direct</span>
-                        <strong>Прямой маршрут <small>· без пересадок</small></strong>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="empty-card"><Symbol name="airplane" size={24} /><strong>Нет подходящих прямых дат</strong><span>Выберите другой город вылета.</span></div>
-            )}
-          </section>
-
-          <section className="flow-section">
-            <div className="flow-section-head">
-              <div><span className="step-number">03</span><h2>Уровень поездки</h2></div>
-              <span className="section-state">Primary Hotels</span>
-            </div>
-            <div className="tier-grid">
-              {tiers.map((item) => (
-                <button key={item.id} type="button" className={tier === item.id ? "tier-card is-selected" : "tier-card"} onClick={() => { setTier(item.id); setDraft(null); }}>
-                  <span className={`tier-orb tone-${item.tone}`}><Symbol name="bed" size={18} /></span>
-                  <strong>{item.title}</strong><small>{item.subtitle}</small>
-                  <span className="tier-stars">{hotelStarsForTier(item.id)}★</span>
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="flow-section split-flow-section">
-            <div>
-              <div className="flow-section-head compact"><div><span className="step-number">04</span><h2>Путешественники</h2></div></div>
-              <div className="counter-card">
-                <Counter label="Взрослые" value={travelers.adults} min={1} max={9} onChange={(value) => setTravelerField("adults", value)} />
-                <Counter label="Дети" value={travelers.children} min={0} max={8} onChange={(value) => setTravelerField("children", value)} />
-                <Counter label="Младенцы" value={travelers.infants} min={0} max={Math.min(8, travelers.adults)} onChange={(value) => setTravelerField("infants", value)} />
-                <Counter label="Номера" value={travelers.rooms} min={1} max={9} onChange={(value) => setTravelerField("rooms", value)} />
-              </div>
-            </div>
-            <div>
-              <div className="flow-section-head compact"><div><span className="step-number">05</span><h2>Маршрут на месте</h2></div></div>
-              <div className="option-stack">
-                <button type="button" className={haramainEnabled ? "option-row is-selected" : "option-row"} onClick={() => { setHaramainEnabled((value) => !value); setDraft(null); }}>
-                  <span className="option-icon tone-blue"><Symbol name="train" size={18} /></span><span><strong>Haramain</strong><small>Медина → Мекка</small></span><span className="switch-dot" />
-                </button>
-                <div className="option-row static"><span className="option-icon tone-mint"><Symbol name="car" size={18} /></span><span><strong>Трансфер</strong><small>Местные поездки</small></span>
-                  <select value={transferVehicle ?? ""} onChange={(event) => { setTransferVehicle((event.target.value || null) as typeof transferVehicle); setDraft(null); }}>
-                    <option value="malibu">Malibu</option><option value="carnival">Carnival</option><option value="yukon">Yukon</option><option value="">Без авто</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {comfortMeals && (
-            <section className="flow-section">
-              <div className="flow-section-head"><div><span className="step-number">06</span><h2>Питание</h2></div><span className="section-state">Завтрак включён</span></div>
-              <div className="meal-grid">
-                {[
-                  ["makkahLunch", "Обед в Мекке"],
-                  ["makkahDinner", "Ужин в Мекке"],
-                  ["madinahDinner", "Ужин в Медине"],
-                ].map(([key, label]) => (
-                  <button key={key} type="button" className={meals[key as keyof MealSelection] ? "meal-chip is-selected" : "meal-chip"} onClick={() => { setMeals((current) => ({ ...current, [key]: !current[key as keyof MealSelection] })); setDraft(null); }}>
-                    <span>{label}</span><span className="select-mark"><Symbol name="check" size={12} /></span>
-                  </button>
-                ))}
+            <section className={styles.card}>
+              <div className={styles.sectionTitle}><span className={styles.iconBadge}><Symbol name="person" size={19} /></span><div><h2>Путешественники</h2><p>До 9 человек в одном приватном пакете</p></div></div>
+              <div className={styles.counterList}>
+                <Counter label="Взрослые" value={travelers.adults} min={1} max={9 - travelers.children - travelers.infants} onChange={(value) => updateTraveler("adults", value)} />
+                <Counter label="Дети" subtitle="2–11 лет" value={travelers.children} min={0} max={9 - travelers.adults - travelers.infants} onChange={(value) => updateTraveler("children", value)} />
+                <Counter label="Младенцы" subtitle="до 2 лет" value={travelers.infants} min={0} max={Math.min(4, travelers.adults, 9 - travelers.adults - travelers.children)} onChange={(value) => updateTraveler("infants", value)} />
+                <Counter label="Номера" value={travelers.rooms} min={1} max={6} onChange={(value) => updateTraveler("rooms", value)} />
               </div>
             </section>
-          )}
 
-          {error && <div className="inline-error">{error}</div>}
-
-          <button type="button" className="build-package-button" disabled={!selectedJourney || building || !origin} onClick={buildPackage}>
-            {building ? <><span className="spinner light" /> Собираем пакет…</> : <>Собрать пакет <Symbol name="sparkles" size={18} /></>}
-          </button>
-
-          {draft && (
-            <section id="package-result" className="package-result">
-              <div className="result-price-card">
-                <div className="result-heading"><span className="result-kicker">Ваш {draft.tier} пакет</span><span className="secure-badge"><Symbol name="shield" size={14} /> Цена подтверждена</span></div>
-                <strong className="result-total">{formatMoney(draft.quote.totalPackagePrice, draft.quote.currency)}</strong>
-                <span className="result-per-person">{formatMoney(draft.quote.pricePerPerson, draft.quote.currency)} на человека · {people} чел.</span>
-                <div className="result-route-line"><span>{draft.originCode}</span><span className="result-route-dots" /><span>MED</span><span className="result-route-dots" /><span>JED</span><span className="result-route-dots" /><span>{draft.originCode}</span></div>
-              </div>
-              <div className="result-grid">
-                <article className="result-detail-card"><span className="result-icon tone-blue"><Symbol name="airplane" /></span><div><small>Перелёт</small><strong>{draft.journey.outbound.airline}</strong><span>{formatTripDate(draft.journey.outbound.departure_at)} — {formatTripDate(draft.journey.inbound.departure_at)}</span></div></article>
-                <article className="result-detail-card"><span className="result-icon tone-violet"><Symbol name="bed" /></span><div><small>Медина</small><strong>{draft.madinahHotel.name}</strong><span>{draft.stay.madinahNights} ноч. · {draft.madinahHotel.stars ?? hotelStarsForTier(draft.tier)}★</span></div></article>
-                <article className="result-detail-card"><span className="result-icon tone-peach"><Symbol name="bed" /></span><div><small>Мекка</small><strong>{draft.makkahHotel.name}</strong><span>{draft.stay.makkahNights} ноч. · {draft.makkahHotel.stars ?? hotelStarsForTier(draft.tier)}★</span></div></article>
-                <article className="result-detail-card"><span className="result-icon tone-mint"><Symbol name="car" /></span><div><small>На месте</small><strong>{draft.haramainEnabled ? "Haramain + трансфер" : "Трансфер"}</strong><span>Visa · Care · Ziyarat</span></div></article>
-              </div>
-              <button type="button" className="booking-cta" onClick={() => { savePackageDraft(draft); router.push("/booking"); }}>
-                Перейти к бронированию <Symbol name="chevron" size={17} />
-              </button>
-              <p className="result-note">Итоговая стоимость рассчитана для выбранного маршрута, отелей и параметров поездки.</p>
+            <section className={styles.card}>
+              <div className={styles.sectionTitle}><span className={styles.iconBadge}><Symbol name="sparkles" size={19} /></span><div><h2>Формат пакета</h2><p>Уровень отелей и сервиса</p></div></div>
+              <div className={styles.tierList}>{tiers.map((item) => { const selected = tier === item.id; return <button key={item.id} type="button" className={`${styles.tierRow} ${selected ? styles.tierSelected : ""}`} onClick={() => { setTier(item.id); setMeals(defaultMeals); resetAfterTripChange(); }}><span className={selected ? styles.radioOn : styles.radioOff}>{selected ? "✓" : ""}</span><div><strong>{item.title}{item.id === "standard" ? <em>Популярно</em> : null}</strong>{selected ? <p>{item.subtitle}</p> : null}</div><b>{item.stars}</b></button>; })}</div>
             </section>
-          )}
-        </div>
 
-        <aside className="generator-side-card">
-          <span className="side-card-kicker">Маршрут</span>
-          <div className="route-vertical">
-            <div><span className="route-point start" /><div><strong>{origin?.iata ?? "—"}</strong><small>Вылет</small></div></div>
-            <div><span className="route-point" /><div><strong>MED</strong><small>Медина · {stay?.madinahNights ?? "—"} ноч.</small></div></div>
-            <div><span className="route-point" /><div><strong>Мекка</strong><small>{stay?.makkahNights ?? "—"} ноч.</small></div></div>
-            <div><span className="route-point end" /><div><strong>JED → {origin?.iata ?? "—"}</strong><small>Возвращение</small></div></div>
+            {error ? <div className={styles.errorCard}>{error}</div> : null}
+            <PrimaryCTA onClick={() => void continueToHotels()} disabled={!tripComplete} busy={loadingStage}>Продолжить к отелям</PrimaryCTA>
           </div>
-          <div className="side-summary">
-            <div><span>Категория</span><strong>{tier.charAt(0).toUpperCase() + tier.slice(1)}</strong></div>
-            <div><span>Путешественники</span><strong>{people}</strong></div>
-            <div><span>Ночей</span><strong>{stay?.totalNights ?? "—"}</strong></div>
+        ) : null}
+
+        {stage === "hotel" && journey && hotels && stay ? (
+          <div className={styles.stageContent}>
+            <section className={styles.intro}><span>PRIMARY HOTELS</span><h1>Ваши отели.</h1><p>Как в приложении: iumrah сразу показывает рекомендованные отели в Медине и Мекке. Вы можете открыть карточку или заменить любой из них до расчёта пакета.</p></section>
+            <div className={styles.hotelStack}>
+              <HotelCard
+                role="madinah" city="Медина" hotel={hotels.madinahHotel} nights={stay.madinahNights} roomId={hotels.madinahRoomId}
+                tier={tier} meals={meals} mealUnit={mealUnit} onMealsChange={setMeals}
+                onDetails={() => void openHotelSheet("detail", "madinah")} onChangeHotel={() => void openHotelSheet("select", "madinah")}
+              />
+              <HotelCard
+                role="makkah" city="Мекка" hotel={hotels.makkahHotel} nights={stay.makkahNights} roomId={hotels.makkahRoomId}
+                tier={tier} meals={meals} mealUnit={mealUnit} onMealsChange={setMeals}
+                onDetails={() => void openHotelSheet("detail", "makkah")} onChangeHotel={() => void openHotelSheet("select", "makkah")}
+              />
+            </div>
+
+            {!selectableMeals ? <section className={styles.miniInfoCard}><span className={styles.iconBadge}>✓</span><div><strong>Питание соответствует выбранной категории</strong><p>Для Economy и Standard дополнительные платные приёмы пищи не добавляются. В Comfort и Luxury завтрак включён, а обед и ужин можно выбрать отдельно.</p></div></section> : null}
+
+            <section className={styles.tripRecap}><div><span>Прямые рейсы</span><strong>{journey.outbound.airline} · {journey.outbound.flight_number}</strong><small>{formatTripDate(journey.outbound.departure_at)} → {formatTripDate(journey.inbound.departure_at)}</small></div><div><span>Размещение</span><strong>{stay.totalDays} дней · {stay.totalNights} ночей</strong><small>{stay.madinahNights} Медина · {stay.makkahNights} Мекка</small></div></section>
+            {error ? <div className={styles.errorCard}>{error}</div> : null}
+            <PrimaryCTA onClick={() => void continueToTransfer()}>Продолжить к трансферу</PrimaryCTA>
           </div>
-        </aside>
+        ) : null}
+
+        {stage === "transfer" && journey && hotels && stay ? (
+          <div className={styles.stageContent}>
+            {matching ? <section className={styles.matchingCard}><div className={styles.matchRings}><span /><span /><span /><Symbol name="car" size={30} /></div><span>IUMRAH TRANSFER</span><h2>Подбираем транспорт для вашей группы</h2><p>{travelerCount} паломн. · {travelers.rooms} номер.</p></section> : null}
+            <section className={styles.intro}><span>IUMRAH TRANSFER</span><h1>Ваш маршрут на месте.</h1><p>Выберите автомобиль. Локальные поездки, встреча и трансферы остаются частью одного пакета.</p></section>
+
+            <div className={styles.vehicleScroller}>{vehicles.map((vehicle) => { const selected = vehicle.id === transferVehicle; return <button type="button" key={vehicle.id} className={`${styles.vehicleCard} ${selected ? styles.vehicleSelected : ""} ${vehicle.id === "yukon" ? styles.vehicleVip : ""}`} onClick={() => setTransferVehicle(vehicle.id)}><div className={styles.vehicleBackdrop}><span>{vehicle.className}</span><b>{String(vehicles.findIndex((item) => item.id === vehicle.id) + 1).padStart(2, "0")}</b><Image src={vehicle.image} alt={vehicle.title} width={680} height={420} className={styles.vehicleImage} /></div><div className={styles.vehicleInfo}><div><small>{vehicle.className}</small><h3>{vehicle.title}</h3></div><span className={selected ? styles.vehicleAvailable : styles.vehicleChoice}>{selected ? "✓ Выбрано" : "Выбрать"}</span><p>{vehicle.description}</p><div className={styles.vehicleMetrics}><span><Symbol name="person" size={15} /> до {vehicle.people}</span><span>▣ {vehicle.luggage} багажа</span><strong>{vehicle.delta}</strong></div></div></button>; })}</div>
+
+            <section className={styles.haramainCard}>
+              <div className={styles.haramainHero}><Image src="/iumrah/haramain-hero.jpg" alt="Haramain High Speed Railway" fill sizes="(max-width: 760px) 100vw, 760px" className={styles.haramainPhoto} /><div className={styles.haramainShade} /><Image src="/iumrah/haramain-mark.png" alt="" width={52} height={52} className={styles.haramainMark} /><div><span>Медина → Мекка</span><h2>Haramain High Speed Railway</h2></div></div>
+              <div className={styles.haramainBody}><div className={styles.switchRow}><div><strong>Междугородний участок поездом</strong><span>Автомобиль до станции и после прибытия остаётся в iumrah Transfer.</span></div><button type="button" aria-pressed={haramainEnabled} onClick={() => setHaramainEnabled((value) => !value)} className={`${styles.switch} ${haramainEnabled ? styles.switchOn : ""}`}><i /></button></div>{haramainEnabled ? <><div className={styles.trainFacts}><span>300 km/h</span><span>≈ 2 ч 20 мин</span><span>Wi‑Fi</span></div><div className={styles.fareSegment}><button type="button" className={haramainFareClass === "economy" ? styles.segmentActive : ""} onClick={() => setHaramainFareClass("economy")}>Standard · $150</button><button type="button" className={haramainFareClass === "business" ? styles.segmentActive : ""} onClick={() => setHaramainFareClass("business")}>Business · $200</button></div><p className={styles.trainPriceNote}>{haramainTicketCount} билет(а) · +${haramainTicketCount * (haramainFareClass === "business" ? 200 : 150)} к пакету</p></> : null}</div>
+            </section>
+
+            <section className={styles.liveTotal}><div><span>Текущий пакет</span><strong>{quoteLoading ? "Пересчитываем…" : quote ? formatMoney(quote.totalPackagePrice, quote.currency) : "—"}</strong><small>{quote ? `${formatMoney(quote.pricePerPerson, quote.currency)} / человек` : "Цена приходит с PackageEngine"}</small></div><span className={styles.verifiedPill}><Symbol name="shield" size={15} /> Server price</span></section>
+            {error ? <div className={styles.errorCard}>{error}</div> : null}
+            <PrimaryCTA onClick={() => void finishPackage()} disabled={!quote || quoteLoading} busy={loadingStage}>Подтвердить и собрать пакет</PrimaryCTA>
+          </div>
+        ) : null}
+
+        {stage === "ready" && journey && hotels && stay && quote ? (
+          <div className={styles.stageContent}>
+            <section className={styles.readyIntro}><span className={styles.readySeal}>✓</span><span>ПАКЕТ ГОТОВ</span><h1>Ваша приватная Умра собрана.</h1><p>Все компоненты проверены сервером. Вы можете сравнить категории и закрепить выбранный пакет бронированием.</p></section>
+
+            <div className={styles.comparisonScroller} ref={comparisonScrollerRef}>{tiers.map((item) => { const option = comparisons[item.id]; const isCurrent = item.id === tier; return <article key={item.id} data-tier={item.id} className={`${styles.packageComparison} ${styles[`tier_${item.id}`]} ${isCurrent ? styles.packageCurrent : ""}`}><div className={styles.packageTop}><span>{item.title.toUpperCase()}</span>{isCurrent ? <b>Текущий</b> : null}<em>{travelerCount} чел.</em></div>{option ? <><strong className={styles.packagePrice}>{formatMoney(option.quote.totalPackagePrice, option.quote.currency)}</strong><span className={styles.packagePer}>{formatMoney(option.quote.pricePerPerson, option.quote.currency)} / человек</span><h3>{item.stars} · {item.title}</h3><p>{item.subtitle}</p><ul><li>Прямые опубликованные рейсы</li><li>Primary Hotels в Мекке и Медине</li><li>Visa · Transfer · Ziyarat · Care</li></ul>{!isCurrent ? <button type="button" onClick={() => selectComparison(option)}>Выбрать {item.title}<span>→</span></button> : <button type="button" onClick={() => router.push("/booking")}>Продолжить бронирование<span>→</span></button>}</> : <div className={styles.comparisonPending}>{comparisonLoading ? "Считаем серверную цену…" : "Категория временно недоступна"}</div>}</article>; })}</div>
+
+            <section className={styles.readySummary}>
+              <div className={styles.summaryRoute}><div><span>{journey.outbound.origin}</span><strong>{formatTime(journey.outbound.departure_at)}</strong><small>{formatTripDate(journey.outbound.departure_at)}</small></div><i>→ MED · JED →</i><div><span>{journey.inbound.destination}</span><strong>{formatTime(journey.inbound.arrival_at)}</strong><small>{formatTripDate(journey.inbound.departure_at)}</small></div></div>
+              <div className={styles.readyDetailList}>
+                <ReadyDetailRow icon="airplane" title="Прямые рейсы" subtitle={`${journey.outbound.airline} · ${journey.inbound.airline}`} expanded={expandedReady === "flight"} onToggle={() => setExpandedReady((value) => value === "flight" ? null : "flight")}>
+                  <div className={styles.flightDetailPair}><div><small>Туда</small><strong>{journey.outbound.flight_number}</strong><span>{journey.outbound.origin} → {journey.outbound.destination} · {formatTime(journey.outbound.departure_at)}–{formatTime(journey.outbound.arrival_at)}</span></div><div><small>Обратно</small><strong>{journey.inbound.flight_number}</strong><span>{journey.inbound.origin} → {journey.inbound.destination} · {formatTime(journey.inbound.departure_at)}–{formatTime(journey.inbound.arrival_at)}</span></div></div>
+                </ReadyDetailRow>
+                <ReadyDetailRow icon="bed" title="Медина" subtitle={hotels.madinahHotel.name} expanded={expandedReady === "madinah"} onToggle={() => setExpandedReady((value) => value === "madinah" ? null : "madinah")}>
+                  <p>{hotels.madinahHotel.stars ?? "—"}★ · {stay.madinahNights} ноч. · {hotels.madinahHotel.rooms.find((room) => room.id === hotels.madinahRoomId)?.name ?? "Подходящий номер"}</p>
+                </ReadyDetailRow>
+                <ReadyDetailRow icon="bed" title="Мекка" subtitle={hotels.makkahHotel.name} expanded={expandedReady === "makkah"} onToggle={() => setExpandedReady((value) => value === "makkah" ? null : "makkah")}>
+                  <p>{hotels.makkahHotel.stars ?? "—"}★ · {stay.makkahNights} ноч. · {hotels.makkahHotel.rooms.find((room) => room.id === hotels.makkahRoomId)?.name ?? "Подходящий номер"}</p>
+                </ReadyDetailRow>
+                <ReadyDetailRow icon="car" title="На месте" subtitle={`${currentVehicle.title}${haramainEnabled ? " + Haramain" : ""}`} expanded={expandedReady === "transfer"} onToggle={() => setExpandedReady((value) => value === "transfer" ? null : "transfer")}>
+                  <p>Приватный iumrah Transfer по маршруту поездки. {haramainEnabled ? `Между Мединой и Меккой — Haramain ${haramainFareClass === "business" ? "Business" : "Standard"}.` : "Междугородний участок выполняется автомобилем."}</p>
+                </ReadyDetailRow>
+              </div>
+            </section>
+            {error ? <div className={styles.errorCard}>{error}</div> : null}
+            <PrimaryCTA onClick={() => router.push("/booking")}>Забронировать пакет</PrimaryCTA>
+          </div>
+        ) : null}
+
+        {hotelSheet && hotels ? (
+          <HotelSheet
+            mode={hotelSheet.mode}
+            role={hotelSheet.role}
+            current={hotelSheet.role === "makkah" ? hotels.makkahHotel : hotels.madinahHotel}
+            choices={hotelChoices}
+            tier={tier}
+            loading={hotelChoicesLoading}
+            selecting={selectingHotel}
+            onClose={() => setHotelSheet(null)}
+            onSelect={(hotel) => void selectHotel(hotelSheet.role, hotel)}
+          />
+        ) : null}
       </div>
     </div>
   );

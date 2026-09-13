@@ -13,25 +13,27 @@ export type StorefrontLeg = {
   cabin_class: string;
 };
 
-export type StorefrontFlightOption = {
+export type CuratedFlightRecommendation = {
   id: string;
-  kind: "open_jaw" | "one_way";
-  priority: number;
-  currency: string;
-  travelerCount: number;
-  totalFare: number;
-  perTravelerFare: number;
+  outboundDate: string;
+  inboundDate: string | null;
+  cabinClass: string;
+  airlineCodes: string[];
+  airlineNames: string[];
+  flightNumbers: string[];
   observedAt: string;
   outbound: StorefrontLeg;
   inbound: StorefrontLeg | null;
-  baggage: { carryOn: number | null; checked: number | null } | null;
+  nonstop: boolean;
+  recommendationLabel: string;
+  offerType: string | null;
+  journeyRole: string | null;
 };
 
-export type StorefrontBoard = {
-  ok: boolean;
-  origin: string;
-  generatedAt: string;
-  options: StorefrontFlightOption[];
+export type PublishedFlightSelection = {
+  completeID: string | null;
+  outboundID: string | null;
+  returnID: string | null;
 };
 
 export type DirectJourneyOption = {
@@ -41,9 +43,7 @@ export type DirectJourneyOption = {
   inboundOfferId: string;
   outbound: StorefrontLeg;
   inbound: StorefrontLeg;
-  perTravelerFare: number;
   currency: string;
-  baggage: { carryOn: number | null; checked: number | null } | null;
   observedAt: string;
 };
 
@@ -74,6 +74,8 @@ export type HotelSummary = {
   images: Array<{ id: string; url: string; isCover: boolean; position: number }>;
   rooms: Array<{ id: string; name: string; maxGuests: number | null; beds: string | null }>;
 };
+
+export type RoomCategory = { id: string; displayName: string; maxGuests: number; category: string };
 
 export type PackageQuote = {
   totalPackagePrice: number;
@@ -192,8 +194,8 @@ export function stayPlanForJourney(journey: DirectJourneyOption): StayPlan {
   const startDate = dateOnly(journey.outbound.arrival_at || journey.outbound.departure_at);
   const endDate = dateOnly(journey.inbound.departure_at);
   const totalNights = nightsBetween(startDate, endDate);
-  const madinahNights = totalNights > 1 ? Math.max(1, totalNights - Math.max(1, Math.min(totalNights - 1, Math.ceil(totalNights * 0.6)))) : 0;
-  const makkahNights = totalNights - madinahNights;
+  const makkahNights = totalNights > 1 ? Math.max(1, Math.min(totalNights - 1, Math.ceil(totalNights * 0.6))) : totalNights;
+  const madinahNights = totalNights > 1 ? Math.max(1, totalNights - makkahNights) : 0;
   const madinahCheckIn = startDate;
   const madinahCheckOut = addDays(startDate, madinahNights);
   return {
@@ -210,88 +212,118 @@ export function stayPlanForJourney(journey: DirectJourneyOption): StayPlan {
   };
 }
 
-export function buildDirectJourneys(board: StorefrontBoard, origin: string): DirectJourneyOption[] {
-  const normalizedOrigin = origin.toUpperCase();
-  const openJaw = board.options
-    .filter((option) => {
-      if (!(
-        option.kind === "open_jaw" &&
-        option.currency.toUpperCase() === "USD" &&
-        option.outbound.origin === normalizedOrigin &&
-        option.outbound.destination === "MED" &&
-        option.inbound?.origin === "JED" &&
-        option.inbound.destination === normalizedOrigin &&
-        option.outbound.stops === 0 &&
-        option.inbound.stops === 0
-      )) return false;
-      const nights = nightsBetween(option.outbound.arrival_at, option.inbound.departure_at);
-      return nights >= 3 && nights <= 30;
-    })
-    .map((option): DirectJourneyOption => ({
-      id: `pair:${option.id}`,
-      providerItineraryId: `curated:${option.id}`,
-      outboundOfferId: option.id,
-      inboundOfferId: option.id,
-      outbound: option.outbound,
-      inbound: option.inbound!,
-      perTravelerFare: option.perTravelerFare,
-      currency: option.currency,
-      baggage: option.baggage,
-      observedAt: option.observedAt,
-    }));
-
-  const outbound = board.options.filter((option) =>
-    option.kind === "one_way" &&
-    option.currency.toUpperCase() === "USD" &&
-    option.outbound.origin === normalizedOrigin &&
-    option.outbound.destination === "MED" &&
-    option.outbound.stops === 0,
-  );
-  const inbound = board.options.filter((option) =>
-    option.kind === "one_way" &&
-    option.currency.toUpperCase() === "USD" &&
-    option.outbound.origin === "JED" &&
-    option.outbound.destination === normalizedOrigin &&
-    option.outbound.stops === 0,
-  );
-
-  const combined: DirectJourneyOption[] = [];
-  for (const out of outbound) {
-    for (const back of inbound) {
-      const nights = nightsBetween(out.outbound.arrival_at, back.outbound.departure_at);
-      if (nights < 3 || nights > 30) continue;
-      combined.push({
-        id: `pair:${out.id}+${back.id}`,
-        providerItineraryId: `curated:${out.id}+${back.id}`,
-        outboundOfferId: out.id,
-        inboundOfferId: back.id,
-        outbound: out.outbound,
-        inbound: back.outbound,
-        perTravelerFare: out.perTravelerFare + back.perTravelerFare,
-        currency: "USD",
-        baggage: out.baggage ?? back.baggage,
-        observedAt: out.observedAt > back.observedAt ? out.observedAt : back.observedAt,
-      });
-    }
-  }
-
-  const unique = new Map<string, DirectJourneyOption>();
-  for (const item of [...openJaw, ...combined]) {
-    const signature = [item.outbound.origin, dateOnly(item.outbound.departure_at), item.outbound.flight_number, item.inbound.origin, dateOnly(item.inbound.departure_at), item.inbound.flight_number].join("|");
-    const existing = unique.get(signature);
-    if (!existing || item.perTravelerFare < existing.perTravelerFare) unique.set(signature, item);
-  }
-
-  return [...unique.values()]
-    .sort((a, b) => a.outbound.departure_at.localeCompare(b.outbound.departure_at) || a.perTravelerFare - b.perTravelerFare)
-    .slice(0, 30);
+export function isOneWayRecommendation(item: CuratedFlightRecommendation) {
+  return (item.offerType ?? (item.inbound ? "paired_one_way" : "one_way")) === "one_way";
 }
 
-export async function fetchStorefrontFlights(origin: string): Promise<DirectJourneyOption[]> {
-  const response = await fetch(`/api/package/storefront/flights?origin=${encodeURIComponent(origin.toUpperCase())}`, { cache: "no-store" });
-  const body = await response.json() as StorefrontBoard & { error?: string };
+export function recommendationRole(item: CuratedFlightRecommendation) {
+  if (item.journeyRole) return item.journeyRole;
+  return isOneWayRecommendation(item) ? "outbound" : "complete";
+}
+
+function futureDate(days: number) {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export async function fetchCuratedRecommendations(origin: string): Promise<CuratedFlightRecommendation[]> {
+  const params = new URLSearchParams({
+    umrah_origin: origin.toUpperCase(),
+    from: futureDate(0),
+    to: futureDate(365),
+  });
+  const response = await fetch(`/api/package/flights/recommendations?${params.toString()}`, { cache: "no-store" });
+  const body = await response.json() as { ok?: boolean; recommendations?: CuratedFlightRecommendation[]; error?: string };
   if (!response.ok || !body.ok) throw new Error(body.error || "FLIGHTS_UNAVAILABLE");
-  return buildDirectJourneys(body, origin);
+  return (body.recommendations ?? []).filter((item) => item.nonstop);
+}
+
+export function publishedFlightGroups(recommendations: CuratedFlightRecommendation[], origin: string) {
+  const code = origin.toUpperCase();
+  const outbound = recommendations
+    .filter((item) => isOneWayRecommendation(item) && recommendationRole(item) === "outbound" && item.outbound.origin === code && item.outbound.destination === "MED")
+    .sort((a, b) => a.outboundDate.localeCompare(b.outboundDate));
+  const returns = recommendations
+    .filter((item) => isOneWayRecommendation(item) && recommendationRole(item) === "return" && item.outbound.origin === "JED" && item.outbound.destination === code)
+    .sort((a, b) => a.outboundDate.localeCompare(b.outboundDate));
+  const complete = recommendations
+    .filter((item) => item.inbound && recommendationRole(item) === "complete" && item.outbound.origin === code && item.outbound.destination === "MED" && item.inbound.origin === "JED" && item.inbound.destination === code)
+    .sort((a, b) => a.outboundDate.localeCompare(b.outboundDate));
+  return { outbound, returns, complete };
+}
+
+type ResolvedLeg = {
+  id: string;
+  airline: string;
+  flightNumber: string;
+  airlineCode: string | null;
+  origin: string;
+  destination: string;
+  departureAt: string;
+  arrivalAt: string;
+  durationMinutes: number;
+  cabinClass: string | null;
+};
+
+type ResolveResponse = {
+  ok: boolean;
+  resolvedAt: string;
+  currency: string;
+  totalFare: number;
+  providerItineraryID: string;
+  sourceName: string;
+  outbound: ResolvedLeg;
+  inbound: ResolvedLeg;
+  error?: string;
+};
+
+function publicLeg(leg: ResolvedLeg): StorefrontLeg {
+  return {
+    airline: leg.airline,
+    flight_number: leg.flightNumber,
+    airline_code: leg.airlineCode ?? "",
+    origin: leg.origin,
+    destination: leg.destination,
+    departure_at: leg.departureAt,
+    arrival_at: leg.arrivalAt,
+    duration_minutes: leg.durationMinutes,
+    stops: 0,
+    cabin_class: leg.cabinClass ?? "economy",
+  };
+}
+
+export async function resolvePublishedSelection(input: {
+  selection: PublishedFlightSelection;
+  travelerCount: number;
+  origin: string;
+}): Promise<DirectJourneyOption> {
+  const response = await fetch("/api/package/flights/recommendations/resolve", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      completeID: input.selection.completeID,
+      outboundID: input.selection.outboundID,
+      returnID: input.selection.returnID,
+      travelerCount: input.travelerCount,
+      origin: input.origin.toUpperCase(),
+      outboundDestination: "MED",
+      returnOrigin: "JED",
+      returnDestination: input.origin.toUpperCase(),
+    }),
+  });
+  const body = await response.json() as ResolveResponse;
+  if (!response.ok || !body.ok) throw new Error(body.error || "FLIGHT_SELECTION_UNAVAILABLE");
+  return {
+    id: body.providerItineraryID,
+    providerItineraryId: body.providerItineraryID,
+    outboundOfferId: input.selection.completeID ?? input.selection.outboundID ?? body.outbound.id,
+    inboundOfferId: input.selection.completeID ?? input.selection.returnID ?? body.inbound.id,
+    outbound: publicLeg(body.outbound),
+    inbound: publicLeg(body.inbound),
+    currency: body.currency,
+    observedAt: body.resolvedAt,
+  };
 }
 
 export async function fetchPrimaryHotel(tier: PackageTier, city: "Makkah" | "Madinah") {
@@ -309,18 +341,36 @@ export async function fetchHotelDetail(id: string): Promise<HotelSummary> {
   return body.hotel;
 }
 
-export async function fetchRoomCategories(hotelId: string): Promise<Array<{ id: string; displayName: string; maxGuests: number; category: string }>> {
+export async function fetchRoomCategories(hotelId: string): Promise<RoomCategory[]> {
   const response = await fetch(`/api/package/hotel/${encodeURIComponent(hotelId)}/room-categories`, { cache: "no-store" });
-  const body = await response.json() as { ok?: boolean; categories?: Array<{ id: string; displayName: string; maxGuests: number; category: string }>; error?: string };
-  if (!response.ok || !body.ok) return [];
+  const body = await response.json() as { ok?: boolean; categories?: RoomCategory[]; error?: string };
+  if (!response.ok || !body.ok) throw new Error(body.error || "ROOMS_UNAVAILABLE");
   return body.categories ?? [];
 }
 
-export function preferredRoomId(categories: Array<{ id: string; maxGuests: number }>, travelers: TravelerSelection) {
-  const guestsPerRoom = Math.max(1, Math.ceil((travelers.adults + travelers.children) / Math.max(1, travelers.rooms)));
-  return categories
-    .filter((item) => item.maxGuests >= guestsPerRoom)
-    .sort((a, b) => a.maxGuests - b.maxGuests)[0]?.id ?? null;
+export function preferredRoomId(categories: RoomCategory[], travelers: TravelerSelection): string | null {
+  const perRoom = Math.ceil((travelers.adults + travelers.children) / Math.max(1, travelers.rooms));
+  const sorted = [...categories].filter((item) => item.maxGuests >= perRoom).sort((a, b) => a.maxGuests - b.maxGuests);
+  return sorted[0]?.id ?? categories[0]?.id ?? null;
+}
+
+export async function resolveHotelsForTier(tier: PackageTier, travelers: TravelerSelection) {
+  const [makkahPrimary, madinahPrimary] = await Promise.all([
+    fetchPrimaryHotel(tier, "Makkah"),
+    fetchPrimaryHotel(tier, "Madinah"),
+  ]);
+  const [makkahHotel, madinahHotel, makkahCategories, madinahCategories] = await Promise.all([
+    fetchHotelDetail(makkahPrimary.hotelId),
+    fetchHotelDetail(madinahPrimary.hotelId),
+    fetchRoomCategories(makkahPrimary.hotelId),
+    fetchRoomCategories(madinahPrimary.hotelId),
+  ]);
+  return {
+    makkahHotel,
+    madinahHotel,
+    makkahRoomId: preferredRoomId(makkahCategories, travelers) ?? makkahPrimary.roomId,
+    madinahRoomId: preferredRoomId(madinahCategories, travelers) ?? madinahPrimary.roomId,
+  };
 }
 
 export async function requestPackageQuote(input: {
@@ -375,7 +425,6 @@ export async function requestPackageQuote(input: {
   return result.quote;
 }
 
-
 export function buildGeneratorTrace(draft: WebPackageDraft | StoredWebBooking["draft"]): GeneratorTrace {
   const flightSnapshot = (leg: DirectJourneyOption["outbound"], candidateId: string) => ({
     candidateId,
@@ -406,14 +455,7 @@ export function buildGeneratorTrace(draft: WebPackageDraft | StoredWebBooking["d
   });
   const hotelSnapshot = (hotel: HotelSummary, roomId: string | null) => {
     const room = hotel.rooms.find((item) => item.id === roomId);
-    return {
-      hotelId: hotel.id,
-      hotelName: hotel.name,
-      city: hotel.city,
-      roomId,
-      roomName: room?.name ?? null,
-      roomCategory: null,
-    };
+    return { hotelId: hotel.id, hotelName: hotel.name, city: hotel.city, roomId, roomName: room?.name ?? null, roomCategory: null };
   };
   return {
     quoteId: draft.quote.quoteId,
@@ -427,7 +469,6 @@ export function buildGeneratorTrace(draft: WebPackageDraft | StoredWebBooking["d
 export async function reconcileStoredBooking(booking: StoredWebBooking): Promise<{ booking: StoredWebBooking; commitOk: boolean; syncOk: boolean }> {
   let current = booking;
   let commitOk = !booking.pendingQuoteProof;
-
   if (booking.pendingQuoteProof) {
     try {
       const response = await fetch(`/api/package/quote/commit/${encodeURIComponent(booking.id)}`, {
@@ -442,11 +483,8 @@ export async function reconcileStoredBooking(booking: StoredWebBooking): Promise
         current = settled;
         saveBooking(current);
       }
-    } catch {
-      commitOk = false;
-    }
+    } catch { commitOk = false; }
   }
-
   let syncOk = false;
   try {
     const profile = current.profile;
@@ -454,17 +492,10 @@ export async function reconcileStoredBooking(booking: StoredWebBooking): Promise
     const response = await fetch(`/api/catalog/hotels/client/trips/${encodeURIComponent(current.id)}/sync`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-booking-token": current.accessToken },
-      body: JSON.stringify({
-        ...(profile ?? {}),
-        displayName: profile ? `${profile.firstName} ${profile.lastName}`.trim() : "",
-        generatorTrace: trace,
-      }),
+      body: JSON.stringify({ ...(profile ?? {}), displayName: profile ? `${profile.firstName} ${profile.lastName}`.trim() : "", generatorTrace: trace }),
     });
     syncOk = response.ok;
-  } catch {
-    syncOk = false;
-  }
-
+  } catch { syncOk = false; }
   return { booking: current, commitOk, syncOk };
 }
 
@@ -478,9 +509,7 @@ export function loadPackageDraft(): WebPackageDraft | null {
     if (!value) return null;
     const parsed = JSON.parse(value) as WebPackageDraft;
     return parsed?.version === 1 ? parsed : null;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
 export function saveBooking(booking: StoredWebBooking) {
@@ -491,9 +520,7 @@ export function loadBooking(): StoredWebBooking | null {
   try {
     const value = window.localStorage.getItem(BOOKING_KEY);
     return value ? JSON.parse(value) as StoredWebBooking : null;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
 export function clearPackageDraft() {
@@ -509,6 +536,11 @@ export function formatTripDate(value: string) {
   return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short" }).format(date);
 }
 
+export function formatLongTripDate(value: string) {
+  const date = new Date(value);
+  return new Intl.DateTimeFormat("ru-RU", { weekday: "short", day: "numeric", month: "long" }).format(date);
+}
+
 export function formatTime(value: string) {
   const date = new Date(value);
   return new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit" }).format(date);
@@ -518,4 +550,65 @@ export function formatDuration(minutes: number) {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   return rest ? `${hours} ч ${rest} мин` : `${hours} ч`;
+}
+
+export function selectableHotelStarsForTier(tier: PackageTier): number[] {
+  return tier === "economy" ? [2, 1] : [hotelStarsForTier(tier)];
+}
+
+type HotelListItem = {
+  id: string;
+  name: string;
+  city: string;
+  stars: number | null;
+  rating: number | null;
+  reviewCount?: number | null;
+  status?: string;
+  coverImageURL?: string | null;
+};
+
+function normalizeHotelListItem(hotel: HotelListItem): HotelSummary {
+  return {
+    id: hotel.id,
+    name: hotel.name,
+    city: hotel.city,
+    country: "Saudi Arabia",
+    stars: hotel.stars,
+    rating: hotel.rating,
+    reviewCount: hotel.reviewCount ?? null,
+    address: "",
+    description: "",
+    checkIn: null,
+    checkOut: null,
+    status: hotel.status ?? "active",
+    amenities: [],
+    images: hotel.coverImageURL ? [{ id: `cover:${hotel.id}`, url: hotel.coverImageURL, isCover: true, position: 0 }] : [],
+    rooms: [],
+  };
+}
+
+export async function fetchHotelsByCity(city: "Makkah" | "Madinah"): Promise<HotelSummary[]> {
+  const aliases = city === "Makkah"
+    ? ["Makkah"]
+    : ["Madinah", "Medina", "Madina", "Medinah", "Al Madinah", "Al Medina", "Madinah Al Munawwarah", "Al Madinah Al Munawwarah"];
+  const settled = await Promise.allSettled(aliases.map(async (alias) => {
+    const response = await fetch(`/api/catalog/hotels?city=${encodeURIComponent(alias)}`, { cache: "no-store" });
+    const body = await response.json() as { hotels?: HotelListItem[]; error?: string };
+    if (!response.ok) throw new Error(body.error || "HOTELS_UNAVAILABLE");
+    return (body.hotels ?? []).map(normalizeHotelListItem);
+  }));
+  const merged = new Map<string, HotelSummary>();
+  for (const result of settled) {
+    if (result.status !== "fulfilled") continue;
+    for (const hotel of result.value) merged.set(hotel.id, hotel);
+  }
+  return [...merged.values()].sort((a, b) => {
+    const starDelta = (b.stars ?? 0) - (a.stars ?? 0);
+    return starDelta || a.name.localeCompare(b.name);
+  });
+}
+
+export async function resolveHotelRoom(hotelId: string, travelers: TravelerSelection): Promise<string | null> {
+  const categories = await fetchRoomCategories(hotelId);
+  return preferredRoomId(categories, travelers);
 }

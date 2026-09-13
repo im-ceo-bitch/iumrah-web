@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { AppShell } from "@/components/app/AppShell";
 import { Symbol } from "@/components/design/Symbol";
@@ -5,44 +6,39 @@ import { Symbol } from "@/components/design/Symbol";
 export default function HomePage() {
   return (
     <AppShell>
-      <div className="home-page page-width">
-        <section className="home-hero">
-          <div className="home-copy">
-            <div className="flow-kicker"><span className="flow-dot" /> Independent Umrah</div>
-            <h1>Ваша Умра.<br /><span>Собранная вокруг Вас.</span></h1>
-            <p>Прямые рейсы, Primary Hotels и единая цена пакета — в одном спокойном flow.</p>
-            <div className="home-actions">
-              <Link href="/generator" className="home-primary-action">Собрать Умру <Symbol name="chevron" size={17} /></Link>
-              <Link href="/booking" className="home-secondary-action">Моя бронь</Link>
-            </div>
-          </div>
+      <div className="native-home page-width">
+        <header className="native-home-brand">
+          <Image src="/iumrah-logo-wide.png" alt="iumrah" width={126} height={32} priority />
+          <span>Private Umrah</span>
+        </header>
 
-          <div className="home-preview-card">
-            <div className="preview-card-glow one" />
-            <div className="preview-card-glow two" />
-            <div className="preview-topline"><span>Fixed Dates</span><span className="preview-live"><i /> Published Direct</span></div>
-            <div className="preview-route">
-              <div><strong>TAS</strong><span>Ташкент</span></div>
-              <div className="preview-route-mid"><span className="preview-plane"><Symbol name="airplane" size={18} /></span><div className="preview-line" /><small>MED · Makkah · JED</small></div>
-              <div className="align-right"><strong>TAS</strong><span>Домой</span></div>
-            </div>
-            <div className="preview-stops">
-              <article><span className="tone-violet"><Symbol name="bed" size={17} /></span><div><small>Медина</small><strong>Primary Hotel</strong></div></article>
-              <article><span className="tone-peach"><Symbol name="bed" size={17} /></span><div><small>Мекка</small><strong>Primary Hotel</strong></div></article>
-              <article><span className="tone-blue"><Symbol name="train" size={17} /></span><div><small>Межгород</small><strong>Haramain</strong></div></article>
-            </div>
-            <div className="preview-price"><div><small>Итоговая стоимость</small><strong>Рассчитывается автоматически</strong></div><span className="preview-shield"><Symbol name="shield" size={18} /></span></div>
+        <section className="native-home-hero">
+          <Image src="/iumrah/makkah-background.jpg" alt="Makkah" fill priority sizes="(max-width: 900px) 100vw, 760px" className="native-home-photo" />
+          <div className="native-home-shade" />
+          <div className="native-home-copy">
+            <span>IUMRAH CONFIGURATOR</span>
+            <h1>Ваша Умра.<br />Собрана для Вас.</h1>
+            <p>Выберите прямые рейсы, отели и маршрут. Один приватный пакет — от первого шага до бронирования.</p>
+            <Link href="/generator" className="native-home-cta">Собрать Умру <span>→</span></Link>
           </div>
         </section>
 
-        <section className="home-product-grid">
-          <article className="home-feature-card feature-main">
-            <span className="feature-icon tone-blue"><Symbol name="airplane" size={20} /></span>
-            <div><span className="feature-label">Fixed Dates</span><h2>Выберите готовые прямые даты.</h2><p>Только опубликованные маршруты в Медину с возвращением из Джидды. Без поиска по сотне вариантов.</p></div>
-            <Link href="/generator">Открыть генератор <Symbol name="chevron" size={15} /></Link>
-          </article>
-          <article className="home-feature-card"><span className="feature-icon tone-violet"><Symbol name="bed" size={20} /></span><div><span className="feature-label">Primary Hotels</span><h3>Отели без лишнего выбора.</h3><p>Категория пакета сама определяет уровень отеля, а iumrah проверяет актуальную стоимость.</p></div></article>
-          <article className="home-feature-card"><span className="feature-icon tone-mint"><Symbol name="heart" size={20} /></span><div><span className="feature-label">iumrah Care</span><h3>Поддержка знает Вашу поездку.</h3><p>После бронирования чат автоматически привязывается к маршруту и booking ID.</p></div></article>
+        <section className="native-home-itinerary">
+          <div className="native-section-head"><div><span>FIXED DATES</span><h2>Опубликованные прямые рейсы</h2></div><Link href="/generator">Открыть</Link></div>
+          <div className="native-flight-preview">
+            <div className="native-flight-airline"><span className="native-airline-mark"><Symbol name="airplane" size={18} /></span><div><strong>Ташкент → Медина</strong><small>Вы выбираете конкретный рейс и дату</small></div></div>
+            <div className="native-flight-line"><b>TAS</b><i /><span>✈</span><i /><b>MED</b></div>
+          </div>
+          <div className="native-flight-preview">
+            <div className="native-flight-airline"><span className="native-airline-mark"><Symbol name="airplane" size={18} /></span><div><strong>Джидда → Ташкент</strong><small>Обратный рейс выбирается отдельно</small></div></div>
+            <div className="native-flight-line"><b>JED</b><i /><span>✈</span><i /><b>TAS</b></div>
+          </div>
+        </section>
+
+        <section className="native-home-grid">
+          <article><span className="native-feature-icon blue"><Symbol name="bed" /></span><div><small>PRIMARY HOTELS</small><h3>Мекка и Медина</h3><p>Конкретные отели под выбранную категорию пакета.</p></div></article>
+          <article><span className="native-feature-icon green"><Symbol name="car" /></span><div><small>TRANSFER</small><h3>Приватный маршрут</h3><p>Malibu, Carnival или GMC Yukon — с Haramain по желанию.</p></div></article>
+          <article><span className="native-feature-icon violet"><Symbol name="message" /></span><div><small>IUMRAH CARE</small><h3>После бронирования</h3><p>Поддержка получает контекст именно Вашей поездки.</p></div></article>
         </section>
       </div>
     </AppShell>
