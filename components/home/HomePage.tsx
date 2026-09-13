@@ -36,6 +36,27 @@ function ToneIcon({ icon, tone, size = 20 }: { icon: SymbolName; tone: JourneyIt
   );
 }
 
+function StoryIntro({
+  eyebrow,
+  title,
+  children,
+  action,
+}: {
+  eyebrow?: string;
+  title: string;
+  children: React.ReactNode;
+  action?: React.ReactNode;
+}) {
+  return (
+    <div className={styles.storyIntro}>
+      {eyebrow ? <span className={styles.eyebrow}>{eyebrow}</span> : null}
+      <h2>{title}</h2>
+      <p>{children}</p>
+      {action ? <div className={styles.storyAction}>{action}</div> : null}
+    </div>
+  );
+}
+
 function JourneyTimeline({ compact = false }: { compact?: boolean }) {
   return (
     <ol className={compact ? `${styles.timeline} ${styles.timelineCompact}` : styles.timeline}>
@@ -133,75 +154,70 @@ export function HomePage() {
               </div>
             ))}
           </div>
-          <div className={styles.sectionIntro}>
-            <h2>Все детали поездки — вместе.</h2>
-            <p>
-              Не нужно собирать перелёт, два города, трансфер и поддержку по разным чатам и таблицам. Маршрут остаётся цельным от первого выбора до возвращения домой.
-            </p>
-          </div>
+          <StoryIntro title="Все детали поездки — вместе.">
+            Не нужно собирать перелёт, два города, трансфер и поддержку по разным чатам и таблицам. Маршрут остаётся цельным от первого выбора до возвращения домой.
+          </StoryIntro>
         </PageContainer>
       </Section>
 
       <Section className={styles.routeSection}>
-        <PageContainer>
-          <div className={styles.routeLayout}>
-            <div className={styles.routeCopy}>
-              <span className={styles.eyebrow}>ВАШ МАРШРУТ</span>
-              <h2>Сначала даты. Затем маршрут.</h2>
-              <p>
-                Iumrah строит поездку вокруг конкретных рейсов и дат, чтобы отели, переезды между городами и трансфер не жили отдельной жизнью.
-              </p>
+        <PageContainer size="content">
+          <StoryIntro
+            eyebrow="ВАШ МАРШРУТ"
+            title="Сначала даты. Затем маршрут."
+            action={(
               <Link href="/generator" className={styles.inlineAction}>
                 Открыть конфигуратор <Symbol name="chevron" size={15} />
               </Link>
-            </div>
+            )}
+          >
+            Iumrah строит поездку вокруг конкретных рейсов и дат, чтобы отели, переезды между городами и трансфер не жили отдельной жизнью.
+          </StoryIntro>
 
-            <div className={styles.routePanel}>
-              <div className={styles.routePanelHead}>
-                <div>
-                  <span>18–26 октября</span>
-                  <strong>Ташкент · Медина · Мекка</strong>
-                </div>
-                <span className={styles.routeStatus}><span /> Маршрут готов</span>
+          <div className={styles.routePanel}>
+            <div className={styles.routePanelHead}>
+              <div>
+                <span>18–26 октября</span>
+                <strong>Ташкент · Медина · Мекка</strong>
               </div>
-              <JourneyTimeline />
+              <span className={styles.routeStatus}><span /> Маршрут готов</span>
             </div>
+            <JourneyTimeline />
           </div>
         </PageContainer>
       </Section>
 
       <Section className={styles.careSection}>
-        <PageContainer>
-          <div className={styles.careLayout}>
-            <div className={styles.careVisual}>
-              <div className={styles.careScreen}>
-                <div className={styles.careScreenHead}>
-                  <ToneIcon icon="message" tone="care" size={20} />
-                  <div>
-                    <strong>Iumrah Care</strong>
-                    <span>Контекст вашей поездки уже здесь</span>
-                  </div>
-                </div>
-                <div className={styles.careMessage}>Во сколько лучше выехать из Медины к поезду?</div>
-                <div className={styles.careReply}>
-                  Для вашего рейса Haramain лучше выехать из отеля к 12:10. В маршруте уже учтено время до станции.
-                </div>
-                <div className={styles.careMeta}>
-                  <Symbol name="shield" size={16} />
-                  <span>Поддержка видит ваш маршрут, а не просит объяснять всё заново.</span>
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.careCopy}>
-              <span className={styles.eyebrow}>IUMRAH CARE</span>
-              <h2>Поддержка знает вашу поездку.</h2>
-              <p>
-                После бронирования Care работает с контекстом именно вашего маршрута: датами, отелями, трансфером и этапом поездки.
-              </p>
+        <PageContainer size="content">
+          <StoryIntro
+            eyebrow="IUMRAH CARE"
+            title="Поддержка знает вашу поездку."
+            action={(
               <Link href="/support" className={styles.inlineAction}>
                 Открыть Care <Symbol name="chevron" size={15} />
               </Link>
+            )}
+          >
+            После бронирования Care работает с контекстом именно вашего маршрута: датами, отелями, трансфером и этапом поездки.
+          </StoryIntro>
+
+          <div className={styles.careVisual}>
+            <div className={styles.careScreen}>
+              <div className={styles.careScreenHead}>
+                <ToneIcon icon="message" tone="care" size={20} />
+                <div>
+                  <strong>Iumrah Care</strong>
+                  <span>Контекст вашей поездки уже здесь</span>
+                </div>
+              </div>
+              <div className={styles.careMessage}>Во сколько лучше выехать из Медины к поезду?</div>
+              <div className={styles.careReply}>
+                Для вашего рейса Haramain лучше выехать из отеля к 12:10. В маршруте уже учтено время до станции.
+              </div>
+              <div className={styles.careMeta}>
+                <Symbol name="shield" size={16} />
+                <span>Поддержка видит ваш маршрут, а не просит объяснять всё заново.</span>
+              </div>
             </div>
           </div>
         </PageContainer>

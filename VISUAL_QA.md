@@ -119,3 +119,14 @@ If yes, the task is not finished.
 - Care messaging remains readable and does not become a nested-card stack.
 - Closing photography keeps sufficient text contrast and does not dominate the whole page.
 - BottomNav clearance remains owned by `AppShell`; Home does not add page-specific dock padding.
+
+
+## Marketing page axis check
+
+For public storytelling pages, verify at 390, 430, 768, 1024 and 1440px that:
+
+- hero and every major narrative section share the same centered text axis unless a documented content reason requires otherwise;
+- section headline scale remains visibly stronger than transactional UI;
+- supporting copy remains centered and constrained to the approved measure;
+- functional product mockups can be internally left-aligned without pulling the section heading off-axis;
+- a section does not switch to a split left-copy layout merely for variety.

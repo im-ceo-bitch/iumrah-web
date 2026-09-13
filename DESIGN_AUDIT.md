@@ -361,3 +361,17 @@ Completed after the shared shell/navigation pass.
 - Existing legacy Home rules in `globals.css` are not treated as precedent. They can be deleted after a repository-wide usage check during cleanup; no new Home code depends on them.
 
 Next migration target: Generator, starting with the origin/dates entry stage while preserving PackageEngine and all API/business logic.
+
+
+## Home consistency correction — 2026-09-14
+
+Production review found a system-level inconsistency in the first Home migration: the hero used centered marketing composition while Route and Care returned to left-aligned split layouts. This weakened cross-section rhythm and did not match the chosen Tripsy-like product-storytelling direction.
+
+Correction now adopted as system policy:
+
+- Public Home storytelling sections use one centered narrative axis.
+- Marketing typography receives a dedicated larger scale instead of reusing transactional H2 sizes.
+- Functional product UI remains left-aligned inside its own visual surface.
+- Split copy/visual layouts are not the default for Home and must have a clear content reason.
+
+This is treated as a Design System correction, not a local Home exception.

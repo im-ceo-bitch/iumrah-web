@@ -34,17 +34,21 @@
 
 .hero {
   overflow: hidden;
-  padding-top: var(--space-16);
+  padding-top: var(--space-20);
   background: var(--color-surface);
 }
 
-.heroCopy {
-  max-width: 780px;
+.heroCopy,
+.storyIntro {
   margin-inline: auto;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+
+.heroCopy {
+  max-width: 980px;
 }
 
 .eyebrow {
@@ -57,21 +61,27 @@
 }
 
 .heroCopy h1 {
-  max-width: 760px;
-  margin: var(--space-4) 0 0;
-  font-size: var(--type-display-size);
-  line-height: var(--type-display-line);
-  font-weight: var(--type-display-weight);
-  letter-spacing: var(--type-display-tracking);
+  max-width: 920px;
+  margin: var(--space-5) 0 0;
+  font-size: var(--type-marketing-display-size);
+  line-height: var(--type-marketing-display-line);
+  font-weight: var(--type-marketing-display-weight);
+  letter-spacing: var(--type-marketing-display-tracking);
+  text-wrap: balance;
+}
+
+.heroCopy p,
+.storyIntro p {
+  color: var(--color-text-secondary);
+  text-wrap: balance;
 }
 
 .heroCopy p {
-  max-width: 620px;
+  max-width: 720px;
   margin: var(--space-6) 0 0;
-  font-size: var(--type-title-size);
-  line-height: 1.55;
-  letter-spacing: -0.018em;
-  color: var(--color-text-secondary);
+  font-size: var(--type-marketing-body-size);
+  line-height: var(--type-marketing-body-line);
+  letter-spacing: var(--type-marketing-body-tracking);
 }
 
 .heroActions {
@@ -87,6 +97,7 @@
   min-height: var(--touch-target-min);
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-2);
   font-size: var(--type-button-size);
   line-height: var(--type-button-line);
@@ -95,6 +106,8 @@
   transition: color var(--motion-normal) var(--ease-standard);
 }
 
+.inlineAction { color: var(--color-text-primary); }
+
 @media (hover: hover) and (pointer: fine) {
   .textAction:hover,
   .inlineAction:hover { color: var(--color-text-primary); }
@@ -102,9 +115,9 @@
 
 .productStage {
   position: relative;
-  width: min(860px, 100%);
-  height: 710px;
-  margin: var(--space-16) auto 0;
+  width: min(900px, 100%);
+  height: 730px;
+  margin: var(--space-20) auto 0;
   display: flex;
   justify-content: center;
   align-items: flex-start;
@@ -115,25 +128,25 @@
   content: "";
   position: absolute;
   left: 50%;
-  bottom: 68px;
-  width: min(740px, 88vw);
-  height: 290px;
+  bottom: 62px;
+  width: min(760px, 88vw);
+  height: 310px;
   transform: translateX(-50%);
-  background: radial-gradient(ellipse at center, rgba(49, 108, 255, 0.08), rgba(114, 89, 219, 0.035) 42%, transparent 72%);
+  background: radial-gradient(ellipse at center, rgba(49, 108, 255, 0.075), rgba(114, 89, 219, 0.03) 42%, transparent 72%);
   filter: blur(8px);
   z-index: -1;
   pointer-events: none;
 }
 
 .device {
-  width: 380px;
+  width: 392px;
   position: relative;
   z-index: 2;
 }
 
 .deviceFrame {
   position: relative;
-  border-radius: 52px;
+  border-radius: 54px;
   padding: 8px;
   background: var(--color-brand);
   box-shadow: var(--shadow-floating);
@@ -143,7 +156,7 @@
   content: "";
   position: absolute;
   inset: 1px;
-  border-radius: 51px;
+  border-radius: 53px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   pointer-events: none;
 }
@@ -161,9 +174,9 @@
 }
 
 .deviceScreen {
-  min-height: 680px;
+  min-height: 690px;
   padding: var(--space-12) var(--space-5) var(--space-5);
-  border-radius: 44px;
+  border-radius: 46px;
   overflow: hidden;
   background: var(--color-surface);
 }
@@ -175,9 +188,7 @@
   gap: var(--space-3);
 }
 
-.deviceHeader > div {
-  min-width: 0;
-}
+.deviceHeader > div { min-width: 0; }
 
 .deviceHeader span,
 .deviceRoute,
@@ -339,9 +350,7 @@
   color: var(--color-text-secondary);
 }
 
-.timelineCompact {
-  margin-top: var(--space-4);
-}
+.timelineCompact { margin-top: var(--space-4); }
 
 .timelineCompact .timelineItem {
   grid-template-columns: 54px 34px minmax(0, 1fr);
@@ -365,10 +374,7 @@
   padding-bottom: var(--space-3);
 }
 
-.timelineCompact .timelineCopy strong {
-  font-size: var(--type-body-secondary-size);
-}
-
+.timelineCompact .timelineCopy strong { font-size: var(--type-body-secondary-size); }
 .timelineCompact .timelineCopy span {
   font-size: var(--type-caption-size);
   line-height: 1.35;
@@ -408,59 +414,42 @@
   color: var(--color-text-secondary);
 }
 
-.sectionIntro {
-  max-width: 760px;
-  margin: var(--space-10) auto 0;
-  text-align: center;
+.storyIntro {
+  max-width: 900px;
+  margin-top: var(--space-12);
 }
 
-.sectionIntro h2,
-.routeCopy h2,
-.careCopy h2,
+.storyIntro h2,
 .closingCopy h2 {
-  margin: 0;
-  font-size: var(--type-h2-size);
-  line-height: var(--type-h2-line);
-  font-weight: var(--type-h2-weight);
-  letter-spacing: var(--type-h2-tracking);
+  margin: var(--space-4) 0 0;
+  font-size: var(--type-marketing-section-size);
+  line-height: var(--type-marketing-section-line);
+  font-weight: var(--type-marketing-section-weight);
+  letter-spacing: var(--type-marketing-section-tracking);
+  text-wrap: balance;
 }
 
-.sectionIntro p,
-.routeCopy p,
-.careCopy p {
+.storyIntro:not(:has(.eyebrow)) h2 { margin-top: 0; }
+
+.storyIntro p {
+  max-width: 720px;
   margin: var(--space-5) 0 0;
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-line);
-  letter-spacing: -0.015em;
-  color: var(--color-text-secondary);
+  font-size: var(--type-marketing-body-size);
+  line-height: var(--type-marketing-body-line);
+  letter-spacing: var(--type-marketing-body-tracking);
 }
 
-.routeSection {
-  background: var(--color-background);
-}
-
-.routeLayout {
-  display: grid;
-  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
-  gap: var(--space-16);
-  align-items: center;
-}
-
-.routeCopy {
-  max-width: 470px;
-}
-
-.routeCopy h2,
-.careCopy h2 {
-  margin-top: var(--space-3);
-}
-
-.inlineAction {
+.storyAction {
   margin-top: var(--space-6);
-  color: var(--color-text-primary);
+  display: flex;
+  justify-content: center;
 }
+
+.routeSection { background: var(--color-background); }
 
 .routePanel {
+  max-width: 860px;
+  margin: var(--space-12) auto 0;
   padding: var(--space-8);
   border-radius: var(--radius-card);
   background: var(--color-surface);
@@ -512,19 +501,12 @@
   background: var(--color-success);
 }
 
-.careSection {
-  background: var(--color-surface);
-}
-
-.careLayout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: var(--space-16);
-  align-items: center;
-}
+.careSection { background: var(--color-surface); }
 
 .careVisual {
+  max-width: 920px;
   min-height: 520px;
+  margin: var(--space-12) auto 0;
   display: grid;
   place-items: center;
   border-radius: var(--radius-card);
@@ -603,10 +585,6 @@
   line-height: 1.45;
 }
 
-.careCopy {
-  max-width: 470px;
-}
-
 .closingSection {
   padding: 0 0 var(--section-space);
   background: var(--color-surface);
@@ -629,31 +607,36 @@
 .closingShade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(12, 10, 8, 0.72) 0%, rgba(12, 10, 8, 0.44) 46%, rgba(12, 10, 8, 0.06) 78%);
+  background: linear-gradient(180deg, rgba(12, 10, 8, 0.08) 10%, rgba(12, 10, 8, 0.45) 58%, rgba(12, 10, 8, 0.82) 100%);
 }
 
 .closingCopy {
   position: absolute;
   z-index: 2;
-  left: var(--space-10);
-  bottom: var(--space-10);
-  width: min(580px, calc(100% - (var(--space-10) * 2)));
+  left: 50%;
+  bottom: var(--space-12);
+  width: min(820px, calc(100% - (var(--space-10) * 2)));
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
   color: white;
 }
 
 .closingCopy > span {
   display: block;
-  margin-bottom: var(--space-4);
+  margin-bottom: 0;
   font-size: var(--type-label-size);
   line-height: var(--type-label-line);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.66);
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .closingCopy h2 {
-  max-width: 560px;
+  max-width: 800px;
   color: white;
 }
 
@@ -666,11 +649,11 @@
 }
 
 @media (max-width: 900px) {
-  .hero { padding-top: var(--space-12); }
+  .hero { padding-top: var(--space-16); }
 
   .productStage {
-    height: 680px;
-    margin-top: var(--space-12);
+    height: 690px;
+    margin-top: var(--space-16);
   }
 
   .orbitFlight { left: 4%; }
@@ -678,70 +661,38 @@
   .orbitTransfer { left: 0; }
   .orbitTrain { right: 0; }
   .orbitCare { right: 8%; }
-
-  .routeLayout,
-  .careLayout {
-    grid-template-columns: 1fr;
-    gap: var(--space-10);
-  }
-
-  .routeCopy,
-  .careCopy {
-    max-width: 660px;
-  }
-
-  .careVisual { order: 2; }
-  .careCopy { order: 1; }
 }
 
 @media (max-width: 640px) {
-  .brandBar {
-    min-height: 60px;
-  }
-
+  .brandBar { min-height: 60px; }
   .brandLink img { width: 108px; }
 
-  .hero {
-    padding-top: var(--space-10);
-  }
+  .hero { padding-top: var(--space-12); }
 
   .heroCopy h1 {
-    max-width: 340px;
-    font-size: var(--type-h1-size);
-    line-height: var(--type-h1-line);
-    letter-spacing: var(--type-h1-tracking);
+    max-width: 360px;
+    margin-top: var(--space-4);
   }
 
   .heroCopy p {
     max-width: 360px;
     margin-top: var(--space-5);
-    font-size: 1rem;
-    line-height: 1.52;
   }
 
   .heroActions {
-    width: 100%;
     margin-top: var(--space-6);
     flex-direction: column;
     gap: var(--space-2);
   }
 
-  .heroActions :global(.ui-button) {
-    width: 100%;
-  }
-
-  .textAction {
-    justify-content: center;
-  }
+  .heroActions :global(.ui-button) { min-width: 190px; }
 
   .productStage {
-    height: 610px;
-    margin-top: var(--space-10);
+    height: 620px;
+    margin-top: var(--space-12);
   }
 
-  .device {
-    width: min(304px, 82vw);
-  }
+  .device { width: min(310px, 84vw); }
 
   .deviceFrame {
     border-radius: 46px;
@@ -749,8 +700,9 @@
   }
 
   .deviceFrame::after { border-radius: 45px; }
+
   .deviceScreen {
-    min-height: 588px;
+    min-height: 592px;
     border-radius: 39px;
     padding: 44px var(--space-4) var(--space-4);
   }
@@ -761,11 +713,12 @@
     height: 23px;
   }
 
-  .deviceRoute { margin-top: var(--space-3); padding-bottom: var(--space-3); }
-
-  .timelineCompact {
+  .deviceRoute {
     margin-top: var(--space-3);
+    padding-bottom: var(--space-3);
   }
+
+  .timelineCompact { margin-top: var(--space-3); }
 
   .timelineCompact .timelineItem {
     grid-template-columns: 48px 30px minmax(0, 1fr);
@@ -783,7 +736,11 @@
   .timelineCompact .timelineCopy strong { font-size: var(--type-body-secondary-size); }
   .timelineCompact .timelineCopy span { font-size: var(--type-caption-size); line-height: 1.35; }
 
-  .deviceFooter { margin-top: var(--space-3); padding-top: var(--space-3); }
+  .deviceFooter {
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+  }
+
   .deviceFooter strong { font-size: var(--type-body-secondary-size); }
 
   .orbitIcon .toneIcon {
@@ -797,9 +754,7 @@
   .orbitTrain { right: -2%; top: 46%; }
   .orbitCare { right: 3%; bottom: 14%; }
 
-  .onePlace {
-    padding-top: var(--space-8);
-  }
+  .onePlace { padding-top: var(--space-8); }
 
   .categoryRow {
     gap: 0;
@@ -825,24 +780,22 @@
     font-size: var(--type-caption-size);
   }
 
-  .sectionIntro {
-    margin-top: var(--space-8);
+  .storyIntro { margin-top: var(--space-10); }
+
+  .storyIntro h2,
+  .closingCopy h2 {
+    max-width: 370px;
   }
 
-  .sectionIntro p,
-  .routeCopy p,
-  .careCopy p {
+  .storyIntro p {
+    max-width: 360px;
     margin-top: var(--space-4);
-    font-size: var(--type-body-size);
-    line-height: var(--type-body-line);
   }
 
-  .routeLayout,
-  .careLayout {
-    gap: var(--space-8);
-  }
+  .storyAction { margin-top: var(--space-5); }
 
   .routePanel {
+    margin-top: var(--space-10);
     padding: var(--space-5);
     border-radius: var(--radius-lg);
   }
@@ -866,6 +819,7 @@
 
   .careVisual {
     min-height: 440px;
+    margin-top: var(--space-10);
     border-radius: var(--radius-lg);
   }
 
@@ -885,19 +839,12 @@
 
   .closingImage { object-position: 52% 38%; }
 
-  .closingShade {
-    background: linear-gradient(180deg, rgba(12, 10, 8, 0.1) 10%, rgba(12, 10, 8, 0.74) 80%, rgba(12, 10, 8, 0.88) 100%);
-  }
-
   .closingCopy {
-    left: var(--space-5);
-    right: var(--space-5);
-    bottom: var(--space-6);
-    width: auto;
+    bottom: var(--space-8);
+    width: calc(100% - (var(--space-5) * 2));
   }
 
   .closingCopy :global(.ui-button) {
-    width: 100%;
     margin-top: var(--space-6);
   }
 }

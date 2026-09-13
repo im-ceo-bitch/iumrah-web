@@ -104,6 +104,8 @@ Use rounded typography only for selected product/marketing display moments, pack
 | Role | Size | Weight | Line height | Tracking |
 |---|---:|---:|---:|---:|
 | Display | `clamp(48px, 5.4vw, 72px)` | 700 | .96 | -.055em |
+| Marketing Display | `clamp(56px, 7vw, 96px)` | 700 | .94 | -.055em |
+| Marketing Section | `clamp(44px, 5vw, 72px)` | 700 | .98 | -.045em |
 | H1 | `clamp(40px, 4.5vw, 56px)` | 700 | 1.00 | -.045em |
 | H2 | `clamp(32px, 3vw, 40px)` | 700 | 1.06 | -.035em |
 | H3 | `clamp(24px, 2vw, 28px)` | 700 | 1.12 | -.025em |
@@ -125,6 +127,27 @@ Use rounded typography only for selected product/marketing display moments, pack
 - Use 400 / 500 / 600 / 700 as the normal weight vocabulary. Add another weight only with a demonstrated need.
 
 Classes: `.ui-display`, `.ui-h1`, `.ui-h2`, `.ui-h3`, `.ui-title`, `.ui-body`, `.ui-body-secondary`, `.ui-caption`, `.ui-label`.
+
+### Marketing storytelling typography
+
+Public product-storytelling pages may use the dedicated marketing tokens in `app/design-system.css`:
+
+- `--type-marketing-display-*` for the hero statement.
+- `--type-marketing-section-*` for major narrative section headlines.
+- `--type-marketing-body-*` for supporting marketing copy.
+
+These tokens are intentionally larger than transactional UI typography. Do not use them in Generator forms, Booking checkout, account/settings or dense product controls.
+
+### Marketing composition rule
+
+For Iumrah public product storytelling, the default composition is **centered narrative copy followed by the product visual**. This is a deliberate system rule, not a page-specific style:
+
+- Hero statement, supporting copy and primary CTA are centered.
+- Major marketing section headlines and descriptions are centered.
+- Section intro max width: 900px; supporting copy max width: 720px.
+- Product UI shown below the intro may remain internally left-aligned because it is functional interface content.
+- A left-aligned section intro is allowed only when the content is genuinely editorial, comparison-based or part of a functional workflow. Do not alternate centered and left-aligned marketing sections for visual variety.
+- On mobile, marketing headlines stay intentionally large; reduce decoration before reducing hierarchy.
 
 ---
 
