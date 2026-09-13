@@ -155,7 +155,6 @@
   --grid-gap: 20px;
   --card-gap: 12px;
   --header-height: 64px;
-  --bottom-nav-height: 72px;
 
   /* Touch / controls */
   --control-height-sm: 44px;
@@ -690,17 +689,146 @@ html {
 }
 
 
-/* Existing shared navigation interaction contract */
+/* --------------------------------------------------------------------------
+   Canonical application shell and primary navigation
+   Migrated 2026-09-13. Do not recreate page-local bottom navigation.
+   -------------------------------------------------------------------------- */
+:root {
+  --app-nav-width: 500px;
+  --app-nav-inset: 12px;
+  --app-nav-panel-height: 64px;
+  --app-nav-clearance: calc(var(--app-nav-panel-height) + var(--space-8) + env(safe-area-inset-bottom, 0px));
+}
+
+.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--color-background);
+  padding-bottom: var(--app-nav-clearance);
+}
+
+.app-main {
+  min-height: 100vh;
+  min-height: 100dvh;
+  outline: none;
+}
+
+.app-skip-link {
+  position: fixed;
+  top: max(var(--space-3), env(safe-area-inset-top, 0px));
+  left: var(--space-4);
+  z-index: 1000;
+  min-height: var(--control-height-sm);
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-brand);
+  color: var(--color-text-inverse);
+  box-shadow: var(--shadow-floating);
+  font-size: var(--type-button-size);
+  font-weight: var(--type-button-weight);
+  transform: translateY(calc(-100% - var(--space-6)));
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+
+.app-skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+.bottom-nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: max(var(--app-nav-inset), env(safe-area-inset-bottom, 0px));
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  padding-inline: var(--space-2);
+  pointer-events: none;
+}
+
+.bottom-nav-inner {
+  width: min(var(--app-nav-width), 100%);
+  min-height: var(--app-nav-panel-height);
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+  border: var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-glass);
+  box-shadow: var(--shadow-floating);
+  backdrop-filter: blur(24px) saturate(1.12);
+  -webkit-backdrop-filter: blur(24px) saturate(1.12);
+  pointer-events: auto;
+}
+
+.bottom-nav-slot {
+  min-width: 0;
+  display: flex;
+}
+
+.bottom-nav-item {
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  color: var(--color-text-tertiary);
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--motion-fast) var(--ease-standard),
+    background-color var(--motion-normal) var(--ease-standard),
+    color var(--motion-normal) var(--ease-standard);
+}
+
+.bottom-nav-icon {
+  width: var(--icon-lg);
+  height: var(--icon-lg);
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.bottom-nav-label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  font-weight: var(--type-label-weight);
+  letter-spacing: var(--type-caption-tracking);
+}
+
+.bottom-nav-item[data-active="true"] {
+  background: var(--color-surface-secondary);
+  color: var(--color-text-primary);
+}
+
 .bottom-nav-item:active {
-  transform: scale(0.985);
+  transform: scale(0.975);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .bottom-nav-item:hover {
+    background: rgba(17, 17, 20, 0.035);
     color: var(--color-text-secondary);
   }
 
-  .bottom-nav-item.is-active:hover {
+  .bottom-nav-item[data-active="true"]:hover {
+    background: var(--color-surface-secondary);
     color: var(--color-text-primary);
   }
+}
+
+@media (max-width: 520px) {
+  :root { --app-nav-inset: 8px; }
 }

@@ -305,7 +305,7 @@ Do not redesign all screens at once.
 
 1. Tokens and accessibility foundation — completed in this pass.
 2. Core reusable components — completed in this pass for new/migrated UI.
-3. Shared navigation/shell polish — next controlled migration.
+3. Shared navigation/shell polish — completed.
 4. Home — migrate after its visual direction is explicitly approved.
 5. Generator stage by stage: origin → flights → hotels → transfer → ready.
 6. Booking states.
@@ -315,3 +315,16 @@ Do not redesign all screens at once.
 10. Delete legacy CSS only as each migrated surface stops depending on it.
 
 The rule for every migration is: **replace a visual pattern; do not add a parallel third version.**
+
+## 21. Migration status — shared shell/navigation
+
+Completed after the foundation pass:
+
+- `AppShell` is the single shell wrapper; obsolete `app-shell-native` overrides were removed.
+- Bottom navigation styling moved out of legacy feature CSS into `design-system.css`.
+- Bottom navigation now uses semantic list structure, one selected-state treatment and centralized safe-area clearance.
+- Active navigation continues to expose `aria-current="page"`.
+- Keyboard users receive a skip-to-content link.
+- Page-local business UI, Home composition, Generator stages, Booking states and Support content were intentionally not redesigned in this pass.
+
+Next migration target: Home as the first primary page, using the system without creating page-specific substitutes for buttons, cards, spacing, navigation or typography.

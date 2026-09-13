@@ -641,3 +641,23 @@ Check:
 - neighbouring-page consistency
 
 If the screenshot looks more crowded, cheaper or less intentional than the product benchmark, identify the cause and revise before shipping.
+
+## 24. Canonical App Shell — implemented
+
+`AppShell` and `BottomNav` are now the only canonical application shell/navigation implementation.
+
+Rules:
+
+- Every primary app destination uses `AppShell`; do not duplicate bottom navigation inside a page.
+- Bottom navigation has exactly four current destinations: Home, Generator, Booking, Support.
+- Navigation panel maximum width: `500px`.
+- Navigation panel visual height: `64px`; navigation items use a `56px` minimum height.
+- Navigation items maintain at least a `44px` touch target; current implementation uses a `56px` minimum height.
+- Floating navigation uses one restrained glass surface only; active items use `surface-secondary`, not an additional shadowed card.
+- Shell bottom clearance is calculated once with `--app-nav-clearance`; page CSS must not independently guess BottomNav spacing.
+- Safe-area inset is handled by the shell/navigation, not by individual pages.
+- `aria-current="page"` marks the active destination.
+- A keyboard skip link targets `#app-content`.
+- Do not introduce a site-wide top header or footer until their product role is approved; when approved, build each once as shared system components.
+
+New page code must not use `app-shell-native`, create a second floating dock, or redefine `.bottom-nav-*` styles in feature CSS.

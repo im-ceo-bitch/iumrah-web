@@ -94,3 +94,13 @@ Ask:
 5. Does any area look like a generic AI-generated layout?
 
 If yes, the task is not finished.
+
+## Shared shell / navigation checks
+
+- Bottom navigation remains fully visible above iPhone safe-area insets.
+- No page content is hidden behind the floating navigation at 390px, 430px, 768px or desktop widths.
+- All four navigation destinations maintain comfortable touch targets.
+- Active state is clear without adding a second heavy card/shadow.
+- Labels do not overflow at 320–390px widths.
+- Keyboard focus and skip-to-content are visible.
+- Feature CSS must not override `.bottom-nav-*` or shell clearance.
