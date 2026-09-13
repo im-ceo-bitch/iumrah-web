@@ -1,57 +1,96 @@
-# iumrah Visual QA Protocol
+# Iumrah Visual QA Checklist
 
-Every visual update must go through this loop before it is treated as ready:
+Use this checklist after every meaningful UI change. Do not approve a screen from source code alone.
 
-1. Build only one page or one coherent component family.
-2. Render it in a real browser.
-3. Capture/inspect 390, 430, 768 and 1440px widths.
-4. Critique it visually, not only technically.
-5. Correct issues and render again.
-6. Only then package the update.
+## Viewports
 
-## Visual review checklist
+Render/check at minimum:
 
-### Composition
-- Is there one obvious focal point above the fold?
-- Does the page have enough negative space?
-- Are section heights and rhythm intentional rather than repetitive?
-- Do card sizes form a deliberate composition instead of a template grid?
+- 390px — standard phone
+- 430px — large phone
+- 768px — tablet
+- 1024px — small desktop
+- 1440px — desktop
 
-### Typography
-- Is the title readable without feeling oversized?
-- Are line lengths controlled?
-- Is there a clear hierarchy between metadata, body, card title and display text?
-- Are text baselines aligned across related cards?
+## 1. Product consistency
 
-### Components
-- Are radii from the approved scale only?
-- Do primary CTAs look clearly primary?
-- Are Cupertino/SF-style symbols used consistently?
-- Are shadows subtle and consistent?
-- Are glass effects reserved for floating controls/navigation only?
+- Does the screen use the same typography scale as neighbouring screens?
+- Are control heights and radii from the system?
+- Are cards from the same visual family?
+- Is the same semantic action represented the same way elsewhere?
+- Did this change create a new visual variant that should not exist?
 
-### Color
-- Is the dominant screen mostly neutral?
-- Does every accent color have a semantic reason?
-- Is contrast sufficient in both bright and dim displays?
-- Are there any accidental gradients or oversaturated areas?
+## 2. Hierarchy
 
-### Mobile
-- No horizontal overflow.
-- 20px outer gutter is preserved.
-- Tap targets are at least 44px.
-- Nothing conflicts with safe areas.
-- Cards do not become visually cramped when stacked.
-- Footer remains legible and intentionally spaced.
+- Can a user identify the page purpose in under two seconds?
+- Is there one obvious primary action?
+- Is secondary information visually secondary?
+- Are labels, values and supporting text clearly distinguishable?
+- Is any decorative element competing with the task?
 
-### Desktop
-- Content does not stretch excessively beyond the 1280px frame.
-- Hero composition uses the extra width rather than simply scaling text.
-- Large empty areas look deliberate.
-- Footer alignment follows the same grid as the page.
+## 3. Spacing / composition
 
-### Final sanity check
-- Does this look like the same product as the previously approved page?
-- Is there any generic SaaS/AI-template treatment?
-- Is there any element that exists only because “it looks cool”?
-- Would removing one decoration improve the composition? If yes, remove it.
+- Are related elements closer than unrelated sections?
+- Does the page follow the spacing scale?
+- Are left/right edges aligned to a consistent grid?
+- Are there accidental large empty zones or crowded groups?
+- Is whitespace doing useful hierarchy work rather than merely making the page tall?
+
+## 4. Type
+
+- No meaningful text below 12px.
+- Form controls are 16px on mobile.
+- Headlines do not wrap awkwardly at 390/430px.
+- Line length is comfortable.
+- Weight/tracking does not create fake “premium” styling.
+
+## 5. Cards / surfaces
+
+- Is a card actually necessary?
+- Are nested cards justified?
+- Is radius consistent with hierarchy?
+- Is elevation consistent with surface role?
+- Are image ratios/crops aligned in a grid?
+
+## 6. Interaction
+
+- Hover exists where appropriate on pointer devices.
+- Pressed state gives immediate feedback.
+- Focus-visible is obvious.
+- Disabled state is unambiguous.
+- Loading prevents repeated action.
+- Selected state is not communicated by color alone.
+- Error state explains recovery.
+
+## 7. Mobile
+
+- No horizontal page overflow.
+- No desktop grid simply squeezed into phone width.
+- Touch targets are at least 44px.
+- Sticky CTA does not conflict with BottomNav.
+- Safe-area inset is respected.
+- Sheets remain reachable and scroll correctly.
+- Keyboard/focus does not hide the active input/CTA.
+
+## 8. Accessibility
+
+- Semantic heading order is valid.
+- Form labels are real labels.
+- Icon-only buttons have accessible names.
+- Active navigation exposes current state.
+- Contrast is sufficient.
+- Reduced-motion preference is respected.
+
+## 9. Final comparison
+
+Place the result mentally or literally next to a high-quality consumer product reference such as Tripsy, Tangem or Apple.
+
+Ask:
+
+1. Is Iumrah more visually noisy?
+2. Are its proportions less controlled?
+3. Does it have more arbitrary cards/pills/effects?
+4. Is the product itself less visible than the decoration?
+5. Does any area look like a generic AI-generated layout?
+
+If yes, the task is not finished.

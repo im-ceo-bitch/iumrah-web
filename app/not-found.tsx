@@ -1,2 +1,20 @@
-import Link from "next/link";
-export default function NotFound(){return <main style={{minHeight:"100vh",display:"grid",placeItems:"center",fontFamily:"-apple-system,BlinkMacSystemFont,sans-serif"}}><div style={{textAlign:"center"}}><h1 style={{fontSize:72,letterSpacing:"-.07em",margin:0}}>404</h1><p style={{color:"#777"}}>This page is not part of the new design preview.</p><Link href="/" style={{display:"inline-block",padding:"12px 18px",borderRadius:999,background:"#111",color:"#fff"}}>Back home</Link></div></main>}
+import { AppShell } from "@/components/app/AppShell";
+import { ButtonLink, PageContainer, PageHeader, Section } from "@/components/ui";
+
+export default function NotFound() {
+  return (
+    <AppShell>
+      <PageContainer size="reading">
+        <Section>
+          <PageHeader
+            align="center"
+            kicker="404"
+            title="Страница не найдена."
+            description="Ссылка устарела или страница была перемещена. Вернитесь на главную и продолжите оттуда."
+            actions={<ButtonLink href="/">На главную</ButtonLink>}
+          />
+        </Section>
+      </PageContainer>
+    </AppShell>
+  );
+}

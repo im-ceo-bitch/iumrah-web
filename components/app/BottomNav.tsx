@@ -8,7 +8,7 @@ const items: Array<{ href: string; label: string; icon: SymbolName; matches: (pa
   { href: "/", label: "Главная", icon: "sparkles", matches: (path) => path === "/" },
   { href: "/generator", label: "Собрать", icon: "airplane", matches: (path) => path.startsWith("/generator") },
   { href: "/booking", label: "Бронь", icon: "calendar", matches: (path) => path.startsWith("/booking") },
-  { href: "/support", label: "Care", icon: "message", matches: (path) => path.startsWith("/support") },
+  { href: "/support", label: "Поддержка", icon: "message", matches: (path) => path.startsWith("/support") },
 ];
 
 export function BottomNav() {
@@ -19,8 +19,8 @@ export function BottomNav() {
         {items.map((item) => {
           const active = item.matches(pathname);
           return (
-            <Link key={item.href} href={item.href} className={active ? "bottom-nav-item is-active" : "bottom-nav-item"}>
-              <span className="bottom-nav-icon"><Symbol name={item.icon} size={19} /></span>
+            <Link key={item.href} href={item.href} className={active ? "bottom-nav-item is-active" : "bottom-nav-item"} aria-current={active ? "page" : undefined}>
+              <span className="bottom-nav-icon"><Symbol name={item.icon} size={20} /></span>
               <span>{item.label}</span>
             </Link>
           );
