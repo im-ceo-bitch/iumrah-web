@@ -1,6 +1,6 @@
 # Iumrah Design System
 
-Version: 1.1 — Foundation + Immersive Home direction
+Version: 1.2 — Foundation + centered Apple-like public web direction
 
 This document is the source of truth for all new and migrated Iumrah web UI. Existing feature CSS that conflicts with this document is legacy debt, not precedent.
 
@@ -34,7 +34,7 @@ Religious identity should come from purpose, content, imagery and respectful lan
 5. Product-category color may aid scanning, but must not become page decoration.
 6. Glass/blur is reserved for floating navigation and overlays where depth has a functional meaning.
 7. Shadows communicate elevation, not luxury.
-8. Display type is used sparingly. Most screens should be dominated by product content, not giant headlines.
+8. Transactional screens use restrained display type. Public Iumrah storytelling deliberately uses oversized, heavy editorial headlines, followed by real product content.
 9. Do not invent page-specific button, input, radius or shadow systems.
 10. A new component must make the system smaller or clearer, not add an exception.
 
@@ -141,14 +141,15 @@ These tokens are intentionally larger than transactional UI typography. Do not u
 
 ### Marketing composition rule
 
-For Iumrah public product storytelling, the default composition is **one deliberate narrative axis per scene**. The normal section pattern remains centered narrative copy followed by the product visual, but the Home hero has one approved exception: an immersive, full-bleed photographic scene may use left-aligned copy when the image and composition create a single cinematic frame.
+For Iumrah public product storytelling, the default composition is **one centered narrative axis per scene**. This is mandatory for the Home hero and major public sections unless a product-owned functional component requires internal left alignment.
 
-- Major non-hero marketing section headlines and descriptions remain centered by default.
-- The approved immersive Home hero is left-aligned on desktop and mobile; do not alternate alignment inside the same hero.
-- Section intro max width: 900px; supporting copy max width: 720px.
-- Product UI shown below the intro may remain internally left-aligned because it is functional interface content.
-- Do not alternate centered and left-aligned section intros merely for variety. A different axis requires a documented content/composition reason.
-- On mobile, marketing headlines stay intentionally large; reduce decoration before reducing hierarchy.
+- Hero headline, supporting copy and CTA group are centered on desktop and mobile.
+- Major marketing section headlines and descriptions are centered.
+- Section intro max width: 1040px; supporting copy max width: 720px.
+- Product UI below the intro may remain internally left-aligned because it is functional interface content.
+- Do not alternate centered and left-aligned section intros for visual variety.
+- Public marketing headlines are intentionally oversized and heavy; reduce decoration and spacing before reducing hierarchy on mobile.
+- `IUMRAH_WEB_DESIGN_RULES.md` is the mandatory public-page visual contract and supersedes older Home exceptions.
 
 ---
 
@@ -700,7 +701,7 @@ Rules established by the migration:
 
 - Home is a **product story**, not a dashboard and not a generic SaaS landing page.
 - The primary visual subject is the real journey structure: dates, route, flights, hotels, transfer and Care.
-- Home may open with one immersive dark photographic hero when the image is product-relevant and the copy remains the primary reading target. The rest of the page returns to calm neutral storytelling surfaces.
+- Home opens on a white / Apple-like neutral storytelling surface with a centered conversion story. Dark photography is reserved for contained product/emotional scenes, not the default page chrome.
 - Hero hierarchy: one H1, one supporting paragraph, one Primary CTA and at most one clearly Secondary CTA. Primary/Secondary CTA geometry must use the shared Button system.
 - Product-category accents are small navigation/scanning cues, never full-section decoration.
 - Avoid three-identical-feature-card patterns. Prefer one strong product composition followed by structured product sections.
@@ -713,14 +714,16 @@ Rules established by the migration:
 This direction should guide future marketing/product-story pages: product first, restrained color, few surfaces, strong hierarchy, and no generic AI landing-page motifs.
 
 
-## 26. Approved immersive Home hero — 2026-09-14
+## 26. Approved centered Home hero — 2026-09-14
 
-The current Home hero is the approved reference for Iumrah public conversion controls and cinematic brand framing.
+The current Home direction is the approved reference for Iumrah public conversion controls and Apple-like brand framing.
 
-- Full-bleed Makkah photography may be darkened/warmed for readability; the image must remain recognizable and not become a decorative gradient substitute.
-- Header is a floating light capsule inside the immersive scene, with brand at left and compact circular utility/menu controls at right.
-- Hero copy is left-aligned as one intentional composition; this is an exception to the centered axis used by most later storytelling sections.
-- Hero H1 uses very large, heavy display typography with tight line-height and tracking, while supporting copy is calmer and lower contrast.
-- Primary conversion CTA is the warm orange shared Primary button. Secondary CTA is the shared dark charcoal Secondary button. Both are pill-shaped, 60px at Large size, with 700 weight and restrained depth.
-- Do not create page-specific orange/dark CTA CSS. The Button primitive owns these styles.
-- The product preview may emerge from the bottom of the hero as a partially revealed surface; it should feel like the product entering the story, not a decorative floating card stack.
+- Main page chrome is white / `#f5f5f7`; warm dark photography may appear inside contained showcase scenes.
+- Header is a floating light capsule with brand at left and compact circular Cupertino utility/menu controls at right.
+- Hero copy is centered on desktop and mobile. Major public section intros follow the same centered axis.
+- Hero H1 uses very large, heavy display typography with tight line-height and tracking; supporting copy is calmer and lower contrast.
+- Primary conversion CTA is warm Iumrah orange. Secondary action stays neutral. Both are large pill controls.
+- Real package cards, flights, hotels and Configurator output are preferred product visuals.
+- Functional interface icons must use the shared Cupertino `Symbol` layer; do not add custom inline SVG icon paths.
+- Consumer hotel and flight cards show the server-authoritative package price, never raw supplier component pricing.
+- See `IUMRAH_WEB_DESIGN_RULES.md` for the complete mandatory public-web contract.

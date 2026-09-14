@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Symbol } from "@/components/design/Symbol";
+import { ReadyPackagesSection } from "./ReadyPackagesSection";
 import styles from "./HomePage.module.css";
 
 const tripParts = [
@@ -41,65 +43,6 @@ const steps = [
   },
 ];
 
-function ArrowIcon() {
-  return (
-    <svg viewBox="0 0 20 20" aria-hidden="true" className={styles.arrowIcon}>
-      <path
-        d="M4 10h11M11 6l4 4-4 4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function GlobeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.roundIconSvg}>
-      <circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" strokeWidth="1.55" />
-      <path d="M3.9 12h16.2M12 3.8c2.25 2.2 3.35 4.93 3.35 8.2S14.25 18 12 20.2M12 3.8C9.75 6 8.65 8.73 8.65 12S9.75 18 12 20.2" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function MenuIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.roundIconSvg}>
-      <path d="M5 8.2h14M5 15.8h14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function PlaneIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.productIconSvg}>
-      <path d="M3.7 13.1 20.1 5.9c.7-.3 1.4.4 1.1 1.1l-7.1 16.4-2.2-7.8-8.2-2.5Z" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinejoin="round" />
-      <path d="m11.9 15.6 4.7-4.7" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function HotelIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.productIconSvg}>
-      <path d="M5 20V6.8c0-.9.7-1.6 1.6-1.6h10.8c.9 0 1.6.7 1.6 1.6V20M3.5 20h17" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M8.2 8.4h2.2M13.6 8.4h2.2M8.2 12.2h2.2M13.6 12.2h2.2M10 20v-4h4v4" fill="none" stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function CarIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.productIconSvg}>
-      <path d="M4.1 14.7 5.7 9c.25-.88 1.05-1.48 1.96-1.48h8.68c.91 0 1.71.6 1.96 1.48l1.6 5.7M3.7 14.6h16.6v4.2H3.7z" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinejoin="round" />
-      <path d="M6.7 18.8v1.4M17.3 18.8v1.4M7 14.6h.01M17 14.6h.01" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function Brand() {
   return (
     <Link href="/" className={styles.brand} aria-label="Iumrah — главная">
@@ -119,17 +62,17 @@ export function HomePage() {
           <Brand />
 
           <nav className={styles.desktopNav} aria-label="Навигация по главной странице">
+            <a href="#ready-packages">Готовые пакеты</a>
             <a href="#platform">Платформа</a>
-            <a href="#how">Как это работает</a>
             <Link href="/support">Iumrah Care</Link>
           </nav>
 
           <div className={styles.headerActions}>
             <span className={styles.roundControl} aria-label="Язык: русский">
-              <GlobeIcon />
+              <Symbol name="globe" size={24} />
             </span>
             <a href="#how" className={styles.roundControl} aria-label="Перейти к разделам страницы">
-              <MenuIcon />
+              <Symbol name="menu" size={24} />
             </a>
           </div>
         </div>
@@ -150,12 +93,14 @@ export function HomePage() {
             <div className={styles.heroActions}>
               <Link href="/generator" className={styles.primaryCta}>
                 <span>Собрать свою Умру</span>
-                <ArrowIcon />
+                <Symbol name="arrowRight" size={18} />
               </Link>
-              <a href="#platform" className={styles.secondaryCta}>Посмотреть платформу</a>
+              <a href="#ready-packages" className={styles.secondaryCta}>Посмотреть готовые даты</a>
             </div>
           </div>
         </section>
+
+        <ReadyPackagesSection />
 
         <section className={styles.showcase} id="platform">
           <div className={styles.wideInner}>
@@ -212,7 +157,7 @@ export function HomePage() {
                 <article className={styles.productCard} key={item.index}>
                   <span className={styles.productIndex}>{item.index}</span>
                   <div className={styles.productIcon}>
-                    {index === 0 ? <PlaneIcon /> : index === 1 ? <HotelIcon /> : <CarIcon />}
+                    {index === 0 ? <Symbol name="airplane" size={31} /> : index === 1 ? <Symbol name="bed" size={31} /> : <Symbol name="car" size={31} />}
                   </div>
                   <span className={styles.productLabel}>{item.label}</span>
                   <h3>{item.title}</h3>
@@ -245,7 +190,7 @@ export function HomePage() {
 
             <Link href="/generator" className={styles.inlineCta}>
               <span>Открыть конфигуратор</span>
-              <ArrowIcon />
+              <Symbol name="arrowRight" size={18} />
             </Link>
           </div>
         </section>
@@ -295,7 +240,7 @@ export function HomePage() {
               <p>«Мы знаем ваш маршрут и можем помочь без повторных объяснений.»</p>
               <Link href="/support" className={styles.careLink}>
                 <span>Открыть Iumrah Care</span>
-                <ArrowIcon />
+                <Symbol name="arrowRight" size={18} />
               </Link>
             </div>
           </div>
@@ -308,7 +253,7 @@ export function HomePage() {
             <p>Приватно. Понятно. С поддержкой на каждом этапе.</p>
             <Link href="/generator" className={styles.primaryCta}>
               <span>Начать сборку</span>
-              <ArrowIcon />
+              <Symbol name="arrowRight" size={18} />
             </Link>
           </div>
         </section>

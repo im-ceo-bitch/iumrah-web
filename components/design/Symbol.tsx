@@ -18,7 +18,11 @@ export type SymbolName =
   | "check"
   | "shield"
   | "phone"
-  | "globe";
+  | "globe"
+  | "arrowRight"
+  | "chevronRight"
+  | "menu"
+  | "ellipsis";
 
 const codepoints: Record<SymbolName, number> = {
   sparkles: 0xf7e8,
@@ -39,6 +43,10 @@ const codepoints: Record<SymbolName, number> = {
   shield: 0xf4c7,
   phone: 0xf4b8,
   globe: 0xf7b0,
+  arrowRight: 0xf50a,
+  chevronRight: 0xf3d3,
+  menu: 0xf6e1,
+  ellipsis: 0xf46a,
 };
 
 export function Symbol({ name, size = 20, className }: { name: SymbolName; size?: number; className?: string }) {
