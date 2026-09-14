@@ -60,6 +60,12 @@ Typography is one of Iumrah's primary brand elements.
 - Weight: `840–900`.
 - Line height: `.88–.94`.
 
+### Font family
+
+- Public website typography uses one consistent non-rounded Apple-like sans stack.
+- Do not use `ui-rounded`, `SF Pro Rounded` or page-local rounded font overrides on the public website.
+- Hierarchy comes from size, weight, spacing and contrast, not by switching to a rounded font family.
+
 ### Supporting copy
 
 - Lower visual contrast than the headline.
@@ -179,6 +185,29 @@ Mandatory card structure:
 - card corners, typography density, media treatment and hierarchy should feel like the iOS Hotels/Flights storefront, translated to responsive web.
 
 Do not replace this with oversized generic itinerary rows, a giant isolated price block, or decorative UI that does not exist in the product. Do not display invented fallback prices. If live pricing is unavailable, display a neutral recalculation/availability state and send the user to Configurator.
+
+
+## 10A. Flights-page contract
+
+The dedicated `/flights` page is not a copy of the mobile in-app promo card. It should translate the same product into a Tripsy-level web layout:
+
+- large editorial headline and short supporting copy first;
+- automatic departure-airport detection card visible near the filters;
+- immediate filters for origin and destination;
+- published package count visible before the grid;
+- the content body is a real package grid using the same storefront card family as the homepage rail;
+- do not introduce a separate visual language just for the flights page;
+- on mobile, filters stack vertically and cards must keep clean boundaries without clipping.
+
+## 10B. Header / navigation contract
+
+The public website header should keep a Tripsy-like premium dropdown behavior:
+
+- wordmark visible in the top control bar;
+- globe button for localization and menu button for navigation;
+- both controls use rounded Cupertino-icon buttons;
+- dropdown panel opens smoothly as a floating white surface below the header;
+- locale switching must expose the four website locales already used by the product: `ru`, `en`, `uz`, `uz-Cyrl`.
 
 ## 11. Responsive behavior
 

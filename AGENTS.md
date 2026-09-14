@@ -8,3 +8,5 @@ This version has breaking changes — APIs, conventions, and file structure may 
 ## Iumrah web UI contract
 
 Before creating or modifying any web UI, read `IUMRAH_WEB_DESIGN_RULES.md` and `DESIGN_SYSTEM.md`. For public/marketing pages, `IUMRAH_WEB_DESIGN_RULES.md` is mandatory and wins if older documentation conflicts with it. Functional icons must go through `components/design/Symbol.tsx` (Cupertino Icons); do not add page-local SVG icon paths or another icon library. Consumer hotel/flight cards must show server-authoritative package pricing, never raw component supplier prices.
+
+Additional current public-web contract: the homepage ready-packages section must behave like a rail of real published package cards with a clear "view all" path into `/flights`; the dedicated `/flights` page must use the same storefront card family, offer auto-detected departure filtering, and keep the top header with the wordmark, globe control, and smoothly animated dropdown menu.
