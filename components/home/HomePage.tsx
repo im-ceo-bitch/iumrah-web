@@ -152,38 +152,77 @@ export function HomePage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <PageContainer className={styles.headerInner}>
-          <Link href="/" aria-label="Iumrah — главная" className={styles.brandLink}>
-            <Image src="/iumrah-logo-wide.png" alt="Iumrah" width={122} height={31} priority />
-          </Link>
-          <nav className={styles.desktopNav} aria-label="Навигация по главной">
-            <a href="#formats">Форматы</a>
-            <a href="#trips">Поездки</a>
-            <a href="#journey">Как проходит</a>
-            <Link href="/support">Care</Link>
-          </nav>
-          <ButtonLink href="/generator" size="sm">Собрать Умру</ButtonLink>
+        <PageContainer>
+          <div className={styles.headerCapsule}>
+            <Link href="/" aria-label="Iumrah — главная" className={styles.brandLink}>
+              <span className={styles.brandMark} aria-hidden="true">
+                <Image src="/iumrah/brand-mark.png" alt="" width={50} height={50} priority />
+              </span>
+              <span className={styles.brandWord}>iumrah</span>
+            </Link>
+
+            <nav className={styles.desktopNav} aria-label="Навигация по главной">
+              <a href="#formats">Форматы</a>
+              <a href="#trips">Поездки</a>
+              <a href="#journey">Как проходит</a>
+              <Link href="/support">Care</Link>
+            </nav>
+
+            <div className={styles.headerActions}>
+              <Link href="/support" className={styles.headerIconButton} aria-label="Открыть Iumrah Care">
+                <Symbol name="message" size={20} />
+              </Link>
+
+              <details className={styles.mobileMenu}>
+                <summary className={styles.menuToggle} aria-label="Открыть меню">
+                  <span />
+                  <span />
+                </summary>
+                <div className={styles.menuPanel}>
+                  <nav aria-label="Мобильная навигация">
+                    <a href="#formats">Форматы поездки</a>
+                    <a href="#trips">Ближайшие поездки</a>
+                    <a href="#journey">Как проходит Умра</a>
+                    <Link href="/support">Iumrah Care</Link>
+                  </nav>
+                  <ButtonLink href="/generator" size="lg">Собрать Умру</ButtonLink>
+                </div>
+              </details>
+
+              <ButtonLink href="/generator" size="sm" className={styles.headerCta}>Собрать Умру</ButtonLink>
+            </div>
+          </div>
         </PageContainer>
       </header>
 
       <main>
         <section className={styles.hero} aria-labelledby="home-title">
-          <PageContainer>
+          <Image
+            src="/iumrah/makkah-background.jpg"
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className={styles.heroBackground}
+            aria-hidden="true"
+          />
+          <div className={styles.heroShade} aria-hidden="true" />
+          <PageContainer className={styles.heroInner}>
             <div className={styles.heroCopy}>
-              <span className={styles.eyebrow}>PRIVATE UMRAH PLATFORM</span>
-              <h1 id="home-title">Соберите свою Умру.</h1>
-              <p>Перелёт, отели, трансфер и сопровождение — одна поездка, одна логика, один прозрачный маршрут.</p>
+              <span className={styles.heroEyebrow}>PRIVATE UMRAH · BUILT AROUND YOU</span>
+              <h1 id="home-title">Ваша Умра. Собранная вокруг вас.</h1>
+              <p>Перелёт, отели, трансфер и Iumrah Care — один приватный маршрут без групп и лишних посредников.</p>
               <div className={styles.heroActions}>
-                <ButtonLink href="/generator" size="lg" trailing={<Symbol name="chevron" size={16} />}>Собрать Умру</ButtonLink>
-                <a href="#trips" className={styles.secondaryAction}>Посмотреть варианты</a>
+                <ButtonLink href="/generator" size="lg">Собрать Умру</ButtonLink>
+                <ButtonLink href="#trips" size="lg" variant="secondary">Готовые поездки</ButtonLink>
               </div>
             </div>
-            <div className={styles.heroVisual}>
-              <div className={`${styles.floatingIcon} ${styles.flightIcon}`}><ToneIcon name="airplane" tone="flight" /></div>
-              <div className={`${styles.floatingIcon} ${styles.hotelIcon}`}><ToneIcon name="bed" tone="hotel" /></div>
-              <div className={`${styles.floatingIcon} ${styles.transferIcon}`}><ToneIcon name="car" tone="transfer" /></div>
-              <div className={`${styles.floatingIcon} ${styles.careIcon}`}><ToneIcon name="message" tone="care" /></div>
-              <PackagePreview />
+
+            <div className={styles.heroProductStage}>
+              <div className={styles.heroProductFrame}>
+                <span className={styles.heroProductLabel}>Ваша поездка</span>
+                <PackagePreview />
+              </div>
             </div>
           </PageContainer>
         </section>

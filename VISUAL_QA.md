@@ -130,3 +130,19 @@ For public storytelling pages, verify at 390, 430, 768, 1024 and 1440px that:
 - supporting copy remains centered and constrained to the approved measure;
 - functional product mockups can be internally left-aligned without pulling the section heading off-axis;
 - a section does not switch to a split left-copy layout merely for variety.
+
+
+## Immersive Home hero QA
+
+At 390 / 430 / 768 / 1024 / 1440px verify:
+
+- floating header remains inside page padding, does not collide with iPhone safe area, and never exceeds the viewport;
+- logo and circular utility/menu controls share the same optical center and feel like one capsule;
+- hero H1 is the first visual priority and remains readable over the photograph;
+- supporting copy contrast is lower than the H1 but still comfortably readable;
+- Primary orange and Secondary charcoal CTAs have equal geometry, 44px+ touch targets, visible pressed/focus states, and no text wrapping;
+- mobile CTA pair remains side-by-side when space allows and stacks below 391px;
+- menu panel stays inside the viewport and its primary CTA uses the shared Button primitive;
+- product preview enters from the bottom of the hero without horizontal overflow or accidental card stacking;
+- no decorative floating icons or generic gradient blobs are reintroduced;
+- later Home storytelling sections keep their established centered narrative axis.

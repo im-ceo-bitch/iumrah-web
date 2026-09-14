@@ -8,7 +8,11 @@
   /* Brand / semantic color */
   --color-brand: #111113;
   --color-brand-hover: #202024;
-  --color-accent: #316cff;
+  --color-action: #ff681c;
+  --color-action-hover: #ff762c;
+  --color-action-pressed: #e9540f;
+  --color-action-surface: #fff0e7;
+  --color-accent: var(--color-action);
   --color-background: #f6f7f9;
   --color-surface: #ffffff;
   --color-surface-secondary: #f1f2f5;
@@ -22,8 +26,8 @@
   --color-border-default: rgba(17, 17, 20, 0.09);
   --color-border-strong: rgba(17, 17, 20, 0.16);
   --color-surface-hover: #e9eaed;
-  --color-focus-ring: rgba(49, 108, 255, 0.34);
-  --color-focus-surface: rgba(49, 108, 255, 0.10);
+  --color-focus-ring: rgba(255, 104, 28, 0.40);
+  --color-focus-surface: rgba(255, 104, 28, 0.12);
   --color-overlay: rgba(7, 8, 10, 0.28);
   --color-sheet-handle: #d4d6db;
   --color-success: #23896b;
@@ -111,10 +115,10 @@
   --type-label-weight: 600;
   --type-label-tracking: 0.02em;
 
-  --type-button-size: 0.875rem;
+  --type-button-size: 0.9375rem;
   --type-button-line: 1;
-  --type-button-weight: 600;
-  --type-button-tracking: -0.01em;
+  --type-button-weight: 700;
+  --type-button-tracking: -0.018em;
 
   --text-measure: 68ch;
   --text-measure-narrow: 52ch;
@@ -153,6 +157,7 @@
   --shadow-card: 0 1px 2px rgba(18, 20, 26, 0.025), 0 12px 34px rgba(18, 20, 26, 0.055);
   --shadow-floating: 0 18px 50px rgba(18, 20, 26, 0.11);
   --shadow-modal: 0 28px 80px rgba(12, 14, 20, 0.18);
+  --shadow-action: 0 10px 26px rgba(255, 92, 13, 0.20), 0 1px 0 rgba(255, 255, 255, 0.25) inset;
 
   /* Motion */
   --motion-fast: 120ms;
@@ -173,9 +178,9 @@
   --header-height: 64px;
 
   /* Touch / controls */
-  --control-height-sm: 44px;
-  --control-height-md: 50px;
-  --control-height-lg: 56px;
+  --control-height-sm: 46px;
+  --control-height-md: 52px;
+  --control-height-lg: 60px;
   --touch-target-min: 44px;
   --icon-sm: 16px;
   --icon-md: 20px;
@@ -371,8 +376,8 @@ html {
 
 .ui-button {
   min-height: var(--control-height-md);
-  padding-inline: var(--space-5);
-  border-radius: var(--radius-md);
+  padding-inline: 22px;
+  border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -386,24 +391,25 @@ html {
 
 .ui-button[data-size="sm"] {
   min-height: var(--control-height-sm);
-  padding-inline: var(--space-4);
+  padding-inline: 18px;
 }
 
 .ui-button[data-size="lg"] {
   min-height: var(--control-height-lg);
-  padding-inline: var(--space-6);
-  font-size: 0.9375rem;
+  padding-inline: 28px;
+  font-size: 1.0625rem;
 }
 
 .ui-button[data-variant="primary"] {
-  background: var(--color-brand);
-  color: var(--color-text-inverse);
-  box-shadow: var(--shadow-subtle);
+  background: linear-gradient(180deg, #ff7a2c 0%, var(--color-action) 58%, #ff5c12 100%);
+  color: #ffffff;
+  box-shadow: var(--shadow-action);
 }
 
 .ui-button[data-variant="secondary"] {
-  background: var(--color-surface-secondary);
-  color: var(--color-text-primary);
+  background: rgba(39, 38, 38, 0.94);
+  color: #ffffff;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.10) inset, 0 9px 24px rgba(11, 10, 10, 0.14);
 }
 
 .ui-button[data-variant="ghost"] {
@@ -427,11 +433,14 @@ html {
   }
 
   .ui-button[data-variant="primary"]:not(:disabled):hover {
-    background: var(--color-brand-hover);
-    box-shadow: var(--shadow-card);
+    background: linear-gradient(180deg, #ff8438 0%, var(--color-action-hover) 58%, #ff681c 100%);
+    box-shadow: 0 13px 30px rgba(255, 92, 13, 0.24), 0 1px 0 rgba(255, 255, 255, 0.28) inset;
   }
 
-  .ui-button[data-variant="secondary"]:not(:disabled):hover,
+  .ui-button[data-variant="secondary"]:not(:disabled):hover {
+    background: rgba(50, 49, 49, 0.98);
+  }
+
   .ui-icon-button:not(:disabled):hover {
     background: var(--color-surface-hover);
   }
@@ -443,7 +452,12 @@ html {
 
 .ui-button:not(:disabled):active,
 .ui-icon-button:not(:disabled):active {
-  transform: scale(0.985);
+  transform: scale(0.98);
+}
+
+.ui-button[data-variant="primary"]:not(:disabled):active {
+  background: var(--color-action-pressed);
+  box-shadow: 0 5px 16px rgba(255, 82, 8, 0.16);
 }
 
 .ui-button:disabled,

@@ -375,3 +375,17 @@ Correction now adopted as system policy:
 - Split copy/visual layouts are not the default for Home and must have a clear content reason.
 
 This is treated as a Design System correction, not a local Home exception.
+
+
+## 2026-09-14 — Home hero direction correction
+
+User review established a stronger visual benchmark for the public Home hero: cinematic warm/dark photography, a floating light capsule header, very large heavy type, and high-quality pill CTAs with a warm orange Primary and dark Secondary treatment.
+
+System implications applied in this pass:
+
+- The Home hero is now an intentional immersive scene rather than a white generic product intro.
+- The header is visually integrated into the hero and no longer reads as a separate generic web bar.
+- The shared Button primitive now owns the approved pill geometry, 46/52/60px heights, orange Primary and charcoal Secondary appearance.
+- The Home hero uses one left-aligned axis; downstream storytelling sections remain centered unless their content structure justifies otherwise.
+- Decorative floating category icons were removed from the hero; the product preview is the only product UI surface entering the scene.
+- No API, Generator, Booking, Care, auth, database or deployment logic is changed by this visual pass.
