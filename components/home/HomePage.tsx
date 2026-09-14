@@ -1,150 +1,60 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Symbol, type SymbolName } from "@/components/design/Symbol";
-import { ButtonLink, PageContainer } from "@/components/ui";
 import styles from "./HomePage.module.css";
 
-type FormatOption = {
-  name: string;
-  detail: string;
-  icon: SymbolName;
-};
-
-type TripOption = {
-  date: string;
-  route: string;
-  tier: string;
-  hotel: string;
-  transfer: string;
-  price: string;
-  accent: "flight" | "hotel" | "care";
-};
-
-const formats: FormatOption[] = [
-  { name: "Standard", detail: "Точный базовый маршрут", icon: "map" },
-  { name: "Comfort", detail: "Больше комфорта в пути", icon: "bed" },
-  { name: "Private", detail: "Индивидуальный сервис", icon: "car" },
-  { name: "Luxury", detail: "Премиальный формат", icon: "sparkles" },
-];
-
-const trips: TripOption[] = [
+const principles = [
   {
-    date: "18–26 октября",
-    route: "Ташкент · Медина · Мекка",
-    tier: "Standard",
-    hotel: "2 отеля · рядом с Харамами",
-    transfer: "Haramain + трансфер",
-    price: "от $1 317 / чел.",
-    accent: "flight",
+    index: "01",
+    title: "Приватность",
+    headline: "Ваш ритм",
+    body: "Без группы и чужого расписания. Маршрут строится вокруг вас, ваших дат и вашего темпа.",
   },
   {
-    date: "2–10 ноября",
-    route: "Ташкент · Медина · Мекка",
-    tier: "Comfort",
-    hotel: "4–5★ · завтрак включён",
-    transfer: "Приватный трансфер",
-    price: "Рассчитать",
-    accent: "hotel",
+    index: "02",
+    title: "Прозрачность",
+    headline: "Чёткая цена",
+    body: "Вы видите, из чего складывается поездка, до бронирования — без скрытых доплат и неясных пакетов.",
   },
   {
-    date: "Любые даты",
-    route: "Маршрут под вас",
-    tier: "Private",
-    hotel: "Отели и транспорт на выбор",
-    transfer: "Индивидуальный сервис",
-    price: "Собрать пакет",
-    accent: "care",
+    index: "03",
+    title: "Забота",
+    headline: "Вы не один",
+    body: "Iumrah Care остаётся рядом до поездки, во время Умры и на каждом важном этапе маршрута.",
   },
 ];
 
-const comparisonRows = [
-  ["Перелёт", "Прямой / оптимальный", "Прямой / приоритетный"],
-  ["Отели", "Под выбранный бюджет", "Выше категория и локация"],
-  ["Трансфер", "Общий или комбинированный", "Приватный"],
-  ["Care", "24/7", "24/7 + приоритет"],
+const steps = [
+  {
+    index: "01",
+    title: "Задайте параметры",
+    body: "Выберите даты, количество путешественников и уровень поездки.",
+  },
+  {
+    index: "02",
+    title: "Соберите пакет",
+    body: "Перелёт, отели и трансфер соединяются в один понятный маршрут.",
+  },
+  {
+    index: "03",
+    title: "Путешествуйте спокойно",
+    body: "Получите готовый план и поддержку Iumrah Care на протяжении поездки.",
+  },
 ];
 
-const routeSteps = [
-  { index: "01", title: "Выберите даты", text: "Начинаем с реальной доступности рейсов и длительности поездки." },
-  { index: "02", title: "Соберите маршрут", text: "Отели, межгород и трансфер подстраиваются под выбранные даты." },
-  { index: "03", title: "Забронируйте пакет", text: "Один итоговый маршрут вместо набора отдельных бронирований." },
-  { index: "04", title: "Путешествуйте с Care", text: "Поддержка видит контекст вашей поездки на каждом этапе." },
-];
-
-function ToneIcon({ name, tone }: { name: SymbolName; tone: "flight" | "hotel" | "transfer" | "care" | "warm" }) {
+function ArrowIcon() {
   return (
-    <span className={styles.toneIcon} data-tone={tone} aria-hidden="true">
-      <Symbol name={name} size={22} />
-    </span>
+    <svg viewBox="0 0 20 20" aria-hidden="true" className={styles.arrowIcon}>
+      <path d="M4 10h11M11 6l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }
 
-function SectionHeading({ eyebrow, title, body }: { eyebrow?: string; title: string; body?: string }) {
+function Brand() {
   return (
-    <div className={styles.sectionHeading}>
-      {eyebrow ? <span className={styles.eyebrow}>{eyebrow}</span> : null}
-      <h2>{title}</h2>
-      {body ? <p>{body}</p> : null}
-    </div>
-  );
-}
-
-function PackagePreview() {
-  return (
-    <div className={styles.packagePreview} aria-label="Пример собранного маршрута Iumrah">
-      <div className={styles.previewTopline}>
-        <div>
-          <span>PRIVATE UMRAH</span>
-          <strong>18–26 октября</strong>
-        </div>
-        <span className={styles.previewStatus}><span /> Маршрут готов</span>
-      </div>
-
-      <div className={styles.previewRoute}>
-        <div><strong>TAS</strong><span>Ташкент</span></div>
-        <div className={styles.routeLine}><Symbol name="airplane" size={18} /></div>
-        <div><strong>MED</strong><span>Медина</span></div>
-        <div className={styles.routeLine}><Symbol name="train" size={18} /></div>
-        <div><strong>Makkah</strong><span>5 ночей</span></div>
-        <div className={styles.routeLine}><Symbol name="car" size={18} /></div>
-        <div><strong>JED</strong><span>Джидда</span></div>
-      </div>
-
-      <div className={styles.previewServices}>
-        <div><ToneIcon name="airplane" tone="flight" /><span><strong>Прямой рейс</strong><small>TAS → MED</small></span></div>
-        <div><ToneIcon name="bed" tone="hotel" /><span><strong>2 отеля</strong><small>Медина + Мекка</small></span></div>
-        <div><ToneIcon name="car" tone="transfer" /><span><strong>Трансфер</strong><small>По маршруту</small></span></div>
-        <div><ToneIcon name="message" tone="care" /><span><strong>Iumrah Care</strong><small>24/7</small></span></div>
-      </div>
-
-      <div className={styles.previewFooter}>
-        <div><span>Итог</span><strong>Один пакет. Один маршрут.</strong></div>
-        <Link href="/generator">Открыть конфигуратор <Symbol name="chevron" size={14} /></Link>
-      </div>
-    </div>
-  );
-}
-
-function TripCard({ trip }: { trip: TripOption }) {
-  return (
-    <article className={styles.tripCard} data-accent={trip.accent}>
-      <div className={styles.tripCardTop}>
-        <span>{trip.date}</span>
-        <span>{trip.tier}</span>
-      </div>
-      <h3>{trip.route}</h3>
-      <div className={styles.tripFacts}>
-        <span><Symbol name="bed" size={17} /> {trip.hotel}</span>
-        <span><Symbol name="car" size={17} /> {trip.transfer}</span>
-        <span><Symbol name="message" size={17} /> Care 24/7</span>
-      </div>
-      <div className={styles.tripCardBottom}>
-        <strong>{trip.price}</strong>
-        <Link href="/generator" aria-label={`${trip.tier}: открыть в конфигураторе`}>
-          <Symbol name="chevron" size={18} />
-        </Link>
-      </div>
-    </article>
+    <Link href="/" className={styles.brand} aria-label="Iumrah — главная">
+      <span className={styles.brandIcon} aria-hidden="true">i</span>
+      <span className={styles.brandText}>iumrah</span>
+    </Link>
   );
 }
 
@@ -152,249 +62,202 @@ export function HomePage() {
   return (
     <div className={styles.page}>
       <header className={styles.header}>
-        <PageContainer>
-          <div className={styles.headerCapsule}>
-            <Link href="/" aria-label="Iumrah — главная" className={styles.brandLink}>
-              <span className={styles.brandMark} aria-hidden="true">
-                <Image src="/iumrah/brand-mark.png" alt="" width={50} height={50} priority />
-              </span>
-              <span className={styles.brandWord}>iumrah</span>
-            </Link>
+        <div className={styles.headerInner}>
+          <Brand />
 
-            <nav className={styles.desktopNav} aria-label="Навигация по главной">
-              <a href="#formats">Форматы</a>
-              <a href="#trips">Поездки</a>
-              <a href="#journey">Как проходит</a>
-              <Link href="/support">Care</Link>
-            </nav>
+          <nav className={styles.nav} aria-label="Навигация по главной странице">
+            <a href="#about">О платформе</a>
+            <a href="#how">Как это работает</a>
+            <Link href="/support">Iumrah Care</Link>
+          </nav>
 
-            <div className={styles.headerActions}>
-              <Link href="/support" className={styles.headerIconButton} aria-label="Открыть Iumrah Care">
-                <Symbol name="message" size={20} />
-              </Link>
-
-              <details className={styles.mobileMenu}>
-                <summary className={styles.menuToggle} aria-label="Открыть меню">
-                  <span />
-                  <span />
-                </summary>
-                <div className={styles.menuPanel}>
-                  <nav aria-label="Мобильная навигация">
-                    <a href="#formats">Форматы поездки</a>
-                    <a href="#trips">Ближайшие поездки</a>
-                    <a href="#journey">Как проходит Умра</a>
-                    <Link href="/support">Iumrah Care</Link>
-                  </nav>
-                  <ButtonLink href="/generator" size="lg">Собрать Умру</ButtonLink>
-                </div>
-              </details>
-
-              <ButtonLink href="/generator" size="sm" className={styles.headerCta}>Собрать Умру</ButtonLink>
-            </div>
-          </div>
-        </PageContainer>
+          <Link href="/generator" className={styles.headerCta}>
+            <span>Собрать Умру</span>
+            <ArrowIcon />
+          </Link>
+        </div>
       </header>
 
       <main>
-        <section className={styles.hero} aria-labelledby="home-title">
+        <section className={styles.hero}>
           <Image
             src="/iumrah/makkah-background.jpg"
-            alt=""
+            alt="Мекка ночью"
             fill
             priority
             sizes="100vw"
-            className={styles.heroBackground}
-            aria-hidden="true"
+            className={styles.heroImage}
           />
-          <div className={styles.heroShade} aria-hidden="true" />
-          <PageContainer className={styles.heroInner}>
+          <div className={styles.heroOverlay} aria-hidden="true" />
+
+          <div className={styles.heroInner}>
             <div className={styles.heroCopy}>
-              <span className={styles.heroEyebrow}>PRIVATE UMRAH · BUILT AROUND YOU</span>
-              <h1 id="home-title">Ваша Умра. Собранная вокруг вас.</h1>
-              <p>Перелёт, отели, трансфер и Iumrah Care — один приватный маршрут без групп и лишних посредников.</p>
+              <p className={styles.heroKicker}>PRIVATE UMRAH · IUMRAH PROJECT</p>
+              <h1>Ваша Умра.<br />Ваш путь.</h1>
+              <p className={styles.heroLead}>
+                Соберите приватную поездку за пять минут — перелёт, отели, трансфер и забота в одном понятном маршруте.
+              </p>
+
               <div className={styles.heroActions}>
-                <ButtonLink href="/generator" size="lg">Собрать Умру</ButtonLink>
-                <ButtonLink href="#trips" size="lg" variant="secondary">Готовые поездки</ButtonLink>
-              </div>
-            </div>
-
-            <div className={styles.heroProductStage}>
-              <div className={styles.heroProductFrame}>
-                <span className={styles.heroProductLabel}>Ваша поездка</span>
-                <PackagePreview />
-              </div>
-            </div>
-          </PageContainer>
-        </section>
-
-        <section className={styles.formatsSection} id="formats">
-          <PageContainer>
-            <SectionHeading eyebrow="ВЫБЕРИТЕ ФОРМАТ" title="Начните с того, как хотите путешествовать." body="Не с набора услуг, а с характера поездки. Детали Iumrah соберёт вокруг выбранного уровня." />
-            <div className={styles.formatGrid}>
-              {formats.map((item) => (
-                <Link href="/generator" className={styles.formatItem} key={item.name}>
-                  <Symbol name={item.icon} size={24} />
-                  <div><strong>{item.name}</strong><span>{item.detail}</span></div>
-                  <Symbol name="chevron" size={16} />
+                <Link href="/generator" className={styles.primaryCta}>
+                  <span>Собрать свою Умру</span>
+                  <ArrowIcon />
                 </Link>
+                <a href="#how" className={styles.secondaryCta}>Как это работает</a>
+              </div>
+            </div>
+
+            <div className={styles.routeCard}>
+              <div className={styles.routeCardTop}>
+                <span>Приватный маршрут</span>
+                <span className={styles.routeDot} />
+              </div>
+              <div className={styles.routeCities}>
+                <div>
+                  <small>01</small>
+                  <strong>Мекка</strong>
+                </div>
+                <div className={styles.routeLine} aria-hidden="true">
+                  <span />
+                  <i>→</i>
+                  <span />
+                </div>
+                <div>
+                  <small>02</small>
+                  <strong>Медина</strong>
+                </div>
+              </div>
+              <div className={styles.routeCardBottom}>
+                <span>Iumrah Care</span>
+                <p>Поддержка на каждом этапе.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.principles} id="about">
+          <div className={styles.sectionInner}>
+            <div className={styles.sectionIntro}>
+              <span className={styles.eyebrow}>IUMRAH</span>
+              <h2>Умра должна быть вашей.</h2>
+              <p>Не туром по чужому сценарию, а продуманной поездкой, собранной вокруг вас.</p>
+            </div>
+
+            <div className={styles.principlesGrid}>
+              {principles.map((item) => (
+                <article className={styles.principleCard} key={item.index}>
+                  <div className={styles.cardMeta}>
+                    <span>{item.index}</span>
+                    <span>{item.title}</span>
+                  </div>
+                  <div>
+                    <h3>{item.headline}</h3>
+                    <p>{item.body}</p>
+                  </div>
+                </article>
               ))}
             </div>
-          </PageContainer>
+          </div>
         </section>
 
-        <section className={styles.tripsSection} id="trips">
-          <PageContainer>
-            <SectionHeading eyebrow="БЛИЖАЙШИЕ ПОЕЗДКИ" title="Можно начать с готового маршрута." body="Выберите близкий по датам вариант и донастройте его под себя — без звонка агентству и ручного расчёта." />
-            <div className={styles.tripGrid}>
-              {trips.map((trip) => <TripCard key={`${trip.date}-${trip.tier}`} trip={trip} />)}
+        <section className={styles.process} id="how">
+          <div className={styles.sectionInner}>
+            <div className={styles.processHeading}>
+              <span className={styles.eyebrow}>КАК ЭТО РАБОТАЕТ</span>
+              <h2>Пять минут до понятного маршрута.</h2>
             </div>
-            <div className={styles.centerAction}>
-              <ButtonLink href="/generator" variant="secondary" trailing={<Symbol name="chevron" size={16} />}>Открыть все варианты</ButtonLink>
-            </div>
-          </PageContainer>
-        </section>
 
-        <section className={styles.compareSection}>
-          <PageContainer size="content">
-            <SectionHeading eyebrow="СРАВНИТЕ ПЕРЕД ВЫБОРОМ" title="Два пакета. Один понятный выбор." body="Сравнивайте не красивые названия, а то, что реально меняется в поездке." />
-            <div className={styles.comparePanel}>
-              <div className={styles.compareHead}>
-                <div />
-                <div><span>STANDARD</span><strong>Практичный маршрут</strong></div>
-                <div><span>COMFORT</span><strong>Больше комфорта</strong></div>
-              </div>
-              <div className={styles.compareBody}>
-                {comparisonRows.map(([label, standard, comfort]) => (
-                  <div className={styles.compareRow} key={label}>
-                    <strong>{label}</strong><span>{standard}</span><span>{comfort}</span>
+            <div className={styles.stepsGrid}>
+              {steps.map((item) => (
+                <article className={styles.stepCard} key={item.index}>
+                  <span className={styles.stepIndex}>{item.index}</span>
+                  <div>
+                    <h3>{item.title}</h3>
+                    <p>{item.body}</p>
                   </div>
-                ))}
-              </div>
-              <div className={styles.compareAction}>
-                <ButtonLink href="/generator" trailing={<Symbol name="chevron" size={16} />}>Сравнить в конфигураторе</ButtonLink>
-              </div>
-            </div>
-          </PageContainer>
-        </section>
-
-        <section className={styles.advisorSection}>
-          <PageContainer size="content">
-            <SectionHeading eyebrow="ПЕРСОНАЛЬНАЯ КОНСУЛЬТАЦИЯ" title="Не знаете, какой формат выбрать?" body="Ответьте на несколько простых вопросов. Iumrah соберёт вариант вокруг ваших дат, бюджета и приоритетов." />
-            <div className={styles.advisorPanel}>
-              <div className={styles.advisorPrompt}>
-                <span>Пример запроса</span>
-                <p>«Нас двое. Хотим в октябре, прямой рейс и отель ближе к Хараму.»</p>
-              </div>
-              <div className={styles.advisorResult}>
-                <div><ToneIcon name="sparkles" tone="care" /><div><span>Iumrah Advisor</span><strong>Начнём с Comfort</strong></div></div>
-                <p>Подберём даты и покажем, где действительно стоит доплатить, а где нет.</p>
-                <ButtonLink href="/generator" variant="secondary">Получить рекомендацию</ButtonLink>
-              </div>
-            </div>
-          </PageContainer>
-        </section>
-
-        <section className={styles.journeySection} id="journey">
-          <PageContainer>
-            <SectionHeading eyebrow="ВАША ПОЕЗДКА" title="Всё собрано вокруг вашей Умры." body="Каждый этап — отдельная задача. Для вас они остаются одним маршрутом." />
-
-            <div className={styles.storyStack}>
-              <article className={styles.storyBlock}>
-                <div className={styles.storyCopy}>
-                  <span>01 · ПЕРЕЛЁТ</span>
-                  <h3>Начните с рейса, который действительно подходит.</h3>
-                  <p>Фиксируем даты и маршрут до того, как строить остальную поездку.</p>
-                </div>
-                <div className={styles.storyVisualFlight}>
-                  <div className={styles.flightTicket}>
-                    <div><span>Departure</span><strong>TAS</strong><small>Ташкент</small></div>
-                    <div className={styles.flightPath}><Symbol name="airplane" size={24} /><span /></div>
-                    <div><span>Arrival</span><strong>MED</strong><small>Медина</small></div>
-                  </div>
-                </div>
-              </article>
-
-              <article className={styles.storyBlock}>
-                <div className={styles.storyCopy}>
-                  <span>02 · ОТЕЛИ</span>
-                  <h3>Отели выбираются вокруг маршрута, а не вокруг буклета.</h3>
-                  <p>Категория, расстояние и питание учитываются в контексте всей поездки.</p>
-                </div>
-                <div className={styles.storyImageWrap}>
-                  <Image src="/iumrah/hotels-showcase.jpeg" alt="Отели для Умры" fill sizes="(max-width: 767px) 100vw, 1100px" className={styles.storyImage} />
-                </div>
-              </article>
-
-              <article className={styles.storyBlock}>
-                <div className={styles.storyCopy}>
-                  <span>03 · МЕЖДУ ГОРОДАМИ</span>
-                  <h3>Haramain или приватный трансфер — там, где это логично.</h3>
-                  <p>Способ переезда выбирается под время, состав семьи и уровень пакета.</p>
-                </div>
-                <div className={styles.storyImageWrap}>
-                  <Image src="/iumrah/haramain-hero.jpg" alt="Haramain High Speed Railway" fill sizes="(max-width: 767px) 100vw, 1100px" className={styles.storyImage} />
-                </div>
-              </article>
-            </div>
-          </PageContainer>
-        </section>
-
-        <section className={styles.routeSection}>
-          <PageContainer>
-            <SectionHeading eyebrow="ОДИН ПОНЯТНЫЙ ПУТЬ" title="От первого выбора до возвращения домой." body="Iumrah не продаёт отдельные куски поездки. Система удерживает их в одной последовательности." />
-            <ol className={styles.routeSteps}>
-              {routeSteps.map((step) => (
-                <li key={step.index}>
-                  <span>{step.index}</span>
-                  <strong>{step.title}</strong>
-                  <p>{step.text}</p>
-                </li>
+                </article>
               ))}
-            </ol>
-          </PageContainer>
-        </section>
-
-        <section className={styles.ecosystemSection}>
-          <PageContainer size="content">
-            <SectionHeading eyebrow="ЭКОСИСТЕМА IUMRAH" title="Сайт, приложение и Care работают как одна система." body="Вы начинаете собирать поездку в вебе, продолжаете в приложении и получаете поддержку с тем же контекстом маршрута." />
-            <div className={styles.ecosystemVisual}>
-              <div className={styles.ecosystemWeb}><span>WEB</span><strong>Собрать и сравнить</strong><small>Маршрут · пакет · цена</small></div>
-              <div className={styles.ecosystemLink} aria-hidden="true"><span /></div>
-              <div className={styles.ecosystemApp}><span>APP</span><strong>Путешествовать</strong><small>Маршрут · документы · Care</small></div>
             </div>
-          </PageContainer>
+          </div>
         </section>
 
-        <section className={styles.closingSection}>
-          <PageContainer>
-            <div className={styles.closingVisual}>
-              <Image src="/iumrah/makkah-background.jpg" alt="Мекка" fill sizes="(max-width: 767px) 100vw, 1220px" className={styles.closingImage} />
-              <div className={styles.closingShade} />
-              <div className={styles.closingCopy}>
-                <span>BORN IN MAKKAH</span>
-                <h2>Ваша Умра начинается с понятного маршрута.</h2>
-                <ButtonLink href="/generator" size="lg" variant="secondary" trailing={<Symbol name="chevron" size={16} />}>Собрать поездку</ButtonLink>
+        <section className={styles.careSection}>
+          <div className={styles.sectionInner}>
+            <div className={styles.careGrid}>
+              <div className={styles.careMain}>
+                <div className={styles.careMainTop}>
+                  <span className={styles.eyebrowLight}>ВАШ МАРШРУТ</span>
+                  <span className={styles.livePill}><i /> Iumrah Care</span>
+                </div>
+
+                <div className={styles.careRoute}>
+                  <div>
+                    <span>Мекка</span>
+                    <strong>Makkah</strong>
+                  </div>
+                  <div className={styles.careRouteTrack} aria-hidden="true">
+                    <span />
+                    <i>→</i>
+                    <span />
+                  </div>
+                  <div className={styles.careRouteEnd}>
+                    <span>Медина</span>
+                    <strong>Madinah</strong>
+                  </div>
+                </div>
+
+                <p className={styles.careMainCopy}>
+                  Один маршрут объединяет перелёт, проживание, переезды и поддержку — без необходимости собирать поездку по частям.
+                </p>
+              </div>
+
+              <div className={styles.careSide}>
+                <article className={styles.featureCard}>
+                  <span className={styles.featureNumber}>01</span>
+                  <div>
+                    <span className={styles.featureLabel}>Гибкий пакет</span>
+                    <h3>Меняйте поездку под себя.</h3>
+                    <p>Даты, уровень отеля, способ трансфера и дополнительные услуги остаются вашим выбором.</p>
+                  </div>
+                </article>
+
+                <article className={styles.featureCardDark}>
+                  <span className={styles.featureNumber}>02</span>
+                  <div>
+                    <span className={styles.featureLabel}>Живая забота</span>
+                    <h3>Человек рядом, когда это нужно.</h3>
+                    <p>Iumrah Care знает контекст вашей поездки и помогает без повторных объяснений.</p>
+                  </div>
+                </article>
               </div>
             </div>
-          </PageContainer>
+          </div>
+        </section>
+
+        <section className={styles.closing}>
+          <div className={styles.closingInner}>
+            <span className={styles.eyebrow}>НАЧНИТЕ СВОЙ МАРШРУТ</span>
+            <h2>Соберите Умру<br />по-своему.</h2>
+            <p>Приватно. Понятно. С заботой на каждом этапе.</p>
+            <Link href="/generator" className={styles.closingCta}>
+              <span>Начать путешествие</span>
+              <ArrowIcon />
+            </Link>
+          </div>
         </section>
       </main>
 
       <footer className={styles.footer}>
-        <PageContainer>
-          <div className={styles.footerTop}>
-            <div className={styles.footerBrand}>
-              <Image src="/iumrah-logo-wide.png" alt="Iumrah" width={120} height={30} />
-              <p>Приватная Умра, собранная как один цифровой маршрут.</p>
-            </div>
-            <div className={styles.footerLinks}>
-              <div><strong>Продукт</strong><Link href="/generator">Конфигуратор</Link><Link href="/booking">Бронирование</Link><Link href="/support">Care</Link></div>
-              <div><strong>Маршрут</strong><a href="#formats">Форматы</a><a href="#trips">Поездки</a><a href="#journey">Как проходит</a></div>
-              <div><strong>Документы</strong><Link href="/privacy">Конфиденциальность</Link><Link href="/refund">Возвраты</Link></div>
-            </div>
+        <div className={styles.footerInner}>
+          <div className={styles.footerMain}>
+            <Brand />
+            <p>Independent Umrah platform.<br />Born in Makkah.</p>
           </div>
-          <div className={styles.footerBottom}><span>© 2026 Iumrah</span><span>Born in Makkah · Built for the Guests of Allah</span></div>
-        </PageContainer>
+          <div className={styles.footerMeta}>
+            <span>© 2026 Iumrah Project</span>
+            <span>Сделано с заботой о гостях Аллаха</span>
+          </div>
+        </div>
       </footer>
     </div>
   );
