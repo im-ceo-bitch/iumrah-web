@@ -16,6 +16,15 @@ import {
 } from "@/lib/web-package";
 import styles from "./HomePage.module.css";
 
+type ReadyFlightLeg = {
+  airline: string;
+  airlineCode: string;
+  flightNumber: string;
+  origin: string;
+  destination: string;
+  departureAt: string;
+};
+
 type ReadyPackage = {
   id: string;
   tier: PackageTier;
@@ -23,11 +32,8 @@ type ReadyPackage = {
   endDate: string;
   totalDays: number;
   totalNights: number;
-  route: string;
-  airline: string;
-  flightNumbers: string;
-  makkahHotel: string;
-  madinahHotel: string;
+  outbound: ReadyFlightLeg;
+  inbound: ReadyFlightLeg;
   imageUrl: string;
   pricePerPerson: number;
   totalPackagePrice: number;
@@ -104,6 +110,7 @@ function coverImage(images: Array<{ url: string; isCover: boolean }>) {
 }
 
 function money(value: number, currency: string) {
+  if ((currency || "USD").toUpperCase() === "USD") return `$${Math.round(value)}`;
   return new Intl.NumberFormat("ru-RU", {
     style: "currency",
     currency: currency || "USD",
@@ -117,8 +124,48 @@ function shortDate(value: string) {
     .replace(".", "");
 }
 
-function routeLabel(outboundOrigin: string, outboundDestination: string, inboundOrigin: string, inboundDestination: string) {
-  return `${outboundOrigin} → ${outboundDestination} · ${inboundOrigin} → ${inboundDestination}`;
+function flightClock(value: string) {
+  const direct = value.match(/T(\d{2}:\d{2})/);
+  if (direct?.[1]) return direct[1];
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "—"
+    : new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit", hour12: false }).format(date);
+}
+
+function tierLabel(tier: PackageTier) {
+  switch (tier) {
+    case "economy": return "ECONOMY";
+    case "comfort": return "COMFORT";
+    case "luxury": return "LUXURY";
+    default: return "STANDARD";
+  }
+}
+
+function airlineLogoSource(code: string) {
+  const normalized = code.trim().toUpperCase();
+  if (normalized === "C6") return "/iumrah/centrum-air-logo.png";
+  if (!/^[A-Z0-9]{2}$/.test(normalized)) return null;
+  return `https://www.gstatic.com/flights/airline_logos/70px/${normalized}.png`;
+}
+
+function AirlineLogo({ code, airline }: { code: string; airline: string }) {
+  const normalized = code.trim().toUpperCase();
+  const source = airlineLogoSource(normalized);
+  return (
+    <span className={styles.readyPackageAirlineLogo} title={airline} aria-label={airline}>
+      <span className={styles.readyPackageAirlineFallback}>{normalized || "AIR"}</span>
+      {source ? (
+        <span
+          aria-hidden="true"
+          className={styles.readyPackageAirlineLogoImage}
+          style={{ backgroundImage: `url("${source}")` }}
+        />
+      ) : (
+        <Symbol name="airplane" size={20} />
+      )}
+    </span>
+  );
 }
 
 async function resolveHotelSet() {
@@ -128,6 +175,15 @@ async function resolveHotelSet() {
   } catch {
     return { tier: "comfort" as PackageTier, travelers, hotels: await resolveHotelsForTier("comfort", travelers) };
   }
+}
+
+function FlightMoment({ leg }: { leg: ReadyFlightLeg }) {
+  return (
+    <div className={styles.readyPackageFlightMoment}>
+      <strong>{shortDate(leg.departureAt)}</strong>
+      <span>{flightClock(leg.departureAt)}&nbsp;&nbsp;{leg.origin} → {leg.destination}</span>
+    </div>
+  );
 }
 
 export function ReadyPackagesSection() {
@@ -171,8 +227,6 @@ export function ReadyPackagesSection() {
               madinahRoomId: hotelSet.hotels.madinahRoomId,
             });
 
-            const airlines = Array.from(new Set([journey.outbound.airline, journey.inbound.airline].filter(Boolean)));
-            const flights = [journey.outbound.flight_number, journey.inbound.flight_number].filter(Boolean).join(" · ");
             return {
               id: `${candidate.key}:${quote.quoteId}`,
               tier: hotelSet.tier,
@@ -180,11 +234,22 @@ export function ReadyPackagesSection() {
               endDate: stay.endDate,
               totalDays: stay.totalDays,
               totalNights: stay.totalNights,
-              route: routeLabel(journey.outbound.origin, journey.outbound.destination, journey.inbound.origin, journey.inbound.destination),
-              airline: airlines.join(" · ") || "Прямые рейсы",
-              flightNumbers: flights,
-              makkahHotel: hotelSet.hotels.makkahHotel.name,
-              madinahHotel: hotelSet.hotels.madinahHotel.name,
+              outbound: {
+                airline: journey.outbound.airline,
+                airlineCode: journey.outbound.airline_code,
+                flightNumber: journey.outbound.flight_number,
+                origin: journey.outbound.origin,
+                destination: journey.outbound.destination,
+                departureAt: journey.outbound.departure_at,
+              },
+              inbound: {
+                airline: journey.inbound.airline,
+                airlineCode: journey.inbound.airline_code,
+                flightNumber: journey.inbound.flight_number,
+                origin: journey.inbound.origin,
+                destination: journey.inbound.destination,
+                departureAt: journey.inbound.departure_at,
+              },
               imageUrl: coverImage(hotelSet.hotels.makkahHotel.images),
               pricePerPerson: quote.pricePerPerson,
               totalPackagePrice: quote.totalPackagePrice,
@@ -226,66 +291,74 @@ export function ReadyPackagesSection() {
       ));
     }
 
-    return packages.map((item) => (
-      <article className={styles.readyPackageCard} key={item.id}>
-        <div
-          className={styles.readyPackageMedia}
-          style={{ backgroundImage: `linear-gradient(180deg, rgba(7,8,10,.03), rgba(7,8,10,.48)), url("${item.imageUrl.replace(/"/g, "%22")}")` }}
-        >
-          <div className={styles.readyPackageMediaTop}>
-            <span className={styles.readyPackageDatePill}>
-              <Symbol name="calendar" size={17} />
-              {shortDate(item.startDate)} — {shortDate(item.endDate)}
-            </span>
-            <span className={styles.readyPackageDirectPill}>Прямые рейсы</span>
-          </div>
-          <div className={styles.readyPackageMediaBottom}>
-            <span>{item.tier === "comfort" ? "Comfort" : "Standard"}</span>
-            <strong>{item.totalDays} дней · {item.totalNights} ночей</strong>
-          </div>
-        </div>
+    return packages.map((item) => {
+      const sameAirline = item.outbound.airlineCode.trim().toUpperCase() === item.inbound.airlineCode.trim().toUpperCase();
+      const airlineLine = [
+        `${item.outbound.airline} ${item.outbound.flightNumber}`.trim(),
+        sameAirline && item.outbound.airline === item.inbound.airline
+          ? item.inbound.flightNumber
+          : `${item.inbound.airline} ${item.inbound.flightNumber}`.trim(),
+      ].filter(Boolean).join(" · ");
+      const route = `${item.outbound.origin} → ${item.outbound.destination} · ${item.inbound.origin} → ${item.inbound.destination}`;
+      const packageRoute = `${item.outbound.origin} → ${item.outbound.destination} + ${item.inbound.origin} → ${item.inbound.destination} · ${item.totalDays} дн. · Мекка + Медина`;
 
-        <div className={styles.readyPackageBody}>
-          <div className={styles.readyPackageRoute}>
-            <span className={styles.readyPackageIconBubble}><Symbol name="airplane" size={21} /></span>
-            <div>
-              <strong>{item.route}</strong>
-              <span>{item.airline}{item.flightNumbers ? ` · ${item.flightNumbers}` : ""}</span>
+      return (
+        <article className={styles.readyPackageCard} key={item.id}>
+          <div
+            className={styles.readyPackageMedia}
+            style={{ backgroundImage: `linear-gradient(180deg, rgba(6,7,9,.02), rgba(6,7,9,.58)), url("${item.imageUrl.replace(/"/g, "%22")}")` }}
+          >
+            <div className={styles.readyPackageMediaBottom}>
+              <div className={styles.readyPackageAirlineLogos} aria-label="Авиакомпания">
+                <AirlineLogo code={item.outbound.airlineCode} airline={item.outbound.airline} />
+                {!sameAirline ? <AirlineLogo code={item.inbound.airlineCode} airline={item.inbound.airline} /> : null}
+              </div>
+              <span className={styles.readyPackageTypePill}>Мекка + Медина · {tierLabel(item.tier)}</span>
             </div>
           </div>
 
-          <div className={styles.readyPackageHotels}>
-            <span className={styles.readyPackageIconBubble}><Symbol name="bed" size={21} /></span>
-            <div>
-              <strong>{item.makkahHotel}</strong>
-              <span>{item.madinahHotel} · Мекка + Медина</span>
+          <div className={styles.readyPackageBody}>
+            <div className={styles.readyPackageHeadlineRow}>
+              <div className={styles.readyPackageRouteCopy}>
+                <strong>{route}</strong>
+                <span>{airlineLine}</span>
+              </div>
+              <div className={styles.readyPackagePriceCompact}>
+                <strong>{money(item.pricePerPerson, item.currency)}</strong>
+                <span>пакет · 1 человек</span>
+              </div>
             </div>
-          </div>
 
-          <div className={styles.readyPackageDivider} />
-
-          <div className={styles.readyPackagePriceRow}>
-            <div>
-              <span className={styles.readyPackagePriceLabel}>Итоговый пакет · 1 паломник</span>
-              <strong className={styles.readyPackagePrice}>{money(item.pricePerPerson, item.currency)}</strong>
-              <span className={styles.readyPackageTotal}>{money(item.totalPackagePrice, item.currency)} · пакет на двоих</span>
+            <div className={styles.readyPackageFlightTimes}>
+              <FlightMoment leg={item.outbound} />
+              <span className={styles.readyPackageFlightDivider} aria-hidden="true" />
+              <FlightMoment leg={item.inbound} />
             </div>
-            <Link
-              href={`/generator?origin=${ORIGIN}&start=${item.startDate}&end=${item.endDate}`}
-              className={styles.readyPackageOpen}
-              aria-label={`Открыть пакет на ${shortDate(item.startDate)}`}
-            >
-              <Symbol name="chevronRight" size={22} />
-            </Link>
-          </div>
 
-          <div className={styles.readyPackageGenerated}>
-            <Symbol name="sparkles" size={15} />
-            <span>{item.isEstimated ? "Предварительно рассчитано" : "Создано"} Iumrah Configurator</span>
+            <div className={styles.readyPackageRouteSummary}>
+              <Symbol name="bed" size={17} />
+              <span>{packageRoute}</span>
+            </div>
+
+            <div className={styles.readyPackageCardFooter}>
+              <span className={styles.readyPackageGenerated}>
+                <Symbol name="sparkles" size={15} />
+                <span>{item.isEstimated ? "Предварительно рассчитано" : "Сгенерировано"} iumrah Configurator</span>
+              </span>
+              <Link
+                href={`/generator?origin=${ORIGIN}&start=${item.startDate}&end=${item.endDate}`}
+                className={styles.readyPackageChevron}
+                aria-label={`Открыть пакет на ${shortDate(item.startDate)}`}
+              >
+                <Symbol name="chevronRight" size={19} />
+              </Link>
+            </div>
+
+            <span className={styles.readyPackageGroupTotal}>{money(item.totalPackagePrice, item.currency)} · пакет на двоих</span>
           </div>
-        </div>
-      </article>
-    ));
+        </article>
+      );
+    });
   }, [packages, state]);
 
   return (
@@ -295,7 +368,7 @@ export function ReadyPackagesSection() {
           <span className={styles.eyebrow}>ГОТОВЫЕ ДАТЫ · ПРЯМЫЕ РЕЙСЫ</span>
           <h2>Выберите даты.<br />Пакет уже собран.</h2>
           <p>
-            Iumrah Configurator автоматически собирает индивидуальные пакеты на опубликованные даты прямых рейсов. На карточке показана итоговая цена всей поездки — не отдельная стоимость билета или отеля.
+            iumrah Configurator автоматически собирает индивидуальные пакеты на опубликованные даты прямых рейсов. На карточке показана итоговая цена всей поездки — не отдельная стоимость билета или отеля.
           </p>
         </div>
 

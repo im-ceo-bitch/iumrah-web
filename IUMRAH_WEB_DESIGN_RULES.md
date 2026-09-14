@@ -163,20 +163,22 @@ Never move supplier cost, markup, payment fee, margin or profit formulas into pu
 
 ## 10. Ready-package cards
 
-Homepage/direct-date package cards must represent real server-calculated products whenever data is available.
+Homepage/direct-date package cards must represent real server-calculated products whenever data is available. The canonical visual anatomy is the iOS storefront card in `Sources/Views/Tabs/HotelsHomeView.swift`, specifically `StorefrontFlightOptionCard`. Do not invent a separate generic web card when this iOS product pattern already exists.
 
-A ready package card should show:
+Mandatory card structure:
 
-- outbound/return dates;
-- direct route;
-- airline / flight numbers when available;
-- package duration;
-- included Makkah/Madinah hotel context;
-- final package price per pilgrim;
-- group total as secondary information;
-- `Created by Iumrah Configurator` / equivalent generated-state label.
+- hotel/package photography is the top media surface; keep it visually generous but not taller than the information body;
+- outbound airline logo appears over the photo, and the return airline logo appears beside it when the carrier differs;
+- a dark translucent pill over the photo shows route scope and tier, for example `Мекка + Медина · STANDARD`;
+- first body row = direct route on the left and final package price per pilgrim on the right;
+- airline names / flight numbers sit directly under the route;
+- outbound and return date/time blocks are shown together as a pair;
+- route duration / package scope appears as a compact secondary line;
+- generated state appears in a soft capsule: `Сгенерировано iumrah Configurator` or the localized equivalent;
+- group total may appear only as quiet secondary information;
+- card corners, typography density, media treatment and hierarchy should feel like the iOS Hotels/Flights storefront, translated to responsive web.
 
-Do not display invented fallback prices. If live pricing is unavailable, display a neutral recalculation/availability state and send the user to Configurator.
+Do not replace this with oversized generic itinerary rows, a giant isolated price block, or decorative UI that does not exist in the product. Do not display invented fallback prices. If live pricing is unavailable, display a neutral recalculation/availability state and send the user to Configurator.
 
 ## 11. Responsive behavior
 

@@ -990,7 +990,7 @@
   }
 }
 
-/* Ready packages — consumer storefront. Prices are complete server-authoritative package totals. */
+/* Ready packages — consumer storefront. Mirrors the iOS Hotels > Flights card anatomy. */
 .readyPackagesSection {
   padding: 144px 0 152px;
   background: #f5f5f7;
@@ -1001,215 +1001,279 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
-  align-items: stretch;
+  align-items: start;
 }
 
 .readyPackageCard {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid rgba(17, 17, 20, 0.06);
-  border-radius: 42px;
+  border: 1px solid rgba(17, 17, 20, 0.055);
+  border-radius: 34px;
   background: #fff;
-  box-shadow: 0 1px 1px rgba(18, 20, 26, 0.015), 0 18px 50px rgba(18, 20, 26, 0.05);
+  box-shadow: 0 14px 42px rgba(24, 26, 31, 0.045);
 }
 
 .readyPackageMedia {
   position: relative;
-  min-height: 268px;
-  padding: 20px;
-  background-position: center;
+  width: 100%;
+  aspect-ratio: 2.15 / 1;
+  min-height: 176px;
+  background-position: center 42%;
   background-size: cover;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
   color: #fff;
 }
 
-.readyPackageMediaTop,
 .readyPackageMediaBottom {
+  position: absolute;
+  inset: auto 16px 15px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.readyPackageAirlineLogos {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.readyPackageDatePill,
-.readyPackageDirectPill {
-  min-height: 38px;
-  padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 999px;
-  background: rgba(25, 25, 27, 0.36);
-  backdrop-filter: blur(18px) saturate(120%);
-  -webkit-backdrop-filter: blur(18px) saturate(120%);
-  display: inline-flex;
-  align-items: center;
   gap: 7px;
-  color: rgba(255, 255, 255, 0.94);
-  font-size: 12px;
-  font-weight: 720;
-  letter-spacing: -0.018em;
+  flex: 0 0 auto;
 }
 
-.readyPackageDirectPill {
-  background: rgba(255, 255, 255, 0.9);
-  color: #151517;
-  border-color: rgba(255, 255, 255, 0.75);
-}
-
-.readyPackageMediaBottom {
-  align-items: flex-end;
-}
-
-.readyPackageMediaBottom span {
-  font-size: 12px;
-  font-weight: 760;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.72);
-}
-
-.readyPackageMediaBottom strong {
-  font-size: 17px;
-  line-height: 1.1;
-  font-weight: 760;
-  letter-spacing: -0.025em;
-}
-
-.readyPackageBody {
-  padding: 24px 24px 22px;
-}
-
-.readyPackageRoute,
-.readyPackageHotels {
-  display: grid;
-  grid-template-columns: 46px minmax(0, 1fr);
-  align-items: center;
-  gap: 13px;
-}
-
-.readyPackageHotels {
-  margin-top: 17px;
-}
-
-.readyPackageIconBubble {
-  width: 46px;
-  height: 46px;
-  border-radius: 16px;
-  background: #f3f3f5;
-  color: #19191c;
+.readyPackageAirlineLogo {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  overflow: hidden;
+  border: 1px solid rgba(17, 17, 20, 0.065);
+  border-radius: 15px;
+  background: #fff;
+  color: #1c1c1e;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.1);
   display: grid;
   place-items: center;
 }
 
-.readyPackageRoute div,
-.readyPackageHotels div {
+.readyPackageAirlineFallback {
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 850;
+  letter-spacing: -0.02em;
+  color: #4c4d52;
+}
+
+.readyPackageAirlineLogoImage {
+  position: absolute;
+  inset: 6px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.readyPackageTypePill {
+  max-width: 68%;
+  min-height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: rgba(18, 18, 20, 0.48);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  backdrop-filter: blur(14px) saturate(125%);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 790;
+  letter-spacing: -0.015em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.readyPackageBody {
+  padding: 20px 20px 18px;
+}
+
+.readyPackageHeadlineRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+}
+
+.readyPackageRouteCopy {
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.readyPackageRoute strong,
-.readyPackageHotels strong {
+.readyPackageRouteCopy strong {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #151517;
-  font-size: 15px;
-  line-height: 1.22;
-  font-weight: 780;
-  letter-spacing: -0.026em;
+  color: #111113;
+  font-family: ui-rounded, -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", sans-serif;
+  font-size: 20px;
+  line-height: 1.06;
+  font-weight: 820;
+  letter-spacing: -0.045em;
 }
 
-.readyPackageRoute span:not(.readyPackageIconBubble),
-.readyPackageHotels span:not(.readyPackageIconBubble) {
+.readyPackageRouteCopy span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #8a8b91;
+  color: #919298;
   font-size: 12px;
-  line-height: 1.35;
-  font-weight: 520;
-  letter-spacing: -0.01em;
+  line-height: 1.3;
+  font-weight: 540;
+  letter-spacing: -0.012em;
 }
 
-.readyPackageDivider {
-  height: 1px;
-  margin: 22px 0 20px;
-  background: rgba(17, 17, 20, 0.07);
-}
-
-.readyPackagePriceRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 52px;
-  align-items: end;
-  gap: 14px;
-}
-
-.readyPackagePriceRow > div:first-child {
-  min-width: 0;
+.readyPackagePriceCompact {
+  max-width: 126px;
+  text-align: right;
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
 }
 
-.readyPackagePriceLabel {
-  color: #9a9ba0;
-  font-size: 10px;
-  line-height: 1.2;
-  font-weight: 800;
-  letter-spacing: 0.075em;
-  text-transform: uppercase;
-}
-
-.readyPackagePrice {
-  margin-top: 7px;
-  color: #101012;
-  font-size: clamp(38px, 3.4vw, 50px);
+.readyPackagePriceCompact strong {
+  color: #08080a;
+  font-family: ui-rounded, -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", sans-serif;
+  font-size: 29px;
   line-height: 0.95;
   font-weight: 900;
   letter-spacing: -0.06em;
+  white-space: nowrap;
 }
 
-.readyPackageTotal {
-  margin-top: 8px;
-  color: #8b8d93;
-  font-size: 12px;
-  line-height: 1.35;
+.readyPackagePriceCompact span {
+  color: #a0a1a6;
+  font-size: 10px;
+  line-height: 1.25;
   font-weight: 560;
+  white-space: nowrap;
 }
 
-.readyPackageOpen {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: #111113;
-  color: #fff;
+.readyPackageFlightTimes {
+  margin-top: 18px;
   display: grid;
-  place-items: center;
-  transition: transform 180ms ease, background 180ms ease;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+  align-items: center;
+  gap: 13px;
+}
+
+.readyPackageFlightDivider {
+  width: 1px;
+  height: 34px;
+  background: rgba(17, 17, 20, 0.075);
+}
+
+.readyPackageFlightMoment {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.readyPackageFlightMoment strong {
+  color: #18181b;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 760;
+}
+
+.readyPackageFlightMoment span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #919298;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 520;
+}
+
+.readyPackageRouteSummary {
+  margin-top: 17px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #8c8d93;
+}
+
+.readyPackageRouteSummary :global(.ui-symbol) {
+  flex: 0 0 auto;
+  color: #8f9096;
+}
+
+.readyPackageRouteSummary span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10.5px;
+  line-height: 1.35;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.readyPackageCardFooter {
+  margin-top: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .readyPackageGenerated {
-  width: max-content;
-  max-width: 100%;
+  min-width: 0;
+  max-width: calc(100% - 38px);
   min-height: 34px;
-  margin-top: 20px;
-  padding: 0 12px;
+  padding: 0 11px;
   border-radius: 999px;
-  background: #f4f4f6;
-  color: #7f8086;
+  background: #f3f3f5;
+  color: #85868c;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 11px;
-  line-height: 1;
+  font-size: 10px;
+  line-height: 1.05;
   font-weight: 650;
   letter-spacing: -0.012em;
 }
 
+.readyPackageGenerated > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .readyPackageGenerated :global(.ui-symbol) {
-  color: #ff681c;
+  flex: 0 0 auto;
+  color: #21bfca;
+}
+
+.readyPackageChevron {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: #b5b6bb;
+  display: grid;
+  place-items: center;
+  transition: color 180ms ease, transform 180ms ease, background 180ms ease;
+}
+
+.readyPackageGroupTotal {
+  display: block;
+  margin-top: 10px;
+  color: #a3a4a9;
+  font-size: 10px;
+  line-height: 1.3;
+  font-weight: 560;
 }
 
 .readyPackagesFootnote {
@@ -1279,41 +1343,54 @@
 }
 
 .readyPackageSkeleton {
-  min-height: 580px;
+  min-height: 430px;
 }
 
 .readyPackageSkeletonMedia {
-  min-height: 268px;
+  aspect-ratio: 2.15 / 1;
+  min-height: 176px;
   background: linear-gradient(100deg, #ececef 15%, #f5f5f7 35%, #ececef 55%);
   background-size: 220% 100%;
   animation: readyPackageShimmer 1.4s linear infinite;
 }
 
 .readyPackageSkeletonBody {
-  padding: 28px 24px;
+  padding: 24px 20px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 15px;
 }
 
 .readyPackageSkeletonBody span {
   display: block;
-  height: 18px;
+  height: 16px;
   border-radius: 999px;
-  background: #eeeeF1;
+  background: #eeeef1;
 }
 
-.readyPackageSkeletonBody span:nth-child(2) { width: 72%; }
-.readyPackageSkeletonBody span:nth-child(3) { width: 48%; height: 44px; margin-top: 28px; }
+.readyPackageSkeletonBody span:nth-child(2) {
+  width: 72%;
+}
+
+.readyPackageSkeletonBody span:nth-child(3) {
+  width: 48%;
+  height: 34px;
+  margin-top: 18px;
+}
 
 @keyframes readyPackageShimmer {
   to { background-position: -120% 0; }
 }
 
 @media (hover:hover) and (pointer:fine) {
-  .readyPackageOpen:hover {
-    transform: translateY(-2px) scale(1.02);
-    background: #2a2a2e;
+  .readyPackageCard:hover {
+    box-shadow: 0 20px 54px rgba(24, 26, 31, 0.065);
+  }
+
+  .readyPackageChevron:hover {
+    color: #111113;
+    background: #f2f2f4;
+    transform: translateX(2px);
   }
 }
 
@@ -1335,7 +1412,7 @@
     padding-right: 10px;
     display: grid;
     grid-auto-flow: column;
-    grid-auto-columns: minmax(310px, 88vw);
+    grid-auto-columns: minmax(326px, calc(100vw - 36px));
     grid-template-columns: none;
     gap: 12px;
     overflow-x: auto;
@@ -1344,32 +1421,76 @@
     scrollbar-width: none;
   }
 
-  .readyPackagesRail::-webkit-scrollbar { display: none; }
+  .readyPackagesRail::-webkit-scrollbar {
+    display: none;
+  }
 
   .readyPackageCard {
-    border-radius: 34px;
+    border-radius: 30px;
     scroll-snap-align: start;
   }
 
   .readyPackageMedia {
-    min-height: 236px;
-    padding: 16px;
+    aspect-ratio: 2.08 / 1;
+    min-height: 164px;
+  }
+
+  .readyPackageMediaBottom {
+    inset: auto 14px 14px;
+  }
+
+  .readyPackageAirlineLogo {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+  }
+
+  .readyPackageTypePill {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 9px;
   }
 
   .readyPackageBody {
-    padding: 21px 20px 20px;
+    padding: 18px 18px 17px;
   }
 
-  .readyPackageDirectPill {
-    display: none;
+  .readyPackageHeadlineRow {
+    gap: 10px;
   }
 
-  .readyPackageMediaBottom strong {
-    font-size: 15px;
+  .readyPackageRouteCopy strong {
+    font-size: 18px;
   }
 
-  .readyPackagePrice {
-    font-size: 42px;
+  .readyPackageRouteCopy span {
+    font-size: 11px;
+  }
+
+  .readyPackagePriceCompact strong {
+    font-size: 27px;
+  }
+
+  .readyPackagePriceCompact span {
+    font-size: 9px;
+  }
+
+  .readyPackageFlightTimes {
+    gap: 10px;
+  }
+
+  .readyPackageFlightMoment strong {
+    font-size: 11px;
+  }
+
+  .readyPackageFlightMoment span {
+    font-size: 10px;
+  }
+
+  .readyPackageRouteSummary span,
+  .readyPackageGenerated,
+  .readyPackageGroupTotal {
+    font-size: 9.5px;
   }
 
   .readyPackagesFootnote {
@@ -1390,10 +1511,33 @@
   }
 
   .readyPackageSkeleton {
-    min-height: 540px;
+    min-height: 406px;
   }
 
   .readyPackageSkeletonMedia {
-    min-height: 236px;
+    aspect-ratio: 2.08 / 1;
+    min-height: 164px;
+  }
+}
+
+@media (max-width: 370px) {
+  .readyPackagesRail {
+    grid-auto-columns: calc(100vw - 30px);
+  }
+
+  .readyPackageHeadlineRow {
+    grid-template-columns: minmax(0, 1fr) 104px;
+  }
+
+  .readyPackageRouteCopy strong {
+    font-size: 17px;
+  }
+
+  .readyPackagePriceCompact strong {
+    font-size: 24px;
+  }
+
+  .readyPackageTypePill {
+    max-width: 64%;
   }
 }
