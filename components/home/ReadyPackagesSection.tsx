@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Symbol } from "@/components/design/Symbol";
+import { PublicButtonLink, PublicCountPill } from "@/components/public-ui";
 import { useSiteDictionary } from "@/components/site/SiteLocaleProvider";
 import { loadStorefrontPackages, STOREFRONT_CACHE_REFRESHED_EVENT, type StorefrontPackage } from "@/lib/storefront-packages";
 import { StorefrontPackageCard } from "@/components/flights/StorefrontPackageCard";
@@ -61,14 +61,10 @@ export function ReadyPackagesSection() {
               <p>{t.home.readyBody}</p>
             </div>
             <div className={styles.readyHeaderActions}>
-              <span className={styles.readyCounterPill}>
-                <Symbol name="sparkles" size={16} />
-                <span>{loading ? "—" : packages.length} {t.home.publishedCount}</span>
-              </span>
-              <Link href="/flights" className={styles.readyViewAll}>
-                <span>{t.home.viewAllPackages} ({loading ? "—" : packages.length})</span>
-                <Symbol name="arrowRight" size={18} />
-              </Link>
+              <PublicCountPill icon="sparkles">{loading ? "—" : packages.length} {t.home.publishedCount}</PublicCountPill>
+              <PublicButtonLink href="/flights" trailingIcon="arrowRight">
+                {t.home.viewAllPackages} ({loading ? "—" : packages.length})
+              </PublicButtonLink>
             </div>
           </div>
         </div>
@@ -104,10 +100,7 @@ export function ReadyPackagesSection() {
             <span className={styles.readyPackagesEmptyIcon}><Symbol name="airplane" size={28} /></span>
             <h3>{t.home.readyEmptyTitle}</h3>
             <p>{t.home.readyEmptyBody}</p>
-            <Link href="/generator" className={styles.readyPackagesEmptyLink}>
-              <span>{t.home.openConfigurator}</span>
-              <Symbol name="arrowRight" size={18} />
-            </Link>
+            <PublicButtonLink href="/generator" trailingIcon="arrowRight">{t.home.openConfigurator}</PublicButtonLink>
           </div>
         )}
 

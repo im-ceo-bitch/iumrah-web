@@ -1,20 +1,38 @@
 # Iumrah Public Web Design Contract
 
 Status: **MANDATORY**
-Version: **2026-09-15 / Public UI v2**
-Priority: **highest public-UI rule in this repository**
+Version: **2026-09-15 / Public UI v3 — HARD GATE**
+Priority: **highest public-UI rule in this repository; enforced by build**
 Scope: Home, Flights, Package Detail, Configurator, Care and every future public Iumrah web surface.
 
 This contract exists to prevent page-by-page design improvisation. The visual system is derived from the public Auto Sale Umar website/repository geometry and interaction model, translated to Iumrah content and Cupertino icons. Public pages must feel like one product.
+
+## 0. Enforcement — this is executable policy
+
+This contract is enforced by `scripts/design-guard.mjs` and `design/public-ui-policy.json`. It is not optional documentation.
+
+- `npm run lint`, `npm run build` and `npm run deploy` run the Design Guard first through npm pre-scripts.
+- A new public route must be registered in `design/public-ui-policy.json` before it can build.
+- Every new component/page stylesheet is strict by default, regardless of folder name. Existing legacy CSS is a finite explicit allowlist; new legacy files are forbidden.
+- Strict public CSS cannot introduce raw card radii or raw elevation values. Use semantic `--public-radius-*` and `--public-shadow-*` tokens.
+- Product code cannot create raw `<select>` / `<input>` / `<textarea>` controls outside canonical field primitives and the finite named legacy debt. Use canonical public UI primitives.
+- Third-party icon libraries and inline SVG UI icons are blocked. Cupertino `Symbol` is the only functional icon system.
+- Product pages cannot import the old `components/design-system` showcase layer.
+- There is exactly one global `SiteHeader`, mounted by `app/layout.tsx`.
+- Do not weaken, disable, bypass, rename or delete the guard to make a design compile. Change the design to comply with the contract instead.
+
+Canonical public primitives live in `components/public-ui/`. Use them for buttons, compact filters, airport/choice controls, count pills and list groups/rows before creating any new visual control.
 
 ## 1. Sources of truth
 
 Implementation order:
 
-1. `app/design-system.css` public tokens.
-2. `components/site/SiteHeader.tsx` + `SiteHeader.module.css` for global chrome.
-3. This document.
-4. Existing feature CSS only when it does not conflict with items 1–3.
+1. `design/public-ui-policy.json` + `scripts/design-guard.mjs` (machine-enforced contract).
+2. `app/design-system.css` public tokens.
+3. `components/public-ui/` canonical controls and list primitives.
+4. `components/site/SiteHeader.tsx` + `SiteHeader.module.css` for global chrome.
+5. This document.
+6. Existing feature CSS only when it does not conflict with items 1–5.
 
 Do not invent a new radius, button, header, shadow, width, animation curve or typography scale locally just because a page needs one.
 
@@ -65,7 +83,7 @@ Drawer:
 
 - top offset `72px` desktop / `69px` mobile;
 - width `min(620px, 100%)`;
-- radius `28px` desktop / `26px` mobile;
+- radius `28px` at every breakpoint;
 - backdrop `blur(38px) saturate(170%)`;
 - opening transform starts at `translateY(-14px) scale(.985)`;
 - open transition `transform .46s cubic-bezier(.16,1,.3,1)`;
@@ -271,3 +289,20 @@ Before shipping public UI, verify all answers are **yes**:
 - Does TypeScript/ESLint/build pass in CI before merge?
 
 If any answer is no, the update is not ready.
+
+## 15. Definition of done — public UI
+
+A public UI change is not complete when it merely looks acceptable in one screenshot. It is complete only when all of these are true:
+
+- the route is registered in `design/public-ui-policy.json`;
+- no new local header, icon library, inline SVG, raw radius or raw shadow exists;
+- filters/buttons/list rows use canonical `components/public-ui/` primitives where a primitive exists;
+- functional icon containers are circular when the canonical component says circle;
+- filter height remains `64px` desktop / `60px` mobile;
+- header controls remain `50px` desktop / `48px` mobile;
+- public card/list/control radii come from the frozen semantic radius scale;
+- typography is from the frozen public type scale/system stack;
+- `npm run design:check` passes;
+- lint, TypeScript, Next production build and OpenNext/Cloudflare build pass when the environment can install dependencies.
+
+If a proposed design needs a new primitive, add it to the shared system first, document it here, lock its geometry in policy/guard, then consume it from pages. A page must never be the first place where a new design language appears.

@@ -4,16 +4,15 @@
   --chrome-line: rgba(60, 60, 67, .13);
   --chrome-glass: rgba(248, 248, 246, .84);
   --chrome-surface: rgba(255, 255, 255, .86);
-  --chrome-shadow: 0 18px 50px rgba(15, 17, 20, .10), inset 0 1px 0 rgba(255, 255, 255, .66);
 
   position: fixed;
   z-index: 1200;
-  top: 6px;
-  left: 8px;
-  right: 8px;
+  top: var(--public-chrome-top);
+  left: var(--public-chrome-side);
+  right: var(--public-chrome-side);
   width: auto;
-  max-width: 1120px;
-  min-height: 66px;
+  max-width: var(--public-chrome-max);
+  min-height: var(--public-chrome-min-height);
   margin: 0 auto;
   padding: 7px 8px 7px 16px;
   display: grid;
@@ -21,19 +20,19 @@
   align-items: center;
   gap: 12px;
   border: 1px solid var(--chrome-line);
-  border-radius: 999px;
+  border-radius: var(--public-radius-pill);
   color: var(--chrome-text);
   background: var(--chrome-glass);
   -webkit-backdrop-filter: blur(32px) saturate(170%);
   backdrop-filter: blur(32px) saturate(170%);
-  box-shadow: var(--chrome-shadow);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+  box-shadow: var(--public-shadow-chrome);
+  font-family: var(--public-font);
   box-sizing: border-box;
 }
 
 .brand {
-  width: min(184px, 42vw);
-  height: 46px;
+  width: min(var(--public-brand-width), 42vw);
+  height: var(--public-brand-height);
   display: grid;
   place-items: center start;
   overflow: hidden;
@@ -54,19 +53,19 @@
 }
 
 .control {
-  width: 50px;
-  height: 50px;
+  width: var(--public-chrome-control);
+  height: var(--public-chrome-control);
   position: relative;
   z-index: 3;
   padding: 0;
   display: grid;
   place-items: center;
   border: 1px solid var(--chrome-line);
-  border-radius: 50%;
+  border-radius: var(--public-radius-circle);
   color: var(--chrome-text);
   background: var(--chrome-surface);
   cursor: pointer;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.44), 0 5px 16px rgba(15,18,22,.045);
+  box-shadow: var(--public-shadow-control);
   -webkit-tap-highlight-color: transparent;
   transition: transform .22s cubic-bezier(.16, 1, .3, 1), background .2s ease;
 }
@@ -86,11 +85,11 @@
   display: grid;
   gap: 10px;
   border: 1px solid var(--chrome-line);
-  border-radius: 28px;
+  border-radius: var(--public-radius-card-compact);
   background: var(--chrome-glass);
   -webkit-backdrop-filter: blur(38px) saturate(170%);
   backdrop-filter: blur(38px) saturate(170%);
-  box-shadow: 0 28px 80px rgba(0,0,0,.18);
+  box-shadow: var(--public-shadow-overlay);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -119,7 +118,7 @@
   grid-template-columns: 22px 1fr 18px;
   align-items: center;
   gap: 11px;
-  border-radius: 19px;
+  border-radius: var(--public-radius-compact);
   color: var(--chrome-text);
   text-decoration: none;
   transition: background .2s ease, transform .2s cubic-bezier(.16, 1, .3, 1);
@@ -136,7 +135,7 @@
   padding: 12px;
   display: grid;
   gap: 13px;
-  border-radius: 22px;
+  border-radius: var(--public-radius-control);
   background: rgba(120,120,128,.08);
 }
 
@@ -156,7 +155,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 3px;
-  border-radius: 999px;
+  border-radius: var(--public-radius-pill);
   background: var(--chrome-surface);
 }
 
@@ -165,7 +164,7 @@
   min-height: 42px;
   padding: 0 8px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--public-radius-pill);
   color: var(--chrome-muted);
   background: transparent;
   display: grid;
@@ -198,7 +197,7 @@
 .primaryAction {
   min-height: 54px;
   padding: 0 18px;
-  border-radius: 999px;
+  border-radius: var(--public-radius-pill);
   color: #fff;
   background: #09090a;
   display: inline-flex;
@@ -234,33 +233,33 @@
 
 @media (max-width: 700px) {
   .chrome {
-    top: 5px;
-    left: 6px;
-    right: 6px;
-    min-height: 64px;
+    top: var(--public-chrome-top);
+    left: var(--public-chrome-side);
+    right: var(--public-chrome-side);
+    min-height: var(--public-chrome-min-height);
     padding: 6px 7px 6px 13px;
     gap: 10px;
   }
 
-  .brand { width: min(164px, 40vw); height: 45px; }
-  .control { width: 48px; height: 48px; }
+  .brand { width: min(var(--public-brand-width), 40vw); height: var(--public-brand-height); }
+  .control { width: var(--public-chrome-control); height: var(--public-chrome-control); }
 
   .drawer {
     top: 69px;
     width: 100%;
     max-height: calc(100dvh - 74px);
     padding: 9px;
-    border-radius: 26px;
+    border-radius: var(--public-radius-card-compact);
   }
 
   .nav a { min-height: 50px; }
 }
 
 @media (max-width: 430px) {
-  .chrome { left: 5px; right: 5px; }
-  .brand { width: min(146px, 37vw); }
-  .control { width: 46px; height: 46px; }
+  .chrome { left: var(--public-chrome-side); right: var(--public-chrome-side); }
+  .brand { width: min(var(--public-brand-width), 37vw); }
+  .control { width: var(--public-chrome-control); height: var(--public-chrome-control); }
   .actions { gap: 6px; }
-  .segments { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 20px; }
-  .segments button { border-radius: 17px; }
+  .segments { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: var(--public-radius-control); }
+  .segments button { border-radius: var(--public-radius-compact); }
 }

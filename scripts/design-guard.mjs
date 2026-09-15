@@ -1,0 +1,240 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const root = process.cwd();
+const policyPath = path.join(root, "design/public-ui-policy.json");
+const policy = JSON.parse(fs.readFileSync(policyPath, "utf8"));
+const failures = [];
+const notes = [];
+
+const posix = (value) => value.split(path.sep).join("/");
+const rel = (value) => posix(path.relative(root, value));
+const read = (file) => fs.readFileSync(file, "utf8");
+const exists = (file) => fs.existsSync(path.join(root, file));
+const fail = (file, message) => failures.push(`${file}: ${message}`);
+
+function walk(dir) {
+  const full = path.join(root, dir);
+  if (!fs.existsSync(full)) return [];
+  const out = [];
+  for (const entry of fs.readdirSync(full, { withFileTypes: true })) {
+    if (["node_modules", ".next", ".open-next", ".git"].includes(entry.name)) continue;
+    const target = path.join(full, entry.name);
+    if (entry.isDirectory()) out.push(...walk(rel(target)));
+    else out.push(target);
+  }
+  return out;
+}
+
+function routeFromPage(file) {
+  const source = rel(file);
+  if (source === "app/page.tsx") return "/";
+  const relative = source.replace(/^app\//, "").replace(/\/page\.tsx$/, "");
+  return relative ? `/${relative}` : "/";
+}
+
+function isStrictCss(file) {
+  const r = rel(file);
+  if (policy.strictCssFiles.includes(r)) return true;
+  return policy.strictCssRoots.some((dir) => r.startsWith(`${dir}/`));
+}
+
+function cssDeclarations(text, property) {
+  const escaped = property.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(`(?:^|[;{\\n])\\s*${escaped}\\s*:\\s*([^;}]+)`, "gi");
+  return [...text.matchAll(re)].map((match) => match[1].trim());
+}
+
+function usesToken(value, tokens) {
+  if (["0", "none", "inherit", "initial", "unset"].includes(value)) return true;
+  return tokens.some((token) => value.includes(`var(${token})`));
+}
+
+// 1) The contract itself is part of the build, not documentation-only.
+for (const required of [
+  "IUMRAH_WEB_DESIGN_RULES.md",
+  "app/design-system.css",
+  "components/design/Symbol.tsx",
+  "components/site/SiteHeader.tsx",
+  "components/public-ui/PublicUI.tsx",
+  "components/public-ui/PublicUI.module.css"
+]) {
+  if (!exists(required)) fail(required, "required design-system source is missing");
+}
+
+
+// 1b) Core geometry tokens are locked to the approved contract values.
+const designCss = read(path.join(root, "app/design-system.css"));
+for (const [token, expectedValues] of Object.entries(policy.lockedTokenValues || {})) {
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(`${escaped}\\s*:\s*([^;]+);`, "g");
+  const actualValues = [...designCss.matchAll(re)].map((match) => match[1].trim());
+  const actualSet = new Set(actualValues);
+  const expectedSet = new Set(expectedValues);
+  if (!actualValues.length) {
+    fail("app/design-system.css", `locked token ${token} is missing`);
+    continue;
+  }
+  for (const value of actualSet) {
+    if (!expectedSet.has(value)) fail("app/design-system.css", `locked token ${token} has unapproved value "${value}"`);
+  }
+  for (const value of expectedSet) {
+    if (!actualSet.has(value)) fail("app/design-system.css", `locked token ${token} must include approved value "${value}"`);
+  }
+}
+
+// 2) Every public Next page must be registered. A page cannot quietly invent a new visual system.
+const pageFiles = walk("app").filter((file) => file.endsWith("/page.tsx"));
+const actualRoutes = new Set(pageFiles.map(routeFromPage));
+const declaredRoutes = new Set([...policy.publicRoutes, ...policy.internalRoutes]);
+for (const route of actualRoutes) {
+  if (!declaredRoutes.has(route)) fail(`app${route === "/" ? "" : route}/page.tsx`, `route ${route} is not registered in design/public-ui-policy.json`);
+}
+for (const route of policy.publicRoutes) {
+  if (!actualRoutes.has(route)) fail("design/public-ui-policy.json", `registered public route ${route} has no app page`);
+}
+
+// 3) One global PublicChrome only.
+const layout = read(path.join(root, "app/layout.tsx"));
+if (!layout.includes('import { SiteHeader } from "@/components/site/SiteHeader"')) fail("app/layout.tsx", "must import the one canonical SiteHeader");
+if ((layout.match(/<SiteHeader\s*\/>/g) || []).length !== 1) fail("app/layout.tsx", "must mount exactly one SiteHeader");
+if (!layout.includes('import "./design-system.css"')) fail("app/layout.tsx", "must import app/design-system.css before feature styles");
+for (const file of walk("app").concat(walk("components"))) {
+  if (!/\.(tsx?|jsx?)$/.test(file)) continue;
+  const r = rel(file);
+  if (r === "app/layout.tsx" || r === "components/site/SiteHeader.tsx") continue;
+  const text = read(file);
+  if (text.includes("components/site/SiteHeader") || /<SiteHeader\b/.test(text)) fail(r, "page-local SiteHeader is forbidden; global chrome lives in app/layout.tsx");
+}
+
+// 4) Cupertino-only icon system. No third-party glyph set and no inline SVG in public source.
+const sourceFiles = walk("app").concat(walk("components")).filter((file) => /\.(tsx?|jsx?)$/.test(file));
+for (const file of sourceFiles) {
+  const r = rel(file);
+  const text = read(file);
+  for (const packageName of policy.forbiddenIconPackages) {
+    if (text.includes(packageName)) fail(r, `forbidden icon package ${packageName}; use components/design/Symbol.tsx`);
+  }
+  if (/<svg\b/i.test(text)) fail(r, "inline SVG UI icon is forbidden; use Cupertino Symbol");
+}
+
+// 5) Prevent parallel design systems from being introduced into product pages.
+for (const file of sourceFiles) {
+  const r = rel(file);
+  if (r.startsWith("app/design-lab/") || r.startsWith("components/design-system/")) continue;
+  const text = read(file);
+  if (text.includes("@/components/design-system")) fail(r, "legacy showcase design-system import is forbidden in product UI; use components/public-ui or components/ui");
+}
+
+// 6) Strict CSS: radius and elevation must use semantic tokens; font sizes come from a frozen scale.
+const cssFiles = walk("app").concat(walk("components")).filter((file) => file.endsWith(".css"));
+for (const file of cssFiles) {
+  if (!isStrictCss(file)) continue;
+  const r = rel(file);
+  if (r === "components/public-ui/PublicUI.module.css") {
+    notes.push(`${r} is canonical component CSS and may consume public tokens.`);
+  }
+  const text = read(file);
+
+  for (const value of cssDeclarations(text, "border-radius")) {
+    if (value === "50%") continue;
+    if (!usesToken(value, policy.radiusTokens)) fail(r, `raw border-radius "${value}" is forbidden; use a --public-radius-* token`);
+  }
+
+  for (const value of cssDeclarations(text, "box-shadow")) {
+    if (!usesToken(value, policy.shadowTokens)) fail(r, `raw box-shadow "${value}" is forbidden; use a --public-shadow-* token`);
+  }
+
+  for (const value of cssDeclarations(text, "font-family")) {
+    if (!value.includes("var(--public-font)") && value !== "inherit") fail(r, `font-family must be var(--public-font), got "${value}"`);
+  }
+
+  for (const value of cssDeclarations(text, "font-size")) {
+    if (value.includes("var(--") || value.startsWith("clamp(") || policy.allowedRawFontSizes.includes(value)) continue;
+    fail(r, `font-size "${value}" is outside the frozen public type scale`);
+  }
+
+  for (const fragment of policy.forbiddenFontFragments) {
+    if (text.includes(fragment)) fail(r, `forbidden public font fragment "${fragment}"`);
+  }
+}
+
+// 7) Every NEW component/page stylesheet is strict by default. Legacy debt is finite and explicit.
+// This deliberately scans all component CSS, not a hand-picked set of feature folders,
+// so a future page cannot bypass the contract by creating a new directory.
+for (const file of cssFiles) {
+  const r = rel(file);
+  const internalOnly = r.startsWith("components/design-system/") || r.startsWith("app/design-lab/");
+  const globalFoundation = ["app/design-system.css", "app/globals.css"].includes(r);
+  if (internalOnly || globalFoundation || isStrictCss(file) || policy.legacyCssAllowlist.includes(r)) continue;
+  fail(r, "stylesheet is outside the hard public contract; migrate it to strict tokens or use canonical public-ui primitives");
+}
+
+// 8) Product code may not create naked form controls. Only canonical field primitives
+// and the finite, named legacy debt may own raw HTML inputs/selects/textareas.
+for (const file of sourceFiles) {
+  const r = rel(file);
+  const canonicalOwner = r.startsWith("components/public-ui/") || r.startsWith("components/ui/") || r.startsWith("app/design-lab/") || r.startsWith("components/design-system/");
+  if (canonicalOwner || (policy.legacySourceAllowlist || []).includes(r)) continue;
+  const text = read(file);
+  if (/<select\b/i.test(text)) fail(r, "raw <select> is forbidden in product UI; use PublicFilterSelect or a canonical field primitive");
+  if (/<input\b/i.test(text)) fail(r, "raw <input> is forbidden in product UI; use a canonical field primitive");
+  if (/<textarea\b/i.test(text)) fail(r, "raw <textarea> is forbidden in product UI; use a canonical field primitive");
+}
+
+// 8b) Critical component geometry is canonical, not merely token-compatible.
+// These assertions are selector-specific: swapping a circular choice icon to an
+// approved rounded-square token is still a contract violation.
+function cssRuleBlock(text, selector) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = text.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, "m"));
+  return match?.[1] ?? null;
+}
+function cssProperty(block, property) {
+  const escaped = property.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = block.match(new RegExp(`(?:^|;)\\s*${escaped}\\s*:\s*([^;]+)`, "m"));
+  return match?.[1]?.trim() ?? null;
+}
+for (const [file, selectorRules] of Object.entries(policy.canonicalCssRules || {})) {
+  if (!exists(file)) {
+    fail(file, "canonical CSS source is missing");
+    continue;
+  }
+  const text = read(path.join(root, file));
+  for (const [selector, declarations] of Object.entries(selectorRules)) {
+    const block = cssRuleBlock(text, selector);
+    if (!block) {
+      fail(file, `canonical selector ${selector} is missing`);
+      continue;
+    }
+    for (const [property, expected] of Object.entries(declarations)) {
+      const actual = cssProperty(block, property);
+      if (actual !== expected) fail(file, `${selector} must keep ${property}: ${expected}; got ${actual ?? "<missing>"}`);
+    }
+  }
+}
+
+// 9) The production scripts must include the guard so GitHub ZIP installer/deploy cannot bypass it.
+const pkg = JSON.parse(read(path.join(root, "package.json")));
+for (const script of ["prelint", "prebuild", "predeploy", "prepreview", "preupload"]) {
+  if (pkg.scripts?.[script] !== "npm run design:check") fail("package.json", `${script} must be exactly "npm run design:check"`);
+}
+if (pkg.scripts?.["design:check"] !== "node scripts/design-guard.mjs") fail("package.json", "design:check must execute scripts/design-guard.mjs");
+if (!pkg.scripts?.verify?.startsWith("npm run design:check")) fail("package.json", "verify must start with the Design Guard");
+
+const nextConfig = read(path.join(root, "next.config.ts"));
+if (!nextConfig.includes('execFileSync(process.execPath, ["scripts/design-guard.mjs"]')) {
+  fail("next.config.ts", "Next configuration must execute the Design Guard so direct Next/OpenNext builds cannot bypass the UI contract");
+}
+
+if (failures.length) {
+  console.error(`\nIumrah Design Guard v${policy.contractVersion} — BLOCKED\n`);
+  for (const issue of failures) console.error(`  • ${issue}`);
+  console.error(`\n${failures.length} design-contract violation(s). Build/deploy must not continue.\n`);
+  process.exit(1);
+}
+
+console.log(`Iumrah Design Guard v${policy.contractVersion}: PASS`);
+console.log(`Registered public routes: ${policy.publicRoutes.length}`);
+console.log(`Strict CSS files checked: ${cssFiles.filter(isStrictCss).length}`);
+console.log("Cupertino-only icons, single PublicChrome, frozen radii/shadows/type scale and canonical controls are enforced.");

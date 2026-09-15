@@ -9,10 +9,10 @@
   min-width: 0;
   overflow: hidden;
   border: 1px solid var(--public-line);
-  border-radius: var(--public-card-radius);
+  border-radius: var(--public-radius-card);
   background: var(--public-surface);
   box-shadow: var(--public-shadow-card);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+  font-family: var(--public-font);
   transition: transform .22s var(--public-spring), box-shadow .22s ease;
 }
 
@@ -30,7 +30,7 @@
 .typePill {
   position: absolute;
   border: 1px solid rgba(255,255,255,.09);
-  border-radius: 999px;
+  border-radius: var(--public-radius-pill);
   background: rgba(10,10,11,.58);
   -webkit-backdrop-filter: blur(14px) saturate(135%);
   backdrop-filter: blur(14px) saturate(135%);
@@ -61,10 +61,10 @@
   width: 46px;
   height: 46px;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: var(--public-radius-compact);
   background: #fff;
   border: 1px solid rgba(17,17,20,.055);
-  box-shadow: 0 8px 22px rgba(0,0,0,.12);
+  box-shadow: var(--public-shadow-control);
   display: grid;
   place-items: center;
   color: #1a1b1f;
@@ -161,7 +161,7 @@
 .factIcon {
   width: 36px;
   height: 36px;
-  border-radius: 12px;
+  border-radius: var(--public-radius-micro);
   color: #7f838a;
   background: var(--public-surface-soft);
   display: grid;
@@ -218,7 +218,7 @@
 .openButton {
   min-height: 40px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: var(--public-radius-pill);
   color: #fff;
   background: #0b0b0c;
   display: inline-flex;
@@ -234,7 +234,7 @@
   margin-top: 11px;
   min-height: 34px;
   padding: 0 11px;
-  border-radius: 999px;
+  border-radius: var(--public-radius-pill);
   color: var(--public-muted);
   background: var(--public-surface-soft);
   display: inline-flex;
@@ -249,7 +249,7 @@
 .generatedPill > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 @media (hover:hover) and (pointer:fine) {
-  .cardLink:hover .card { transform: translateY(-2px); box-shadow: 0 20px 60px rgba(0,0,0,.065); }
+  .cardLink:hover .card { transform: translateY(-2px); box-shadow: var(--public-shadow-card-hover); }
 }
 
 .cardLink:active .card { transform: scale(.985); }

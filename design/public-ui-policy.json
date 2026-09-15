@@ -1,0 +1,254 @@
+{
+  "contractVersion": "3.0.0",
+  "contractName": "Iumrah Public UI",
+  "sourceReference": "Auto Sale Umar public UI geometry + Iumrah Cupertino icon system",
+  "publicRoutes": [
+    "/",
+    "/booking",
+    "/care",
+    "/flights",
+    "/flights/package/[id]",
+    "/generator",
+    "/journey",
+    "/plan",
+    "/privacy",
+    "/refund",
+    "/support"
+  ],
+  "internalRoutes": [
+    "/design-lab"
+  ],
+  "strictCssRoots": [
+    "components/public-ui",
+    "components/site",
+    "components/home"
+  ],
+  "strictCssFiles": [
+    "components/flights/FlightsPage.module.css",
+    "components/flights/StorefrontPackageCard.module.css"
+  ],
+  "legacyCssAllowlist": [
+    "app/globals.css",
+    "components/booking/BookingClient.tsx",
+    "components/flights/PackageDetailPage.module.css",
+    "components/generator/FixedDatesGenerator.module.css",
+    "components/legal/LegalPolicyPage.module.css",
+    "components/support/SupportClient.tsx"
+  ],
+  "forbiddenIconPackages": [
+    "lucide-react",
+    "@heroicons/react",
+    "@mui/icons-material",
+    "react-icons",
+    "@fortawesome"
+  ],
+  "forbiddenFontFragments": [
+    "SF Pro Rounded",
+    "ui-rounded"
+  ],
+  "allowedRawFontSizes": [
+    "9px",
+    "9.5px",
+    "10px",
+    "10.5px",
+    "11px",
+    "11.5px",
+    "12px",
+    "14px",
+    "15px",
+    "16px",
+    "17px",
+    "19px",
+    "26px",
+    "27px",
+    "30px",
+    "32px",
+    "1.3rem",
+    "3.35rem"
+  ],
+  "radiusTokens": [
+    "--public-radius-micro",
+    "--public-radius-compact",
+    "--public-radius-control",
+    "--public-radius-media",
+    "--public-radius-card-compact",
+    "--public-radius-card",
+    "--public-radius-card-large",
+    "--public-radius-panel",
+    "--public-radius-hero",
+    "--public-radius-pill",
+    "--public-radius-circle"
+  ],
+  "shadowTokens": [
+    "--public-shadow-control",
+    "--public-shadow-card",
+    "--public-shadow-card-hover",
+    "--public-shadow-panel",
+    "--public-shadow-overlay",
+    "--public-shadow-dark",
+    "--public-shadow-chrome"
+  ],
+  "lockedTokenValues": {
+    "--public-font": [
+      "-apple-system, BlinkMacSystemFont, \"SF Pro Display\", \"SF Pro Text\", \"Segoe UI\", sans-serif"
+    ],
+    "--public-max": [
+      "1120px"
+    ],
+    "--public-wide": [
+      "1280px"
+    ],
+    "--public-page-gutter": [
+      "24px",
+      "22px"
+    ],
+    "--public-section-space": [
+      "96px",
+      "76px"
+    ],
+    "--public-radius-micro": [
+      "12px"
+    ],
+    "--public-radius-compact": [
+      "18px"
+    ],
+    "--public-radius-control": [
+      "22px"
+    ],
+    "--public-radius-media": [
+      "24px"
+    ],
+    "--public-radius-card-compact": [
+      "28px"
+    ],
+    "--public-radius-card": [
+      "30px"
+    ],
+    "--public-radius-card-large": [
+      "34px"
+    ],
+    "--public-radius-panel": [
+      "38px"
+    ],
+    "--public-radius-hero": [
+      "42px"
+    ],
+    "--public-radius-pill": [
+      "999px"
+    ],
+    "--public-radius-circle": [
+      "50%"
+    ],
+    "--public-control-height-compact": [
+      "44px"
+    ],
+    "--public-control-height": [
+      "54px"
+    ],
+    "--public-filter-height": [
+      "64px"
+    ],
+    "--public-filter-height-mobile": [
+      "60px"
+    ],
+    "--public-choice-icon": [
+      "42px"
+    ],
+    "--public-list-row-height": [
+      "72px"
+    ],
+    "--public-list-icon": [
+      "44px"
+    ],
+    "--public-chrome-top": [
+      "6px",
+      "5px"
+    ],
+    "--public-chrome-side": [
+      "8px",
+      "6px"
+    ],
+    "--public-chrome-max": [
+      "1120px"
+    ],
+    "--public-chrome-min-height": [
+      "66px",
+      "64px"
+    ],
+    "--public-chrome-control": [
+      "50px",
+      "48px"
+    ],
+    "--public-brand-width": [
+      "184px",
+      "164px",
+      "146px"
+    ],
+    "--public-brand-height": [
+      "46px",
+      "45px"
+    ]
+  },
+  "legacySourceAllowlist": [
+    "components/booking/BookingClient.tsx",
+    "components/flights/PackageDetailPage.tsx",
+    "components/generator/FixedDatesGenerator.tsx",
+    "components/support/SupportClient.tsx"
+  ],
+  "canonicalCssRules": {
+    "components/public-ui/PublicUI.module.css": {
+      ".button": {
+        "min-height": "var(--public-control-height)",
+        "border-radius": "var(--public-radius-pill)"
+      },
+      ".filterField": {
+        "min-height": "var(--public-filter-height)",
+        "border-radius": "var(--public-radius-control)"
+      },
+      ".choiceButton": {
+        "min-height": "var(--public-filter-height)",
+        "border-radius": "var(--public-radius-control)"
+      },
+      ".choiceIcon": {
+        "width": "var(--public-choice-icon)",
+        "height": "var(--public-choice-icon)",
+        "border-radius": "var(--public-radius-circle)"
+      },
+      ".listGroup": {
+        "border-radius": "var(--public-radius-card)",
+        "box-shadow": "var(--public-shadow-card)"
+      },
+      ".listRow": {
+        "min-height": "var(--public-list-row-height)",
+        "grid-template-columns": "var(--public-list-icon) minmax(0, 1fr) 22px"
+      },
+      ".listIcon": {
+        "width": "var(--public-list-icon)",
+        "height": "var(--public-list-icon)",
+        "border-radius": "var(--public-radius-circle)"
+      }
+    },
+    "components/site/SiteHeader.module.css": {
+      ".chrome": {
+        "max-width": "var(--public-chrome-max)",
+        "min-height": "var(--public-chrome-min-height)",
+        "border-radius": "var(--public-radius-pill)",
+        "font-family": "var(--public-font)"
+      },
+      ".brand": {
+        "width": "min(var(--public-brand-width), 42vw)",
+        "height": "var(--public-brand-height)"
+      },
+      ".control": {
+        "width": "var(--public-chrome-control)",
+        "height": "var(--public-chrome-control)",
+        "border-radius": "var(--public-radius-circle)",
+        "box-shadow": "var(--public-shadow-control)"
+      },
+      ".drawer": {
+        "border-radius": "var(--public-radius-card-compact)",
+        "box-shadow": "var(--public-shadow-overlay)"
+      }
+    }
+  }
+}

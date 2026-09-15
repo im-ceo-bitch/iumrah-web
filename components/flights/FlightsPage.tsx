@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Symbol } from "@/components/design/Symbol";
+import { PublicButton, PublicButtonLink, PublicChoiceButton, PublicCountPill, PublicFilterSelect } from "@/components/public-ui";
 import { useSiteDictionary } from "@/components/site/SiteLocaleProvider";
 import {
   STORE_ORIGINS,
@@ -109,61 +109,51 @@ export function FlightsPage() {
           <h1>{t.flights.title}</h1>
           <div className={styles.heroBottom}>
             <p>{t.flights.subtitle}</p>
-            <Link href="/generator" className={styles.darkPill}>
-              <span>{t.flights.openConfigurator}</span>
-              <Symbol name="arrowRight" size={18} />
-            </Link>
+            <PublicButtonLink href="/generator" trailingIcon="arrowRight">
+              {t.flights.openConfigurator}
+            </PublicButtonLink>
           </div>
         </section>
 
         <section className={styles.controlsCard} aria-label={t.nav.menuTitle}>
-          <button
-            className={styles.detectedAirport}
-            type="button"
+          <PublicChoiceButton
+            icon="location"
+            eyebrow={t.flights.autoOriginLabel}
+            title={`${detectedOrigin} · ${detected.city}`}
+            subtitle={`${detected.airport} · ${t.flights.autoOriginHint}`}
+            selected={originFilter === detectedOrigin}
             onClick={() => setOriginFilter(detectedOrigin)}
-            data-selected={originFilter === detectedOrigin ? "true" : "false"}
-          >
-            <span className={styles.detectedIcon}><Symbol name="location" size={21} /></span>
-            <span className={styles.detectedCopy}>
-              <small>{t.flights.autoOriginLabel}</small>
-              <strong>{detectedOrigin} · {detected.city}</strong>
-              <span>{detected.airport} · {t.flights.autoOriginHint}</span>
-            </span>
-            <Symbol name="chevronRight" size={18} />
-          </button>
+          />
 
           <div className={styles.filters}>
-            <label className={styles.selectWrap}>
-              <span>{t.flights.from}</span>
-              <select value={originFilter} onChange={(event) => setOriginFilter(event.target.value)}>
-                <option value="all">{t.flights.allOrigins}</option>
-                {STORE_ORIGINS.map((code) => (
-                  <option key={code} value={code}>{code} · {ORIGIN_META[code]?.city ?? code}</option>
-                ))}
-              </select>
-              <i><Symbol name="chevronDown" size={17} /></i>
-            </label>
+            <PublicFilterSelect
+              label={t.flights.from}
+              value={originFilter}
+              onChange={(event) => setOriginFilter(event.target.value)}
+              options={[
+                { value: "all", label: t.flights.allOrigins },
+                ...STORE_ORIGINS.map((code) => ({ value: code, label: `${code} · ${ORIGIN_META[code]?.city ?? code}` })),
+              ]}
+            />
 
-            <label className={styles.selectWrap}>
-              <span>{t.flights.to}</span>
-              <select value={destinationFilter} onChange={(event) => setDestinationFilter(event.target.value)}>
-                <option value="all">{t.flights.allDestinations}</option>
-                <option value="JED">JED · Jeddah</option>
-                <option value="MED">MED · Madinah</option>
-              </select>
-              <i><Symbol name="chevronDown" size={17} /></i>
-            </label>
+            <PublicFilterSelect
+              label={t.flights.to}
+              value={destinationFilter}
+              onChange={(event) => setDestinationFilter(event.target.value)}
+              options={[
+                { value: "all", label: t.flights.allDestinations },
+                { value: "JED", label: "JED · Jeddah" },
+                { value: "MED", label: "MED · Madinah" },
+              ]}
+            />
           </div>
 
           <div className={styles.controlsFooter}>
-            <span className={styles.countPill}>
-              <Symbol name="calendar" size={16} />
-              <span>{loading ? "—" : displayedItems.length} {t.flights.packageCount}</span>
-            </span>
+            <PublicCountPill icon="calendar">{loading ? "—" : displayedItems.length} {t.flights.packageCount}</PublicCountPill>
             {(originFilter !== "all" || destinationFilter !== "all") ? (
-              <button type="button" className={styles.resetButton} onClick={() => { setOriginFilter("all"); setDestinationFilter("all"); }}>
+              <PublicButton tone="quiet" size="compact" onClick={() => { setOriginFilter("all"); setDestinationFilter("all"); }}>
                 {t.flights.allPackages}
-              </button>
+              </PublicButton>
             ) : null}
           </div>
         </section>
@@ -174,10 +164,7 @@ export function FlightsPage() {
               <p className={styles.kicker}>{t.flights.eyebrow}</p>
               <h2>{t.flights.publishedPackages}</h2>
             </div>
-            <span className={styles.countPill}>
-              <Symbol name="sparkles" size={16} />
-              <span>{loading ? "—" : displayedItems.length} {t.home.publishedCount}</span>
-            </span>
+            <PublicCountPill icon="sparkles">{loading ? "—" : displayedItems.length} {t.home.publishedCount}</PublicCountPill>
           </div>
 
           {loading ? (
@@ -200,10 +187,9 @@ export function FlightsPage() {
               <span className={styles.emptyIcon}><Symbol name="airplane" size={28} /></span>
               <h3>{t.flights.emptyTitle}</h3>
               <p>{t.flights.emptyBody}</p>
-              <Link href="/generator" className={styles.darkPill}>
-                <span>{t.flights.openConfigurator}</span>
-                <Symbol name="arrowRight" size={18} />
-              </Link>
+              <PublicButtonLink href="/generator" trailingIcon="arrowRight">
+                {t.flights.openConfigurator}
+              </PublicButtonLink>
             </div>
           )}
         </section>

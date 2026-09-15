@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Symbol } from "@/components/design/Symbol";
+import { PublicButtonLink } from "@/components/public-ui";
 import { useSiteDictionary } from "@/components/site/SiteLocaleProvider";
 import { ReadyPackagesSection } from "./ReadyPackagesSection";
 import styles from "./HomePage.module.css";
@@ -65,13 +66,8 @@ export function HomePage() {
           <div className={styles.heroStatementBottom}>
             <p>{t.home.heroLead}</p>
             <div className={styles.heroButtons}>
-              <Link href="/generator" className={styles.darkPill}>
-                <span>{t.home.primaryCta}</span>
-                <Symbol name="arrowRight" size={18} />
-              </Link>
-              <a href="#ready-packages" className={styles.secondaryPill}>
-                <span>{t.home.secondaryCta}</span>
-              </a>
+              <PublicButtonLink href="/generator" trailingIcon="arrowRight">{t.home.primaryCta}</PublicButtonLink>
+              <PublicButtonLink href="#ready-packages" tone="quiet">{t.home.secondaryCta}</PublicButtonLink>
             </div>
           </div>
         </section>
@@ -110,10 +106,7 @@ export function HomePage() {
               <p className={styles.kicker}>{t.home.experienceEyebrow}</p>
               <h2>{t.home.experienceTitle}<span>{t.home.experienceTitleBreak}</span></h2>
               <p>{t.home.experienceBody}</p>
-              <Link href="/generator" className={styles.darkPill}>
-                <span>{t.home.openConfigurator}</span>
-                <Symbol name="arrowRight" size={18} />
-              </Link>
+              <div className={styles.inlineCta}><PublicButtonLink href="/generator" trailingIcon="arrowRight">{t.home.openConfigurator}</PublicButtonLink></div>
             </div>
             <div className={styles.locationVisual}>
               <Image
@@ -137,10 +130,7 @@ export function HomePage() {
               <p className={styles.kicker}>{t.home.careEyebrow}</p>
               <h2>{t.home.careTitle}<span>{t.home.careTitleBreak}</span></h2>
               <p>{t.home.careBody}</p>
-              <Link href="/support" className={styles.lightPill}>
-                <span>{t.nav.care}</span>
-                <Symbol name="arrowRight" size={18} />
-              </Link>
+              <div className={styles.inlineCta}><PublicButtonLink href="/support" tone="light" trailingIcon="arrowRight">{t.nav.care}</PublicButtonLink></div>
             </div>
             <div className={styles.darkFeatureGrid}>
               <div><Symbol name="message" size={24} /><strong>24/7</strong><span>{t.nav.care}</span></div>
@@ -156,10 +146,7 @@ export function HomePage() {
             <h2>{t.home.closingTitle}<span>{t.home.closingTitleBreak}</span></h2>
             <p>{t.home.closingBody}</p>
           </div>
-          <Link href="/generator" className={styles.darkPill}>
-            <span>{t.home.closingCta}</span>
-            <Symbol name="arrowRight" size={18} />
-          </Link>
+          <PublicButtonLink href="/generator" trailingIcon="arrowRight">{t.home.closingCta}</PublicButtonLink>
         </section>
       </main>
 

@@ -145,8 +145,8 @@
 .overviewIcon {
   width: 58px;
   height: 58px;
-  border-radius: 18px;
-  background: linear-gradient(180deg,#2f95ff,#2274f6);
+  border-radius: 50%;
+  background: #111113;
   color: #fff;
   display: grid;
   place-items: center;
@@ -474,7 +474,7 @@
   margin-top: 12px;
   min-height: 72px;
   padding: 13px 15px;
-  border-radius: 23px;
+  border-radius: 30px;
   border: 1px solid rgba(17,17,20,.055);
   background: #fff;
   color: #111113;
@@ -489,7 +489,7 @@
 .trustIcon {
   width: 42px;
   height: 42px;
-  border-radius: 14px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
 }

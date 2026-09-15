@@ -10,7 +10,14 @@
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
-    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
+    "design:check": "node scripts/design-guard.mjs",
+    "prelint": "npm run design:check",
+    "prebuild": "npm run design:check",
+    "predeploy": "npm run design:check",
+    "verify": "npm run design:check && npm run lint && npx tsc --noEmit && npm run build",
+    "prepreview": "npm run design:check",
+    "preupload": "npm run design:check"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "latest",

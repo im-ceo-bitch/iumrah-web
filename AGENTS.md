@@ -6,11 +6,18 @@ This version may contain APIs, conventions or structure that differ from trainin
 
 ## Iumrah public UI contract — mandatory
 
-Before changing Home, Flights, package detail, Configurator, Care or any public Iumrah surface, read `IUMRAH_WEB_DESIGN_RULES.md` and `app/design-system.css`.
+Before changing Home, Flights, package detail, Configurator, Care or any public Iumrah surface, read `IUMRAH_WEB_DESIGN_RULES.md`, `design/public-ui-policy.json`, `app/design-system.css`, and the canonical components in `components/public-ui/`.
 
 The public design system is not page-local. It is derived from the Auto Sale Umar public UI geometry and interaction model and is implemented through shared tokens/components.
 
-Mandatory invariants:
+Hard enforcement rules:
+
+- Run `npm run design:check` before and after every public UI change. A failing Design Guard means the change is invalid.
+- Never bypass the guard, add a new legacy exemption, or weaken an allowed scale just to make a page pass. Migrate the page/control instead.
+- New routes must be registered in `design/public-ui-policy.json`. Every new component/page stylesheet is strict by default, even in a newly created folder.
+- Do not build raw public form controls or page-local button/card systems when `components/public-ui/` or `components/ui/` already provides the primitive.
+- Radii/elevation on strict public CSS must be semantic public tokens; do not add arbitrary numeric radius or shadow values.
+
 
 - one global `SiteHeader` mounted from `app/layout.tsx`; never add a page-local public navbar;
 - public max-width/gutters/radii/motion/typography come from the public design tokens;

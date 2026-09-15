@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Symbol } from "@/components/design/Symbol";
+import { PublicListGroup, PublicListRow } from "@/components/public-ui";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import {
   loadStorefrontPackages,
@@ -471,15 +472,15 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
         ) : null}
 
         <SectionTitle eyebrow="IUMRAH" title={t.included} />
-        <div className={styles.servicesCard}>
-          <ServiceButton icon="shield" title={t.visa} subtitle="Saudi eVisa" onClick={() => setInfoSheet("visa")} />
-          <ServiceButton icon="car" title={t.transfer} subtitle={t.includedLabel} onClick={() => setInfoSheet("transfer")} />
-          <ServiceButton icon="heart" title={t.meals} subtitle={t.includedLabel} onClick={() => setInfoSheet("meals")} />
-          <ServiceButton icon="person" title={t.guide} subtitle={t.includedLabel} onClick={() => setInfoSheet("guide")} />
-          <StaticServiceRow icon="location" title={t.makkahZiyarat} subtitle={t.includedLabel} />
-          {item.kind === "makkah-madinah" ? <StaticServiceRow icon="map" title={t.madinahZiyarat} subtitle={t.includedLabel} /> : null}
-          <ServiceButton icon="message" title={t.care} subtitle={t.includedLabel} onClick={() => setInfoSheet("care")} />
-        </div>
+        <PublicListGroup>
+          <PublicListRow icon="shield" title={t.visa} subtitle="Saudi eVisa" interactive onClick={() => setInfoSheet("visa")} />
+          <PublicListRow icon="car" title={t.transfer} subtitle={t.includedLabel} interactive onClick={() => setInfoSheet("transfer")} />
+          <PublicListRow icon="heart" title={t.meals} subtitle={t.includedLabel} interactive onClick={() => setInfoSheet("meals")} />
+          <PublicListRow icon="person" title={t.guide} subtitle={t.includedLabel} interactive onClick={() => setInfoSheet("guide")} />
+          <PublicListRow icon="location" title={t.makkahZiyarat} subtitle={t.includedLabel} checked />
+          {item.kind === "makkah-madinah" ? <PublicListRow icon="map" title={t.madinahZiyarat} subtitle={t.includedLabel} checked /> : null}
+          <PublicListRow icon="message" title={t.care} subtitle={t.includedLabel} interactive onClick={() => setInfoSheet("care")} />
+        </PublicListGroup>
 
         <section className={styles.travelersCard}>
           <span className={styles.travelersIcon}><Symbol name="person" size={21} /></span>
@@ -586,26 +587,6 @@ function FlightLegCard({ leg, title, expanded, onToggle, onChange, changeText, d
 
 function Fact({ label, value }: { label: string; value: string }) {
   return <div className={styles.factLine}><span>{label}</span><strong>{value}</strong></div>;
-}
-
-function ServiceButton({ icon, title, subtitle, onClick }: { icon: "shield" | "car" | "heart" | "person" | "message"; title: string; subtitle: string; onClick: () => void }) {
-  return (
-    <button type="button" className={styles.serviceButton} onClick={onClick}>
-      <span className={styles.serviceIcon}><Symbol name={icon} size={20} /></span>
-      <span className={styles.serviceCopy}><strong>{title}</strong><small>{subtitle}</small></span>
-      <Symbol name="chevronRight" size={16} />
-    </button>
-  );
-}
-
-function StaticServiceRow({ icon, title, subtitle }: { icon: "location" | "map"; title: string; subtitle: string }) {
-  return (
-    <div className={styles.staticServiceRow}>
-      <span className={styles.serviceIcon}><Symbol name={icon} size={20} /></span>
-      <span className={styles.serviceCopy}><strong>{title}</strong><small>{subtitle}</small></span>
-      <span className={styles.includedCheck}><Symbol name="check" size={14} /></span>
-    </div>
-  );
 }
 
 function FlightPickerSheet({ direction, title, choices, originOptions, pickerOrigin, currentOrigin, expectedSaudi, loading, repricing, error, t, locale, onClose, onOriginChange, onSelect }: {

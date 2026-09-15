@@ -1,8 +1,8 @@
 # Iumrah Design System
 
-Version: 1.3 — Core product foundation
+Version: 1.4 — Core product foundation / public UI subordinated to v3 gate
 
-For **public web surfaces** (Home, Flights, Package Detail, Configurator, Care), `IUMRAH_WEB_DESIGN_RULES.md` + the public tokens in `app/design-system.css` are the higher-priority source of truth. They define the Auto Sale Umar-derived public geometry, global chrome, typography, cards, buttons, rails and motion.
+For **public web surfaces** (Home, Flights, Package Detail, Configurator, Care), this document is **NOT an implementation authority**. `design/public-ui-policy.json`, `scripts/design-guard.mjs`, `IUMRAH_WEB_DESIGN_RULES.md`, `app/design-system.css` public tokens, and `components/public-ui/` are the higher-priority executable source of truth. They define the Auto Sale Umar-derived public geometry, global chrome, typography, cards, buttons, rails and motion. If any later paragraph in this file conflicts with Public UI v3 (for example centered marketing composition, rounded font, old radius scale or old layout widths), ignore that paragraph for public web.
 
 This document remains the core product foundation for shared/transactional UI. Existing feature CSS that conflicts with the public contract or this foundation is legacy debt, not precedent.
 

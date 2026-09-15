@@ -870,24 +870,43 @@ html {
   :root { --app-nav-inset: 8px; }
 }
 
-/* ===== Iumrah Public UI v2 — Auto Sale Umar-derived geometry =====
-   Source of truth for public Home / Flights / future migrated public surfaces.
-   Do not override these tokens page-by-page. */
+/* ===== Iumrah Public UI v3 — hard contract =====
+   Auto Sale Umar-derived geometry, Iumrah Cupertino icon language.
+   Page CSS consumes these semantic tokens; it must not invent geometry. */
 :root {
+  --public-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+
   --public-bg: #ffffff;
   --public-surface: #ffffff;
   --public-surface-soft: #f1f1f2;
   --public-surface-strong: #0b0b0c;
+  --public-surface-hover: #f7f7f8;
   --public-text: #09090a;
+  --public-inverse: #ffffff;
   --public-muted: rgba(60, 60, 67, .72);
   --public-muted-2: rgba(60, 60, 67, .48);
   --public-line: rgba(60, 60, 67, .12);
   --public-line-strong: rgba(60, 60, 67, .20);
   --public-accent: #ff681c;
   --public-accent-soft: rgba(255, 104, 28, .12);
-  --public-shadow: 0 24px 70px rgba(10, 10, 12, .09);
+  --public-dark-muted: rgba(255, 255, 255, .66);
+  --public-dark-muted-2: rgba(255, 255, 255, .48);
+  --public-dark-line: rgba(255, 255, 255, .12);
+  --public-dark-surface: rgba(255, 255, 255, .055);
+
+  --public-shadow-control: inset 0 1px 0 rgba(255,255,255,.44), 0 5px 16px rgba(15,18,22,.045);
   --public-shadow-card: 0 14px 42px rgba(0, 0, 0, .045);
+  --public-shadow-card-hover: 0 24px 66px rgba(10,10,12,.085);
+  --public-shadow-panel: 0 18px 56px rgba(10,12,16,.07);
+  --public-shadow-overlay: 0 28px 80px rgba(0,0,0,.18);
+  --public-shadow-dark: 0 30px 90px rgba(0,0,0,.20);
+  --public-shadow-chrome: 0 18px 50px rgba(15, 17, 20, .10), inset 0 1px 0 rgba(255, 255, 255, .66);
+
   --public-spring: cubic-bezier(.16, 1, .3, 1);
+  --public-motion-fast: 200ms;
+  --public-motion-normal: 220ms;
+  --public-motion-panel-open: 460ms;
+  --public-motion-panel-close: 420ms;
 
   --public-max: 1120px;
   --public-wide: 1280px;
@@ -903,18 +922,35 @@ html {
   --public-body-size: clamp(1.06rem, 2.5vw, 1.42rem);
   --public-body-line: 1.55;
 
-  --public-card-radius: 30px;
-  --public-card-radius-lg: 38px;
-  --public-panel-radius: 42px;
+  /* Frozen semantic radius scale. Never add page-local radius numbers. */
+  --public-radius-micro: 12px;
+  --public-radius-compact: 18px;
+  --public-radius-control: 22px;
+  --public-radius-media: 24px;
+  --public-radius-card-compact: 28px;
+  --public-radius-card: 30px;
+  --public-radius-card-large: 34px;
+  --public-radius-panel: 38px;
+  --public-radius-hero: 42px;
+  --public-radius-pill: 999px;
+  --public-radius-circle: 50%;
+
+  --public-control-height-compact: 44px;
   --public-control-height: 54px;
-  --public-control-radius: 999px;
+  --public-filter-height: 64px;
+  --public-filter-height-mobile: 60px;
+  --public-choice-icon: 42px;
+  --public-list-row-height: 72px;
+  --public-list-icon: 44px;
 
   --public-chrome-top: 6px;
   --public-chrome-side: 8px;
   --public-chrome-max: 1120px;
   --public-chrome-min-height: 66px;
   --public-chrome-control: 50px;
-  --public-chrome-drawer-radius: 28px;
+  --public-brand-width: 184px;
+  --public-brand-height: 46px;
+  --public-chrome-drawer-radius: var(--public-radius-card-compact);
 }
 
 @media (max-width: 700px) {
@@ -925,5 +961,11 @@ html {
     --public-chrome-side: 6px;
     --public-chrome-min-height: 64px;
     --public-chrome-control: 48px;
+    --public-brand-width: 164px;
+    --public-brand-height: 45px;
   }
+}
+
+@media (max-width: 430px) {
+  :root { --public-brand-width: 146px; }
 }
