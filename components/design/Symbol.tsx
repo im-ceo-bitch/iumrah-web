@@ -23,6 +23,7 @@ export type SymbolName =
   | "chevronRight"
   | "chevronDown"
   | "menu"
+  | "close"
   | "ellipsis";
 
 const codepoints: Record<SymbolName, number> = {
@@ -48,6 +49,7 @@ const codepoints: Record<SymbolName, number> = {
   chevronRight: 0xf3d3,
   chevronDown: 0xf358,
   menu: 0xf6e1,
+  close: 0xf404,
   ellipsis: 0xf46a,
 };
 

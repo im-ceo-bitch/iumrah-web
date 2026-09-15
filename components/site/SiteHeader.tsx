@@ -11,13 +11,6 @@ import styles from "./SiteHeader.module.css";
 
 type ActivePanel = "menu" | "locale" | null;
 
-function menuDescription(href: string, t: ReturnType<typeof useSiteDictionary>) {
-  if (href === "/flights") return t.flights.publishedPackages;
-  if (href === "/generator") return t.home.primaryCta;
-  if (href === "/support") return t.nav.care;
-  return t.nav.home;
-}
-
 export function SiteHeader() {
   const t = useSiteDictionary();
   const { locale, setLocale } = useSiteLocale();
@@ -50,107 +43,89 @@ export function SiteHeader() {
 
   return (
     <header className={styles.header} ref={ref}>
-      <div className={styles.inner}>
-        <Link href="/" className={styles.brand} aria-label="Iumrah Project — home">
-          <Image
-            src="/iumrah-logo-brand-black.png"
-            alt="Iumrah Project"
-            width={520}
-            height={144}
-            className={styles.logo}
-            priority
-          />
-        </Link>
+      <div className={styles.shell} data-open={open ? "true" : "false"}>
+        <div className={styles.bar}>
+          <Link href="/" className={styles.brand} aria-label="Iumrah Project — home" onClick={() => setActivePanel(null)}>
+            <Image
+              src="/iumrah-logo-brand-black.png"
+              alt="Iumrah Project"
+              width={856}
+              height={334}
+              className={styles.logo}
+              priority
+            />
+          </Link>
 
-        <nav className={styles.desktopNav} aria-label={t.nav.menuTitle}>
-          {links.map((link) => (
-            <Link key={link.href} href={link.href} data-active={pathname === link.href ? "true" : "false"}>
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className={styles.actions}>
-          <button
-            type="button"
-            className={styles.iconButton}
-            data-active={activePanel === "locale" ? "true" : "false"}
-            aria-expanded={activePanel === "locale"}
-            aria-label={t.nav.localeTitle}
-            onClick={() => setActivePanel((current) => (current === "locale" ? null : "locale"))}
-          >
-            <Symbol name="globe" size={22} />
-          </button>
-          <button
-            type="button"
-            className={styles.iconButton}
-            data-active={activePanel === "menu" ? "true" : "false"}
-            aria-expanded={activePanel === "menu"}
-            aria-label={t.nav.menuTitle}
-            onClick={() => setActivePanel((current) => (current === "menu" ? null : "menu"))}
-          >
-            <Symbol name="menu" size={22} />
-          </button>
-        </div>
-      </div>
-
-      {open ? (
-        <div className={styles.overlay}>
-          <div className={styles.panelWrap}>
-            <div className={styles.panel} data-mode={activePanel === "locale" ? "locale" : "menu"}>
-              <div className={styles.panelTop}>
-                <span className={styles.panelIcon}>
-                  <Symbol name={activePanel === "locale" ? "globe" : "menu"} size={22} />
-                </span>
-                <div>
-                  <h3>{activePanel === "locale" ? t.nav.localeTitle : t.nav.menuTitle}</h3>
-                  <p>{activePanel === "locale" ? t.nav.menuBody : t.nav.menuBody}</p>
-                </div>
-              </div>
-
-              {activePanel === "menu" ? (
-                <div className={styles.menuLinks}>
-                  {links.map((link) => (
-                    <Link href={link.href} className={styles.menuLink} key={link.href} onClick={() => setActivePanel(null)}>
-                      <span className={styles.menuLinkText}>
-                        <strong>{link.label}</strong>
-                        <span>{menuDescription(link.href, t)}</span>
-                      </span>
-                      <span className={styles.chevron}>
-                        <Symbol name="chevronRight" size={18} />
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              ) : null}
-
-              <div className={styles.localeSection} data-standalone={activePanel === "locale" ? "true" : "false"}>
-                <div className={styles.localeHeading}>
-                  <Symbol name="globe" size={16} />
-                  <span>{t.nav.localeTitle}</span>
-                </div>
-                <div className={styles.localeGrid}>
-                  {SITE_LOCALES.map((item) => (
-                    <button
-                      type="button"
-                      key={item.code}
-                      className={styles.localeButton}
-                      data-active={locale === item.code ? "true" : "false"}
-                      onClick={() => {
-                        setLocale(item.code);
-                        setActivePanel(null);
-                      }}
-                    >
-                      <span>{item.label}</span>
-                      <small>{item.short}</small>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
+          <div className={styles.actions}>
+            <button
+              type="button"
+              className={styles.iconButton}
+              data-active={activePanel === "locale" ? "true" : "false"}
+              aria-expanded={activePanel === "locale"}
+              aria-label={t.nav.localeTitle}
+              onClick={() => setActivePanel((current) => (current === "locale" ? null : "locale"))}
+            >
+              <Symbol name="globe" size={23} />
+            </button>
+            <button
+              type="button"
+              className={styles.iconButton}
+              data-active={activePanel === "menu" ? "true" : "false"}
+              aria-expanded={activePanel === "menu"}
+              aria-label={t.nav.menuTitle}
+              onClick={() => setActivePanel((current) => (current === "menu" ? null : "menu"))}
+            >
+              <Symbol name={activePanel === "menu" ? "close" : "menu"} size={23} />
+            </button>
           </div>
         </div>
-      ) : null}
+
+        <div className={styles.expanded} aria-hidden={!open}>
+          {activePanel === "menu" ? (
+            <div className={styles.menuPanel}>
+              <nav className={styles.menuLinks} aria-label={t.nav.menuTitle}>
+                {links.map((link) => (
+                  <Link
+                    href={link.href}
+                    key={link.href}
+                    data-active={pathname === link.href ? "true" : "false"}
+                    onClick={() => setActivePanel(null)}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </nav>
+              <Link href="/generator" className={styles.menuCta} onClick={() => setActivePanel(null)}>
+                <Symbol name="arrowRight" size={19} />
+                <span>{t.home.primaryCta}</span>
+              </Link>
+            </div>
+          ) : null}
+
+          {activePanel === "locale" ? (
+            <div className={styles.localePanel}>
+              <span className={styles.panelEyebrow}>{t.nav.localeTitle}</span>
+              <div className={styles.localeGrid}>
+                {SITE_LOCALES.map((item) => (
+                  <button
+                    type="button"
+                    key={item.code}
+                    className={styles.localeButton}
+                    data-active={locale === item.code ? "true" : "false"}
+                    onClick={() => {
+                      setLocale(item.code);
+                      setActivePanel(null);
+                    }}
+                  >
+                    <span>{item.label}</span>
+                    <small>{item.short}</small>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </div>
     </header>
   );
 }

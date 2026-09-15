@@ -392,3 +392,56 @@
     border-radius: 14px;
   }
 }
+
+.pricePending {
+  max-width: 140px;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  color: #8b8e96;
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 650;
+  text-align: right;
+}
+
+.spinner,
+.spinnerSmall {
+  display: inline-block;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  border-style: solid;
+  border-color: rgba(41, 198, 204, .18);
+  border-top-color: #29c6cc;
+  animation: storefrontSpin .8s linear infinite;
+}
+
+.spinner {
+  width: 18px;
+  height: 18px;
+  border-width: 3px;
+}
+
+.spinnerSmall {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+}
+
+.calculatingTitle {
+  color: #15161a;
+  font-size: 22px;
+  line-height: 1.05;
+  font-weight: 780;
+  letter-spacing: -0.04em;
+}
+
+.footerPill[data-loading="true"] {
+  color: #8b8e96;
+}
+
+@keyframes storefrontSpin {
+  to { transform: rotate(360deg); }
+}

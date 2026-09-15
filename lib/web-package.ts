@@ -227,13 +227,18 @@ function futureDate(days: number) {
   return date.toISOString().slice(0, 10);
 }
 
-export async function fetchCuratedRecommendations(origin: string): Promise<CuratedFlightRecommendation[]> {
+function apiUrl(path: string, baseUrl?: string) {
+  if (!baseUrl) return path;
+  return new URL(path, baseUrl).toString();
+}
+
+export async function fetchCuratedRecommendations(origin: string, baseUrl?: string): Promise<CuratedFlightRecommendation[]> {
   const params = new URLSearchParams({
     umrah_origin: origin.toUpperCase(),
     from: futureDate(0),
     to: futureDate(365),
   });
-  const response = await fetch(`/api/package/flights/recommendations?${params.toString()}`, { cache: "no-store" });
+  const response = await fetch(apiUrl(`/api/package/flights/recommendations?${params.toString()}`, baseUrl), { cache: "no-store" });
   const body = await response.json() as { ok?: boolean; recommendations?: CuratedFlightRecommendation[]; error?: string };
   if (!response.ok || !body.ok) throw new Error(body.error || "FLIGHTS_UNAVAILABLE");
   return (body.recommendations ?? []).filter((item) => item.nonstop);
@@ -297,8 +302,8 @@ export async function resolvePublishedSelection(input: {
   selection: PublishedFlightSelection;
   travelerCount: number;
   origin: string;
-}): Promise<DirectJourneyOption> {
-  const response = await fetch("/api/package/flights/recommendations/resolve", {
+}, baseUrl?: string): Promise<DirectJourneyOption> {
+  const response = await fetch(apiUrl("/api/package/flights/recommendations/resolve", baseUrl), {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
@@ -326,23 +331,23 @@ export async function resolvePublishedSelection(input: {
   };
 }
 
-export async function fetchPrimaryHotel(tier: PackageTier, city: "Makkah" | "Madinah") {
+export async function fetchPrimaryHotel(tier: PackageTier, city: "Makkah" | "Madinah", baseUrl?: string) {
   const stars = hotelStarsForTier(tier);
-  const response = await fetch(`/api/package/primary-hotel?tier=${tier}&stars=${stars}&city=${encodeURIComponent(city)}`, { cache: "no-store" });
+  const response = await fetch(apiUrl(`/api/package/primary-hotel?tier=${tier}&stars=${stars}&city=${encodeURIComponent(city)}`, baseUrl), { cache: "no-store" });
   const body = await response.json() as PrimaryHotelResolution & { error?: string };
   if (!response.ok || !body.ok) throw new Error(body.error || "HOTEL_UNAVAILABLE");
   return body;
 }
 
-export async function fetchHotelDetail(id: string): Promise<HotelSummary> {
-  const response = await fetch(`/api/catalog/hotels/${encodeURIComponent(id)}`, { cache: "no-store" });
+export async function fetchHotelDetail(id: string, baseUrl?: string): Promise<HotelSummary> {
+  const response = await fetch(apiUrl(`/api/catalog/hotels/${encodeURIComponent(id)}`, baseUrl), { cache: "no-store" });
   const body = await response.json() as { ok?: boolean; hotel?: HotelSummary; error?: string };
   if (!response.ok || !body.hotel) throw new Error(body.error || "HOTEL_DETAIL_UNAVAILABLE");
   return body.hotel;
 }
 
-export async function fetchRoomCategories(hotelId: string): Promise<RoomCategory[]> {
-  const response = await fetch(`/api/package/hotel/${encodeURIComponent(hotelId)}/room-categories`, { cache: "no-store" });
+export async function fetchRoomCategories(hotelId: string, baseUrl?: string): Promise<RoomCategory[]> {
+  const response = await fetch(apiUrl(`/api/package/hotel/${encodeURIComponent(hotelId)}/room-categories`, baseUrl), { cache: "no-store" });
   const body = await response.json() as { ok?: boolean; categories?: RoomCategory[]; error?: string };
   if (!response.ok || !body.ok) throw new Error(body.error || "ROOMS_UNAVAILABLE");
   return body.categories ?? [];
@@ -354,16 +359,16 @@ export function preferredRoomId(categories: RoomCategory[], travelers: TravelerS
   return sorted[0]?.id ?? categories[0]?.id ?? null;
 }
 
-export async function resolveHotelsForTier(tier: PackageTier, travelers: TravelerSelection) {
+export async function resolveHotelsForTier(tier: PackageTier, travelers: TravelerSelection, baseUrl?: string) {
   const [makkahPrimary, madinahPrimary] = await Promise.all([
-    fetchPrimaryHotel(tier, "Makkah"),
-    fetchPrimaryHotel(tier, "Madinah"),
+    fetchPrimaryHotel(tier, "Makkah", baseUrl),
+    fetchPrimaryHotel(tier, "Madinah", baseUrl),
   ]);
   const [makkahHotel, madinahHotel, makkahCategories, madinahCategories] = await Promise.all([
-    fetchHotelDetail(makkahPrimary.hotelId),
-    fetchHotelDetail(madinahPrimary.hotelId),
-    fetchRoomCategories(makkahPrimary.hotelId),
-    fetchRoomCategories(madinahPrimary.hotelId),
+    fetchHotelDetail(makkahPrimary.hotelId, baseUrl),
+    fetchHotelDetail(madinahPrimary.hotelId, baseUrl),
+    fetchRoomCategories(makkahPrimary.hotelId, baseUrl),
+    fetchRoomCategories(madinahPrimary.hotelId, baseUrl),
   ]);
   return {
     makkahHotel,
@@ -387,7 +392,7 @@ export async function requestPackageQuote(input: {
   makkahRoomId: string | null;
   madinahHotelId: string;
   madinahRoomId: string | null;
-}): Promise<PackageQuote> {
+}, baseUrl?: string): Promise<PackageQuote> {
   const body = {
     tier: input.tier,
     tripType: "roundTrip",
@@ -415,7 +420,7 @@ export async function requestPackageQuote(input: {
       madinah: { hotelId: input.madinahHotelId, roomId: input.madinahRoomId, nights: input.stay.madinahNights },
     },
   };
-  const response = await fetch("/api/package/quote", {
+  const response = await fetch(apiUrl("/api/package/quote", baseUrl), {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),

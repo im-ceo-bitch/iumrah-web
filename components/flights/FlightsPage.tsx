@@ -48,6 +48,7 @@ export function FlightsPage() {
   const [originFilter, setOriginFilter] = useState<string>("all");
   const [destinationFilter, setDestinationFilter] = useState<string>("all");
   const [detectedOrigin, setDetectedOrigin] = useState<string>("TAS");
+  const [refreshAttempt, setRefreshAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -72,12 +73,23 @@ export function FlightsPage() {
       (position) => {
         const next = detectNearestOrigin(position.coords.latitude, position.coords.longitude);
         setDetectedOrigin(next);
-        setOriginFilter((current) => (current === "all" ? next : current));
       },
       () => undefined,
       { enableHighAccuracy: false, timeout: 5000, maximumAge: 600000 },
     );
   }, []);
+
+  useEffect(() => {
+    if (!items.some((item) => item.status === "calculating") || refreshAttempt >= 12) return;
+    const timer = window.setTimeout(() => {
+      loadStorefrontPackages({ maxPackages: 60 })
+        .then((result) => {
+          if (result.length) setItems(result);
+        })
+        .finally(() => setRefreshAttempt((value) => value + 1));
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [items, refreshAttempt]);
 
   const displayedItems = useMemo(() => {
     return items.filter((item) => {
@@ -125,7 +137,7 @@ export function FlightsPage() {
               <div className={styles.filters} aria-label={t.nav.menuTitle}>
                 <div className={styles.selectWrap}>
                   <label htmlFor="origin-filter">{t.flights.from}</label>
-                  <select id="origin-filter" className={styles.select} value={originFilter} onChange={(event) => setOriginFilter(event.target.value)}>
+                  <select id="origin-filter" className={styles.select} value={originFilter} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => setOriginFilter(event.target.value)}>
                     <option value="all">{t.flights.allOrigins}</option>
                     {STORE_ORIGINS.map((code) => (
                       <option key={code} value={code}>
@@ -140,7 +152,7 @@ export function FlightsPage() {
 
                 <div className={styles.selectWrap}>
                   <label htmlFor="destination-filter">{t.flights.to}</label>
-                  <select id="destination-filter" className={styles.select} value={destinationFilter} onChange={(event) => setDestinationFilter(event.target.value)}>
+                  <select id="destination-filter" className={styles.select} value={destinationFilter} onChange={(event: React.ChangeEvent<HTMLSelectElement>) => setDestinationFilter(event.target.value)}>
                     <option value="all">{t.flights.allDestinations}</option>
                     <option value="JED">JED · Jeddah</option>
                     <option value="MED">MED · Madinah</option>

@@ -8,16 +8,18 @@ import { loadStorefrontPackages, type StorefrontPackage } from "@/lib/storefront
 import { StorefrontPackageCard } from "@/components/flights/StorefrontPackageCard";
 import styles from "./HomePage.module.css";
 
-const HOME_CARD_TARGET = 10;
+const HOME_CARD_DISPLAY = 10;
+const HOME_CARD_LOAD = 60;
 
 export function ReadyPackagesSection() {
   const t = useSiteDictionary();
   const [packages, setPackages] = useState<StorefrontPackage[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshAttempt, setRefreshAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
-    loadStorefrontPackages({ maxPackages: HOME_CARD_TARGET })
+    loadStorefrontPackages({ maxPackages: HOME_CARD_LOAD })
       .then((result) => {
         if (!cancelled) setPackages(result);
       })
@@ -32,6 +34,18 @@ export function ReadyPackagesSection() {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!packages.some((item) => item.status === "calculating") || refreshAttempt >= 12) return;
+    const timer = window.setTimeout(() => {
+      loadStorefrontPackages({ maxPackages: HOME_CARD_LOAD })
+        .then((result) => {
+          if (result.length) setPackages(result);
+        })
+        .finally(() => setRefreshAttempt((value) => value + 1));
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [packages, refreshAttempt]);
 
   return (
     <section className={styles.readyPackages} id="ready-packages">
@@ -79,7 +93,7 @@ export function ReadyPackagesSection() {
         ) : packages.length ? (
           <div className={styles.readyPackagesScroller}>
             <div className={styles.readyPackagesRail}>
-              {packages.map((item) => (
+              {packages.slice(0, HOME_CARD_DISPLAY).map((item) => (
                 <div className={styles.readyPackageRailItem} key={item.id}>
                   <StorefrontPackageCard item={item} variant="rail" />
                 </div>

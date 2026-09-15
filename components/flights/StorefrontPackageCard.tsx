@@ -21,7 +21,9 @@ function AirlineLogo({ code, airline }: { code: string; airline: string }) {
       <span className={styles.airlineFallback}>{normalized || "AIR"}</span>
       {source ? (
         <span aria-hidden="true" className={styles.airlineLogoImage} style={{ backgroundImage: `url("${source}")` }} />
-      ) : <Symbol name="airplane" size={20} />}
+      ) : (
+        <Symbol name="airplane" size={20} />
+      )}
     </span>
   );
 }
@@ -52,10 +54,13 @@ export function StorefrontPackageCard({ item, variant = "grid" }: { item: Storef
   const typeLabel = item.kind === "makkah-only" ? t.cards.makkahOnly : t.cards.makkahMadinah;
   const durationLabel = `${item.totalDays} ${t.cards.days} · ${item.totalNights} ${t.cards.nights}`;
   const hotelLine = item.hotelSecondaryName ? `${item.hotelName} · ${item.hotelSecondaryName}` : item.hotelName;
-  const href = `/generator?origin=${item.originCode}&start=${item.startDate}&end=${item.endDate}`;
+  const isReady = item.status === "ready" && item.pricePerPerson !== null && item.totalPackagePrice !== null;
+  const pricePerPerson = item.pricePerPerson ?? 0;
+  const totalPackagePrice = item.totalPackagePrice ?? 0;
+  const href = `/generator?origin=${item.originCode}&start=${item.startDate}&end=${item.endDate}&entry=${item.entryMode}`;
 
   return (
-    <article className={styles.card} data-variant={variant}>
+    <article className={styles.card} data-variant={variant} data-status={item.status}>
       <div
         className={styles.media}
         style={{ backgroundImage: `linear-gradient(180deg, rgba(6,7,9,.08), rgba(6,7,9,.58)), url("${item.imageUrl.replace(/"/g, "%22")}")` }}
@@ -79,10 +84,17 @@ export function StorefrontPackageCard({ item, variant = "grid" }: { item: Storef
             <strong>{item.outbound.origin} → {item.outbound.destination} · {item.inbound.origin} → {item.inbound.destination}</strong>
             <span>{airlineLine}</span>
           </div>
-          <div className={styles.priceBox}>
-            <strong>{money(item.pricePerPerson, item.currency, intlLocale)}</strong>
-            <span>{t.cards.perPerson}</span>
-          </div>
+          {isReady ? (
+            <div className={styles.priceBox}>
+              <strong>{money(pricePerPerson, item.currency, intlLocale)}</strong>
+              <span>{t.cards.perPerson}</span>
+            </div>
+          ) : (
+            <div className={styles.pricePending}>
+              <span className={styles.spinner} aria-hidden="true" />
+              <span>{t.cards.calculatingPackage}</span>
+            </div>
+          )}
         </div>
 
         <div className={styles.specs}>
@@ -94,31 +106,45 @@ export function StorefrontPackageCard({ item, variant = "grid" }: { item: Storef
             </span>
           </div>
 
-          <div className={styles.specRow}>
-            <span className={styles.specIcon}><Symbol name="bed" size={22} /></span>
-            <span className={styles.specText}>
-              <strong>{item.hotelName}</strong>
-              <span>{hotelLine}</span>
-            </span>
-          </div>
+          {item.hotelName ? (
+            <div className={styles.specRow}>
+              <span className={styles.specIcon}><Symbol name="bed" size={22} /></span>
+              <span className={styles.specText}>
+                <strong>{item.hotelName}</strong>
+                <span>{hotelLine}</span>
+              </span>
+            </div>
+          ) : null}
         </div>
 
         <div className={styles.divider} />
 
         <div className={styles.bottom}>
           <div className={styles.bottomText}>
-            <span className={styles.totalLabel}>{t.flights.publishedPackages} · 1 {t.cards.personLabel}</span>
-            <strong className={styles.totalPrice}>{money(item.pricePerPerson, item.currency, intlLocale)}</strong>
-            <span className={styles.totalMeta}>{money(item.totalPackagePrice, item.currency, intlLocale)} · {t.cards.forTwo}</span>
+            {isReady ? (
+              <>
+                <span className={styles.totalLabel}>{t.cards.packageLabel} · 1 {t.cards.personLabel}</span>
+                <strong className={styles.totalPrice}>{money(pricePerPerson, item.currency, intlLocale)}</strong>
+                <span className={styles.totalMeta}>{money(totalPackagePrice, item.currency, intlLocale)} · {t.cards.forTwo}</span>
+              </>
+            ) : (
+              <>
+                <span className={styles.totalLabel}>{t.cards.packageLabel}</span>
+                <strong className={styles.calculatingTitle}>{t.cards.calculatingPackage}</strong>
+                <span className={styles.totalMeta}>{typeLabel} · {durationLabel}</span>
+              </>
+            )}
           </div>
           <Link href={href} className={styles.action} aria-label={t.cards.openPackage}>
             <Symbol name="chevronRight" size={26} />
           </Link>
         </div>
 
-        <span className={styles.footerPill}>
-          <Symbol name="sparkles" size={16} />
-          <span className={styles.footerPillText}>{item.isEstimated ? t.cards.preCalculated : t.cards.generated} {t.cards.generatedBy}</span>
+        <span className={styles.footerPill} data-loading={isReady ? "false" : "true"}>
+          {isReady ? <Symbol name="sparkles" size={16} /> : <span className={styles.spinnerSmall} aria-hidden="true" />}
+          <span className={styles.footerPillText}>
+            {isReady ? `${item.isEstimated ? t.cards.preCalculated : t.cards.generated} ${t.cards.generatedBy}` : t.cards.calculatingPackage}
+          </span>
         </span>
       </div>
     </article>

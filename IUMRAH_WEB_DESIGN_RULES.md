@@ -194,7 +194,7 @@ The dedicated `/flights` page is not a copy of the mobile in-app promo card. It 
 - large editorial headline and short supporting copy first;
 - automatic departure-airport detection card visible near the filters;
 - immediate filters for origin and destination;
-- published package count visible before the grid;
+- available package count visible before the grid;
 - the content body is a real package grid using the same storefront card family as the homepage rail;
 - do not introduce a separate visual language just for the flights page;
 - on mobile, filters stack vertically and cards must keep clean boundaries without clipping.
@@ -252,3 +252,37 @@ Before shipping a new page or block, check:
 - Is the real product the visual subject rather than generic decoration?
 
 If any answer is no, revise before shipping.
+
+## 14. Public navigation — canonical control bar
+
+The public-site navigation is a single floating light control surface inspired by the reference supplied on 2026-09-14.
+
+Mandatory behavior:
+
+- one large light rounded shell, not a conventional thin desktop navbar;
+- Iumrah brand logo on the left;
+- globe control immediately beside the menu control on the right;
+- both controls are circular and use Cupertino Icons through `components/design/Symbol.tsx`;
+- opening the menu expands the same shell vertically with a smooth height/opacity transition;
+- menu links are large, heavy and centered with generous vertical spacing;
+- the primary action sits at the bottom as an Iumrah-orange pill;
+- localization opens inside the same expandable shell and exposes RU, EN, UZ Latin and UZ Cyrillic;
+- do not introduce a second competing navbar on public product pages.
+
+## 15. Public typography consistency
+
+Public website marketing and storefront surfaces use the site's normal Apple/system sans stack consistently. Do not use `ui-rounded` or `SF Pro Rounded` for new public-site components. Rounded geometry belongs to controls and cards, not to a separate rounded typeface.
+
+## 16. Storefront daily cache
+
+Flights and hotel-first storefronts must not force each visitor to wait for Package Engine calculations.
+
+Canonical behavior:
+
+- D1 stores server-authoritative storefront package payloads for both `flight-first` and `hotel-first` entry modes;
+- a complete storefront cache is valid for 24 hours;
+- if a complete cache becomes stale, keep serving it immediately while a fresh calculation runs in the background;
+- if the cache is empty, direct-flight candidates may appear first in `calculating` state and pricing is filled after the server refresh completes;
+- never show raw supplier airfare or hotel price while the package price is pending;
+- client pages may briefly poll the storefront endpoint while a cold cache warms, but they must stop once ready data arrives;
+- cached pricing remains server-owned and must never be written from untrusted browser-calculated values.
