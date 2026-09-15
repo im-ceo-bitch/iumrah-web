@@ -1,8 +1,10 @@
 # Iumrah Design System
 
-Version: 1.2 — Foundation + centered Apple-like public web direction
+Version: 1.3 — Core product foundation
 
-This document is the source of truth for all new and migrated Iumrah web UI. Existing feature CSS that conflicts with this document is legacy debt, not precedent.
+For **public web surfaces** (Home, Flights, Package Detail, Configurator, Care), `IUMRAH_WEB_DESIGN_RULES.md` + the public tokens in `app/design-system.css` are the higher-priority source of truth. They define the Auto Sale Umar-derived public geometry, global chrome, typography, cards, buttons, rails and motion.
+
+This document remains the core product foundation for shared/transactional UI. Existing feature CSS that conflicts with the public contract or this foundation is legacy debt, not precedent.
 
 The goal is not to make every page look identical. The goal is for every page to use the same visual grammar, interaction rules and quality bar.
 

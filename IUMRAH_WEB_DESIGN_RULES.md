@@ -1,389 +1,273 @@
-# Iumrah Web Design Rules
+# Iumrah Public Web Design Contract
 
 Status: **MANDATORY**
-Version: 2026-09-14
-Scope: every new or modified public Iumrah web page, section, component and marketing surface.
+Version: **2026-09-15 / Public UI v2**
+Priority: **highest public-UI rule in this repository**
+Scope: Home, Flights, Package Detail, Configurator, Care and every future public Iumrah web surface.
 
-This file is the visual and product-presentation contract for the Iumrah website. Read it before changing UI. If a public marketing-page rule here conflicts with an older note in `DESIGN_SYSTEM.md`, this file wins.
+This contract exists to prevent page-by-page design improvisation. The visual system is derived from the public Auto Sale Umar website/repository geometry and interaction model, translated to Iumrah content and Cupertino icons. Public pages must feel like one product.
 
-## 1. Product benchmark
+## 1. Sources of truth
 
-Tripsy.app is the primary benchmark for product-web polish, rhythm and Apple-platform feeling. Use the benchmark for composition quality, spacing, large editorial typography, product-first storytelling and calm UI surfaces. Do not copy Tripsy text, assets, screenshots or brand identity.
+Implementation order:
 
-Iumrah remains its own brand:
+1. `app/design-system.css` public tokens.
+2. `components/site/SiteHeader.tsx` + `SiteHeader.module.css` for global chrome.
+3. This document.
+4. Existing feature CSS only when it does not conflict with items 1–3.
 
-- white Apple-like product surfaces;
-- black / near-black typography;
-- warm Iumrah orange only for primary conversion and selective emphasis;
-- real Iumrah travel content as the product visual;
-- centered storytelling axis;
-- large rounded cards and media;
-- calm, premium, minimal interface.
+Do not invent a new radius, button, header, shadow, width, animation curve or typography scale locally just because a page needs one.
 
-Auto Sale Umar may be used only as a reference for **page skeleton / information architecture**: strong hero, large sequential sections, clear narrative cadence, product blocks, trust/service blocks and a complete closing/footer. Do not import its automotive styling.
+## 2. Global public geometry
 
-## 2. Mandatory centered composition
+Canonical values:
 
-Public website storytelling is centered by default and should remain centered across desktop, tablet and mobile.
+- public content max width: `1120px`;
+- wide media max width: `1280px`;
+- standard desktop page gutter: `24px`;
+- standard mobile page gutter: `22px`;
+- major section spacing: `96px` desktop, `76px` mobile;
+- system spring: `cubic-bezier(.16, 1, .3, 1)`;
+- standard product-card radius: `30px`;
+- large editorial/card radius: `38px`;
+- major split-panel radius: `42px`;
+- all primary/secondary text buttons are pills: radius `999px`.
 
-Pattern for major sections:
+These values are design-system primitives, not suggestions.
 
-`eyebrow → very large centered headline → short centered explanation → one large product/visual block`
+## 3. Global PublicChrome — one component only
 
-Rules:
+Every public page uses the single global `SiteHeader` mounted from `app/layout.tsx`. Never create a page-local navbar/header.
 
-- Hero headline: centered.
-- Hero supporting copy: centered.
-- Section headline: centered.
-- Section supporting copy: centered.
-- Primary/secondary CTA group: centered.
-- Functional content inside a product card may be left-aligned for scanability.
-- Do not alternate left/right heading alignment for visual variety.
+Canonical closed chrome:
 
-## 3. Typography
+- `position: fixed`;
+- `top: 6px` desktop / `5px` mobile;
+- side inset `8px` desktop / `6px` mobile;
+- `max-width: 1120px`;
+- minimum height `66px` desktop / `64px` mobile;
+- outer padding `7px 8px`;
+- radius `999px`;
+- border `rgba(60,60,67,.13)`;
+- glass `rgba(248,248,246,.84)`;
+- backdrop `blur(32px) saturate(170%)`;
+- shadow `0 18px 50px rgba(15,17,20,.10)` plus subtle inset highlight.
 
-Typography is one of Iumrah's primary brand elements.
+Header controls:
 
-### Marketing hero
+- circular control `50×50px` desktop, `48×48px` mobile;
+- border uses chrome line token;
+- control surface `rgba(255,255,255,.86)`;
+- press state `scale(.94)`;
+- Iumrah functional icons always come from Cupertino Icons via `components/design/Symbol.tsx`.
 
-- Desktop target: `clamp(74px, 9.7vw, 150px)`.
-- Mobile target: approximately `54px–78px` depending on viewport.
-- Weight: `850–900`.
-- Line height: `.86–.92`.
-- Tracking: approximately `-.055em` to `-.078em`.
-- Short lines and deliberate wrapping are preferred.
+Drawer:
 
-### Major section headline
+- top offset `72px` desktop / `69px` mobile;
+- width `min(620px, 100%)`;
+- radius `28px` desktop / `26px` mobile;
+- backdrop `blur(38px) saturate(170%)`;
+- opening transform starts at `translateY(-14px) scale(.985)`;
+- open transition `transform .46s cubic-bezier(.16,1,.3,1)`;
+- opacity `.22s ease`;
+- backdrop is `rgba(0,0,0,.22)`.
 
-- Desktop target: `clamp(60px, 7.8vw, 116px)`.
-- Mobile target: approximately `48px–58px`.
-- Weight: `840–900`.
-- Line height: `.88–.94`.
+Do not replace this with a full-screen sheet, expanding page block, thick rectangular header or a custom panel on one page.
 
-### Font family
+## 4. Typography
 
-- Public website typography uses one consistent non-rounded Apple-like sans stack.
-- Do not use `ui-rounded`, `SF Pro Rounded` or page-local rounded font overrides on the public website.
-- Hierarchy comes from size, weight, spacing and contrast, not by switching to a rounded font family.
+Use only the system Apple stack on public web:
 
-### Supporting copy
+`-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif`
 
-- Lower visual contrast than the headline.
-- Comfortable line-height around `1.48–1.55`.
-- Avoid long paragraphs; usually 1–3 sentences.
-- Keep centered narrative copy to a readable width.
+Do not use SF Pro Rounded / ui-rounded on public Home or Flights.
 
-Do not reduce headline scale to make a weak composition easier. Simplify the section first.
+Editorial scale:
 
-## 4. White Apple-like color language
+- hero headline: `clamp(3.35rem, 8.2vw, 7.2rem)`;
+- major section headline: `clamp(3rem, 7.2vw, 6.1rem)`;
+- headline line-height: `.92`;
+- headline tracking: `-.065em`;
+- eyebrow/kicker: `12px`, weight `800`, tracking `.24em`, uppercase;
+- large supporting copy: `clamp(1.06rem, 2.5vw, 1.42rem)`, line-height `1.55`, tracking `-.02em`.
 
-Public product pages should feel like a premium Apple-platform application expanded into the web.
+On mobile, maintain editorial hierarchy. Reduce decoration/spacing before reducing heading weight.
 
-Canonical public-page palette:
+## 5. Page skeleton
 
-- Main background: `#ffffff`.
-- Secondary section: `#f5f5f7`.
-- Primary text: approximately `#101012` / `#111113`.
-- Secondary text: approximately `#74767d`.
-- Tertiary text: approximately `#96979f`.
-- Primary CTA: Iumrah orange `#ff681c`.
-- Dark control / secondary high-emphasis surface: `#111113`.
+Public long-form pages follow the Auto Sale Umar cadence:
 
-Rules:
+`global chrome → strong media/editorial scene → large editorial statement → real product inventory/rail → capability/story block → trust/service block → final CTA → complete footer`
 
-- White/neutral UI is the default.
-- Orange is not decoration; use it primarily for conversion, a key generated-state accent or focus.
-- Do not introduce unrelated blue/purple gradients into marketing chrome.
-- Photography can be colorful, but surrounding UI remains neutral.
+Home and Flights must look related. Flights is not a separate app skin.
 
-## 5. Cards and surfaces
+## 6. Alignment
 
-- Major cards: approximately `34px–48px` radius depending on scale.
-- Product media should be large and visually dominant.
-- Same card family = same radius, media ratio, padding and shadow system.
-- Use subtle borders and soft elevation; no harsh black shadows.
-- Avoid nested card-on-card-on-card compositions.
-- Mobile product collections may use horizontal snap rails when this improves browsing.
+The public v2 system is editorial, not universally centered.
 
-## 6. Buttons
+- Major story headings default to left alignment.
+- Supporting copy aligns to its heading.
+- Product-card internals are left-aligned for scanning.
+- Center alignment is reserved for a clearly intentional isolated state (empty state, compact modal confirmation, etc.).
 
-- Primary CTA: orange pill, large touch target, heavy label.
-- Secondary CTA: neutral light or near-black depending on context.
-- Main conversion buttons should usually be `58px–64px` high.
-- Avoid tiny SaaS buttons on marketing pages.
-- One obvious primary action per scene.
+Do not center every section by default.
 
-## 7. Icon system — Cupertino only
+## 7. Cards
 
-**All functional web UI icons must use `components/design/Symbol.tsx`, backed by Cupertino Icons.**
+Canonical product/storefront card:
 
-Mandatory rules:
+- radius `30px`;
+- border `rgba(60,60,67,.12)`;
+- white surface;
+- shadow `0 14px 42px rgba(0,0,0,.045)`;
+- media ratio approximately `16/10`;
+- body padding `15–16px`;
+- image is dominant but information body stays compact;
+- press state `scale(.985)`;
+- desktop hover may rise by at most `2px`.
 
-- Do not draw custom inline SVG paths for normal interface icons.
-- Do not use Material Icons, Lucide, Heroicons, Font Awesome or emoji as interface icons.
-- Do not paste raw Unicode icon glyphs directly into feature components.
-- If an icon is missing, add its Cupertino codepoint to `SymbolName` / `codepoints` centrally, then use `<Symbol />`.
-- Logos, airline marks, hotel photography and brand marks are assets, not UI icons, and are exempt.
+For Iumrah storefront cards, preserve all required product information:
 
-## 8. Product-first storytelling
+- date range;
+- airline logo(s);
+- route scope and trip duration;
+- outbound + return route;
+- airline/flight numbers;
+- outbound/return timing summary;
+- selected hotel name(s);
+- final package price per pilgrim;
+- optional quiet group total;
+- single action pill;
+- generated-by-Iumrah state.
 
-Like the Tripsy benchmark, the website should show the real product rather than decorative generic illustrations.
+Never show the same primary package price twice in one card.
 
-For Iumrah this means priority goes to:
+## 8. Pricing rule
 
-- real package cards;
-- real direct-flight dates;
-- real hotels;
-- actual route structure;
-- Configurator output;
-- booking state;
-- Iumrah Care;
-- itinerary / trip information.
+Never expose raw component supplier prices to consumers.
 
-Use these product objects as the hero visuals of sections instead of generic feature-icon grids whenever practical.
+Flight/Hotel storefront cards show server-authoritative complete package pricing. Supplier flight fare, nightly hotel cost, markup, margin and payment-fee internals remain hidden.
 
-## 9. Package-price presentation — critical business rule
+Daily storefront cache must contain fully computed package price and chosen hotel/flight data before a package is presented as ready.
 
-Consumer-facing Iumrah cards **must not expose the raw supplier price of an individual hotel or flight**.
+## 9. Buttons
 
-The iOS application is the reference behavior:
+Text actions use pills, never oversized circular CTA buttons.
 
-- hotel card primary price = **complete Umrah package price per pilgrim** for that hotel choice;
-- flight card primary price = **complete package price per pilgrim** for that flight choice;
-- total for the selected traveler group can be shown secondarily;
-- raw hotel nightly cost, raw flight fare, markup and supplier costs remain hidden from the consumer UI;
-- while recalculating, show a package-calculation state, not a temporary raw component price.
+Canonical button:
 
-The authoritative arithmetic is server-owned. Web UI must use Package Engine responses rather than reconstructing confidential package arithmetic in the browser.
+- min-height `54px` (compact utility variants may use `44–48px`);
+- horizontal padding `18–20px`;
+- radius `999px`;
+- weight `750–800`;
+- press state `scale(.97)`.
 
-Relevant server surfaces currently used by the product include:
+Allowed primary styles:
 
-- `/api/package/quote`
-- `/api/package/storefront/quote`
-- `/api/package/storefront/flights`
-- `/api/package/flights/recommendations`
-- `/api/package/flights/recommendations/resolve`
-- `/api/package/primary-hotel`
+- black pill / white text for principal product navigation;
+- Iumrah orange only for a deliberate conversion action where orange emphasis is required;
+- white/light pill on dark editorial surfaces.
 
-Never move supplier cost, markup, payment fee, margin or profit formulas into public frontend code.
+A circle is only for an icon-only control such as header/menu/back/share, not a text CTA.
 
-## 10. Ready-package cards
+## 10. Icon system
 
-Homepage/direct-date package cards must represent real server-calculated products whenever data is available. The canonical visual anatomy is the iOS storefront card in `Sources/Views/Tabs/HotelsHomeView.swift`, specifically `StorefrontFlightOptionCard`. Do not invent a separate generic web card when this iOS product pattern already exists.
+All functional Iumrah web icons are Cupertino Icons through `Symbol.tsx`.
 
-Mandatory card structure:
+Forbidden for new public UI:
 
-- hotel/package photography is the top media surface; keep it visually generous but not taller than the information body;
-- outbound airline logo appears over the photo, and the return airline logo appears beside it when the carrier differs;
-- a dark translucent pill over the photo shows route scope and tier, for example `Мекка + Медина · STANDARD`;
-- first body row = direct route on the left and final package price per pilgrim on the right;
-- airline names / flight numbers sit directly under the route;
-- outbound and return date/time blocks are shown together as a pair;
-- route duration / package scope appears as a compact secondary line;
-- generated state appears in a soft capsule: `Сгенерировано iumrah Configurator` or the localized equivalent;
-- group total may appear only as quiet secondary information;
-- card corners, typography density, media treatment and hierarchy should feel like the iOS Hotels/Flights storefront, translated to responsive web.
+- Lucide;
+- Material Icons;
+- Heroicons;
+- Font Awesome;
+- page-local SVG paths;
+- emoji used as UI icons.
 
-Do not replace this with oversized generic itinerary rows, a giant isolated price block, or decorative UI that does not exist in the product. Do not display invented fallback prices. If live pricing is unavailable, display a neutral recalculation/availability state and send the user to Configurator.
+The Auto Sale Umar repository is the geometry/interactions reference; its Lucide glyphs are not copied into Iumrah.
 
+## 11. Horizontal rails
 
-## 10A. Flights-page contract
+Use product rails for browse-first sections:
 
-The dedicated `/flights` page is not a copy of the mobile in-app promo card. It should translate the same product into a Tripsy-level web layout:
+- `display:flex`;
+- `overflow-x:auto`;
+- scrollbar hidden;
+- `scroll-snap-type:x mandatory` for cards;
+- `scroll-snap-stop:always` where supported;
+- gap approximately `14–16px`;
+- card width around `clamp(300px, 31vw, 360px)` for storefront packages;
+- full-bleed rail may extend to viewport edges while headings stay inside the 1120px container.
 
-- large editorial headline and short supporting copy first;
-- automatic departure-airport detection card visible near the filters;
-- immediate filters for origin and destination;
-- available package count visible before the grid;
-- the content body is a real package grid using the same storefront card family as the homepage rail;
-- do not introduce a separate visual language just for the flights page;
-- on mobile, filters stack vertically and cards must keep clean boundaries without clipping.
+Home ready packages shows up to 10 cards but its total counter reflects the full storefront snapshot. `/flights` renders the full filtered snapshot.
 
-## 10B. Header / navigation contract
+## 12. Flights page
 
-The public website header should keep a Tripsy-like premium dropdown behavior:
+Canonical Flights hierarchy:
 
-- wordmark visible in the top control bar;
-- globe button for localization and menu button for navigation;
-- both controls use rounded Cupertino-icon buttons;
-- dropdown panel opens smoothly as a floating white surface below the header;
-- locale switching must expose the four website locales already used by the product: `ru`, `en`, `uz`, `uz-Cyrl`.
+1. editorial kicker + large heading;
+2. explanatory text and Configurator CTA;
+3. one large utility/filter card;
+4. detected departure airport as a selectable utility control;
+5. From / To filters using the same surface/radius family;
+6. count pill;
+7. package inventory using the canonical storefront card;
+8. empty state only when the actual returned package set is empty.
 
-## 11. Responsive behavior
+Do not duplicate page headings, price blocks, headers or CTA systems.
 
-- Design from real iPhone widths, not one desktop artboard reduced with `scale()`.
-- Content must respect viewport edges at 320px+.
-- No clipped card boundaries.
-- No fixed widths that produce horizontal page overflow.
-- Keep large mobile headings; reduce decoration and gaps before destroying hierarchy.
-- Horizontal rails must intentionally own their overflow and use snap behavior.
+## 13. Home page
 
-## 12. Page rhythm
+Canonical Home hierarchy:
 
-A long Iumrah page should feel like one story rather than a list of widgets.
+1. large media hero below PublicChrome;
+2. left-aligned editorial mission statement;
+3. ready-package rail with live package cards;
+4. product/capability rail;
+5. private-Umrah hotel/experience split card;
+6. dark Iumrah Care/trust block;
+7. final conversion row;
+8. restrained brand footer.
 
-Recommended cadence:
+The real product (packages, hotels, routes, Care) is the visual subject. Avoid decorative generic feature grids when a real product object can be shown.
 
-1. centered brand / conversion hero;
-2. live product or ready-package block;
-3. platform / itinerary visual;
-4. core product capability;
-5. configurator process;
-6. hotel / comfort or other real product showcase;
-7. Iumrah Care / trust layer;
-8. strong final conversion section;
-9. complete brand footer with `Since 2026`.
+## 14. Motion
 
-Use large vertical breathing room between major scenes.
+Canonical spring: `cubic-bezier(.16, 1, .3, 1)`.
 
-## 13. Pre-ship visual QA
+- control press: `.20–.22s`;
+- drawer open transform: `.46s`;
+- drawer close transform: `.42s`;
+- standard card press: `scale(.985)`;
+- icon control press: `scale(.94)`.
 
-Before shipping a new page or block, check:
+Do not add unrelated easing curves per page.
 
-- Is the narrative axis centered?
-- Are the main headings large and heavy enough?
-- Does the page remain primarily white / `#f5f5f7`?
-- Is orange reserved for the intended primary emphasis?
+## 15. Responsive contract
+
+- Support real iPhone widths from 320px upward.
+- Public page mobile gutter is `22px` (may reduce to `17px` at extremely narrow widths).
+- Header controls reduce from 50 to 48px.
+- Split cards collapse to one column.
+- Two-column inventory collapses to one column.
+- Rails retain horizontal browsing instead of shrinking cards until unreadable.
+- No horizontal page overflow outside intentional rails.
+
+## 16. Pre-ship checklist
+
+Before shipping public UI, verify all answers are **yes**:
+
+- Is the page using the one global `SiteHeader`?
+- Does chrome match the fixed geometry above?
 - Are all functional icons Cupertino `Symbol` icons?
-- Does each product card show package pricing rather than component pricing?
-- Is server pricing used instead of browser-side confidential arithmetic?
-- Does mobile preserve card boundaries and avoid page overflow?
-- Does the block look like the same Iumrah product as the homepage?
-- Is the real product the visual subject rather than generic decoration?
+- Does typography use the public editorial scale?
+- Are product cards from the canonical family?
+- Is the package price shown once as the primary price?
+- Are text CTA buttons pills rather than giant circles?
+- Are container width, gutters and section spacing token-driven?
+- Does mobile retain clear card boundaries and readable typography?
+- Does Flights look like a continuation of Home?
+- Are supplier/component prices hidden?
+- Does `git diff --check` pass?
+- Does TypeScript/ESLint/build pass in CI before merge?
 
-If any answer is no, revise before shipping.
-
-## 14. Public navigation — canonical control bar
-
-The public-site navigation is a single floating light control surface inspired by the reference supplied on 2026-09-14.
-
-Mandatory behavior:
-
-- one compact light rounded shell in the closed state; it expands from the same surface when opened, rather than becoming a separate dropdown;
-- Iumrah brand logo on the left;
-- globe control immediately beside the menu control on the right;
-- both controls are circular and use Cupertino Icons through `components/design/Symbol.tsx`;
-- opening the menu expands the same shell vertically with a smooth height/opacity transition;
-- menu links are large, heavy and centered with generous vertical spacing;
-- the primary action sits at the bottom as an Iumrah-orange pill;
-- localization opens inside the same expandable shell and exposes RU, EN, UZ Latin and UZ Cyrillic;
-- do not introduce a second competing navbar on public product pages.
-
-## 15. Public typography consistency
-
-Public website marketing and storefront surfaces use the site's normal Apple/system sans stack consistently. Do not use `ui-rounded` or `SF Pro Rounded` for new public-site components. Rounded geometry belongs to controls and cards, not to a separate rounded typeface.
-
-## 16. Storefront daily cache
-
-Flights and hotel-first storefronts must not force each visitor to wait for Package Engine calculations.
-
-Canonical behavior:
-
-- D1 stores server-authoritative storefront package payloads for both `flight-first` and `hotel-first` entry modes;
-- a complete storefront cache is valid for 24 hours;
-- if a complete cache becomes stale, keep serving it immediately while a fresh calculation runs in the background;
-- if the cache is empty, show a page-level loading / availability state while the server creates the first fully priced snapshot; never render individual `calculating` storefront cards;
-- never show raw supplier airfare or hotel price while the package price is pending;
-- client pages consume only ready priced records; stale-ready data may remain visible while a replacement snapshot is generated;
-- cached pricing remains server-owned and must never be written from untrusted browser-calculated values.
-
-## Daily storefront cache contract
-
-The public Flight First / Hotel First storefront must never make the pilgrim wait on visible cards for package arithmetic.
-
-- D1 stores only fully priced, server-authoritative storefront packages.
-- Cache validity is exactly 24 hours from `generated_at` to `expires_at`.
-- `flight-first` and `hotel-first` each have one current cache row; do not create one table or row per visitor/day.
-- Legacy cache keys must be removed when the cache schema version advances.
-- Never persist `status: calculating`, null package prices, supplier fares, markups, margins or raw hotel costs in the public cache.
-- Flight First uses the same package policy as the iOS Hotels/Flights storefront: short JED/JED products use the Comfort hotel policy; 4–15 day two-city products use the Standard Makkah + Madinah hotel policy. Prefer the same fixed storefront hotels as iOS, then fall back to the PackageEngine `primary_hotels` recommendation layer when the fixed hotel cannot produce a valid server quote.
-- Hotel First uses the iOS automatic tier policy: 5★ = Luxury, 4★ = Comfort, lower star categories = Standard. Every cached Hotel First card must contain its complete server package price and real hotel cover image.
-- The package price always comes from PackageEngine. The web worker may orchestrate and cache, but must never reproduce supplier/margin arithmetic in browser code.
-- After expiry, the previous fully priced snapshot may be served only as a fail-safe while a replacement is being generated; it must never be replaced by an incomplete snapshot.
-
-### Daily cache completeness additions
-
-- Flight First refresh must aggregate every configured Uzbekistan storefront origin before composing packages; a successful TAS response must never suppress regional origins such as SKD, FEG, NMA, UGC, BHK, NCU, TMJ, KSQ or AZN.
-- A cached Flight First card must carry the actual selected Makkah hotel cover image; if the list payload has no cover, resolve the hotel detail before falling back.
-- Public storefront components consume ready cache records only. Do not expose a long-lived `calculating` package as a substitute for a failed cache build.
-
-## Daily storefront cache runtime rule
-
-The web Worker calls the PackageEngine and hotel catalogue Workers on the same `iumrah.app` Cloudflare zone. Server-side storefront generation therefore requires Cloudflare's `global_fetch_strictly_public` compatibility flag (or a future service binding). Without it, same-zone Worker subrequests can bypass/fail and the storefront will collapse to `0` packages even while iOS sees published flights.
-
-Storefront cache behavior:
-
-- D1 keeps one stable Flight First snapshot and one stable Hotel First snapshot.
-- Each successful snapshot expires exactly 24 hours after generation.
-- Expired snapshots stay readable until a replacement snapshot is fully priced.
-- A first-ever empty cache builds the complete ready snapshot before it is marked complete; never persist an artificial partial bootstrap row.
-- Never delete the last usable snapshot before the replacement is written.
-- Never persist `calculating` cards.
-- If D1 persistence fails but server pricing succeeds, the API may return fully priced live results without marking a partial D1 snapshot complete.
-
-## 17. Global public header — single implementation only
-
-`components/site/SiteHeader.tsx` rendered from `app/layout.tsx` is the only public-site header. A page must never mount its own second header.
-
-Canonical mobile geometry:
-
-- closed shell height: approximately `54px`;
-- shell radius: approximately `25px`;
-- icon controls: approximately `38px`;
-- wordmark: compact and optically centered vertically;
-- globe immediately precedes menu;
-- menu icon becomes the Cupertino close icon while open;
-- the existing shell expands vertically — do not spawn a separate dropdown card;
-- expansion uses one continuous height/opacity/translate animation with no layout jump;
-- open navigation uses large centered menu labels and one orange pill CTA at the bottom.
-
-The control bar is global and must look identical on Home, Flights, package detail, Booking, Care and future public pages. Page-specific CSS must not resize or restyle it.
-
-## 18. Button contract
-
-- Text CTAs are pills / rounded rectangles, never oversized circular buttons.
-- Circular controls are reserved for icon-only utilities such as globe, menu/close, back/close where the product reference calls for them.
-- A storefront card action uses the compact pill token (`--public-card-action-height`), never a large black circular chevron.
-- Primary conversion = Iumrah orange pill. Neutral actions = black or light-neutral pill according to hierarchy.
-- New public buttons use the normal system sans stack, not a rounded typeface.
-
-## 19. Storefront card invariant
-
-Each ready Flight First card has one and only one primary per-person package price. Do not repeat the same price again in a giant lower block. The group total may appear once as quiet secondary metadata. Keep route, airline/flight numbers, outbound/return timing, days/nights, package scope and selected hotel visible in compact hierarchy.
-
-Canonical generated-state copy:
-
-- RU: `Автоматически собрано в Iumrah Configurator`
-- EN: `Automatically built in Iumrah Configurator`
-- UZ: `Iumrah Configurator avtomatik yig‘di`
-- UZ Cyrillic: `Iumrah Configurator автоматик йиғди`
-
-Do not use `Предварительно рассчитано` for a ready cached package.
-
-## 20. Package detail / configurator contract
-
-Clicking a ready storefront package opens `/flights/package/[id]`, whose product reference is the iOS `StorefrontUmrahPackageDetailView` in `Sources/Views/Tabs/HotelsHomeView.swift`.
-
-Required web behavior:
-
-- hotel photo hero with route and one final per-person package price;
-- trip duration / scope / tier overview;
-- outbound and return cards with expandable schedule details;
-- `Изменить` opens a bottom sheet approximately `90dvh`;
-- outbound sheet exposes the departure-airport selector and published one-way direct inventory for every configured Uzbekistan origin;
-- ticket supplier fares remain hidden; choosing a flight triggers PackageEngine re-quote of the complete package;
-- if an outbound change invalidates the current return, automatically select the best compatible published return exactly as the iOS flow does (exact return to the new regional origin first, TAS fallback second);
-- hotel card is informational and non-clickable until hotel changing is explicitly enabled in a later task;
-- included-service cards open modal/sheet details; refund policy must be component-specific;
-- booking CTA prepares the existing booking draft and continues into `/booking`.
-
-## 21. Daily storefront completeness — no artificial card cap
-
-The 24-hour D1 snapshot is a complete daily catalogue, not a 16-card bootstrap.
-
-- never persist a partial `16`-item cache as complete;
-- full Flight First refresh may contain up to the server safety ceiling, currently `500`;
-- homepage may visually show only the first 10 cards, but the `View all` count and `/flights` page use the full cached snapshot;
-- an old <=16 Flight First snapshot must be upgraded before being treated as current;
-- D1 still keeps only the stable `flight-first` and `hotel-first` daily rows;
-- cache refresh never replaces a valid ready snapshot with pending or unpriced data.
+If any answer is no, the update is not ready.

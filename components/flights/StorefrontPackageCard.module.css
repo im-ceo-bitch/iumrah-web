@@ -2,23 +2,25 @@
   display: block;
   min-width: 0;
   color: inherit;
+  text-decoration: none;
 }
 
 .card {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid rgba(17,17,20,.055);
-  border-radius: 30px;
-  background: #fff;
-  box-shadow: 0 12px 34px rgba(24,26,31,.045);
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  border: 1px solid var(--public-line);
+  border-radius: var(--public-card-radius);
+  background: var(--public-surface);
+  box-shadow: var(--public-shadow-card);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", sans-serif;
+  transition: transform .22s var(--public-spring), box-shadow .22s ease;
 }
 
 .media {
   position: relative;
   width: 100%;
-  aspect-ratio: 2.35 / 1;
-  min-height: 156px;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
   color: #fff;
   background-position: center;
   background-size: cover;
@@ -27,38 +29,39 @@
 .datePill,
 .typePill {
   position: absolute;
+  border: 1px solid rgba(255,255,255,.09);
   border-radius: 999px;
-  background: rgba(18,18,22,.58);
-  backdrop-filter: blur(16px) saturate(125%);
-  -webkit-backdrop-filter: blur(16px) saturate(125%);
+  background: rgba(10,10,11,.58);
+  -webkit-backdrop-filter: blur(14px) saturate(135%);
+  backdrop-filter: blur(14px) saturate(135%);
 }
 
 .datePill {
-  top: 14px;
-  left: 14px;
+  top: 12px;
+  left: 12px;
   min-height: 36px;
   padding: 0 12px;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   font-size: 12px;
-  font-weight: 720;
+  font-weight: 750;
 }
 
 .topLogos {
   position: absolute;
-  left: 14px;
-  bottom: 14px;
+  left: 12px;
+  bottom: 12px;
   display: flex;
   gap: 7px;
 }
 
 .airlineLogo {
   position: relative;
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   overflow: hidden;
-  border-radius: 15px;
+  border-radius: 14px;
   background: #fff;
   border: 1px solid rgba(17,17,20,.055);
   box-shadow: 0 8px 22px rgba(0,0,0,.12);
@@ -67,23 +70,13 @@
   color: #1a1b1f;
 }
 
-.airlineFallback {
-  font-size: 9px;
-  font-weight: 800;
-}
-
-.airlineLogoImage {
-  position: absolute;
-  inset: 6px;
-  background-size: contain;
-  background-position: center;
-  background-repeat: no-repeat;
-}
+.airlineFallback { font-size: 9px; font-weight: 800; }
+.airlineLogoImage { position: absolute; inset: 6px; background-size: contain; background-position: center; background-repeat: no-repeat; }
 
 .typePill {
-  right: 14px;
-  bottom: 14px;
-  max-width: 68%;
+  right: 12px;
+  bottom: 12px;
+  max-width: calc(100% - 124px);
   min-height: 34px;
   padding: 0 12px;
   display: inline-flex;
@@ -92,17 +85,15 @@
   text-align: center;
   font-size: 10px;
   line-height: 1.2;
-  font-weight: 720;
+  font-weight: 740;
 }
 
-.body {
-  padding: 17px 18px 16px;
-}
+.body { padding: 16px 16px 15px; }
 
 .routeRow {
   display: grid;
   grid-template-columns: minmax(0,1fr) auto;
-  gap: 14px;
+  gap: 12px;
   align-items: start;
 }
 
@@ -110,74 +101,69 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .routeText strong {
-  color: #111113;
-  font-size: 20px;
-  line-height: 1.03;
-  font-weight: 820;
-  letter-spacing: -.042em;
+  color: var(--public-text);
+  font-size: clamp(1.34rem, 3vw, 1.7rem);
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -.045em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .routeText span {
-  color: #8f9299;
+  color: var(--public-muted);
   font-size: 12px;
-  line-height: 1.3;
+  line-height: 1.35;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .priceBox {
-  max-width: 128px;
+  max-width: 124px;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 3px;
+  gap: 2px;
   text-align: right;
 }
 
 .priceBox strong {
-  color: #08080a;
-  font-size: 30px;
-  line-height: .95;
-  font-weight: 860;
-  letter-spacing: -.06em;
+  color: var(--public-text);
+  font-size: 27px;
+  line-height: .96;
+  font-weight: 850;
+  letter-spacing: -.055em;
   white-space: nowrap;
 }
 
-.priceBox span {
-  color: #9d9fa5;
-  font-size: 10px;
-  line-height: 1.2;
-  font-weight: 600;
-}
+.priceBox span { color: var(--public-muted-2); font-size: 9.5px; line-height: 1.2; font-weight: 650; }
 
 .tripFacts {
-  margin-top: 14px;
+  margin-top: 13px;
   display: grid;
-  gap: 8px;
+  gap: 7px;
 }
 
 .fact {
   min-width: 0;
   display: grid;
-  grid-template-columns: 38px minmax(0,1fr);
+  grid-template-columns: 36px minmax(0,1fr);
   align-items: center;
-  gap: 10px;
+  gap: 9px;
 }
 
 .factIcon {
-  width: 38px;
-  height: 38px;
-  border-radius: 13px;
-  background: #f5f6f8;
-  color: #8b8e96;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  color: #7f838a;
+  background: var(--public-surface-soft);
   display: grid;
   place-items: center;
 }
@@ -190,8 +176,8 @@
 }
 
 .factText strong {
-  color: #17181b;
-  font-size: 12px;
+  color: var(--public-text);
+  font-size: 11.5px;
   line-height: 1.25;
   font-weight: 740;
   white-space: nowrap;
@@ -200,8 +186,8 @@
 }
 
 .factText span {
-  color: #9699a0;
-  font-size: 10.5px;
+  color: var(--public-muted);
+  font-size: 10px;
   line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
@@ -209,13 +195,13 @@
 }
 
 .cardFooter {
-  margin-top: 14px;
-  padding-top: 13px;
-  border-top: 1px solid #eceef1;
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid var(--public-line);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .footerMeta {
@@ -223,104 +209,61 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  color: #747881;
+  color: var(--public-muted);
 }
 
-.footerMeta > span {
-  font-size: 11px;
-  font-weight: 680;
-}
-
-.footerMeta small {
-  color: #a0a2a8;
-  font-size: 10px;
-  font-weight: 600;
-}
+.footerMeta > span { font-size: 10.5px; font-weight: 700; }
+.footerMeta small { color: var(--public-muted-2); font-size: 9.5px; font-weight: 620; }
 
 .openButton {
   min-height: 40px;
   padding: 0 14px;
   border-radius: 999px;
-  background: #111113;
   color: #fff;
+  background: #0b0b0c;
   display: inline-flex;
   align-items: center;
   gap: 7px;
   flex: 0 0 auto;
   font-size: 11px;
-  font-weight: 720;
+  font-weight: 740;
+  transition: transform .2s var(--public-spring);
 }
 
 .generatedPill {
-  margin-top: 12px;
-  min-height: 36px;
-  padding: 0 12px;
+  margin-top: 11px;
+  min-height: 34px;
+  padding: 0 11px;
   border-radius: 999px;
-  background: #f3f3f5;
-  color: #858890;
+  color: var(--public-muted);
+  background: var(--public-surface-soft);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   max-width: 100%;
-  font-size: 10.5px;
-  font-weight: 670;
+  font-size: 10px;
+  font-weight: 680;
 }
 
-.generatedPill :global(.ui-symbol) {
-  color: #ff8b36;
-}
-
-.generatedPill > span:last-child {
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
+.generatedPill :global(.ui-symbol) { color: var(--public-accent); }
+.generatedPill > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 @media (hover:hover) and (pointer:fine) {
-  .cardLink:hover .card {
-    transform: translateY(-2px);
-    box-shadow: 0 18px 46px rgba(24,26,31,.065);
-  }
+  .cardLink:hover .card { transform: translateY(-2px); box-shadow: 0 20px 60px rgba(0,0,0,.065); }
 }
+
+.cardLink:active .card { transform: scale(.985); }
 
 @media (max-width: 520px) {
-  .card {
-    border-radius: 28px;
-  }
-
-  .media {
-    min-height: 148px;
-  }
-
-  .body {
-    padding: 16px;
-  }
-
-  .routeText strong {
-    font-size: 19px;
-  }
-
-  .priceBox strong {
-    font-size: 28px;
-  }
-
-  .openButton {
-    padding-inline: 12px;
-  }
+  .media { aspect-ratio: 16 / 9.6; }
+  .body { padding: 15px; }
+  .routeText strong { font-size: 1.3rem; }
+  .priceBox strong { font-size: 26px; }
+  .openButton { min-height: 38px; padding-inline: 12px; }
 }
 
-@media (max-width: 390px) {
-  .routeRow {
-    grid-template-columns: 1fr;
-  }
-
-  .priceBox {
-    align-items: flex-start;
-    text-align: left;
-  }
-
-  .cardFooter {
-    align-items: flex-end;
-  }
+@media (max-width: 370px) {
+  .routeRow { grid-template-columns: 1fr; }
+  .priceBox { align-items: flex-start; text-align: left; }
+  .cardFooter { align-items: flex-end; }
 }
