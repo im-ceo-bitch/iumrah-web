@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Symbol } from "@/components/design/Symbol";
 import { useSiteDictionary } from "@/components/site/SiteLocaleProvider";
-import { loadStorefrontPackages, type StorefrontPackage } from "@/lib/storefront-packages";
+import { loadStorefrontPackages, STOREFRONT_CACHE_REFRESHED_EVENT, type StorefrontPackage } from "@/lib/storefront-packages";
 import { StorefrontPackageCard } from "@/components/flights/StorefrontPackageCard";
 import styles from "./HomePage.module.css";
 
@@ -15,7 +15,6 @@ export function ReadyPackagesSection() {
   const t = useSiteDictionary();
   const [packages, setPackages] = useState<StorefrontPackage[]>([]);
   const [loading, setLoading] = useState(true);
-  const [refreshAttempt, setRefreshAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -35,17 +34,17 @@ export function ReadyPackagesSection() {
     };
   }, []);
 
+
+
   useEffect(() => {
-    if (!packages.some((item) => item.status === "calculating") || refreshAttempt >= 12) return;
-    const timer = window.setTimeout(() => {
-      loadStorefrontPackages({ maxPackages: HOME_CARD_LOAD })
-        .then((result) => {
-          if (result.length) setPackages(result);
-        })
-        .finally(() => setRefreshAttempt((value) => value + 1));
-    }, 5000);
-    return () => window.clearTimeout(timer);
-  }, [packages, refreshAttempt]);
+    const onCacheRefresh = () => {
+      loadStorefrontPackages({ maxPackages: HOME_CARD_LOAD }).then((result) => {
+        if (result.length) setPackages(result);
+      }).catch(() => undefined);
+    };
+    window.addEventListener(STOREFRONT_CACHE_REFRESHED_EVENT, onCacheRefresh);
+    return () => window.removeEventListener(STOREFRONT_CACHE_REFRESHED_EVENT, onCacheRefresh);
+  }, []);
 
   return (
     <section className={styles.readyPackages} id="ready-packages">

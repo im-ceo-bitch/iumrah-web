@@ -12,3 +12,7 @@ Before creating or modifying any web UI, read `IUMRAH_WEB_DESIGN_RULES.md` and `
 Additional current public-web contract: the homepage ready-packages section must behave like a rail of real published package cards with a clear "view all" path into `/flights`; the dedicated `/flights` page must use the same storefront card family, offer auto-detected departure filtering, and keep the top header with the wordmark, globe control, and smoothly animated dropdown menu.
 
 Storefront cache contract: public flight/hotel storefront data is server-owned. D1 must cache both `flight-first` and `hotel-first` package payloads for 24 hours with stale-while-revalidate behavior. Never accept browser-calculated prices as authoritative cache writes. Public header behavior and typography rules are defined in sections 14–16 of `IUMRAH_WEB_DESIGN_RULES.md` and are mandatory.
+
+Storefront cache invariant: public Flight First / Hotel First cards are read from a 24-hour D1 snapshot containing ready server prices and hotel imagery. Never write pending/calculating cards into D1 and never overwrite a good cache with a partial refresh. Keep only the current versioned row for each mode and clean legacy storefront cache keys.
+
+Storefront daily-cache completeness: aggregate all configured Uzbekistan origins, persist only fully quoted ready packages, and cache the actual selected hotel image with the package. A successful TAS fetch must not short-circuit regional Flight First inventory.

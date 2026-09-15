@@ -286,3 +286,23 @@ Canonical behavior:
 - never show raw supplier airfare or hotel price while the package price is pending;
 - client pages may briefly poll the storefront endpoint while a cold cache warms, but they must stop once ready data arrives;
 - cached pricing remains server-owned and must never be written from untrusted browser-calculated values.
+
+## Daily storefront cache contract
+
+The public Flight First / Hotel First storefront must never make the pilgrim wait on visible cards for package arithmetic.
+
+- D1 stores only fully priced, server-authoritative storefront packages.
+- Cache validity is exactly 24 hours from `generated_at` to `expires_at`.
+- `flight-first` and `hotel-first` each have one current cache row; do not create one table or row per visitor/day.
+- Legacy cache keys must be removed when the cache schema version advances.
+- Never persist `status: calculating`, null package prices, supplier fares, markups, margins or raw hotel costs in the public cache.
+- Flight First uses the same package policy as the iOS Hotels/Flights storefront: short JED/JED products use the Comfort hotel policy; 4–15 day two-city products use the Standard Makkah + Madinah hotel policy. Prefer the same fixed storefront hotels as iOS, then fall back to the PackageEngine `primary_hotels` recommendation layer when the fixed hotel cannot produce a valid server quote.
+- Hotel First uses the iOS automatic tier policy: 5★ = Luxury, 4★ = Comfort, lower star categories = Standard. Every cached Hotel First card must contain its complete server package price and real hotel cover image.
+- The package price always comes from PackageEngine. The web worker may orchestrate and cache, but must never reproduce supplier/margin arithmetic in browser code.
+- After expiry, the previous fully priced snapshot may be served only as a fail-safe while a replacement is being generated; it must never be replaced by an incomplete snapshot.
+
+### Daily cache completeness additions
+
+- Flight First refresh must aggregate every configured Uzbekistan storefront origin before composing packages; a successful TAS response must never suppress regional origins such as SKD, FEG, NMA, UGC, BHK, NCU, TMJ, KSQ or AZN.
+- A cached Flight First card must carry the actual selected Makkah hotel cover image; if the list payload has no cover, resolve the hotel detail before falling back.
+- Public storefront components consume ready cache records only. Do not expose a long-lived `calculating` package as a substitute for a failed cache build.

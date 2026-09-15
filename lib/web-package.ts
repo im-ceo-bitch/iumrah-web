@@ -479,6 +479,47 @@ export async function requestPackageQuote(input: {
   return result.quote;
 }
 
+export async function requestHotelStorefrontQuote(input: {
+  tier: PackageTier;
+  travelers: number;
+  rooms: number;
+  hotelId: string;
+  hotelNights: number;
+  outboundOfferId: string;
+  inboundOfferId: string;
+  outboundOrigin: string;
+  outboundDestination: string;
+  outboundDate: string;
+  inboundOrigin: string;
+  inboundDestination: string;
+  inboundDate: string;
+}, baseUrl?: string): Promise<PackageQuote> {
+  const response = await fetch(apiUrl("/api/package/storefront/quote", baseUrl), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      tier: input.tier,
+      travelers: input.travelers,
+      rooms: input.rooms,
+      hotelId: input.hotelId,
+      hotelNights: input.hotelNights,
+      flight: {
+        outboundOfferId: input.outboundOfferId,
+        inboundOfferId: input.inboundOfferId,
+        outboundOrigin: input.outboundOrigin,
+        outboundDestination: input.outboundDestination,
+        outboundDate: input.outboundDate,
+        inboundOrigin: input.inboundOrigin,
+        inboundDestination: input.inboundDestination,
+        inboundDate: input.inboundDate,
+      },
+    }),
+  });
+  const result = await response.json() as { ok?: boolean; quote?: PackageQuote; error?: string };
+  if (!response.ok || !result.ok || !result.quote) throw new Error(result.error || "STOREFRONT_QUOTE_UNAVAILABLE");
+  return result.quote;
+}
+
 export function buildGeneratorTrace(draft: WebPackageDraft | StoredWebBooking["draft"]): GeneratorTrace {
   const flightSnapshot = (leg: DirectJourneyOption["outbound"], candidateId: string) => ({
     candidateId,
@@ -641,12 +682,12 @@ function normalizeHotelListItem(hotel: HotelListItem): HotelSummary {
   };
 }
 
-export async function fetchHotelsByCity(city: "Makkah" | "Madinah"): Promise<HotelSummary[]> {
+export async function fetchHotelsByCity(city: "Makkah" | "Madinah", baseUrl?: string): Promise<HotelSummary[]> {
   const aliases = city === "Makkah"
     ? ["Makkah"]
     : ["Madinah", "Medina", "Madina", "Medinah", "Al Madinah", "Al Medina", "Madinah Al Munawwarah", "Al Madinah Al Munawwarah"];
   const settled = await Promise.allSettled(aliases.map(async (alias) => {
-    const response = await fetch(`/api/catalog/hotels?city=${encodeURIComponent(alias)}`, { cache: "no-store" });
+    const response = await fetch(apiUrl(`/api/catalog/hotels?city=${encodeURIComponent(alias)}`, baseUrl), { cache: "no-store" });
     const body = await response.json() as { hotels?: HotelListItem[]; error?: string };
     if (!response.ok) throw new Error(body.error || "HOTELS_UNAVAILABLE");
     return (body.hotels ?? []).map(normalizeHotelListItem);

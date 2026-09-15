@@ -1,23 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
+  buildHotelFirstStorefrontPackages,
   buildPricedStorefrontPackages,
-  hotelFirstPackagesFromFlightFirst,
-  loadStorefrontCandidatePackages,
   STORE_ORIGINS,
+  type StorefrontPackage,
   type StorefrontPackageEntryMode,
 } from "@/lib/storefront-packages";
 import {
   readStorefrontCache,
-  scheduleStorefrontRefresh,
   writeStorefrontCache,
 } from "@/lib/storefront-cache";
 
 export const dynamic = "force-dynamic";
 
-const FULL_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const WARMING_CACHE_TTL_MS = 15 * 60 * 1000;
-const MAX_STORE_PACKAGES = 60;
-let refreshInFlight: Promise<void> | null = null;
+const MAX_STORE_PACKAGES = 250;
+const MAX_HOTEL_PACKAGES = 250;
+let flightRefreshInFlight: Promise<ModeRefreshResult> | null = null;
+let hotelRefreshInFlight: Promise<ModeRefreshResult> | null = null;
+
+type ModeRefreshResult = {
+  mode: StorefrontPackageEntryMode;
+  itemCount: number;
+  written: boolean;
+};
 
 function parseMode(value: string | null): StorefrontPackageEntryMode {
   return value === "hotel-first" ? "hotel-first" : "flight-first";
@@ -46,119 +51,138 @@ function packageApiBase(request: NextRequest) {
   return origin;
 }
 
-async function refreshDailyCache(baseUrl: string) {
-  const flightFirst = await buildPricedStorefrontPackages({
+async function rebuildFlightCache(baseUrl: string): Promise<ModeRefreshResult> {
+  const items = await buildPricedStorefrontPackages({
     maxPackages: MAX_STORE_PACKAGES,
     origins: Array.from(STORE_ORIGINS),
     baseUrl,
   });
-
-  if (!flightFirst.length) return;
-
-  const hotelFirst = hotelFirstPackagesFromFlightFirst(flightFirst);
-  const flightFirstComplete = flightFirst.every((item) => item.status === "ready");
-  const hotelFirstComplete = hotelFirst.length > 0 && hotelFirst.every((item) => item.status === "ready");
-  await Promise.all([
-    writeStorefrontCache({
-      mode: "flight-first",
-      items: flightFirst,
-      isComplete: flightFirstComplete,
-      ttlMs: flightFirstComplete ? FULL_CACHE_TTL_MS : WARMING_CACHE_TTL_MS,
-    }),
-    writeStorefrontCache({
-      mode: "hotel-first",
-      items: hotelFirst,
-      isComplete: hotelFirstComplete,
-      ttlMs: hotelFirstComplete ? FULL_CACHE_TTL_MS : WARMING_CACHE_TTL_MS,
-    }),
-  ]);
+  const written = items.length
+    ? await writeStorefrontCache({ mode: "flight-first", items })
+    : false;
+  return { mode: "flight-first", itemCount: items.length, written };
 }
 
-function refreshOnce(baseUrl: string) {
-  if (!refreshInFlight) {
-    refreshInFlight = refreshDailyCache(baseUrl).finally(() => {
-      refreshInFlight = null;
+async function rebuildHotelCache(baseUrl: string): Promise<ModeRefreshResult> {
+  const items = await buildHotelFirstStorefrontPackages({
+    maxHotels: MAX_HOTEL_PACKAGES,
+    baseUrl,
+  });
+  const written = items.length
+    ? await writeStorefrontCache({ mode: "hotel-first", items })
+    : false;
+  return { mode: "hotel-first", itemCount: items.length, written };
+}
+
+function refreshModeOnce(mode: StorefrontPackageEntryMode, baseUrl: string) {
+  if (mode === "flight-first") {
+    if (!flightRefreshInFlight) {
+      flightRefreshInFlight = rebuildFlightCache(baseUrl).finally(() => {
+        flightRefreshInFlight = null;
+      });
+    }
+    return flightRefreshInFlight;
+  }
+
+  if (!hotelRefreshInFlight) {
+    hotelRefreshInFlight = rebuildHotelCache(baseUrl).finally(() => {
+      hotelRefreshInFlight = null;
     });
   }
-  return refreshInFlight;
+  return hotelRefreshInFlight;
+}
+
+function filteredItems(items: StorefrontPackage[], origins: string[], limit: number) {
+  return items.filter((item) => origins.includes(item.originCode)).slice(0, limit);
 }
 
 export async function GET(request: NextRequest) {
   const mode = parseMode(request.nextUrl.searchParams.get("mode"));
+  const otherMode: StorefrontPackageEntryMode = mode === "flight-first" ? "hotel-first" : "flight-first";
   const limit = parseLimit(request.nextUrl.searchParams.get("limit"));
   const origins = parseOrigins(request.nextUrl.searchParams.get("origins"));
   const baseUrl = packageApiBase(request);
 
-  const cached = await readStorefrontCache(mode);
-  const filteredCached = cached?.items.filter((item) => origins.includes(item.originCode)).slice(0, limit) ?? [];
+  let cached = await readStorefrontCache(mode);
 
-  if (cached?.isComplete && !cached.isExpired && filteredCached.length) {
-    return NextResponse.json({
+  // First install / cache-version upgrade: synchronously create only the mode the
+  // visitor actually asked for. This keeps the first Flight First render fast,
+  // while the companion cache can warm immediately afterwards.
+  if (!cached?.items.length) {
+    await refreshModeOnce(mode, baseUrl);
+    cached = await readStorefrontCache(mode);
+  }
+
+  if (!cached?.items.length) {
+    return NextResponse.json(
+      {
+        ok: false,
+        cacheState: "unavailable",
+        refreshRecommended: true,
+        items: [],
+        error: "STOREFRONT_DAILY_CACHE_UNAVAILABLE",
+      },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  const companion = await readStorefrontCache(otherMode);
+  const refreshRecommended = cached.refreshRecommended
+    || !companion?.items.length
+    || Boolean(companion?.refreshRecommended);
+  const items = filteredItems(cached.items, origins, limit);
+
+  return NextResponse.json(
+    {
       ok: true,
-      cacheState: "ready",
+      cacheState: cached.isExpired ? "expired-ready" : "ready",
+      refreshRecommended,
       generatedAt: cached.generatedAt,
       expiresAt: cached.expiresAt,
-      items: filteredCached,
-    });
-  }
+      itemCount: items.length,
+      items,
+    },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
 
-  if (cached?.isComplete && filteredCached.length) {
-    scheduleStorefrontRefresh(refreshOnce(baseUrl));
+export async function POST(request: NextRequest) {
+  const baseUrl = packageApiBase(request);
+  const [flightCache, hotelCache] = await Promise.all([
+    readStorefrontCache("flight-first"),
+    readStorefrontCache("hotel-first"),
+  ]);
+
+  const refreshFlight = !flightCache?.items.length || flightCache.refreshRecommended;
+  const refreshHotel = !hotelCache?.items.length || hotelCache.refreshRecommended;
+
+  if (!refreshFlight && !refreshHotel) {
     return NextResponse.json({
       ok: true,
-      cacheState: "stale-refreshing",
-      generatedAt: cached.generatedAt,
-      expiresAt: cached.expiresAt,
-      items: filteredCached,
-    });
+      refreshed: false,
+      flightCount: flightCache.items.length,
+      hotelCount: hotelCache.items.length,
+      generatedAt: flightCache.generatedAt,
+      expiresAt: flightCache.expiresAt,
+    }, { headers: { "Cache-Control": "no-store" } });
   }
 
-  if (filteredCached.length) {
-    scheduleStorefrontRefresh(refreshOnce(baseUrl));
-    return NextResponse.json({
-      ok: true,
-      cacheState: "warming",
-      generatedAt: cached?.generatedAt ?? null,
-      expiresAt: cached?.expiresAt ?? null,
-      items: filteredCached,
-    });
-  }
+  const results = await Promise.allSettled([
+    refreshFlight ? refreshModeOnce("flight-first", baseUrl) : Promise.resolve(null),
+    refreshHotel ? refreshModeOnce("hotel-first", baseUrl) : Promise.resolve(null),
+  ]);
+  const [updatedFlight, updatedHotel] = await Promise.all([
+    readStorefrontCache("flight-first"),
+    readStorefrontCache("hotel-first"),
+  ]);
 
-  const candidates = await loadStorefrontCandidatePackages({
-    maxPackages: MAX_STORE_PACKAGES,
-    origins: Array.from(STORE_ORIGINS),
-    baseUrl,
-  });
-  const hotelCandidates = hotelFirstPackagesFromFlightFirst(candidates);
-
-  if (candidates.length) {
-    await Promise.all([
-      writeStorefrontCache({
-        mode: "flight-first",
-        items: candidates,
-        isComplete: false,
-        ttlMs: WARMING_CACHE_TTL_MS,
-      }),
-      writeStorefrontCache({
-        mode: "hotel-first",
-        items: hotelCandidates,
-        isComplete: false,
-        ttlMs: WARMING_CACHE_TTL_MS,
-      }),
-    ]);
-  }
-
-  scheduleStorefrontRefresh(refreshOnce(baseUrl));
-
-  const responseItems = (mode === "hotel-first" ? hotelCandidates : candidates)
-    .filter((item) => origins.includes(item.originCode))
-    .slice(0, limit);
-
+  const failed = results.some((result) => result.status === "rejected");
   return NextResponse.json({
-    ok: true,
-    cacheState: "warming",
-    generatedAt: null,
-    expiresAt: null,
-    items: responseItems,
-  });
+    ok: Boolean(updatedFlight?.items.length) && !failed,
+    refreshed: true,
+    flightCount: updatedFlight?.items.length ?? 0,
+    hotelCount: updatedHotel?.items.length ?? 0,
+    generatedAt: updatedFlight?.generatedAt ?? null,
+    expiresAt: updatedFlight?.expiresAt ?? null,
+  }, { status: updatedFlight?.items.length ? 200 : 503, headers: { "Cache-Control": "no-store" } });
 }

@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Symbol } from "@/components/design/Symbol";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { useSiteDictionary } from "@/components/site/SiteLocaleProvider";
-import { STORE_ORIGINS, loadStorefrontPackages, type StorefrontPackage } from "@/lib/storefront-packages";
+import { STORE_ORIGINS, loadStorefrontPackages, STOREFRONT_CACHE_REFRESHED_EVENT, type StorefrontPackage } from "@/lib/storefront-packages";
 import { StorefrontPackageCard } from "./StorefrontPackageCard";
 import styles from "./FlightsPage.module.css";
 
@@ -48,7 +48,6 @@ export function FlightsPage() {
   const [originFilter, setOriginFilter] = useState<string>("all");
   const [destinationFilter, setDestinationFilter] = useState<string>("all");
   const [detectedOrigin, setDetectedOrigin] = useState<string>("TAS");
-  const [refreshAttempt, setRefreshAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,17 +78,17 @@ export function FlightsPage() {
     );
   }, []);
 
+
+
   useEffect(() => {
-    if (!items.some((item) => item.status === "calculating") || refreshAttempt >= 12) return;
-    const timer = window.setTimeout(() => {
-      loadStorefrontPackages({ maxPackages: 60 })
-        .then((result) => {
-          if (result.length) setItems(result);
-        })
-        .finally(() => setRefreshAttempt((value) => value + 1));
-    }, 5000);
-    return () => window.clearTimeout(timer);
-  }, [items, refreshAttempt]);
+    const onCacheRefresh = () => {
+      loadStorefrontPackages({ maxPackages: 60 }).then((result) => {
+        if (result.length) setItems(result);
+      }).catch(() => undefined);
+    };
+    window.addEventListener(STOREFRONT_CACHE_REFRESHED_EVENT, onCacheRefresh);
+    return () => window.removeEventListener(STOREFRONT_CACHE_REFRESHED_EVENT, onCacheRefresh);
+  }, []);
 
   const displayedItems = useMemo(() => {
     return items.filter((item) => {
