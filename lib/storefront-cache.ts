@@ -38,7 +38,7 @@ export type StorefrontCacheRecord = {
 let schemaPromise: Promise<void> | null = null;
 
 function cacheKey(mode: StorefrontPackageEntryMode) {
-  return `storefront:${mode}:v2`;
+  return `storefront:${mode}:v3`;
 }
 
 export function getStorefrontDb(): D1Database | null {

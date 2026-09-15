@@ -30,6 +30,27 @@ export type CuratedFlightRecommendation = {
   journeyRole: string | null;
 };
 
+export type StorefrontFlightOption = {
+  id: string;
+  kind: string;
+  priority: number;
+  currency: string;
+  travelerCount: number;
+  totalFare: number;
+  perTravelerFare: number;
+  observedAt: string;
+  outbound: StorefrontLeg;
+  inbound: StorefrontLeg | null;
+  baggage?: { carryOn?: number | null; checked?: number | null } | null;
+};
+
+export type StorefrontFlightBoardResponse = {
+  ok: boolean;
+  origin: string;
+  generatedAt: string;
+  options: StorefrontFlightOption[];
+};
+
 export type PublishedFlightSelection = {
   completeID: string | null;
   outboundID: string | null;
@@ -244,6 +265,20 @@ export async function fetchCuratedRecommendations(origin: string, baseUrl?: stri
   return (body.recommendations ?? []).filter((item) => item.nonstop);
 }
 
+export async function fetchStorefrontFlightBoard(origin = "TAS", baseUrl?: string): Promise<StorefrontFlightBoardResponse> {
+  const params = new URLSearchParams({ origin: origin.toUpperCase() });
+  const response = await fetch(apiUrl(`/api/package/storefront/flights?${params.toString()}`, baseUrl), { cache: "no-store" });
+  const body = await response.json() as StorefrontFlightBoardResponse & { error?: string };
+  if (!response.ok || !body.ok || !Array.isArray(body.options)) {
+    throw new Error(body.error || "STOREFRONT_FLIGHTS_UNAVAILABLE");
+  }
+  return {
+    ...body,
+    options: body.options.filter((item) => item.outbound?.stops === 0 && (item.inbound?.stops ?? 0) === 0),
+  };
+}
+
+
 export function publishedFlightGroups(recommendations: CuratedFlightRecommendation[], origin: string) {
   const code = origin.toUpperCase();
   const outbound = recommendations
@@ -359,22 +394,33 @@ export function preferredRoomId(categories: RoomCategory[], travelers: TravelerS
   return sorted[0]?.id ?? categories[0]?.id ?? null;
 }
 
-export async function resolveHotelsForTier(tier: PackageTier, travelers: TravelerSelection, baseUrl?: string) {
-  const [makkahPrimary, madinahPrimary] = await Promise.all([
-    fetchPrimaryHotel(tier, "Makkah", baseUrl),
-    fetchPrimaryHotel(tier, "Madinah", baseUrl),
-  ]);
-  const [makkahHotel, madinahHotel, makkahCategories, madinahCategories] = await Promise.all([
-    fetchHotelDetail(makkahPrimary.hotelId, baseUrl),
-    fetchHotelDetail(madinahPrimary.hotelId, baseUrl),
-    fetchRoomCategories(makkahPrimary.hotelId, baseUrl),
-    fetchRoomCategories(madinahPrimary.hotelId, baseUrl),
+export async function resolveHotelForTier(
+  tier: PackageTier,
+  city: "Makkah" | "Madinah",
+  travelers: TravelerSelection,
+  baseUrl?: string,
+) {
+  const primary = await fetchPrimaryHotel(tier, city, baseUrl);
+  const [hotel, categories] = await Promise.all([
+    fetchHotelDetail(primary.hotelId, baseUrl),
+    fetchRoomCategories(primary.hotelId, baseUrl),
   ]);
   return {
-    makkahHotel,
-    madinahHotel,
-    makkahRoomId: preferredRoomId(makkahCategories, travelers) ?? makkahPrimary.roomId,
-    madinahRoomId: preferredRoomId(madinahCategories, travelers) ?? madinahPrimary.roomId,
+    hotel,
+    roomId: preferredRoomId(categories, travelers) ?? primary.roomId,
+  };
+}
+
+export async function resolveHotelsForTier(tier: PackageTier, travelers: TravelerSelection, baseUrl?: string) {
+  const [makkah, madinah] = await Promise.all([
+    resolveHotelForTier(tier, "Makkah", travelers, baseUrl),
+    resolveHotelForTier(tier, "Madinah", travelers, baseUrl),
+  ]);
+  return {
+    makkahHotel: makkah.hotel,
+    madinahHotel: madinah.hotel,
+    makkahRoomId: makkah.roomId,
+    madinahRoomId: madinah.roomId,
   };
 }
 
@@ -390,13 +436,14 @@ export async function requestPackageQuote(input: {
   haramainTicketCount: number;
   makkahHotelId: string;
   makkahRoomId: string | null;
-  madinahHotelId: string;
+  madinahHotelId: string | null;
   madinahRoomId: string | null;
 }, baseUrl?: string): Promise<PackageQuote> {
+  const includeMadinah = input.stay.madinahNights > 0 && Boolean(input.madinahHotelId);
   const body = {
     tier: input.tier,
     tripType: "roundTrip",
-    includeMadinah: true,
+    includeMadinah,
     travelers: input.travelers,
     meals: input.meals,
     transferVehicle: input.transferVehicle,
@@ -417,7 +464,9 @@ export async function requestPackageQuote(input: {
     },
     hotels: {
       makkah: { hotelId: input.makkahHotelId, roomId: input.makkahRoomId, nights: input.stay.makkahNights },
-      madinah: { hotelId: input.madinahHotelId, roomId: input.madinahRoomId, nights: input.stay.madinahNights },
+      ...(includeMadinah && input.madinahHotelId
+        ? { madinah: { hotelId: input.madinahHotelId, roomId: input.madinahRoomId, nights: input.stay.madinahNights } }
+        : {}),
     },
   };
   const response = await fetch(apiUrl("/api/package/quote", baseUrl), {

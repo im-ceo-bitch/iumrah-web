@@ -56,18 +56,20 @@ async function refreshDailyCache(baseUrl: string) {
   if (!flightFirst.length) return;
 
   const hotelFirst = hotelFirstPackagesFromFlightFirst(flightFirst);
+  const flightFirstComplete = flightFirst.every((item) => item.status === "ready");
+  const hotelFirstComplete = hotelFirst.length > 0 && hotelFirst.every((item) => item.status === "ready");
   await Promise.all([
     writeStorefrontCache({
       mode: "flight-first",
       items: flightFirst,
-      isComplete: true,
-      ttlMs: FULL_CACHE_TTL_MS,
+      isComplete: flightFirstComplete,
+      ttlMs: flightFirstComplete ? FULL_CACHE_TTL_MS : WARMING_CACHE_TTL_MS,
     }),
     writeStorefrontCache({
       mode: "hotel-first",
       items: hotelFirst,
-      isComplete: true,
-      ttlMs: FULL_CACHE_TTL_MS,
+      isComplete: hotelFirstComplete,
+      ttlMs: hotelFirstComplete ? FULL_CACHE_TTL_MS : WARMING_CACHE_TTL_MS,
     }),
   ]);
 }
