@@ -36,15 +36,18 @@ export type StorefrontCacheRecord = {
   refreshRecommended: boolean;
 };
 
-const CACHE_VERSION = "v4";
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-const FLIGHT_KEY = `storefront:flight-first:${CACHE_VERSION}`;
-const HOTEL_KEY = `storefront:hotel-first:${CACHE_VERSION}`;
+export const STOREFRONT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+const FLIGHT_KEY = "storefront:flight-first:daily";
+const HOTEL_KEY = "storefront:hotel-first:daily";
 
 let schemaPromise: Promise<void> | null = null;
 
 function cacheKey(mode: StorefrontPackageEntryMode) {
   return mode === "hotel-first" ? HOTEL_KEY : FLIGHT_KEY;
+}
+
+function legacyPrefix(mode: StorefrontPackageEntryMode) {
+  return mode === "hotel-first" ? "storefront:hotel-first:%" : "storefront:flight-first:%";
 }
 
 function isReadyPackage(item: StorefrontPackage) {
@@ -80,9 +83,6 @@ export async function ensureStorefrontCacheSchema(db: D1Database) {
         is_complete INTEGER NOT NULL DEFAULT 0
       )`),
       db.prepare("CREATE INDEX IF NOT EXISTS idx_storefront_package_cache_expiry ON storefront_package_cache(expires_at)"),
-      db.prepare(`DELETE FROM storefront_package_cache
-        WHERE cache_key LIKE 'storefront:%'
-          AND cache_key NOT IN ('${FLIGHT_KEY}', '${HOTEL_KEY}')`),
     ]).then(() => undefined).catch((error) => {
       schemaPromise = null;
       throw error;
@@ -91,15 +91,29 @@ export async function ensureStorefrontCacheSchema(db: D1Database) {
   await schemaPromise;
 }
 
+async function rowForMode(db: D1Database, mode: StorefrontPackageEntryMode): Promise<CacheRow | null> {
+  const stable = await db.prepare(`SELECT cache_key, payload_json, generated_at, expires_at, item_count, is_complete
+    FROM storefront_package_cache WHERE cache_key = ? LIMIT 1`)
+    .bind(cacheKey(mode))
+    .first<CacheRow>();
+  if (stable) return stable;
+
+  // Upgrade path from the earlier versioned cache keys. Never delete the last
+  // usable snapshot before the stable daily snapshot has been written.
+  return db.prepare(`SELECT cache_key, payload_json, generated_at, expires_at, item_count, is_complete
+    FROM storefront_package_cache
+    WHERE cache_key LIKE ? AND is_complete = 1
+    ORDER BY generated_at DESC LIMIT 1`)
+    .bind(legacyPrefix(mode))
+    .first<CacheRow>();
+}
+
 export async function readStorefrontCache(mode: StorefrontPackageEntryMode): Promise<StorefrontCacheRecord | null> {
   const db = getStorefrontDb();
   if (!db) return null;
   await ensureStorefrontCacheSchema(db);
 
-  const row = await db.prepare(`SELECT cache_key, payload_json, generated_at, expires_at, item_count, is_complete
-    FROM storefront_package_cache WHERE cache_key = ? LIMIT 1`)
-    .bind(cacheKey(mode))
-    .first<CacheRow>();
+  const row = await rowForMode(db, mode);
   if (!row) return null;
 
   try {
@@ -112,7 +126,6 @@ export async function readStorefrontCache(mode: StorefrontPackageEntryMode): Pro
     const expiresAtMs = Date.parse(row.expires_at);
     const isExpired = !Number.isFinite(expiresAtMs) || expiresAtMs <= now;
     const isComplete = row.is_complete === 1 && items.length === Number(row.item_count);
-    const refreshRecommended = isExpired || !isComplete;
 
     return {
       items,
@@ -120,7 +133,7 @@ export async function readStorefrontCache(mode: StorefrontPackageEntryMode): Pro
       expiresAt: row.expires_at,
       isComplete,
       isExpired,
-      refreshRecommended,
+      refreshRecommended: isExpired || !isComplete,
     };
   } catch {
     return null;
@@ -139,7 +152,7 @@ export async function writeStorefrontCache(input: {
   if (!items.length || items.length !== input.items.length) return false;
 
   const generatedAt = new Date().toISOString();
-  const expiresAt = new Date(Date.now() + CACHE_TTL_MS).toISOString();
+  const expiresAt = new Date(Date.now() + STOREFRONT_CACHE_TTL_MS).toISOString();
   await db.prepare(`INSERT INTO storefront_package_cache (
       cache_key, payload_json, generated_at, expires_at, item_count, is_complete
     ) VALUES (?, ?, ?, ?, ?, 1)
@@ -157,5 +170,15 @@ export async function writeStorefrontCache(input: {
       items.length,
     )
     .run();
+
+  // Keep the database clean after a successful replacement. There are only two
+  // long-lived storefront rows: Flight First and Hotel First.
+  await db.prepare(`DELETE FROM storefront_package_cache
+    WHERE cache_key LIKE 'storefront:%'
+      AND cache_key NOT IN (?, ?)`)
+    .bind(FLIGHT_KEY, HOTEL_KEY)
+    .run()
+    .catch(() => undefined);
+
   return true;
 }

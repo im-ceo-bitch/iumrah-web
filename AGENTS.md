@@ -16,3 +16,5 @@ Storefront cache contract: public flight/hotel storefront data is server-owned. 
 Storefront cache invariant: public Flight First / Hotel First cards are read from a 24-hour D1 snapshot containing ready server prices and hotel imagery. Never write pending/calculating cards into D1 and never overwrite a good cache with a partial refresh. Keep only the current versioned row for each mode and clean legacy storefront cache keys.
 
 Storefront daily-cache completeness: aggregate all configured Uzbekistan origins, persist only fully quoted ready packages, and cache the actual selected hotel image with the package. A successful TAS fetch must not short-circuit regional Flight First inventory.
+
+Cloudflare storefront runtime note: server-side PackageEngine/catalog requests are same-zone Worker-to-Worker calls. Keep `global_fetch_strictly_public` in `wrangler.jsonc` unless the architecture is migrated to explicit service bindings. The daily storefront cache must retain the last complete snapshot until a fully priced replacement is written; do not reintroduce all-or-nothing cache deletion on version changes.

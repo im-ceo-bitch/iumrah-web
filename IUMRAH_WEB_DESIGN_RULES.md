@@ -306,3 +306,17 @@ The public Flight First / Hotel First storefront must never make the pilgrim wai
 - Flight First refresh must aggregate every configured Uzbekistan storefront origin before composing packages; a successful TAS response must never suppress regional origins such as SKD, FEG, NMA, UGC, BHK, NCU, TMJ, KSQ or AZN.
 - A cached Flight First card must carry the actual selected Makkah hotel cover image; if the list payload has no cover, resolve the hotel detail before falling back.
 - Public storefront components consume ready cache records only. Do not expose a long-lived `calculating` package as a substitute for a failed cache build.
+
+## Daily storefront cache runtime rule
+
+The web Worker calls the PackageEngine and hotel catalogue Workers on the same `iumrah.app` Cloudflare zone. Server-side storefront generation therefore requires Cloudflare's `global_fetch_strictly_public` compatibility flag (or a future service binding). Without it, same-zone Worker subrequests can bypass/fail and the storefront will collapse to `0` packages even while iOS sees published flights.
+
+Storefront cache behavior:
+
+- D1 keeps one stable Flight First snapshot and one stable Hotel First snapshot.
+- Each successful snapshot expires exactly 24 hours after generation.
+- Expired snapshots stay readable until a replacement snapshot is fully priced.
+- A first-ever empty cache may synchronously bootstrap a small set of fully priced cards, then expand the full catalogue with `ctx.waitUntil`.
+- Never delete the last usable snapshot before the replacement is written.
+- Never persist `calculating` cards.
+- If D1 persistence fails but server pricing succeeds, the API may return the fully priced live bootstrap instead of showing `0` packages.
