@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Symbol } from "@/components/design/Symbol";
-import { SiteHeader } from "@/components/site/SiteHeader";
 import { useSiteDictionary } from "@/components/site/SiteLocaleProvider";
 import { STORE_ORIGINS, loadStorefrontPackages, STOREFRONT_CACHE_REFRESHED_EVENT, type StorefrontPackage } from "@/lib/storefront-packages";
 import { StorefrontPackageCard } from "./StorefrontPackageCard";
@@ -51,7 +50,7 @@ export function FlightsPage() {
 
   useEffect(() => {
     let cancelled = false;
-    loadStorefrontPackages({ maxPackages: 60 })
+    loadStorefrontPackages({ maxPackages: 500 })
       .then((result) => {
         if (!cancelled) setItems(result);
       })
@@ -82,7 +81,7 @@ export function FlightsPage() {
 
   useEffect(() => {
     const onCacheRefresh = () => {
-      loadStorefrontPackages({ maxPackages: 60 }).then((result) => {
+      loadStorefrontPackages({ maxPackages: 500 }).then((result) => {
         if (result.length) setItems(result);
       }).catch(() => undefined);
     };
@@ -102,7 +101,6 @@ export function FlightsPage() {
 
   return (
     <div className={styles.page}>
-      <SiteHeader />
       <main className={styles.main}>
         <section className={styles.hero}>
           <div className={styles.heroIntro}>

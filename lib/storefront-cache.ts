@@ -59,7 +59,12 @@ function isReadyPackage(item: StorefrontPackage) {
     && Number.isFinite(item.totalPackagePrice)
     && item.totalPackagePrice > 0
     && Boolean(item.hotelName)
-    && Boolean(item.imageUrl);
+    && Boolean(item.imageUrl)
+    && Boolean(item.providerItineraryId)
+    && Boolean(item.outboundOfferId)
+    && Boolean(item.inboundOfferId)
+    && Boolean(item.outbound?.arrivalAt)
+    && Boolean(item.inbound?.arrivalAt);
 }
 
 export function getStorefrontDb(): D1Database | null {

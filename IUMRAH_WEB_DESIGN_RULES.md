@@ -259,7 +259,7 @@ The public-site navigation is a single floating light control surface inspired b
 
 Mandatory behavior:
 
-- one large light rounded shell, not a conventional thin desktop navbar;
+- one compact light rounded shell in the closed state; it expands from the same surface when opened, rather than becoming a separate dropdown;
 - Iumrah brand logo on the left;
 - globe control immediately beside the menu control on the right;
 - both controls are circular and use Cupertino Icons through `components/design/Symbol.tsx`;
@@ -282,9 +282,9 @@ Canonical behavior:
 - D1 stores server-authoritative storefront package payloads for both `flight-first` and `hotel-first` entry modes;
 - a complete storefront cache is valid for 24 hours;
 - if a complete cache becomes stale, keep serving it immediately while a fresh calculation runs in the background;
-- if the cache is empty, direct-flight candidates may appear first in `calculating` state and pricing is filled after the server refresh completes;
+- if the cache is empty, show a page-level loading / availability state while the server creates the first fully priced snapshot; never render individual `calculating` storefront cards;
 - never show raw supplier airfare or hotel price while the package price is pending;
-- client pages may briefly poll the storefront endpoint while a cold cache warms, but they must stop once ready data arrives;
+- client pages consume only ready priced records; stale-ready data may remain visible while a replacement snapshot is generated;
 - cached pricing remains server-owned and must never be written from untrusted browser-calculated values.
 
 ## Daily storefront cache contract
@@ -316,7 +316,74 @@ Storefront cache behavior:
 - D1 keeps one stable Flight First snapshot and one stable Hotel First snapshot.
 - Each successful snapshot expires exactly 24 hours after generation.
 - Expired snapshots stay readable until a replacement snapshot is fully priced.
-- A first-ever empty cache may synchronously bootstrap a small set of fully priced cards, then expand the full catalogue with `ctx.waitUntil`.
+- A first-ever empty cache builds the complete ready snapshot before it is marked complete; never persist an artificial partial bootstrap row.
 - Never delete the last usable snapshot before the replacement is written.
 - Never persist `calculating` cards.
-- If D1 persistence fails but server pricing succeeds, the API may return the fully priced live bootstrap instead of showing `0` packages.
+- If D1 persistence fails but server pricing succeeds, the API may return fully priced live results without marking a partial D1 snapshot complete.
+
+## 17. Global public header — single implementation only
+
+`components/site/SiteHeader.tsx` rendered from `app/layout.tsx` is the only public-site header. A page must never mount its own second header.
+
+Canonical mobile geometry:
+
+- closed shell height: approximately `54px`;
+- shell radius: approximately `25px`;
+- icon controls: approximately `38px`;
+- wordmark: compact and optically centered vertically;
+- globe immediately precedes menu;
+- menu icon becomes the Cupertino close icon while open;
+- the existing shell expands vertically — do not spawn a separate dropdown card;
+- expansion uses one continuous height/opacity/translate animation with no layout jump;
+- open navigation uses large centered menu labels and one orange pill CTA at the bottom.
+
+The control bar is global and must look identical on Home, Flights, package detail, Booking, Care and future public pages. Page-specific CSS must not resize or restyle it.
+
+## 18. Button contract
+
+- Text CTAs are pills / rounded rectangles, never oversized circular buttons.
+- Circular controls are reserved for icon-only utilities such as globe, menu/close, back/close where the product reference calls for them.
+- A storefront card action uses the compact pill token (`--public-card-action-height`), never a large black circular chevron.
+- Primary conversion = Iumrah orange pill. Neutral actions = black or light-neutral pill according to hierarchy.
+- New public buttons use the normal system sans stack, not a rounded typeface.
+
+## 19. Storefront card invariant
+
+Each ready Flight First card has one and only one primary per-person package price. Do not repeat the same price again in a giant lower block. The group total may appear once as quiet secondary metadata. Keep route, airline/flight numbers, outbound/return timing, days/nights, package scope and selected hotel visible in compact hierarchy.
+
+Canonical generated-state copy:
+
+- RU: `Автоматически собрано в Iumrah Configurator`
+- EN: `Automatically built in Iumrah Configurator`
+- UZ: `Iumrah Configurator avtomatik yig‘di`
+- UZ Cyrillic: `Iumrah Configurator автоматик йиғди`
+
+Do not use `Предварительно рассчитано` for a ready cached package.
+
+## 20. Package detail / configurator contract
+
+Clicking a ready storefront package opens `/flights/package/[id]`, whose product reference is the iOS `StorefrontUmrahPackageDetailView` in `Sources/Views/Tabs/HotelsHomeView.swift`.
+
+Required web behavior:
+
+- hotel photo hero with route and one final per-person package price;
+- trip duration / scope / tier overview;
+- outbound and return cards with expandable schedule details;
+- `Изменить` opens a bottom sheet approximately `90dvh`;
+- outbound sheet exposes the departure-airport selector and published one-way direct inventory for every configured Uzbekistan origin;
+- ticket supplier fares remain hidden; choosing a flight triggers PackageEngine re-quote of the complete package;
+- if an outbound change invalidates the current return, automatically select the best compatible published return exactly as the iOS flow does (exact return to the new regional origin first, TAS fallback second);
+- hotel card is informational and non-clickable until hotel changing is explicitly enabled in a later task;
+- included-service cards open modal/sheet details; refund policy must be component-specific;
+- booking CTA prepares the existing booking draft and continues into `/booking`.
+
+## 21. Daily storefront completeness — no artificial card cap
+
+The 24-hour D1 snapshot is a complete daily catalogue, not a 16-card bootstrap.
+
+- never persist a partial `16`-item cache as complete;
+- full Flight First refresh may contain up to the server safety ceiling, currently `500`;
+- homepage may visually show only the first 10 cards, but the `View all` count and `/flights` page use the full cached snapshot;
+- an old <=16 Flight First snapshot must be upgraded before being treated as current;
+- D1 still keeps only the stable `flight-first` and `hotel-first` daily rows;
+- cache refresh never replaces a valid ready snapshot with pending or unpriced data.

@@ -63,12 +63,12 @@
      not forms, account screens or transactional flows. */
   --type-marketing-display-size: clamp(3.5rem, 7vw, 6rem);
   --type-marketing-display-line: 0.94;
-  --type-marketing-display-weight: 700;
+  --type-marketing-display-weight: 850;
   --type-marketing-display-tracking: -0.055em;
 
   --type-marketing-section-size: clamp(2.75rem, 5vw, 4.5rem);
   --type-marketing-section-line: 0.98;
-  --type-marketing-section-weight: 700;
+  --type-marketing-section-weight: 820;
   --type-marketing-section-tracking: -0.045em;
 
   --type-marketing-body-size: clamp(1.0625rem, 1.6vw, 1.375rem);
@@ -119,6 +119,13 @@
   --type-button-line: 1;
   --type-button-weight: 700;
   --type-button-tracking: -0.018em;
+
+  /* Public storefront/navigation invariants. These are not page-local choices. */
+  --public-header-height: 54px;
+  --public-header-control: 38px;
+  --public-header-radius: 25px;
+  --public-card-action-height: 40px;
+  --public-button-radius: 999px;
 
   --text-measure: 68ch;
   --text-measure-narrow: 52ch;

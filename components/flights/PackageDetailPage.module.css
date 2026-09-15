@@ -1,0 +1,977 @@
+.page {
+  min-height: 100vh;
+  background: #f5f5f7;
+  color: #111113;
+  padding-bottom: 110px;
+}
+
+.container {
+  width: min(860px, calc(100vw - 28px));
+  margin: 0 auto;
+  padding: 20px 0 64px;
+}
+
+.pageTop {
+  min-height: 56px;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.backButton {
+  width: max-content;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid rgba(17,17,20,.055);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #4f535b;
+  font-size: 13px;
+  font-weight: 680;
+  box-shadow: 0 8px 22px rgba(22,24,30,.035);
+}
+
+.pageTitle {
+  font-size: 16px;
+  font-weight: 760;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+}
+
+.topSpacer { min-width: 1px; }
+
+.hero {
+  position: relative;
+  min-height: 390px;
+  overflow: hidden;
+  border-radius: 38px;
+  background-size: cover;
+  background-position: center;
+  box-shadow: 0 18px 48px rgba(17,18,22,.10);
+}
+
+.heroPager {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.34);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.heroPager button {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255,255,255,.46);
+  transition: width 180ms ease, background 180ms ease;
+}
+
+.heroPager button[data-active="true"] {
+  width: 18px;
+  background: rgba(255,255,255,.96);
+}
+
+.heroCopy {
+  position: absolute;
+  inset: auto 24px 24px;
+  color: #fff;
+}
+
+.heroKicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 720;
+  color: rgba(255,255,255,.9);
+}
+
+.hero h1 {
+  max-width: 720px;
+  margin: 10px 0 16px;
+  font-size: clamp(34px, 6vw, 62px);
+  line-height: .94;
+  letter-spacing: -.058em;
+  font-weight: 860;
+  text-wrap: balance;
+}
+
+.heroPrice {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.heroPrice strong {
+  font-size: clamp(42px, 7vw, 70px);
+  line-height: .9;
+  letter-spacing: -.065em;
+  font-weight: 880;
+}
+
+.heroPrice span {
+  font-size: 13px;
+  color: rgba(255,255,255,.82);
+  font-weight: 650;
+}
+
+.overview {
+  margin-top: 16px;
+  min-height: 96px;
+  padding: 18px;
+  border-radius: 28px;
+  background: #fff;
+  border: 1px solid rgba(17,17,20,.055);
+  box-shadow: 0 10px 30px rgba(22,24,30,.04);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.overviewIcon {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+  background: linear-gradient(180deg,#2f95ff,#2274f6);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.overview > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.overview strong {
+  font-size: 20px;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+}
+
+.overview span {
+  color: #92959d;
+  font-size: 13px;
+}
+
+.sectionTitle {
+  margin: 42px 0 14px;
+}
+
+.sectionTitle span {
+  display: block;
+  color: #9a9ca3;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 780;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.sectionTitle h2 {
+  margin: 8px 0 0;
+  font-size: clamp(34px, 5vw, 50px);
+  line-height: .95;
+  font-weight: 860;
+  letter-spacing: -.06em;
+}
+
+.flightCard {
+  margin-top: 12px;
+  border-radius: 28px;
+  background: #fff;
+  border: 1px solid rgba(17,17,20,.055);
+  box-shadow: 0 10px 30px rgba(22,24,30,.035);
+  padding: 16px;
+}
+
+.flightMain {
+  display: grid;
+  grid-template-columns: 58px minmax(0,1fr) auto;
+  gap: 14px;
+  align-items: center;
+}
+
+.airlineLogo,
+.choiceLogo {
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid rgba(17,17,20,.055);
+  display: grid;
+  place-items: center;
+}
+
+.airlineLogo {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+}
+
+.airlineLogo > span,
+.choiceLogo > span {
+  position: absolute;
+  inset: 7px;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.flightSummary {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.flightSummary small {
+  color: #9a9ca3;
+  font-size: 10px;
+  font-weight: 760;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.flightSummary strong {
+  font-size: 21px;
+  line-height: 1.02;
+  letter-spacing: -.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.flightSummary span {
+  color: #90939a;
+  font-size: 12px;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.flightActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.directBadge,
+.changeButton {
+  min-height: 36px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.directBadge {
+  padding: 0 11px;
+  background: #f2f5ff;
+  color: #2d6cf6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.changeButton {
+  padding: 0 14px;
+  border: 0;
+  background: #f1f2f5;
+  color: #111113;
+}
+
+.flightFacts {
+  margin-top: 15px;
+  padding-top: 14px;
+  border-top: 1px solid #eceef1;
+  display: grid;
+  gap: 10px;
+}
+
+.factLine {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.factLine span {
+  color: #94979f;
+  font-size: 12px;
+}
+
+.factLine strong {
+  font-size: 12px;
+  font-weight: 680;
+  text-align: right;
+}
+
+.hotelCard {
+  display: grid;
+  grid-template-columns: minmax(140px, 34%) minmax(0,1fr);
+  min-height: 170px;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #fff;
+  border: 1px solid rgba(17,17,20,.055);
+  box-shadow: 0 10px 30px rgba(22,24,30,.035);
+}
+
+.hotelImage {
+  background-size: cover;
+  background-position: center;
+}
+
+.hotelCopy {
+  padding: 18px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.hotelCopy strong {
+  font-size: 22px;
+  line-height: 1.05;
+  letter-spacing: -.04em;
+}
+
+.hotelCopy span {
+  color: #858991;
+  font-size: 13px;
+}
+
+.hotelCopy small {
+  color: #a0a2a8;
+  font-size: 10px;
+  line-height: 1.4;
+  margin-top: 6px;
+}
+
+.secondaryHotelCard {
+  margin-top: 10px;
+  min-height: 68px;
+  padding: 14px 16px;
+  border-radius: 22px;
+  background: #fff;
+  border: 1px solid rgba(17,17,20,.05);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #6d7179;
+}
+
+.secondaryHotelCard > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.secondaryHotelCard strong { color: #111113; font-size: 14px; }
+.secondaryHotelCard span { font-size: 11px; }
+
+.servicesCard {
+  overflow: hidden;
+  border-radius: 26px;
+  background: #fff;
+  border: 1px solid rgba(17,17,20,.055);
+  box-shadow: 0 10px 30px rgba(22,24,30,.035);
+}
+
+.serviceButton,
+.staticServiceRow {
+  width: 100%;
+  min-height: 68px;
+  padding: 12px 15px;
+  border: 0;
+  border-bottom: 1px solid #eceef1;
+  background: #fff;
+  color: #111113;
+  display: grid;
+  grid-template-columns: 40px minmax(0,1fr) 20px;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.servicesCard > :last-child {
+  border-bottom: 0;
+}
+
+.serviceButton {
+  transition: background 160ms ease;
+}
+
+.serviceButton:hover {
+  background: #fafafb;
+}
+
+.serviceIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  background: #f3f4f6;
+  color: #737780;
+  display: grid;
+  place-items: center;
+}
+
+.serviceCopy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.serviceCopy strong {
+  font-size: 13px;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+
+.serviceCopy small {
+  color: #92959d;
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.includedCheck {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e9f7f1;
+  color: #23896b;
+  display: grid;
+  place-items: center;
+}
+
+.travelersCard,
+.refundCard,
+.trustCard {
+  width: 100%;
+  margin-top: 12px;
+  min-height: 72px;
+  padding: 13px 15px;
+  border-radius: 23px;
+  border: 1px solid rgba(17,17,20,.055);
+  background: #fff;
+  color: #111113;
+  display: grid;
+  grid-template-columns: 42px minmax(0,1fr) 20px;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.travelersIcon,
+.trustIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+}
+
+.travelersIcon {
+  background: #f1f2f5;
+  color: #666a72;
+}
+
+.trustIcon {
+  background: #eef7f3;
+  color: #258c6d;
+}
+
+.travelersCard > span:nth-child(2),
+.refundCard > span:nth-child(2),
+.trustCard > span:nth-child(2) {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.travelersCard strong,
+.refundCard strong,
+.trustCard strong {
+  font-size: 14px;
+}
+
+.travelersCard small,
+.refundCard small,
+.trustCard small {
+  color: #94979f;
+  font-size: 11px;
+}
+
+.priceCard {
+  margin-top: 28px;
+  padding: 22px;
+  border-radius: 28px;
+  background: #fff;
+  border: 1px solid rgba(17,17,20,.055);
+  box-shadow: 0 10px 30px rgba(22,24,30,.035);
+}
+
+.priceCard > span {
+  color: #9699a1;
+  font-size: 11px;
+  font-weight: 760;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.priceLine {
+  margin-top: 10px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.priceLine strong {
+  font-size: clamp(46px, 8vw, 70px);
+  line-height: .9;
+  font-weight: 880;
+  letter-spacing: -.07em;
+}
+
+.priceLine small {
+  color: #8d9098;
+  font-size: 12px;
+}
+
+.priceCard p {
+  margin: 12px 0 0;
+  color: #8d9098;
+  font-size: 13px;
+  font-weight: 620;
+}
+
+.bookButton,
+.doneButton,
+.neutralButton {
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 760;
+}
+
+.bookButton {
+  width: 100%;
+  min-height: 60px;
+  margin-top: 12px;
+  border: 0;
+  background: #ff681c;
+  color: #fff;
+  box-shadow: 0 12px 28px rgba(255,104,28,.18);
+}
+
+.bookButton:disabled { opacity: .55; }
+
+.generatedStamp {
+  margin-top: 16px;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: #efeff2;
+  color: #878a92;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 660;
+}
+
+.generatedStamp :global(.ui-symbol) { color: #ff8b36; }
+
+.loadingCard,
+.notFound {
+  width: min(680px, calc(100vw - 28px));
+  min-height: 280px;
+  margin: 80px auto 0;
+  padding: 30px;
+  border-radius: 30px;
+  background: #fff;
+  border: 1px solid rgba(17,17,20,.055);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.notFound { flex-direction: column; }
+.notFound h1 { margin: 8px 0 0; font-size: 34px; letter-spacing: -.05em; }
+.neutralButton { min-height: 46px; padding: 0 18px; background: #111113; color: #fff; }
+
+.spinner {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 3px solid rgba(41,198,204,.18);
+  border-top-color: #29c6cc;
+  animation: spin .8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.errorText {
+  margin: 12px 0 0;
+  color: #b83f45;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.sheetBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(7,8,10,.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-top: max(24px, env(safe-area-inset-top));
+}
+
+.flightSheet,
+.infoSheet {
+  width: min(760px, 100%);
+  background: #f7f8fa;
+  border-radius: 32px 32px 0 0;
+  box-shadow: 0 -28px 80px rgba(12,14,20,.2);
+  animation: sheetIn .26s cubic-bezier(.2,.75,.22,1);
+  position: relative;
+}
+
+.flightSheet { height: 90dvh; }
+.infoSheet { max-height: 82dvh; }
+
+.sheetHandle {
+  display: block;
+  width: 42px;
+  height: 5px;
+  border-radius: 999px;
+  background: #d1d3d8;
+  margin: 9px auto 0;
+}
+
+.sheetHeader {
+  min-height: 66px;
+  padding: 10px 16px 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid #e7e8eb;
+}
+
+.sheetHeader h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: -.04em;
+}
+
+.sheetHeader button {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e9eaed;
+  display: grid;
+  place-items: center;
+}
+
+.sheetScroll {
+  height: calc(90dvh - 80px);
+  overflow-y: auto;
+  padding: 18px 16px max(28px, env(safe-area-inset-bottom));
+}
+
+.airportPickerBlock {
+  margin-bottom: 22px;
+  padding: 15px;
+  border-radius: 22px;
+  background: #fff;
+  border: 1px solid rgba(17,17,20,.055);
+}
+
+.airportPickerBlock > label {
+  display: block;
+  margin: 0 0 9px 2px;
+  color: #8d9098;
+  font-size: 10px;
+  line-height: 1;
+  font-weight: 780;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+
+.airportPickerControl {
+  min-height: 58px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: #f4f5f7;
+  display: grid;
+  grid-template-columns: 38px minmax(0,1fr) 18px;
+  align-items: center;
+  gap: 10px;
+  color: #767a82;
+}
+
+.airportPickerIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: #2c78ef;
+}
+
+.airportPickerControl select {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  appearance: none;
+  background: transparent;
+  color: #111113;
+  font-size: 16px;
+  line-height: 1.1;
+  font-weight: 740;
+  letter-spacing: -.025em;
+}
+
+.airportPickerBlock > p {
+  margin: 10px 2px 0;
+  color: #8d9098;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.choiceSection + .choiceSection { margin-top: 24px; }
+.choiceSection h3 { margin: 0 0 10px 2px; font-size: 17px; letter-spacing: -.03em; }
+.choiceList { display: grid; gap: 10px; }
+
+.choiceCard {
+  width: 100%;
+  min-height: 82px;
+  padding: 12px;
+  border-radius: 22px;
+  border: 1px solid rgba(17,17,20,.055);
+  background: #fff;
+  display: grid;
+  grid-template-columns: 50px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.choiceCard[data-selected="true"] {
+  border-color: rgba(49,108,255,.25);
+  background: #f7f9ff;
+}
+
+.choiceLogo {
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+}
+
+.choiceCopy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.choiceCopy strong { font-size: 15px; letter-spacing: -.025em; }
+.choiceCopy span,
+.choiceCopy small { color: #90939a; font-size: 11px; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.choiceAction {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: #f1f2f5;
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 720;
+}
+
+.choiceCard[data-selected="true"] .choiceAction { background: #111113; color: #fff; }
+
+.sheetLoading,
+.noChoices {
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #858991;
+  font-size: 13px;
+  text-align: center;
+}
+
+.repricingOverlay {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(247,248,250,.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.infoBody {
+  max-height: calc(82dvh - 160px);
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.infoBody > p {
+  margin: 0;
+  color: #6f737b;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.policyRow {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 20px;
+  background: #fff;
+  border: 1px solid rgba(17,17,20,.05);
+  display: grid;
+  grid-template-columns: 32px minmax(0,1fr);
+  gap: 10px;
+  align-items: start;
+}
+
+.policyRow > span {
+  width: 32px;
+  height: 32px;
+  border-radius: 11px;
+  background: #eef7f3;
+  color: #258c6d;
+  display: grid;
+  place-items: center;
+}
+
+.policyRow p {
+  margin: 0;
+  color: #666a72;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.doneButton {
+  width: calc(100% - 32px);
+  min-height: 52px;
+  margin: 0 16px max(16px, env(safe-area-inset-bottom));
+  border: 0;
+  background: #111113;
+  color: #fff;
+}
+
+@keyframes sheetIn {
+  from { transform: translateY(28px); opacity: .7; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@media (max-width: 700px) {
+  .container {
+    width: min(100% - 20px, 860px);
+    padding-top: 12px;
+  }
+
+  .pageTop {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .pageTitle { text-align: center; }
+
+  .hero {
+    min-height: 310px;
+    border-radius: 32px;
+  }
+
+  .heroCopy { inset: auto 18px 18px; }
+  .hero h1 { font-size: clamp(32px, 9vw, 46px); }
+
+  .flightMain {
+    grid-template-columns: 52px minmax(0,1fr);
+    align-items: start;
+  }
+
+  .airlineLogo {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+  }
+
+  .flightActions {
+    grid-column: 2;
+    justify-content: flex-start;
+    margin-top: 6px;
+  }
+
+  .hotelCard {
+    grid-template-columns: 118px minmax(0,1fr);
+    min-height: 150px;
+  }
+
+  .hotelCopy { padding: 14px; }
+  .hotelCopy strong { font-size: 18px; }
+
+
+  .flightSheet,
+  .infoSheet { border-radius: 30px 30px 0 0; }
+}
+
+@media (max-width: 430px) {
+  .backButton span { display: none; }
+  .backButton { width: 42px; padding: 0; justify-content: center; }
+  .hero { min-height: 285px; }
+  .overview { min-height: 88px; padding: 15px; }
+  .overviewIcon { width: 52px; height: 52px; }
+  .overview strong { font-size: 18px; }
+  .sectionTitle { margin-top: 36px; }
+  .flightCard { padding: 14px; border-radius: 26px; }
+  .hotelCard { border-radius: 26px; }
+  .choiceCard { grid-template-columns: 46px minmax(0,1fr); }
+  .choiceLogo { width: 46px; height: 46px; }
+  .choiceAction { grid-column: 2; width: max-content; }
+}

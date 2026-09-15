@@ -9,7 +9,7 @@ import { StorefrontPackageCard } from "@/components/flights/StorefrontPackageCar
 import styles from "./HomePage.module.css";
 
 const HOME_CARD_DISPLAY = 10;
-const HOME_CARD_LOAD = 60;
+const HOME_CARD_LOAD = 500;
 
 export function ReadyPackagesSection() {
   const t = useSiteDictionary();

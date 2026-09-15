@@ -40,6 +40,10 @@ export type StorefrontPackage = {
     origin: string;
     destination: string;
     departureAt: string;
+    arrivalAt: string;
+    durationMinutes: number;
+    stops: number;
+    cabinClass: string;
   };
   inbound: {
     airline: string;
@@ -48,8 +52,16 @@ export type StorefrontPackage = {
     origin: string;
     destination: string;
     departureAt: string;
+    arrivalAt: string;
+    durationMinutes: number;
+    stops: number;
+    cabinClass: string;
   };
+  providerItineraryId: string;
+  outboundOfferId: string;
+  inboundOfferId: string;
   imageUrl: string;
+  hotelImages: string[];
   hotelName: string;
   hotelSecondaryName: string | null;
   makkahHotelId: string | null;
@@ -89,6 +101,11 @@ const ORIGIN_CITY_MAP: Record<string, string> = {
   AZN: "Andijan",
 };
 
+export function storefrontOriginCity(code: string) {
+  const normalized = code.trim().toUpperCase();
+  return ORIGIN_CITY_MAP[normalized] ?? normalized;
+}
+
 function dateOnly(value: string) {
   return value.slice(0, 10);
 }
@@ -109,8 +126,22 @@ function dayDistance(from: string, to: string) {
   return Math.round((second - first) / 86_400_000);
 }
 
+function hotelImageUrls(images: Array<{ url: string; isCover: boolean }>, limit = 6) {
+  const seen = new Set<string>();
+  const ordered = [...images].sort((a, b) => Number(b.isCover) - Number(a.isCover));
+  const values: string[] = [];
+  for (const image of ordered) {
+    const url = image.url?.trim();
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+    values.push(url);
+    if (values.length >= limit) break;
+  }
+  return values.length ? values : ["/iumrah/hotels-showcase.jpeg"];
+}
+
 function coverImage(images: Array<{ url: string; isCover: boolean }>) {
-  return images.find((item) => item.isCover)?.url || images[0]?.url || "/iumrah/hotels-showcase.jpeg";
+  return hotelImageUrls(images, 1)[0];
 }
 
 function buildStay(kind: StorefrontPackageKind, startDate: string, endDate: string): StayPlan {
@@ -156,6 +187,10 @@ function publicFlight(leg: StorefrontLeg) {
     origin: leg.origin,
     destination: leg.destination,
     departureAt: leg.departure_at,
+    arrivalAt: leg.arrival_at,
+    durationMinutes: leg.duration_minutes,
+    stops: leg.stops,
+    cabinClass: leg.cabin_class,
   };
 }
 
@@ -587,7 +622,11 @@ function readyFlightFirstPackage(
     totalNights: stay.totalNights,
     outbound: publicFlight(candidate.outbound),
     inbound: publicFlight(candidate.inbound),
+    providerItineraryId: candidateOfferIds(candidate)?.providerItineraryId ?? candidate.key,
+    outboundOfferId: candidateOfferIds(candidate)?.outboundOfferId ?? candidate.key,
+    inboundOfferId: candidateOfferIds(candidate)?.inboundOfferId ?? candidate.key,
     imageUrl: coverImage(makkah.hotel.images),
+    hotelImages: hotelImageUrls(makkah.hotel.images),
     hotelName: makkah.hotel.name,
     hotelSecondaryName: candidate.kind === "makkah-only" ? null : (madinah?.hotel.name ?? null),
     makkahHotelId: makkah.hotel.id,
@@ -743,7 +782,11 @@ export async function buildHotelFirstStorefrontPackages(options?: {
         totalNights: stay.totalNights,
         outbound: publicFlight(baseline.outbound),
         inbound: publicFlight(baseline.inbound),
+        providerItineraryId: ids.providerItineraryId,
+        outboundOfferId: ids.outboundOfferId,
+        inboundOfferId: ids.inboundOfferId,
         imageUrl: coverImage(displayHotel.images),
+        hotelImages: hotelImageUrls(displayHotel.images),
         hotelName: displayHotel.name,
         hotelSecondaryName: null,
         makkahHotelId: displayHotel.id,
@@ -819,4 +862,12 @@ export async function loadStorefrontPackages(options?: {
   }
 
   return [];
+}
+
+export function storefrontPublicFlight(leg: StorefrontLeg): StorefrontPackage["outbound"] {
+  return publicFlight(leg);
+}
+
+export function storefrontStayForPackage(kind: StorefrontPackageKind, startDate: string, endDate: string) {
+  return buildStay(kind, startDate, endDate);
 }

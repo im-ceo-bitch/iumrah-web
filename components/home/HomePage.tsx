@@ -3,7 +3,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Symbol } from "@/components/design/Symbol";
-import { SiteHeader } from "@/components/site/SiteHeader";
 import { useSiteDictionary } from "@/components/site/SiteLocaleProvider";
 import { ReadyPackagesSection } from "./ReadyPackagesSection";
 import styles from "./HomePage.module.css";
@@ -51,8 +50,6 @@ export function HomePage() {
 
   return (
     <div className={styles.page}>
-      <SiteHeader />
-
       <main>
         <section className={styles.hero}>
           <div className={styles.heroInner}>

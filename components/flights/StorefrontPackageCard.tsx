@@ -22,17 +22,30 @@ function AirlineLogo({ code, airline }: { code: string; airline: string }) {
       {source ? (
         <span aria-hidden="true" className={styles.airlineLogoImage} style={{ backgroundImage: `url("${source}")` }} />
       ) : (
-        <Symbol name="airplane" size={20} />
+        <Symbol name="airplane" size={19} />
       )}
     </span>
   );
 }
 
+function intlLocale(locale: string) {
+  if (locale === "uz-Cyrl") return "uz-Cyrl-UZ";
+  if (locale === "uz") return "uz-UZ";
+  if (locale === "en") return "en-US";
+  return "ru-RU";
+}
+
 function shortDateRange(start: string, end: string, locale: string) {
   const formatter = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
-  const startValue = formatter.format(new Date(`${start}T00:00:00Z`)).replace(".", "");
-  const endValue = formatter.format(new Date(`${end}T00:00:00Z`)).replace(".", "");
-  return `${startValue} — ${endValue}`;
+  return `${formatter.format(new Date(`${start}T00:00:00Z`)).replace(".", "")} — ${formatter.format(new Date(`${end}T00:00:00Z`)).replace(".", "")}`;
+}
+
+function flightTime(value: string, locale: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  const datePart = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(date).replace(".", "");
+  const timePart = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hour12: false }).format(date);
+  return `${datePart} · ${timePart}`;
 }
 
 function money(value: number, currency: string, locale: string) {
@@ -43,6 +56,7 @@ function money(value: number, currency: string, locale: string) {
 export function StorefrontPackageCard({ item, variant = "grid" }: { item: StorefrontPackage; variant?: "grid" | "rail" }) {
   const t = useSiteDictionary();
   const { locale } = useSiteLocale();
+  const formatLocale = intlLocale(locale);
   const sameAirline = item.outbound.airlineCode.trim().toUpperCase() === item.inbound.airlineCode.trim().toUpperCase();
   const airlineLine = [
     `${item.outbound.airline} ${item.outbound.flightNumber}`.trim(),
@@ -50,103 +64,78 @@ export function StorefrontPackageCard({ item, variant = "grid" }: { item: Storef
       ? item.inbound.flightNumber
       : `${item.inbound.airline} ${item.inbound.flightNumber}`.trim(),
   ].filter(Boolean).join(" · ");
-  const intlLocale = locale === "uz-Cyrl" ? "uz-Cyrl-UZ" : locale === "uz" ? "uz-UZ" : locale === "en" ? "en-US" : "ru-RU";
   const typeLabel = item.kind === "makkah-only" ? t.cards.makkahOnly : t.cards.makkahMadinah;
   const durationLabel = `${item.totalDays} ${t.cards.days} · ${item.totalNights} ${t.cards.nights}`;
   const hotelLine = item.hotelSecondaryName ? `${item.hotelName} · ${item.hotelSecondaryName}` : item.hotelName;
   const isReady = item.status === "ready" && item.pricePerPerson !== null && item.totalPackagePrice !== null;
-  const pricePerPerson = item.pricePerPerson ?? 0;
-  const totalPackagePrice = item.totalPackagePrice ?? 0;
-  const href = `/generator?origin=${item.originCode}&start=${item.startDate}&end=${item.endDate}&entry=${item.entryMode}`;
+  const href = `/flights/package/${encodeURIComponent(item.id)}`;
 
   return (
-    <article className={styles.card} data-variant={variant} data-status={item.status}>
-      <div
-        className={styles.media}
-        style={{ backgroundImage: `linear-gradient(180deg, rgba(6,7,9,.08), rgba(6,7,9,.58)), url("${item.imageUrl.replace(/"/g, "%22")}")` }}
-      >
-        <span className={styles.datePill}>
-          <Symbol name="calendar" size={16} />
-          <span>{shortDateRange(item.startDate, item.endDate, intlLocale)}</span>
-        </span>
-
-        <div className={styles.topLogos} aria-label="Airlines">
-          <AirlineLogo code={item.outbound.airlineCode} airline={item.outbound.airline} />
-          {!sameAirline ? <AirlineLogo code={item.inbound.airlineCode} airline={item.inbound.airline} /> : null}
-        </div>
-
-        <span className={styles.typePill}>{typeLabel} · {durationLabel}</span>
-      </div>
-
-      <div className={styles.body}>
-        <div className={styles.routeRow}>
-          <div className={styles.routeText}>
-            <strong>{item.outbound.origin} → {item.outbound.destination} · {item.inbound.origin} → {item.inbound.destination}</strong>
-            <span>{airlineLine}</span>
+    <Link href={href} className={styles.cardLink} aria-label={t.cards.openPackage}>
+      <article className={styles.card} data-variant={variant}>
+        <div
+          className={styles.media}
+          style={{ backgroundImage: `linear-gradient(180deg, rgba(6,7,9,.06), rgba(6,7,9,.52)), url("${item.imageUrl.replace(/"/g, "%22")}")` }}
+        >
+          <span className={styles.datePill}>
+            <Symbol name="calendar" size={15} />
+            <span>{shortDateRange(item.startDate, item.endDate, formatLocale)}</span>
+          </span>
+          <div className={styles.topLogos} aria-label="Airlines">
+            <AirlineLogo code={item.outbound.airlineCode} airline={item.outbound.airline} />
+            {!sameAirline ? <AirlineLogo code={item.inbound.airlineCode} airline={item.inbound.airline} /> : null}
           </div>
-          {isReady ? (
-            <div className={styles.priceBox}>
-              <strong>{money(pricePerPerson, item.currency, intlLocale)}</strong>
-              <span>{t.cards.perPerson}</span>
-            </div>
-          ) : (
-            <div className={styles.pricePending}>
-              <span className={styles.spinner} aria-hidden="true" />
-              <span>{t.cards.calculatingPackage}</span>
-            </div>
-          )}
+          <span className={styles.typePill}>{typeLabel} · {durationLabel}</span>
         </div>
 
-        <div className={styles.specs}>
-          <div className={styles.specRow}>
-            <span className={styles.specIcon}><Symbol name="airplane" size={22} /></span>
-            <span className={styles.specText}>
+        <div className={styles.body}>
+          <div className={styles.routeRow}>
+            <div className={styles.routeText}>
               <strong>{item.outbound.origin} → {item.outbound.destination} · {item.inbound.origin} → {item.inbound.destination}</strong>
-              <span>{item.originCity} · {airlineLine}</span>
-            </span>
+              <span>{airlineLine}</span>
+            </div>
+            {isReady ? (
+              <div className={styles.priceBox}>
+                <strong>{money(item.pricePerPerson ?? 0, item.currency, formatLocale)}</strong>
+                <span>{t.cards.perPerson}</span>
+              </div>
+            ) : null}
           </div>
 
-          {item.hotelName ? (
-            <div className={styles.specRow}>
-              <span className={styles.specIcon}><Symbol name="bed" size={22} /></span>
-              <span className={styles.specText}>
+          <div className={styles.tripFacts}>
+            <div className={styles.fact}>
+              <span className={styles.factIcon}><Symbol name="airplane" size={19} /></span>
+              <span className={styles.factText}>
+                <strong>{flightTime(item.outbound.departureAt, formatLocale)} → {flightTime(item.inbound.departureAt, formatLocale)}</strong>
+                <span>{item.outbound.origin} → {item.outbound.destination} · {item.inbound.origin} → {item.inbound.destination}</span>
+              </span>
+            </div>
+            <div className={styles.fact}>
+              <span className={styles.factIcon}><Symbol name="bed" size={19} /></span>
+              <span className={styles.factText}>
                 <strong>{item.hotelName}</strong>
                 <span>{hotelLine}</span>
               </span>
             </div>
-          ) : null}
-        </div>
-
-        <div className={styles.divider} />
-
-        <div className={styles.bottom}>
-          <div className={styles.bottomText}>
-            {isReady ? (
-              <>
-                <span className={styles.totalLabel}>{t.cards.packageLabel} · 1 {t.cards.personLabel}</span>
-                <strong className={styles.totalPrice}>{money(pricePerPerson, item.currency, intlLocale)}</strong>
-                <span className={styles.totalMeta}>{money(totalPackagePrice, item.currency, intlLocale)} · {t.cards.forTwo}</span>
-              </>
-            ) : (
-              <>
-                <span className={styles.totalLabel}>{t.cards.packageLabel}</span>
-                <strong className={styles.calculatingTitle}>{t.cards.calculatingPackage}</strong>
-                <span className={styles.totalMeta}>{typeLabel} · {durationLabel}</span>
-              </>
-            )}
           </div>
-          <Link href={href} className={styles.action} aria-label={t.cards.openPackage}>
-            <Symbol name="chevronRight" size={26} />
-          </Link>
-        </div>
 
-        <span className={styles.footerPill} data-loading={isReady ? "false" : "true"}>
-          {isReady ? <Symbol name="sparkles" size={16} /> : <span className={styles.spinnerSmall} aria-hidden="true" />}
-          <span className={styles.footerPillText}>
-            {isReady ? `${item.isEstimated ? t.cards.preCalculated : t.cards.generated} ${t.cards.generatedBy}` : t.cards.calculatingPackage}
+          <div className={styles.cardFooter}>
+            <div className={styles.footerMeta}>
+              <span>{typeLabel} · {durationLabel}</span>
+              {isReady ? <small>{money(item.totalPackagePrice ?? 0, item.currency, formatLocale)} · {t.cards.forTwo}</small> : null}
+            </div>
+            <span className={styles.openButton}>
+              <span>{t.cards.openPackage}</span>
+              <Symbol name="chevronRight" size={17} />
+            </span>
+          </div>
+
+          <span className={styles.generatedPill}>
+            <Symbol name="sparkles" size={15} />
+            <span>{t.cards.generated} {t.cards.generatedBy}</span>
           </span>
-        </span>
-      </div>
-    </article>
+        </div>
+      </article>
+    </Link>
   );
 }

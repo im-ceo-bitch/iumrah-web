@@ -14,10 +14,9 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const MAX_STORE_PACKAGES = 250;
-const MAX_HOTEL_PACKAGES = 250;
-const BOOTSTRAP_FLIGHT_PACKAGES = 16;
-const BOOTSTRAP_HOTEL_PACKAGES = 16;
+const MAX_STORE_PACKAGES = 500;
+const MAX_HOTEL_PACKAGES = 500;
+const LEGACY_BOOTSTRAP_LIMIT = 16;
 let flightRefreshInFlight: Promise<ModeRefreshResult> | null = null;
 let hotelRefreshInFlight: Promise<ModeRefreshResult> | null = null;
 
@@ -131,24 +130,6 @@ function filteredItems(items: StorefrontPackage[], origins: string[], limit: num
   return items.filter((item) => origins.includes(item.originCode)).slice(0, limit);
 }
 
-async function bootstrapMode(mode: StorefrontPackageEntryMode, baseUrl: string) {
-  if (mode === "flight-first") {
-    const items = await buildPricedStorefrontPackages({
-      maxPackages: BOOTSTRAP_FLIGHT_PACKAGES,
-      origins: Array.from(STORE_ORIGINS),
-      baseUrl,
-    });
-    const written = items.length ? await writeStorefrontCache({ mode, items }) : false;
-    return { items, written };
-  }
-
-  const items = await buildHotelFirstStorefrontPackages({
-    maxHotels: BOOTSTRAP_HOTEL_PACKAGES,
-    baseUrl,
-  });
-  const written = items.length ? await writeStorefrontCache({ mode, items }) : false;
-  return { items, written };
-}
 
 export async function GET(request: NextRequest) {
   const mode = parseMode(request.nextUrl.searchParams.get("mode"));
@@ -157,7 +138,18 @@ export async function GET(request: NextRequest) {
   const origins = parseOrigins(request.nextUrl.searchParams.get("origins"));
   const baseUrl = packageApiBase(request);
 
-  const cached = await readStorefrontCache(mode);
+  let cached = await readStorefrontCache(mode);
+  if (cached?.items.length && mode === "flight-first" && cached.items.length <= LEGACY_BOOTSTRAP_LIMIT) {
+    // v3/v4 could persist the initial 16-card bootstrap as a complete daily row.
+    // Upgrade that row synchronously once so users never remain stuck on 16 cards.
+    try {
+      await refreshModeOnce(mode, baseUrl);
+      cached = await readStorefrontCache(mode) ?? cached;
+    } catch (error) {
+      console.error("[storefront-cache] legacy bootstrap upgrade failed", error);
+    }
+  }
+
   if (cached?.items.length) {
     const companion = await readStorefrontCache(otherMode);
     const refreshRecommended = cached.refreshRecommended
@@ -175,31 +167,35 @@ export async function GET(request: NextRequest) {
       generatedAt: cached.generatedAt,
       expiresAt: cached.expiresAt,
       itemCount: items.length,
+      totalItemCount: cached.items.length,
       items,
     }, { headers: { "Cache-Control": "no-store" } });
   }
 
-  // First-ever cache creation: price a small ready snapshot synchronously so the
-  // visitor sees real packages now, then expand it to the full daily catalogue in
-  // the Worker background. The response does not depend on the D1 write succeeding.
+  // First-ever cache creation must be complete. Never persist or return an
+  // artificial 16-item bootstrap snapshot: the daily storefront is a full priced
+  // catalogue. This request pays the one-time warm-up cost; after that, stale-ready
+  // data is served instantly while a fresh 24-hour snapshot rebuilds in the background.
   try {
-    const bootstrap = await bootstrapMode(mode, baseUrl);
-    if (bootstrap.items.length) {
-      scheduleFullRefresh(mode, baseUrl);
+    const refreshed = await refreshModeOnce(mode, baseUrl);
+    const ready = await readStorefrontCache(mode);
+    if (ready?.items.length) {
       scheduleCompanionRefresh(mode, baseUrl);
-      const items = filteredItems(bootstrap.items, origins, limit);
+      const items = filteredItems(ready.items, origins, limit);
       return NextResponse.json({
         ok: true,
-        cacheState: bootstrap.written ? "bootstrap-ready" : "live-ready",
-        refreshRecommended: true,
-        generatedAt: new Date().toISOString(),
-        expiresAt: null,
+        cacheState: "ready",
+        refreshRecommended: false,
+        generatedAt: ready.generatedAt,
+        expiresAt: ready.expiresAt,
         itemCount: items.length,
+        totalItemCount: ready.items.length,
+        refreshedItemCount: refreshed.itemCount,
         items,
       }, { headers: { "Cache-Control": "no-store" } });
     }
   } catch (error) {
-    console.error(`[storefront-cache] ${mode} bootstrap failed`, error);
+    console.error(`[storefront-cache] ${mode} first full build failed`, error);
   }
 
   return NextResponse.json({
