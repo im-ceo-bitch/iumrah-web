@@ -9,7 +9,7 @@
 .main {
   width: min(var(--public-max), calc(100% - (var(--public-page-gutter) * 2)));
   margin: 0 auto;
-  padding: max(122px, calc(env(safe-area-inset-top) + 104px)) 0 110px;
+  padding: 24px 0 110px;
 }
 
 .heroStatement { padding: 28px 0 36px; }
@@ -52,38 +52,6 @@
   letter-spacing: -.02em;
 }
 
-
-.platformTabs {
-  margin-top: 8px;
-  padding: 4px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  border: 1px solid var(--public-line);
-  border-radius: var(--public-radius-pill);
-  background: var(--public-surface-soft);
-  box-shadow: none;
-}
-
-.platformTab {
-  min-width: 0;
-  min-height: 46px;
-  padding: 0 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  border-radius: var(--public-radius-pill);
-  color: var(--public-muted);
-  font-size: 12px;
-  font-weight: 650;
-  white-space: nowrap;
-}
-
-.platformTab[data-active="true"] {
-  color: #fff;
-  background: #09090a;
-}
 
 .controlsCard {
   margin-top: 28px;
@@ -196,7 +164,7 @@
 
 @media (max-width: 700px) {
   .main {
-    padding-top: max(104px, calc(env(safe-area-inset-top) + 90px));
+    padding-top: 20px;
     padding-bottom: 92px;
   }
 
@@ -218,5 +186,4 @@
 
 @media (max-width: 390px) {
   .main { width: calc(100% - 34px); }
-  .platformTab span { overflow: hidden; text-overflow: ellipsis; }
 }

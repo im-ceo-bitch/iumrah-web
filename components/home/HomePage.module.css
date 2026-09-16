@@ -12,160 +12,6 @@
 
 .page a { text-decoration: none; }
 
-/* Full-bleed, borderless 50% viewport video rail. */
-.videoStage {
-  position: relative;
-  width: 100vw;
-  height: 50dvh;
-  min-height: 360px;
-  max-height: 620px;
-  margin-top: calc(var(--public-chrome-top) + var(--public-chrome-min-height) + 14px);
-  overflow: hidden;
-  background: var(--public-surface-strong);
-  border-radius: 0;
-  box-shadow: none;
-}
-
-.videoRail {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-inline: contain;
-}
-
-.videoRail::-webkit-scrollbar { display: none; }
-
-.videoSlide {
-  position: relative;
-  flex: 0 0 clamp(680px, 72vw, 920px);
-  height: 100%;
-  overflow: hidden;
-  scroll-snap-align: center;
-  scroll-snap-stop: always;
-  background: var(--public-surface-strong);
-  border-radius: 0;
-}
-
-.videoSlide::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, rgba(0,0,0,.02) 45%, rgba(0,0,0,.24) 100%);
-}
-
-.storyVideo {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-  object-position: center 52%;
-}
-
-.videoIndicator {
-  position: absolute;
-  z-index: 4;
-  left: 50%;
-  bottom: 18px;
-  min-height: 32px;
-  padding: 0 11px;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border: 1px solid rgba(255,255,255,.18);
-  border-radius: var(--public-radius-pill);
-  background: rgba(15,15,17,.28);
-  -webkit-backdrop-filter: blur(18px) saturate(155%);
-  backdrop-filter: blur(18px) saturate(155%);
-  box-shadow: none;
-}
-
-.videoDot {
-  width: 7px;
-  height: 7px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(255,255,255,.48);
-  transition: width var(--public-motion-normal) var(--public-spring), background var(--public-motion-normal) ease;
-}
-
-.videoDot[data-active="true"] {
-  width: 20px;
-  border-radius: var(--public-radius-pill);
-  background: var(--public-inverse);
-}
-
-.videoSoundButton {
-  position: absolute;
-  z-index: 5;
-  right: 20px;
-  bottom: 14px;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  display: inline-grid;
-  place-items: center;
-  border: 1px solid rgba(255,255,255,.18);
-  border-radius: var(--public-radius-circle);
-  color: var(--public-inverse);
-  background: rgba(15,15,17,.28);
-  -webkit-backdrop-filter: blur(18px) saturate(155%);
-  backdrop-filter: blur(18px) saturate(155%);
-  box-shadow: none;
-  transition: transform var(--public-motion-fast) var(--public-spring), background var(--public-motion-fast) ease;
-}
-
-.videoSoundButton:active {
-  transform: scale(.94);
-}
-
-.videoSoundButton:focus-visible {
-  outline: 2px solid rgba(255,255,255,.88);
-  outline-offset: 3px;
-}
-
-.platformTabs {
-  width: min(720px, calc(100% - 44px));
-  min-height: var(--public-control-height);
-  margin: 18px auto 0;
-  padding: 4px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  border: 1px solid var(--public-line);
-  border-radius: var(--public-radius-pill);
-  background: var(--public-surface-soft);
-  box-shadow: none;
-}
-
-.platformTab {
-  min-width: 0;
-  min-height: 48px;
-  padding: 0 15px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border-radius: var(--public-radius-pill);
-  color: var(--public-muted);
-  background: transparent;
-  font-size: var(--type-button-size);
-  font-weight: 750;
-  letter-spacing: -.02em;
-  transition: transform var(--public-motion-fast) var(--public-spring), background var(--public-motion-fast) ease, color var(--public-motion-fast) ease;
-}
-
-.platformTab:active { transform: scale(.985); }
-.platformTab[data-active="true"] { color: var(--public-inverse); background: var(--public-surface-strong); }
-
 .contentSection {
   width: min(var(--public-max), calc(100% - (var(--public-page-gutter) * 2)));
   margin-inline: auto;
@@ -962,28 +808,6 @@
 @keyframes homePacketRightBottom { 0%,100% { transform: translate(0,0); opacity: 0; } 12% { opacity: 1; } 58% { transform: translate(108px,40px); opacity: 1; } 76% { opacity: 0; } }
 
 @media (max-width: 700px) {
-  .videoStage {
-    height: 50dvh;
-    min-height: 330px;
-    max-height: 520px;
-    margin-top: calc(var(--public-chrome-top) + var(--public-chrome-min-height) + 12px);
-  }
-
-  .videoSlide { flex-basis: 100vw; }
-  .videoSoundButton { right: 14px; }
-
-  .platformTabs {
-    width: calc(100% - 32px);
-    margin-top: 14px;
-  }
-
-  .platformTab {
-    min-height: 46px;
-    padding-inline: 8px;
-    gap: 5px;
-    font-size: 11px;
-  }
-
   .contentSection {
     width: calc(100% - 40px);
     padding-top: 68px;
@@ -1017,17 +841,12 @@
 @media (max-width: 390px) {
   .contentSection { width: calc(100% - 32px); }
   .horizontalRail { width: calc(100% + 16px); padding-right: 16px; }
-  .platformTab { font-size: var(--type-caption-size); }
   .audienceCard { flex-basis: min(286px, calc(100vw - 48px)); }
   .serviceCard { flex-basis: min(306px, calc(100vw - 42px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .videoRail { scroll-behavior: auto; }
-  .serviceCard,
-  .platformTab,
-  .videoDot,
-  .videoSoundButton { transition: none; }
+  .serviceCard { transition: none; }
   .networkGlow,
   .networkCore,
   .networkCore i,

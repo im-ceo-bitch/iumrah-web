@@ -61,6 +61,8 @@ for (const required of [
   "components/home/HomePage.tsx",
   "components/home/HomeVideoCarousel.tsx",
   "components/home/HomePage.module.css",
+  "components/platform/PlatformMediaNav.tsx",
+  "components/platform/PlatformMediaNav.module.css",
   "components/home/ConfiguratorSystemPage.tsx",
   "components/home/ConfiguratorNetwork.tsx",
   "components/home/ConfiguratorSystemPage.module.css",
@@ -136,6 +138,7 @@ const symbolSource = read(path.join(root, "components/design/Symbol.tsx"));
 for (const name of [
   "chevronRight", "chevronDown", "globe", "menu", "airplane",
   "bed", "heart", "share", "star", "antenna", "numberCircle",
+  "lock", "envelope", "speaker", "speakerSlash", "person", "shield",
 ]) {
   if (!symbolSource.includes(`${name}:`)) {
     fail("components/design/Symbol.tsx", `${name} must remain in the canonical Cupertino Symbol set`);
@@ -180,7 +183,8 @@ for (const file of cssFiles) {
   }
 
   for (const value of cssDeclarations(text, "font-size")) {
-    if (value.includes("var(--") || value.startsWith("clamp(") || policy.allowedRawFontSizes.includes(value)) continue;
+    const approvedClamp = (policy.allowedClampFontSizes || []).includes(value);
+    if (value.includes("var(--") || approvedClamp || policy.allowedRawFontSizes.includes(value)) continue;
     fail(r, `font-size "${value}" is outside the frozen public type scale`);
   }
 
@@ -244,18 +248,34 @@ for (const [file, selectorRules] of Object.entries(policy.canonicalCssRules || {
   }
 }
 
-// 8c) The Home story carousel is a frozen product surface: all six approved
-// iOS-origin story videos must remain registered and physically present.
-const homeCarouselSource = read(path.join(root, "components/home/HomeVideoCarousel.tsx"));
+// 8c) The shared PlatformMediaNav is a frozen product surface: Home, Flights
+// and Hotels consume the exact same six iOS-origin videos and three-way switcher.
+const platformMediaSource = read(path.join(root, "components/platform/PlatformMediaNav.tsx"));
 for (const story of policy.homeVideoStories || []) {
-  if (!homeCarouselSource.includes(`"${story}"`)) {
-    fail("components/home/HomeVideoCarousel.tsx", `required Home story ${story} is not registered`);
+  if (!platformMediaSource.includes(`"${story}"`)) {
+    fail("components/platform/PlatformMediaNav.tsx", `required platform story ${story} is not registered`);
   }
   const publicAsset = `public${story}`;
   if (!exists(publicAsset)) fail(publicAsset, "required Home story asset is missing");
 }
 if ((policy.homeVideoStories || []).length !== 6) {
-  fail("design/public-ui-policy.json", "Home carousel must define exactly six approved story videos");
+  fail("design/public-ui-policy.json", "Platform carousel must define exactly six approved story videos");
+}
+
+for (const [file, active] of [
+  ["components/home/HomeVideoCarousel.tsx", "platform"],
+  ["components/flights/FlightsPage.tsx", "flights"],
+  ["components/hotels/HotelsPage.tsx", "hotels"],
+]) {
+  const source = read(path.join(root, file));
+  if (!source.includes("PlatformMediaNav")) fail(file, "must use the canonical shared PlatformMediaNav");
+  if (!source.includes(`active="${active}"`)) fail(file, `must bind PlatformMediaNav active=${active}`);
+}
+for (const required of [
+  "href=\"/\"", "href=\"/flights\"", "href=\"/hotels\"",
+  "speakerSlash", "speaker",
+]) {
+  if (!platformMediaSource.includes(required)) fail("components/platform/PlatformMediaNav.tsx", `shared platform navigation is missing ${required}`);
 }
 
 // 8d) Hotels cards are package storefront cards, never hotel-rate cards. The

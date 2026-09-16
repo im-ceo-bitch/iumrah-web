@@ -906,9 +906,9 @@ html {
   --home-product-blue-glow: rgba(68, 139, 255, .28);
 
   --public-shadow-control: inset 0 1px 0 rgba(255,255,255,.44), 0 5px 16px rgba(15,18,22,.045);
-  --public-shadow-card: 0 14px 42px rgba(0, 0, 0, .045);
-  --public-shadow-card-hover: 0 24px 66px rgba(10,10,12,.085);
-  --public-shadow-panel: 0 18px 56px rgba(10,12,16,.07);
+  --public-shadow-card: none;
+  --public-shadow-card-hover: none;
+  --public-shadow-panel: none;
   --public-shadow-overlay: 0 28px 80px rgba(0,0,0,.18);
   --public-shadow-dark: 0 30px 90px rgba(0,0,0,.20);
   --public-shadow-chrome: 0 18px 50px rgba(15, 17, 20, .10), inset 0 1px 0 rgba(255, 255, 255, .66);
@@ -948,11 +948,12 @@ html {
 
   --public-control-height-compact: 44px;
   --public-control-height: 54px;
-  --public-filter-height: 64px;
-  --public-filter-height-mobile: 60px;
-  --public-choice-icon: 42px;
-  --public-list-row-height: 72px;
-  --public-list-icon: 44px;
+  --public-filter-height: 60px;
+  --public-filter-height-mobile: 56px;
+  --public-choice-icon: 40px;
+  --public-list-row-height: 68px;
+  --public-list-icon: 42px;
+  --public-field-icon: 32px;
 
   --public-chrome-top: 6px;
   --public-chrome-side: 8px;

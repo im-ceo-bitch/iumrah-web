@@ -454,21 +454,6 @@ export function HomePage() {
       <main>
         <HomeVideoCarousel />
 
-        <nav className={styles.platformTabs} aria-label="Iumrah platform sections">
-          <Link href="/" className={styles.platformTab} data-active="true" aria-current="page">
-            <Symbol name="sparkles" size={18} />
-            <span>{copy.platformTab}</span>
-          </Link>
-          <Link href="/flights" className={styles.platformTab}>
-            <Symbol name="airplane" size={18} />
-            <span>{copy.flightsTab}</span>
-          </Link>
-          <Link href="/hotels" className={styles.platformTab}>
-            <Symbol name="bed" size={18} />
-            <span>{copy.hotelsTab}</span>
-          </Link>
-        </nav>
-
         <section className={styles.contentSection}>
           <SectionHeader title={copy.audienceTitle} />
           <div className={styles.horizontalRail} data-rail="audience">

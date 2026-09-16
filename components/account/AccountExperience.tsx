@@ -513,7 +513,7 @@ export function AccountExperience() {
 
             {authMode === "login" ? <form onSubmit={submit} className={styles.form}>
               <PublicTextField label={copy.idOrEmail} hint={copy.idHint} leadingIcon="person" value={identifier} onChange={(event) => setIdentifier(event.target.value.slice(0, 254))} autoComplete="username" inputMode={identifier.includes("@") ? "email" : "text"} placeholder="00000016 / name@example.com" required />
-              <PublicTextField label={copy.password} leadingIcon="shield" type="password" value={password} onChange={(event) => setPassword(event.target.value.slice(0, 128))} autoComplete="current-password" required />
+              <PublicTextField label={copy.password} leadingIcon="lock" type="password" value={password} onChange={(event) => setPassword(event.target.value.slice(0, 128))} autoComplete="current-password" required />
               <button type="button" className={styles.textAction} onClick={() => { setEmail(identifier.includes("@") ? identifier : ""); switchAuthMode("recovery"); }}>{authCopy.forgotPassword}</button>
               {notice ? <p className={styles.notice}>{notice}</p> : null}
               {error ? <p className={styles.error}>{error}</p> : null}
@@ -527,9 +527,9 @@ export function AccountExperience() {
                   <PublicTextField label={authCopy.firstName} leadingIcon="person" value={firstName} onChange={(event) => setFirstName(event.target.value.slice(0, 120))} autoComplete="given-name" required />
                   <PublicTextField label={authCopy.lastName} leadingIcon="person" value={lastName} onChange={(event) => setLastName(event.target.value.slice(0, 120))} autoComplete="family-name" required />
                 </div>
-                <PublicTextField label={authCopy.email} leadingIcon="person" type="email" value={email} onChange={(event) => setEmail(event.target.value.slice(0, 254))} autoComplete="email" required />
-                <PublicTextField label={copy.password} leadingIcon="shield" type="password" value={password} onChange={(event) => setPassword(event.target.value.slice(0, 128))} autoComplete="new-password" minLength={8} required />
-                <PublicTextField label={authCopy.confirmPassword} leadingIcon="shield" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value.slice(0, 128))} autoComplete="new-password" minLength={8} required />
+                <PublicTextField label={authCopy.email} leadingIcon="envelope" type="email" value={email} onChange={(event) => setEmail(event.target.value.slice(0, 254))} autoComplete="email" required />
+                <PublicTextField label={copy.password} leadingIcon="lock" type="password" value={password} onChange={(event) => setPassword(event.target.value.slice(0, 128))} autoComplete="new-password" minLength={8} required />
+                <PublicTextField label={authCopy.confirmPassword} leadingIcon="lock" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value.slice(0, 128))} autoComplete="new-password" minLength={8} required />
                 {error ? <p className={styles.error}>{error}</p> : null}
                 <PublicButton type="submit" disabled={working || !firstName.trim() || !lastName.trim() || !email.trim() || password.length < 8 || confirmPassword.length < 8} trailingIcon="arrowRight">{authCopy.sendCode}</PublicButton>
               </form> : <form onSubmit={confirmRegistration} className={styles.form}>
@@ -544,14 +544,14 @@ export function AccountExperience() {
             {authMode === "recovery" ? <>
               <div className={styles.modeIntro}><strong>{authCopy.recoveryTitle}</strong><p>{authCopy.recoveryBody}</p></div>
               {authStep === "form" ? <form onSubmit={startRecovery} className={styles.form}>
-                <PublicTextField label={authCopy.email} leadingIcon="person" type="email" value={email} onChange={(event) => setEmail(event.target.value.slice(0, 254))} autoComplete="email" required />
+                <PublicTextField label={authCopy.email} leadingIcon="envelope" type="email" value={email} onChange={(event) => setEmail(event.target.value.slice(0, 254))} autoComplete="email" required />
                 {error ? <p className={styles.error}>{error}</p> : null}
                 <PublicButton type="submit" disabled={working || !email.trim()} trailingIcon="arrowRight">{authCopy.sendCode}</PublicButton>
                 <button type="button" className={styles.textAction} onClick={() => switchAuthMode("login")}>{authCopy.backToSignIn}</button>
               </form> : <form onSubmit={confirmRecovery} className={styles.form}>
                 <PublicTextField label={authCopy.verificationCode} hint="6 digits" leadingIcon="shield" inputMode="numeric" autoComplete="one-time-code" value={verificationCode} onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, "").slice(0, 6))} required />
-                <PublicTextField label={authCopy.newPassword} leadingIcon="shield" type="password" value={password} onChange={(event) => setPassword(event.target.value.slice(0, 128))} autoComplete="new-password" minLength={8} required />
-                <PublicTextField label={authCopy.confirmPassword} leadingIcon="shield" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value.slice(0, 128))} autoComplete="new-password" minLength={8} required />
+                <PublicTextField label={authCopy.newPassword} leadingIcon="lock" type="password" value={password} onChange={(event) => setPassword(event.target.value.slice(0, 128))} autoComplete="new-password" minLength={8} required />
+                <PublicTextField label={authCopy.confirmPassword} leadingIcon="lock" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value.slice(0, 128))} autoComplete="new-password" minLength={8} required />
                 {notice ? <p className={styles.notice}>{notice}</p> : null}
                 {error ? <p className={styles.error}>{error}</p> : null}
                 <PublicButton type="submit" disabled={working || verificationCode.length !== 6 || password.length < 8 || confirmPassword.length < 8} trailingIcon="arrowRight">{authCopy.resetPassword}</PublicButton>

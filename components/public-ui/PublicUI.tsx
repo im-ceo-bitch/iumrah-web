@@ -129,7 +129,7 @@ export function PublicTextField({ label, hint, leadingIcon, ...props }: PublicTe
         {hint ? <small>{hint}</small> : null}
       </span>
       <span className={styles.textFieldControl}>
-        {leadingIcon ? <Symbol name={leadingIcon} size={19} className={styles.textFieldIcon} /> : null}
+        {leadingIcon ? <span className={styles.textFieldIconShell}><Symbol name={leadingIcon} size={18} className={styles.textFieldIcon} /></span> : null}
         <input {...props} />
       </span>
     </label>

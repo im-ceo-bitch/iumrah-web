@@ -730,25 +730,7 @@ The current Home direction is the approved reference for Iumrah public conversio
 - Consumer hotel and flight cards show the server-authoritative package price, never raw supplier component pricing.
 - See `IUMRAH_WEB_DESIGN_RULES.md` for the complete mandatory public-web contract.
 
-## Home page composition contract — v4
 
-The public `/` route has a frozen composition. Future agents must preserve this order and must not replace it with a generic marketing landing page:
+## Design system v9 hard lock
 
-1. Global `SiteHeader` from `app/layout.tsx`. No page-local header.
-2. Borderless full-bleed native-story video rail. Exactly three approved home videos, `height: 50dvh`; no card frame, no side radius.
-3. Two-way platform switch directly under video: `Iumrah Platform` (current `/`) and `Flights` (`/flights`).
-4. `Who Iumrah is for` / audience rail using the three approved native-app cards. Audience icon containers are circular even though the original native card used rounded squares; public-web Cupertino geometry wins.
-5. `Iumrah Services` rail using native-app imagery and copy for Transfer, Ziyarat, eSIM, Flights and Care.
-6. `Build your Umrah` rail: black Configurator card + white Iumrah Care request card, both using the native app imagery and the canonical `34px` public large-card token.
-7. `Our products` rail: two dark product cards. These may remain non-interactive placeholders until their web products ship.
-8. Footer.
-
-### Frozen Home geometry
-
-`components/home/HomePage.module.css` is part of `canonicalCssRules` in `design/public-ui-policy.json`. The Design Guard must block changes that turn the video into a rounded card, make audience icons non-circular, or drift the core Home card radii/shadows away from the public tokens. All Home icons use `components/design/Symbol.tsx`; no SVG/icon package exceptions.
-## Iumrah Home v6 — carousel media contract
-
-- The Home hero carousel uses exactly six approved iOS-origin story videos: `story-01.mp4` through `story-06.mp4`.
-- The carousel starts muted so browser autoplay remains reliable; the only audio control is the canonical circular Cupertino speaker button over the video stage.
-- The sound control is 44×44, circular, shadowless, glass-backed, and must use `Symbol` (`speaker` / `speakerSlash`).
-- Removing a registered story asset or changing the sound-control geometry must block `design:check`.
+The canonical public media/navigation surface is `PlatformMediaNav`: six native story videos at 50dvh plus a three-segment Platform/Flights/Hotels switch. Cupertino/SF-style functional icons are self-contained in `Symbol.tsx`; no remote icon font is part of production. Public card/panel elevation is flat, filters are 60px/56px, and arbitrary responsive type clamps are blocked unless explicitly whitelisted in policy.

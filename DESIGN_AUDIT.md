@@ -399,3 +399,7 @@ The public Home route now mirrors the approved native Iumrah Home content model 
 - The carousel starts muted so browser autoplay remains reliable; the only audio control is the canonical circular Cupertino speaker button over the video stage.
 - The sound control is 44×44, circular, shadowless, glass-backed, and must use `Symbol` (`speaker` / `speakerSlash`).
 - Removing a registered story asset or changing the sound-control geometry must block `design:check`.
+
+## Audit update — v9
+
+Design Guard v9 now locks the shared Platform/Flights/Hotels media switcher, six story assets, circular 44px sound control, compact 60px/56px form geometry, flat public card/panel elevation, the finite responsive type scale, self-contained Cupertino `Symbol` vectors, and the native-derived Configurator geometry. This closes the prior drift paths that produced missing icon glyphs, oversized fields and page-local navigation variants.

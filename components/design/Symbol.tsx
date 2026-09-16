@@ -22,6 +22,8 @@ export type SymbolName =
   | "minus"
   | "check"
   | "shield"
+  | "lock"
+  | "envelope"
   | "phone"
   | "globe"
   | "arrowRight"
@@ -43,7 +45,7 @@ type IconDefinition = {
   filled?: boolean;
 };
 
-const stroke = 1.9;
+const stroke = 1.8;
 
 const icons: Record<SymbolName, IconDefinition> = {
   sparkles: {
@@ -69,6 +71,8 @@ const icons: Record<SymbolName, IconDefinition> = {
   minus: { body: <path d="M5 12h14"/> },
   check: { body: <path d="m5 12.5 4.1 4.1L19 6.9"/> },
   shield: { body: <><path d="M12 2.7 19 5.5v5.4c0 4.65-2.75 7.8-7 10.4-4.25-2.6-7-5.75-7-10.4V5.5l7-2.8Z"/><path d="m8.6 11.8 2.15 2.15 4.7-4.7"/></> },
+  lock: { body: <><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14.5v2.5"/></> },
+  envelope: { body: <><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4.5 7 7.5 6 7.5-6"/></> },
   phone: { body: <path d="M7.1 3.6 10 7.3 8.3 9.1c1.2 2.4 2.2 3.4 4.6 4.6l1.8-1.7 3.7 2.9-.7 3.2c-.25 1.1-1.2 1.9-2.35 1.9C8.9 20 4 15.1 4 8.65 4 7.5 4.8 6.55 5.9 6.3l1.2-2.7Z"/> },
   globe: { body: <><circle cx="12" cy="12" r="9"/><path d="M3.4 12h17.2M12 3c2.2 2.35 3.3 5.35 3.3 9S14.2 18.65 12 21M12 3C9.8 5.35 8.7 8.35 8.7 12S9.8 18.65 12 21"/></> },
   arrowRight: { body: <><path d="M4 12h15"/><path d="m14 6 6 6-6 6"/></> },

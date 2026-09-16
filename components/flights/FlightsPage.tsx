@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Symbol } from "@/components/design/Symbol";
+import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
 import { PublicButton, PublicButtonLink, PublicChoiceButton, PublicCountPill, PublicFilterSelect } from "@/components/public-ui";
 import { useSiteDictionary } from "@/components/site/SiteLocaleProvider";
 import {
@@ -104,6 +104,7 @@ export function FlightsPage() {
 
   return (
     <div className={styles.page}>
+      <PlatformMediaNav active="flights" />
       <main className={styles.main}>
         <section className={styles.heroStatement}>
           <p className={styles.kicker}>{t.flights.eyebrow}</p>
@@ -116,11 +117,6 @@ export function FlightsPage() {
           </div>
         </section>
 
-        <nav className={styles.platformTabs} aria-label="Iumrah platform sections">
-          <Link href="/" className={styles.platformTab}><Symbol name="sparkles" size={17} /><span>Iumrah Platform</span></Link>
-          <Link href="/hotels" className={styles.platformTab}><Symbol name="bed" size={17} /><span>{t.nav.hotels}</span></Link>
-          <Link href="/flights" className={styles.platformTab} data-active="true" aria-current="page"><Symbol name="airplane" size={17} /><span>{t.nav.flights}</span></Link>
-        </nav>
 
         <section className={styles.controlsCard} aria-label={t.nav.menuTitle}>
           <PublicChoiceButton

@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { Symbol } from "@/components/design/Symbol";
+import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
 import { PublicFilterSelect } from "@/components/public-ui";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { SiteLocale } from "@/lib/site-i18n";
@@ -226,14 +227,9 @@ export function HotelsPage() {
 
   return (
     <main className={styles.page}>
+      <PlatformMediaNav active="hotels" />
       <div className={styles.shell}>
         <h1 className={styles.pageTitle}>{copy.pageTitle}</h1>
-
-        <nav className={styles.platformTabs} aria-label="Iumrah platform sections">
-          <Link href="/" className={styles.platformTab}><Symbol name="sparkles" size={17} /><span>{copy.platform}</span></Link>
-          <Link href="/hotels" className={styles.platformTab} data-active="true" aria-current="page"><Symbol name="bed" size={17} /><span>{copy.hotels}</span></Link>
-          <Link href="/flights" className={styles.platformTab}><Symbol name="airplane" size={17} /><span>{copy.flights}</span></Link>
-        </nav>
 
         <section className={styles.originPanel}>
           <PublicFilterSelect

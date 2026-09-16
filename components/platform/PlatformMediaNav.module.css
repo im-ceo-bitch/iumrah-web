@@ -1,0 +1,178 @@
+.root {
+  width: 100%;
+  padding-top: calc(var(--public-chrome-top) + var(--public-chrome-min-height) + 14px);
+  color: var(--public-text);
+  background: var(--public-bg);
+  font-family: var(--public-font);
+}
+
+.videoStage {
+  position: relative;
+  width: 100%;
+  height: 50dvh;
+  min-height: 320px;
+  max-height: 620px;
+  overflow: hidden;
+  background: var(--public-surface-strong);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.videoRail {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-inline: contain;
+}
+
+.videoRail::-webkit-scrollbar { display: none; }
+
+.videoSlide {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  overflow: hidden;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  background: var(--public-surface-strong);
+  border-radius: 0;
+}
+
+.videoSlide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.015) 44%, rgba(0,0,0,.20) 100%);
+}
+
+.storyVideo {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 52%;
+}
+
+.soundButton {
+  position: absolute;
+  z-index: 5;
+  top: 14px;
+  right: max(16px, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: var(--public-radius-circle);
+  color: var(--public-inverse);
+  background: rgba(15,15,17,.28);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  backdrop-filter: blur(18px) saturate(155%);
+  box-shadow: none;
+  transition: transform var(--public-motion-fast) var(--public-spring), background-color var(--public-motion-fast) ease;
+}
+
+.soundButton:active { transform: scale(.94); }
+.soundButton:focus-visible { outline: 2px solid rgba(255,255,255,.88); outline-offset: 3px; }
+
+.videoIndicator {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 14px;
+  min-height: 32px;
+  padding: 0 11px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: var(--public-radius-pill);
+  background: rgba(15,15,17,.28);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  backdrop-filter: blur(18px) saturate(155%);
+  box-shadow: none;
+}
+
+.videoDot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--public-radius-circle);
+  background: rgba(255,255,255,.48);
+  transition: width var(--public-motion-normal) var(--public-spring), background-color var(--public-motion-normal) ease;
+}
+
+.videoDot[data-active="true"] {
+  width: 20px;
+  border-radius: var(--public-radius-pill);
+  background: var(--public-inverse);
+}
+
+.tabs {
+  width: min(720px, calc(100% - 44px));
+  min-height: var(--public-control-height);
+  margin: 18px auto 0;
+  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  border: 1px solid var(--public-line);
+  border-radius: var(--public-radius-pill);
+  background: var(--public-surface-soft);
+  box-shadow: none;
+}
+
+.tab {
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--public-radius-pill);
+  color: var(--public-muted);
+  background: transparent;
+  font-size: var(--type-button-size);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  transition: transform var(--public-motion-fast) var(--public-spring), background-color var(--public-motion-fast) ease, color var(--public-motion-fast) ease;
+}
+
+.tab:active { transform: scale(.985); }
+.tab[data-active="true"] { color: var(--public-inverse); background: var(--public-surface-strong); }
+
+@media (min-width: 900px) {
+  .videoRail { scroll-padding-inline: 12vw; }
+  .videoSlide { flex-basis: clamp(760px, 76vw, 1080px); }
+}
+
+@media (max-width: 700px) {
+  .root { padding-top: calc(var(--public-chrome-top) + var(--public-chrome-min-height) + 10px); }
+  .videoStage { min-height: 300px; max-height: 560px; }
+  .tabs { width: calc(100% - 28px); margin-top: 14px; padding: 3px; gap: 3px; }
+  .tab { min-height: 44px; padding-inline: 8px; gap: 6px; }
+  .tab span { overflow: hidden; text-overflow: ellipsis; }
+}
+
+@media (max-width: 390px) {
+  .tab { font-size: 12px; }
+  .tab :global(.ui-symbol) { width: 16px !important; height: 16px !important; flex-basis: 16px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .videoRail { scroll-behavior: auto; }
+  .soundButton, .tab, .videoDot { transition: none; }
+}

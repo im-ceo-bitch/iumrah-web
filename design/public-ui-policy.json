@@ -1,7 +1,7 @@
 {
-  "contractVersion": "8.0.0",
+  "contractVersion": "9.0.0",
   "contractName": "Iumrah Public UI",
-  "sourceReference": "Auto Sale Umar public UI geometry + iOS Iumrah exact Configurator/Hotels geometry + self-contained Cupertino Symbol system",
+  "sourceReference": "Auto Sale Umar public UI geometry + iOS Iumrah product geometry + shared PlatformMediaNav + self-contained Cupertino Symbol system",
   "publicRoutes": [
     "/",
     "/booking",
@@ -28,7 +28,8 @@
     "components/public-ui",
     "components/site",
     "components/home",
-    "components/account"
+    "components/account",
+    "components/platform"
   ],
   "strictCssFiles": [
     "components/flights/FlightsPage.module.css",
@@ -158,19 +159,19 @@
       "54px"
     ],
     "--public-filter-height": [
-      "64px"
-    ],
-    "--public-filter-height-mobile": [
       "60px"
     ],
+    "--public-filter-height-mobile": [
+      "56px"
+    ],
     "--public-choice-icon": [
-      "42px"
+      "40px"
     ],
     "--public-list-row-height": [
-      "72px"
+      "68px"
     ],
     "--public-list-icon": [
-      "44px"
+      "42px"
     ],
     "--public-chrome-top": [
       "6px",
@@ -199,6 +200,18 @@
     "--public-brand-height": [
       "46px",
       "45px"
+    ],
+    "--public-field-icon": [
+      "32px"
+    ],
+    "--public-shadow-card": [
+      "none"
+    ],
+    "--public-shadow-card-hover": [
+      "none"
+    ],
+    "--public-shadow-panel": [
+      "none"
     ]
   },
   "legacySourceAllowlist": [
@@ -228,7 +241,7 @@
       },
       ".listGroup": {
         "border-radius": "var(--public-radius-card)",
-        "box-shadow": "var(--public-shadow-card)"
+        "box-shadow": "none"
       },
       ".listRow": {
         "min-height": "var(--public-list-row-height)",
@@ -237,6 +250,15 @@
       ".listIcon": {
         "width": "var(--public-list-icon)",
         "height": "var(--public-list-icon)",
+        "border-radius": "var(--public-radius-circle)"
+      },
+      ".textField": {
+        "min-height": "var(--public-filter-height)",
+        "border-radius": "var(--public-radius-control)"
+      },
+      ".textFieldIconShell": {
+        "width": "var(--public-field-icon)",
+        "height": "var(--public-field-icon)",
         "border-radius": "var(--public-radius-circle)"
       }
     },
@@ -263,15 +285,6 @@
       }
     },
     "components/home/HomePage.module.css": {
-      ".videoStage": {
-        "height": "50dvh",
-        "border-radius": "0",
-        "box-shadow": "none"
-      },
-      ".platformTabs": {
-        "border-radius": "var(--public-radius-pill)",
-        "box-shadow": "none"
-      },
       ".audienceCard": {
         "border-radius": "var(--public-radius-card)",
         "box-shadow": "none"
@@ -292,12 +305,6 @@
       ".productCard": {
         "border-radius": "var(--public-radius-card-large)",
         "box-shadow": "none"
-      },
-      ".videoSoundButton": {
-        "width": "44px",
-        "height": "44px",
-        "border-radius": "var(--public-radius-circle)",
-        "box-shadow": "none"
       }
     },
     "components/home/AboutPage.module.css": {
@@ -316,7 +323,8 @@
     },
     "components/home/ConfiguratorSystemPage.module.css": {
       ".networkStage": {
-        "height": "420px"
+        "height": "420px",
+        "width": "100%"
       },
       ".nodeIcon": {
         "width": "50px",
@@ -347,10 +355,6 @@
       }
     },
     "components/hotels/HotelsPage.module.css": {
-      ".platformTabs": {
-        "border-radius": "var(--public-radius-pill)",
-        "box-shadow": "none"
-      },
       ".hotelCard": {
         "height": "204px",
         "border-radius": "var(--public-radius-card-compact)",
@@ -374,10 +378,46 @@
         "box-shadow": "none"
       }
     },
-    "components/flights/FlightsPage.module.css": {
-      ".platformTabs": {
-        "border-radius": "var(--public-radius-pill)",
+    "components/platform/PlatformMediaNav.module.css": {
+      ".videoStage": {
+        "height": "50dvh",
+        "border-radius": "0",
         "box-shadow": "none"
+      },
+      ".videoSlide": {
+        "border-radius": "0"
+      },
+      ".soundButton": {
+        "width": "44px",
+        "height": "44px",
+        "border-radius": "var(--public-radius-circle)",
+        "box-shadow": "none"
+      },
+      ".tabs": {
+        "border-radius": "var(--public-radius-pill)",
+        "box-shadow": "none",
+        "grid-template-columns": "repeat(3, minmax(0, 1fr))"
+      },
+      ".tab": {
+        "border-radius": "var(--public-radius-pill)"
+      }
+    },
+    "components/account/AccountExperience.module.css": {
+      ".authPanel": {
+        "border-radius": "var(--public-radius-card-large)",
+        "box-shadow": "none"
+      },
+      ".authTabs": {
+        "border-radius": "var(--public-radius-pill)"
+      },
+      ".appleButton, .providerPlaceholder": {
+        "min-height": "var(--public-control-height)",
+        "border-radius": "var(--public-radius-pill)"
+      },
+      ".createIcon": {
+        "width": "42px",
+        "height": "42px",
+        "border-radius": "var(--public-radius-circle)"
       }
     }
   },
@@ -411,5 +451,35 @@
     "hotelFirstCache": "D1 daily snapshot per departure origin",
     "hotelFirstCacheScope": "origin",
     "clientArithmetic": false
+  },
+  "allowedClampFontSizes": [
+    "clamp(1.34rem, 3vw, 1.7rem)",
+    "clamp(2.7rem, 12vw, 4.5rem)",
+    "clamp(3.35rem, 15vw, 5.2rem)",
+    "clamp(30px, 4vw, 48px)",
+    "clamp(32px, 11vw, 46px)",
+    "clamp(34px, 10vw, 46px)",
+    "clamp(34px, 4.5vw, 58px)",
+    "clamp(34px, 5vw, 56px)",
+    "clamp(38px, 6vw, 58px)",
+    "clamp(38px, 7vw, 58px)",
+    "clamp(42px, 6vw, 76px)"
+  ],
+  "platformMediaNav": {
+    "owner": "components/platform/PlatformMediaNav.tsx",
+    "cssOwner": "components/platform/PlatformMediaNav.module.css",
+    "sections": [
+      "platform",
+      "flights",
+      "hotels"
+    ],
+    "routes": {
+      "platform": "/",
+      "flights": "/flights",
+      "hotels": "/hotels"
+    },
+    "videoHeight": "50dvh",
+    "storyCount": 6,
+    "soundControl": "Cupertino Symbol speaker/speakerSlash"
   }
 }

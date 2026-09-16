@@ -1,6 +1,6 @@
 .page {
   min-height: 100dvh;
-  padding: calc(var(--public-chrome-top) + var(--public-chrome-min-height) + 28px) 0 96px;
+  padding: 0 0 96px;
   color: #09090a;
   background: #fff;
   font-family: var(--public-font);
@@ -9,6 +9,7 @@
 .shell {
   width: min(100% - 36px, 820px);
   margin: 0 auto;
+  padding-top: 28px;
 }
 
 .pageTitle {
@@ -17,38 +18,6 @@
   line-height: .92;
   font-weight: 700;
   letter-spacing: -.055em;
-}
-
-.platformTabs {
-  margin-top: 24px;
-  padding: 4px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  border: 1px solid rgba(60,60,67,.10);
-  border-radius: var(--public-radius-pill);
-  background: #f4f4f6;
-  box-shadow: none;
-}
-
-.platformTab {
-  min-width: 0;
-  min-height: 46px;
-  padding: 0 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  border-radius: var(--public-radius-pill);
-  color: rgba(60,60,67,.72);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.platformTab[data-active="true"] {
-  color: #fff;
-  background: #09090a;
 }
 
 
@@ -363,9 +332,7 @@
 }
 
 @media (max-width: 440px) {
-  .page { padding-top: calc(var(--public-chrome-top) + var(--public-chrome-min-height) + 22px); }
   .shell { width: min(100% - 36px, 820px); }
-  .platformTab span { overflow: hidden; text-overflow: ellipsis; }
   .heading { margin-top: 44px; }
 }
 
