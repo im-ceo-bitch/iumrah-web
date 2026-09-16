@@ -14,6 +14,7 @@ type Translations = {
     hotels: string;
     configurator: string;
     care: string;
+    account: string;
     menuTitle: string;
     menuBody: string;
     localeTitle: string;
@@ -110,6 +111,7 @@ export const translations: Record<SiteLocale, Translations> = {
       hotels: "Отели",
       configurator: "Конфигуратор",
       care: "Iumrah Care",
+      account: "Iumrah ID",
       menuTitle: "Навигация",
       menuBody: "Откройте разделы сайта и быстро перейдите к готовым пакетам или к конфигуратору.",
       localeTitle: "Локализация",
@@ -204,6 +206,7 @@ export const translations: Record<SiteLocale, Translations> = {
       hotels: "Hotels",
       configurator: "Configurator",
       care: "Iumrah Care",
+      account: "Iumrah ID",
       menuTitle: "Navigation",
       menuBody: "Open the key areas of the website and jump straight to ready packages or the configurator.",
       localeTitle: "Language",
@@ -298,6 +301,7 @@ export const translations: Record<SiteLocale, Translations> = {
       hotels: "Mehmonxonalar",
       configurator: "Konfigurator",
       care: "Iumrah Care",
+      account: "Iumrah ID",
       menuTitle: "Navigatsiya",
       menuBody: "Sayt bo‘limlarini oching va e’lon qilingan paketlar yoki konfiguratorga tez o‘ting.",
       localeTitle: "Til",
@@ -392,6 +396,7 @@ export const translations: Record<SiteLocale, Translations> = {
       hotels: "Меҳмонхоналар",
       configurator: "Конфигуратор",
       care: "Iumrah Care",
+      account: "Iumrah ID",
       menuTitle: "Навигация",
       menuBody: "Сайт бўлимларини очинг ва эълон қилинган пакетлар ёки конфигураторга тез ўтинг.",
       localeTitle: "Тил",

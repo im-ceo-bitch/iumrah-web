@@ -17,7 +17,9 @@
     "/support",
     "/about",
     "/products/configurator",
-    "/products/advisor"
+    "/products/advisor",
+    "/account",
+    "/id/[id]"
   ],
   "internalRoutes": [
     "/design-lab"
@@ -25,7 +27,8 @@
   "strictCssRoots": [
     "components/public-ui",
     "components/site",
-    "components/home"
+    "components/home",
+    "components/account"
   ],
   "strictCssFiles": [
     "components/flights/FlightsPage.module.css",

@@ -180,3 +180,30 @@ button.listRow:active { transform: scale(.995); background: var(--public-surface
   .filterField,
   .choiceButton { min-height: var(--public-filter-height-mobile); }
 }
+
+
+.textField {
+  min-width: 0;
+  min-height: var(--public-filter-height);
+  padding: 9px 14px 8px;
+  border: 1px solid var(--public-line);
+  border-radius: var(--public-radius-control);
+  background: var(--public-surface-soft);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  font-family: var(--public-font);
+  transition: border-color var(--public-motion-fast) ease, background-color var(--public-motion-fast) ease;
+}
+.textField:focus-within { border-color: var(--public-line-strong); background: var(--public-surface); }
+.textFieldTop { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--public-muted-2); font-size: 10px; font-weight: 800; line-height: 1; letter-spacing: .09em; text-transform: uppercase; }
+.textFieldTop small { color: var(--public-muted); font-size: 9px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.textFieldControl { min-width: 0; display: flex; align-items: center; gap: 9px; }
+.textFieldIcon { flex: 0 0 auto; color: var(--public-muted); }
+.textFieldControl input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; appearance: none; -webkit-appearance: none; color: var(--public-text); background: transparent; font: inherit; font-size: 16px; line-height: 1.2; font-weight: 680; letter-spacing: -.02em; }
+.textFieldControl input::placeholder { color: var(--public-muted-2); font-weight: 580; }
+
+@media (max-width: 700px) {
+  .textField { min-height: var(--public-filter-height-mobile); }
+}

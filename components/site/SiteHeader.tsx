@@ -31,6 +31,7 @@ export function SiteHeader() {
       { href: "/hotels", label: t.nav.hotels, icon: "bed" },
       { href: "/generator", label: t.nav.configurator, icon: "sparkles" },
       { href: "/support", label: t.nav.care, icon: "message" },
+      { href: "/account", label: t.nav.account, icon: "person" },
     ],
     [t],
   );

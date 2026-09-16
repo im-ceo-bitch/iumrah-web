@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ButtonHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import styles from "./PublicUI.module.css";
 
@@ -112,4 +112,26 @@ export function PublicListRow({ icon, title, subtitle, interactive = false, chec
     return <button type="button" className={styles.listRow} onClick={onClick}>{content}</button>;
   }
   return <div className={styles.listRow}>{content}</div>;
+}
+
+
+type PublicTextFieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
+  label: string;
+  hint?: string;
+  leadingIcon?: SymbolName;
+};
+
+export function PublicTextField({ label, hint, leadingIcon, ...props }: PublicTextFieldProps) {
+  return (
+    <label className={styles.textField}>
+      <span className={styles.textFieldTop}>
+        <span>{label}</span>
+        {hint ? <small>{hint}</small> : null}
+      </span>
+      <span className={styles.textFieldControl}>
+        {leadingIcon ? <Symbol name={leadingIcon} size={19} className={styles.textFieldIcon} /> : null}
+        <input {...props} />
+      </span>
+    </label>
+  );
 }
