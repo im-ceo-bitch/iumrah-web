@@ -1,13 +1,14 @@
 {
-  "contractVersion": "6.0.0",
+  "contractVersion": "8.0.0",
   "contractName": "Iumrah Public UI",
-  "sourceReference": "Auto Sale Umar public UI geometry + Iumrah Cupertino icon system",
+  "sourceReference": "Auto Sale Umar public UI geometry + iOS Iumrah exact Configurator/Hotels geometry + self-contained Cupertino Symbol system",
   "publicRoutes": [
     "/",
     "/booking",
     "/care",
     "/flights",
     "/flights/package/[id]",
+    "/hotels",
     "/generator",
     "/journey",
     "/plan",
@@ -28,7 +29,8 @@
   ],
   "strictCssFiles": [
     "components/flights/FlightsPage.module.css",
-    "components/flights/StorefrontPackageCard.module.css"
+    "components/flights/StorefrontPackageCard.module.css",
+    "components/hotels/HotelsPage.module.css"
   ],
   "legacyCssAllowlist": [
     "app/globals.css",
@@ -67,7 +69,11 @@
     "30px",
     "32px",
     "1.3rem",
-    "3.35rem"
+    "3.35rem",
+    "13px",
+    "18px",
+    "25px",
+    "38px"
   ],
   "radiusTokens": [
     "--public-radius-micro",
@@ -304,6 +310,72 @@
       ".moduleSection": {
         "border-radius": "var(--public-radius-card-large)"
       }
+    },
+    "components/home/ConfiguratorSystemPage.module.css": {
+      ".networkStage": {
+        "height": "420px"
+      },
+      ".nodeIcon": {
+        "width": "50px",
+        "height": "50px",
+        "border-radius": "var(--public-radius-circle)"
+      },
+      ".networkHub": {
+        "width": "96px",
+        "height": "96px",
+        "border-radius": "var(--public-radius-card)"
+      },
+      ".metricCard": {
+        "min-height": "132px",
+        "border-radius": "var(--public-radius-control)",
+        "box-shadow": "none"
+      },
+      ".moduleSection": {
+        "border-radius": "var(--public-radius-card)",
+        "box-shadow": "none"
+      },
+      ".moduleRow": {
+        "height": "58px",
+        "border-radius": "var(--public-radius-compact)"
+      },
+      ".finalCard": {
+        "border-radius": "var(--public-radius-card)",
+        "box-shadow": "none"
+      }
+    },
+    "components/hotels/HotelsPage.module.css": {
+      ".platformTabs": {
+        "border-radius": "var(--public-radius-pill)",
+        "box-shadow": "none"
+      },
+      ".hotelCard": {
+        "height": "204px",
+        "border-radius": "var(--public-radius-card-compact)",
+        "box-shadow": "none"
+      },
+      ".mediaActions button": {
+        "width": "32px",
+        "height": "32px",
+        "border-radius": "var(--public-radius-circle)"
+      },
+      ".hotelBody": {
+        "height": "204px",
+        "padding": "13px 14px"
+      },
+      ".status,\n.empty": {
+        "border-radius": "var(--public-radius-card-compact)",
+        "box-shadow": "none"
+      },
+      ".showcaseHero": {
+        "border-radius": "var(--public-radius-card-large)",
+        "box-shadow": "none"
+      }
+    },
+    "components/flights/FlightsPage.module.css": {
+      ".platformTabs": {
+        "border-radius": "var(--public-radius-pill)",
+        "box-shadow": "none"
+      }
     }
   },
   "homeVideoStories": [
@@ -313,5 +385,28 @@
     "/iumrah/home/story-04.mp4",
     "/iumrah/home/story-05.mp4",
     "/iumrah/home/story-06.mp4"
-  ]
+  ],
+  "serverOwnedHotelPricing": {
+    "publicRoute": "/hotels",
+    "clientMode": "hotel-first",
+    "serverRoute": "/api/storefront/packages",
+    "packageEngineRoute": "/api/package/storefront/quote",
+    "forbidStandaloneHotelPriceInClient": true,
+    "origins": "selected-origin-scoped",
+    "pricingOwner": "PackageEngine",
+    "clientArithmetic": false,
+    "cacheScope": "departure-origin"
+  },
+  "iconRendering": {
+    "owner": "components/design/Symbol.tsx",
+    "mode": "self-contained-vector",
+    "remoteFontDependency": false
+  },
+  "serverOwnedPricing": {
+    "hotelFirstOwner": "PackageEngine",
+    "hotelFirstEndpoint": "/api/package/storefront/quote",
+    "hotelFirstCache": "D1 daily snapshot per departure origin",
+    "hotelFirstCacheScope": "origin",
+    "clientArithmetic": false
+  }
 }

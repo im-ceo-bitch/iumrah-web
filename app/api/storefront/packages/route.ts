@@ -15,10 +15,10 @@ import {
 export const dynamic = "force-dynamic";
 
 const MAX_STORE_PACKAGES = 500;
-const MAX_HOTEL_PACKAGES = 500;
+const MAX_HOTEL_PACKAGES = 80;
 const LEGACY_BOOTSTRAP_LIMIT = 16;
 let flightRefreshInFlight: Promise<ModeRefreshResult> | null = null;
-let hotelRefreshInFlight: Promise<ModeRefreshResult> | null = null;
+const hotelRefreshInFlight = new Map<string, Promise<ModeRefreshResult>>();
 
 type ModeRefreshResult = {
   mode: StorefrontPackageEntryMode;
@@ -48,6 +48,11 @@ function parseOrigins(value: string | null) {
     .map((item) => item.trim().toUpperCase())
     .filter((item) => allowed.has(item));
   return parsed.length ? parsed : Array.from(STORE_ORIGINS);
+}
+
+function hotelOrigin(value: string | undefined) {
+  const normalized = value?.trim().toUpperCase() ?? "TAS";
+  return STORE_ORIGINS.includes(normalized as (typeof STORE_ORIGINS)[number]) ? normalized : "TAS";
 }
 
 function packageApiBase(request: NextRequest) {
@@ -82,18 +87,24 @@ async function rebuildFlightCache(baseUrl: string, maxPackages = MAX_STORE_PACKA
   return { mode: "flight-first", itemCount: items.length, written };
 }
 
-async function rebuildHotelCache(baseUrl: string, maxHotels = MAX_HOTEL_PACKAGES): Promise<ModeRefreshResult> {
+async function rebuildHotelCache(
+  baseUrl: string,
+  origin = "TAS",
+  maxHotels = MAX_HOTEL_PACKAGES,
+): Promise<ModeRefreshResult> {
+  const scopedOrigin = hotelOrigin(origin);
   const items = await buildHotelFirstStorefrontPackages({
     maxHotels,
+    origins: [scopedOrigin],
     baseUrl,
   });
   const written = items.length
-    ? await writeStorefrontCache({ mode: "hotel-first", items })
+    ? await writeStorefrontCache({ mode: "hotel-first", items, scope: scopedOrigin })
     : false;
   return { mode: "hotel-first", itemCount: items.length, written };
 }
 
-function refreshModeOnce(mode: StorefrontPackageEntryMode, baseUrl: string) {
+function refreshModeOnce(mode: StorefrontPackageEntryMode, baseUrl: string, origin = "TAS") {
   if (mode === "flight-first") {
     if (!flightRefreshInFlight) {
       flightRefreshInFlight = rebuildFlightCache(baseUrl).finally(() => {
@@ -103,16 +114,19 @@ function refreshModeOnce(mode: StorefrontPackageEntryMode, baseUrl: string) {
     return flightRefreshInFlight;
   }
 
-  if (!hotelRefreshInFlight) {
-    hotelRefreshInFlight = rebuildHotelCache(baseUrl).finally(() => {
-      hotelRefreshInFlight = null;
-    });
-  }
-  return hotelRefreshInFlight;
+  const scopedOrigin = hotelOrigin(origin);
+  const existing = hotelRefreshInFlight.get(scopedOrigin);
+  if (existing) return existing;
+
+  const refresh = rebuildHotelCache(baseUrl, scopedOrigin).finally(() => {
+    hotelRefreshInFlight.delete(scopedOrigin);
+  });
+  hotelRefreshInFlight.set(scopedOrigin, refresh);
+  return refresh;
 }
 
-function scheduleFullRefresh(mode: StorefrontPackageEntryMode, baseUrl: string) {
-  const primary = refreshModeOnce(mode, baseUrl).catch((error) => {
+function scheduleFullRefresh(mode: StorefrontPackageEntryMode, baseUrl: string, origin = "TAS") {
+  const primary = refreshModeOnce(mode, baseUrl, origin).catch((error) => {
     console.error(`[storefront-cache] ${mode} refresh failed`, error);
   });
   waitUntil(primary);
@@ -120,7 +134,7 @@ function scheduleFullRefresh(mode: StorefrontPackageEntryMode, baseUrl: string) 
 
 function scheduleCompanionRefresh(mode: StorefrontPackageEntryMode, baseUrl: string) {
   const companion: StorefrontPackageEntryMode = mode === "flight-first" ? "hotel-first" : "flight-first";
-  const task = refreshModeOnce(companion, baseUrl).catch((error) => {
+  const task = refreshModeOnce(companion, baseUrl, "TAS").catch((error) => {
     console.error(`[storefront-cache] ${companion} refresh failed`, error);
   });
   waitUntil(task);
@@ -130,15 +144,17 @@ function filteredItems(items: StorefrontPackage[], origins: string[], limit: num
   return items.filter((item) => origins.includes(item.originCode)).slice(0, limit);
 }
 
-
 export async function GET(request: NextRequest) {
   const mode = parseMode(request.nextUrl.searchParams.get("mode"));
   const otherMode: StorefrontPackageEntryMode = mode === "flight-first" ? "hotel-first" : "flight-first";
   const limit = parseLimit(request.nextUrl.searchParams.get("limit"));
-  const origins = parseOrigins(request.nextUrl.searchParams.get("origins"));
+  const parsedOrigins = parseOrigins(request.nextUrl.searchParams.get("origins"));
+  const origins = mode === "hotel-first" ? [hotelOrigin(parsedOrigins[0])] : parsedOrigins;
+  const cacheScope = mode === "hotel-first" ? origins[0] : undefined;
+  const companionScope = otherMode === "hotel-first" ? "TAS" : undefined;
   const baseUrl = packageApiBase(request);
 
-  let cached = await readStorefrontCache(mode);
+  let cached = await readStorefrontCache(mode, cacheScope);
   if (cached?.items.length && mode === "flight-first" && cached.items.length <= LEGACY_BOOTSTRAP_LIMIT) {
     // v3/v4 could persist the initial 16-card bootstrap as a complete daily row.
     // Upgrade that row synchronously once so users never remain stuck on 16 cards.
@@ -151,12 +167,12 @@ export async function GET(request: NextRequest) {
   }
 
   if (cached?.items.length) {
-    const companion = await readStorefrontCache(otherMode);
+    const companion = await readStorefrontCache(otherMode, companionScope);
     const refreshRecommended = cached.refreshRecommended
       || !companion?.items.length
       || Boolean(companion?.refreshRecommended);
 
-    if (cached.refreshRecommended) scheduleFullRefresh(mode, baseUrl);
+    if (cached.refreshRecommended) scheduleFullRefresh(mode, baseUrl, cacheScope);
     if (!companion?.items.length || companion.refreshRecommended) scheduleCompanionRefresh(mode, baseUrl);
 
     const items = filteredItems(cached.items, origins, limit);
@@ -172,13 +188,12 @@ export async function GET(request: NextRequest) {
     }, { headers: { "Cache-Control": "no-store" } });
   }
 
-  // First-ever cache creation must be complete. Never persist or return an
-  // artificial 16-item bootstrap snapshot: the daily storefront is a full priced
-  // catalogue. This request pays the one-time warm-up cost; after that, stale-ready
-  // data is served instantly while a fresh 24-hour snapshot rebuilds in the background.
+  // Hotel-first snapshots are priced on the server for exactly one departure
+  // airport at a time. This mirrors the iOS HotelStorefrontStore while avoiding
+  // hundreds of cross-origin subrequests in a single Cloudflare invocation.
   try {
-    const refreshed = await refreshModeOnce(mode, baseUrl);
-    const ready = await readStorefrontCache(mode);
+    const refreshed = await refreshModeOnce(mode, baseUrl, cacheScope);
+    const ready = await readStorefrontCache(mode, cacheScope);
     if (ready?.items.length) {
       scheduleCompanionRefresh(mode, baseUrl);
       const items = filteredItems(ready.items, origins, limit);
@@ -211,7 +226,7 @@ export async function POST(request: NextRequest) {
   const baseUrl = packageApiBase(request);
   const [flightCache, hotelCache] = await Promise.all([
     readStorefrontCache("flight-first"),
-    readStorefrontCache("hotel-first"),
+    readStorefrontCache("hotel-first", "TAS"),
   ]);
 
   const refreshFlight = !flightCache?.items.length || flightCache.refreshRecommended;
@@ -230,12 +245,12 @@ export async function POST(request: NextRequest) {
 
   const jobs: Promise<unknown>[] = [];
   if (refreshFlight) jobs.push(refreshModeOnce("flight-first", baseUrl));
-  if (refreshHotel) jobs.push(refreshModeOnce("hotel-first", baseUrl));
+  if (refreshHotel) jobs.push(refreshModeOnce("hotel-first", baseUrl, "TAS"));
 
   await Promise.allSettled(jobs);
   const [updatedFlight, updatedHotel] = await Promise.all([
     readStorefrontCache("flight-first"),
-    readStorefrontCache("hotel-first"),
+    readStorefrontCache("hotel-first", "TAS"),
   ]);
 
   return NextResponse.json({

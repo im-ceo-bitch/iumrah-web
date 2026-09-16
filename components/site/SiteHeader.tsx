@@ -28,6 +28,7 @@ export function SiteHeader() {
     () => [
       { href: "/", label: t.nav.home, icon: "map" },
       { href: "/flights", label: t.nav.flights, icon: "airplane" },
+      { href: "/hotels", label: t.nav.hotels, icon: "bed" },
       { href: "/generator", label: t.nav.configurator, icon: "sparkles" },
       { href: "/support", label: t.nav.care, icon: "message" },
     ],

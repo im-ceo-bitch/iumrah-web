@@ -64,6 +64,10 @@ export type StorefrontPackage = {
   hotelImages: string[];
   hotelName: string;
   hotelSecondaryName: string | null;
+  hotelCity?: string | null;
+  hotelStars?: number | null;
+  hotelRating?: number | null;
+  hotelReviewCount?: number | null;
   makkahHotelId: string | null;
   madinahHotelId: string | null;
   routeSummary: string;
@@ -727,33 +731,58 @@ function automaticTierForHotel(hotel: HotelSummary): PackageTier {
  */
 export async function buildHotelFirstStorefrontPackages(options?: {
   maxHotels?: number;
+  origins?: string[];
   baseUrl?: string;
 }) {
   const baseUrl = options?.baseUrl;
-  const candidates = await candidatesForOrigins(Array.from(STORE_ORIGINS), baseUrl);
-  const baseline = candidates.find((item) => item.originCode === "TAS") ?? candidates[0];
-  if (!baseline) return [];
-  const ids = candidateOfferIds(baseline);
-  if (!ids) return [];
+  const origins = (options?.origins?.length ? options.origins : ["TAS"])
+    .map((value) => value.trim().toUpperCase())
+    .filter((value, index, list) => value && list.indexOf(value) === index);
+
+  // iOS HotelStorefrontStore prices every hotel against the published flight
+  // baseline for the currently selected departure airport. The website mirrors
+  // that policy server-side for every supported origin and caches only final
+  // package totals. The browser never receives component/supplier arithmetic.
+  const baselineRows = await mapWithConcurrency(origins, 4, async (origin) => {
+    const candidates = await candidatesForOrigins([origin], baseUrl);
+    const baseline = candidates[0];
+    if (!baseline) return null;
+    const ids = candidateOfferIds(baseline);
+    if (!ids) return null;
+    return { origin, baseline, ids };
+  });
+  const baselines = baselineRows.filter((value): value is NonNullable<typeof value> => Boolean(value));
+  if (!baselines.length) return [];
 
   const allHotels = await fetchHotelsByCity("Makkah", baseUrl);
-  const hotels = allHotels
-    .filter((hotel) => hotel.id && hotel.name && (hotel.stars ?? 0) >= 1)
-    .slice(0, options?.maxHotels ?? 250);
+  const hotels = allHotels.filter((hotel) => hotel.id && hotel.name && (hotel.stars ?? 0) >= 1);
   if (!hotels.length) return [];
 
-  const stay = buildStay(baseline.kind, baseline.startDate, baseline.endDate);
-  return mapWithConcurrency(hotels, 10, async (hotel): Promise<StorefrontPackage | null> => {
+  const work = baselines.flatMap((row) => hotels.map((hotel) => ({ ...row, hotel })));
+  const maxPackages = Math.max(1, options?.maxHotels ?? 500);
+
+  const quoted = await mapWithConcurrency(work.slice(0, maxPackages), 12, async ({ baseline, ids, hotel }): Promise<StorefrontPackage | null> => {
     try {
       const displayHotel = await enrichHotelMedia(hotel, baseUrl) ?? hotel;
       const tier = automaticTierForHotel(displayHotel);
+      // Exact parity with iOS HotelStorefrontService.packageNights: hotel nights
+      // are counted from Saudi arrival day to return-flight departure day, not
+      // from the outbound departure day. Supplier prices remain server-owned.
+      const hotelNights = Math.max(1, Math.min(15, dayDistance(
+        dateOnly(baseline.outbound.arrival_at),
+        dateOnly(baseline.inbound.departure_at),
+      )));
+      const durationDays = Math.max(1, dayDistance(
+        dateOnly(baseline.outbound.departure_at),
+        dateOnly(baseline.inbound.departure_at),
+      ));
       const quote = await requestHotelStorefrontQuote(
         {
           tier,
           travelers: 2,
           rooms: 1,
           hotelId: displayHotel.id,
-          hotelNights: stay.totalNights,
+          hotelNights,
           outboundOfferId: ids.outboundOfferId,
           inboundOfferId: ids.inboundOfferId,
           outboundOrigin: baseline.outbound.origin,
@@ -768,7 +797,7 @@ export async function buildHotelFirstStorefrontPackages(options?: {
       if (!(quote.pricePerPerson > 0) || !(quote.totalPackagePrice > 0)) return null;
 
       return {
-        id: `hotel-first:${displayHotel.id}:${baseline.key}:${quote.quoteId}`,
+        id: `hotel-first:${baseline.originCode}:${displayHotel.id}:${baseline.key}:${quote.quoteId}`,
         entryMode: "hotel-first",
         status: "ready",
         originCode: baseline.originCode,
@@ -776,10 +805,10 @@ export async function buildHotelFirstStorefrontPackages(options?: {
         destinationCode: baseline.destinationCode,
         tier,
         kind: "makkah-only",
-        startDate: stay.startDate,
-        endDate: stay.endDate,
-        totalDays: stay.totalDays,
-        totalNights: stay.totalNights,
+        startDate: baseline.startDate,
+        endDate: baseline.endDate,
+        totalDays: durationDays,
+        totalNights: hotelNights,
         outbound: publicFlight(baseline.outbound),
         inbound: publicFlight(baseline.inbound),
         providerItineraryId: ids.providerItineraryId,
@@ -789,9 +818,13 @@ export async function buildHotelFirstStorefrontPackages(options?: {
         hotelImages: hotelImageUrls(displayHotel.images),
         hotelName: displayHotel.name,
         hotelSecondaryName: null,
+        hotelCity: displayHotel.city,
+        hotelStars: displayHotel.stars,
+        hotelRating: displayHotel.rating,
+        hotelReviewCount: displayHotel.reviewCount,
         makkahHotelId: displayHotel.id,
         madinahHotelId: null,
-        routeSummary: `${baseline.outbound.origin} → ${baseline.outbound.destination} + ${baseline.inbound.origin} → ${baseline.inbound.destination} · ${stay.totalDays} d · Hotel First`,
+        routeSummary: `${baseline.outbound.origin} → ${baseline.outbound.destination} + ${baseline.inbound.origin} → ${baseline.inbound.destination} · ${durationDays} d · Hotel First`,
         pricePerPerson: quote.pricePerPerson,
         totalPackagePrice: quote.totalPackagePrice,
         currency: quote.currency,
@@ -801,6 +834,8 @@ export async function buildHotelFirstStorefrontPackages(options?: {
       return null;
     }
   });
+
+  return quoted.filter((item): item is StorefrontPackage => Boolean(item));
 }
 
 export function hotelFirstPackagesFromFlightFirst(items: StorefrontPackage[]) {

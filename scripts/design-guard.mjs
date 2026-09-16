@@ -60,7 +60,13 @@ for (const required of [
   "components/public-ui/PublicUI.module.css",
   "components/home/HomePage.tsx",
   "components/home/HomeVideoCarousel.tsx",
-  "components/home/HomePage.module.css"
+  "components/home/HomePage.module.css",
+  "components/home/ConfiguratorSystemPage.tsx",
+  "components/home/ConfiguratorNetwork.tsx",
+  "components/home/ConfiguratorSystemPage.module.css",
+  "components/hotels/HotelsPage.tsx",
+  "components/hotels/HotelsPage.module.css",
+  "app/hotels/page.tsx"
 ]) {
   if (!exists(required)) fail(required, "required design-system source is missing");
 }
@@ -110,7 +116,9 @@ for (const file of walk("app").concat(walk("components"))) {
   if (text.includes("components/site/SiteHeader") || /<SiteHeader\b/.test(text)) fail(r, "page-local SiteHeader is forbidden; global chrome lives in app/layout.tsx");
 }
 
-// 4) Cupertino-only icon system. No third-party glyph set and no inline SVG in public source.
+// 4) Cupertino-only icon system. Public pages never own SVG markup; the one canonical
+// Symbol component owns the self-contained vector glyphs so icons cannot become
+// missing-font squares when an external font CDN is unavailable.
 const sourceFiles = walk("app").concat(walk("components")).filter((file) => /\.(tsx?|jsx?)$/.test(file));
 for (const file of sourceFiles) {
   const r = rel(file);
@@ -118,7 +126,25 @@ for (const file of sourceFiles) {
   for (const packageName of policy.forbiddenIconPackages) {
     if (text.includes(packageName)) fail(r, `forbidden icon package ${packageName}; use components/design/Symbol.tsx`);
   }
-  if (/<svg\b/i.test(text)) fail(r, "inline SVG UI icon is forbidden; use Cupertino Symbol");
+  if (r !== "components/design/Symbol.tsx" && /<svg\b/i.test(text)) fail(r, "inline SVG UI icon is forbidden; use Cupertino Symbol");
+}
+
+// 4b) Critical Cupertino symbols are self-contained. The production UI must not
+// depend on a remote icon font: that was the source of missing-glyph squares on
+// iOS Safari. The canonical Symbol component must own the vectors.
+const symbolSource = read(path.join(root, "components/design/Symbol.tsx"));
+for (const name of [
+  "chevronRight", "chevronDown", "globe", "menu", "airplane",
+  "bed", "heart", "share", "star", "antenna", "numberCircle",
+]) {
+  if (!symbolSource.includes(`${name}:`)) {
+    fail("components/design/Symbol.tsx", `${name} must remain in the canonical Cupertino Symbol set`);
+  }
+}
+if (!symbolSource.includes('<svg')) fail("components/design/Symbol.tsx", "canonical Cupertino symbols must be embedded vectors");
+const globalsSource = read(path.join(root, "app/globals.css"));
+if (globalsSource.includes('CupertinoIcons.ttf') || globalsSource.includes('@font-face')) {
+  fail("app/globals.css", "public icons must not depend on a remote Cupertino font file");
 }
 
 // 5) Prevent parallel design systems from being introduced into product pages.
@@ -230,6 +256,31 @@ for (const story of policy.homeVideoStories || []) {
 }
 if ((policy.homeVideoStories || []).length !== 6) {
   fail("design/public-ui-policy.json", "Home carousel must define exactly six approved story videos");
+}
+
+// 8d) Hotels cards are package storefront cards, never hotel-rate cards. The
+// browser may display only the final public totals returned by the server cache;
+// PackageEngine owns flight/hotel supplier resolution and package arithmetic.
+if (policy.serverOwnedHotelPricing) {
+  const hotelsSource = read(path.join(root, "components/hotels/HotelsPage.tsx"));
+  const storefrontSource = read(path.join(root, "lib/storefront-packages.ts"));
+  const packageSource = read(path.join(root, "lib/web-package.ts"));
+  const routeSource = read(path.join(root, "app/api/storefront/packages/route.ts"));
+
+  if (!hotelsSource.includes('mode: "hotel-first"')) fail("components/hotels/HotelsPage.tsx", "Hotels must load the server-owned hotel-first storefront mode");
+  if (!hotelsSource.includes("origins: [origin]")) fail("components/hotels/HotelsPage.tsx", "Hotels must request the selected departure origin from the server cache");
+  if (!hotelsSource.includes("item.pricePerPerson") || !hotelsSource.includes("item.totalPackagePrice")) fail("components/hotels/HotelsPage.tsx", "Hotels cards must display full package totals returned by the server");
+  for (const forbidden of ["hotelNightly", "nightlyUsd", "supplierPrice", "hotel.price"]) {
+    if (hotelsSource.includes(forbidden)) fail("components/hotels/HotelsPage.tsx", `client-side standalone hotel price fragment ${forbidden} is forbidden`);
+  }
+  if (!storefrontSource.includes("buildHotelFirstStorefrontPackages") || !storefrontSource.includes("requestHotelStorefrontQuote")) fail("lib/storefront-packages.ts", "hotel-first snapshots must be built from PackageEngine quotes on the server");
+  if (!storefrontSource.includes("candidatesForOrigins([origin], baseUrl)")) fail("lib/storefront-packages.ts", "Hotels storefront must resolve the iOS-style published baseline per departure origin");
+  if (!routeSource.includes("origins: [scopedOrigin]") || !routeSource.includes('scope: scopedOrigin')) fail("app/api/storefront/packages/route.ts", "hotel-first cache must be built and stored per selected departure origin");
+  if (!packageSource.includes('apiUrl("/api/package/storefront/quote", baseUrl)')) fail("lib/web-package.ts", "hotel package pricing must call PackageEngine /api/package/storefront/quote");
+  if (!routeSource.includes("buildHotelFirstStorefrontPackages") || !routeSource.includes('"hotel-first"') || !routeSource.includes("rebuildHotelCache")) fail("app/api/storefront/packages/route.ts", "server cache route must own hotel-first generation");
+  const cacheSource = read(path.join(root, "lib/storefront-cache.ts"));
+  if (!cacheSource.includes("storefront:hotel-first:${origin}:daily") || !cacheSource.includes("scope?: string")) fail("lib/storefront-cache.ts", "hotel-first daily cache must be scoped by departure origin");
+  if (routeSource.includes("buildHotelFirstStorefrontPackages({\n    maxHotels,\n    origins: Array.from(STORE_ORIGINS)")) fail("app/api/storefront/packages/route.ts", "hotel-first must never fan out every origin in one Cloudflare request");
 }
 
 // 9) The production scripts must include the guard so GitHub ZIP installer/deploy cannot bypass it.

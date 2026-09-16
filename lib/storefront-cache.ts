@@ -42,12 +42,21 @@ const HOTEL_KEY = "storefront:hotel-first:daily";
 
 let schemaPromise: Promise<void> | null = null;
 
-function cacheKey(mode: StorefrontPackageEntryMode) {
-  return mode === "hotel-first" ? HOTEL_KEY : FLIGHT_KEY;
+function normalizedScope(scope?: string) {
+  const value = scope?.trim().toUpperCase() ?? "";
+  return /^[A-Z]{3}$/.test(value) ? value : null;
 }
 
-function legacyPrefix(mode: StorefrontPackageEntryMode) {
-  return mode === "hotel-first" ? "storefront:hotel-first:%" : "storefront:flight-first:%";
+function cacheKey(mode: StorefrontPackageEntryMode, scope?: string) {
+  if (mode === "flight-first") return FLIGHT_KEY;
+  const origin = normalizedScope(scope);
+  return origin ? `storefront:hotel-first:${origin}:daily` : HOTEL_KEY;
+}
+
+function legacyPrefix(mode: StorefrontPackageEntryMode, scope?: string) {
+  if (mode === "flight-first") return "storefront:flight-first:%";
+  const origin = normalizedScope(scope);
+  return origin ? `storefront:hotel-first:${origin}:%` : "storefront:hotel-first:%";
 }
 
 function isReadyPackage(item: StorefrontPackage) {
@@ -96,29 +105,41 @@ export async function ensureStorefrontCacheSchema(db: D1Database) {
   await schemaPromise;
 }
 
-async function rowForMode(db: D1Database, mode: StorefrontPackageEntryMode): Promise<CacheRow | null> {
+async function rowForMode(db: D1Database, mode: StorefrontPackageEntryMode, scope?: string): Promise<CacheRow | null> {
+  const stableKey = cacheKey(mode, scope);
   const stable = await db.prepare(`SELECT cache_key, payload_json, generated_at, expires_at, item_count, is_complete
     FROM storefront_package_cache WHERE cache_key = ? LIMIT 1`)
-    .bind(cacheKey(mode))
+    .bind(stableKey)
     .first<CacheRow>();
   if (stable) return stable;
 
-  // Upgrade path from the earlier versioned cache keys. Never delete the last
+  // TAS was the original unscoped hotel snapshot. Reuse it as a migration
+  // fallback until the first origin-scoped row is written. Other airports must
+  // never inherit TAS pricing.
+  if (mode === "hotel-first" && normalizedScope(scope) === "TAS") {
+    const legacyDaily = await db.prepare(`SELECT cache_key, payload_json, generated_at, expires_at, item_count, is_complete
+      FROM storefront_package_cache WHERE cache_key = ? LIMIT 1`)
+      .bind(HOTEL_KEY)
+      .first<CacheRow>();
+    if (legacyDaily) return legacyDaily;
+  }
+
+  // Upgrade path from earlier versioned cache keys. Never delete the last
   // usable snapshot before the stable daily snapshot has been written.
   return db.prepare(`SELECT cache_key, payload_json, generated_at, expires_at, item_count, is_complete
     FROM storefront_package_cache
     WHERE cache_key LIKE ? AND is_complete = 1
     ORDER BY generated_at DESC LIMIT 1`)
-    .bind(legacyPrefix(mode))
+    .bind(legacyPrefix(mode, scope))
     .first<CacheRow>();
 }
 
-export async function readStorefrontCache(mode: StorefrontPackageEntryMode): Promise<StorefrontCacheRecord | null> {
+export async function readStorefrontCache(mode: StorefrontPackageEntryMode, scope?: string): Promise<StorefrontCacheRecord | null> {
   const db = getStorefrontDb();
   if (!db) return null;
   await ensureStorefrontCacheSchema(db);
 
-  const row = await rowForMode(db, mode);
+  const row = await rowForMode(db, mode, scope);
   if (!row) return null;
 
   try {
@@ -148,6 +169,7 @@ export async function readStorefrontCache(mode: StorefrontPackageEntryMode): Pro
 export async function writeStorefrontCache(input: {
   mode: StorefrontPackageEntryMode;
   items: StorefrontPackage[];
+  scope?: string;
 }) {
   const db = getStorefrontDb();
   if (!db) return false;
@@ -168,7 +190,7 @@ export async function writeStorefrontCache(input: {
       item_count = excluded.item_count,
       is_complete = 1`)
     .bind(
-      cacheKey(input.mode),
+      cacheKey(input.mode, input.scope),
       JSON.stringify(items),
       generatedAt,
       expiresAt,
@@ -176,11 +198,13 @@ export async function writeStorefrontCache(input: {
     )
     .run();
 
-  // Keep the database clean after a successful replacement. There are only two
-  // long-lived storefront rows: Flight First and Hotel First.
+  // Keep obsolete versioned rows finite while preserving the per-origin Hotel
+  // First daily snapshots. The web app can therefore price TAS/SKD/FEG/etc.
+  // independently without mixing one airport's package quote into another.
   await db.prepare(`DELETE FROM storefront_package_cache
     WHERE cache_key LIKE 'storefront:%'
-      AND cache_key NOT IN (?, ?)`)
+      AND cache_key NOT IN (?, ?)
+      AND cache_key NOT LIKE 'storefront:hotel-first:___:daily'`)
     .bind(FLIGHT_KEY, HOTEL_KEY)
     .run()
     .catch(() => undefined);

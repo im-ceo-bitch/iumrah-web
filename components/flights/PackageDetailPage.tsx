@@ -246,7 +246,10 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    loadStorefrontPackages({ maxPackages: 500 })
+    const mode = packageId.startsWith("hotel-first:") ? "hotel-first" : "flight-first";
+    const hotelOrigin = mode === "hotel-first" ? packageId.split(":")[1]?.toUpperCase() : undefined;
+    const origins = hotelOrigin && /^[A-Z]{3}$/.test(hotelOrigin) ? [hotelOrigin] : undefined;
+    loadStorefrontPackages({ maxPackages: 500, mode, origins })
       .then((items) => {
         if (!cancelled) setItem(items.find((candidate) => candidate.id === packageId) ?? null);
       })

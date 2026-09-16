@@ -1,5 +1,5 @@
-import { ProductStoryPage } from "@/components/home/ProductStoryPage";
+import { ConfiguratorSystemPage } from "@/components/home/ConfiguratorSystemPage";
 
 export default function Page() {
-  return <ProductStoryPage kind="configurator" />;
+  return <ConfiguratorSystemPage />;
 }

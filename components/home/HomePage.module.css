@@ -133,12 +133,12 @@
 }
 
 .platformTabs {
-  width: min(560px, calc(100% - 44px));
+  width: min(720px, calc(100% - 44px));
   min-height: var(--public-control-height);
   margin: 18px auto 0;
   padding: 4px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   border: 1px solid var(--public-line);
   border-radius: var(--public-radius-pill);
@@ -979,8 +979,9 @@
 
   .platformTab {
     min-height: 46px;
-    padding-inline: 10px;
-    gap: 6px;
+    padding-inline: 8px;
+    gap: 5px;
+    font-size: 11px;
   }
 
   .contentSection {

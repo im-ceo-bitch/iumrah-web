@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Symbol } from "@/components/design/Symbol";
 import { PublicButton, PublicButtonLink, PublicChoiceButton, PublicCountPill, PublicFilterSelect } from "@/components/public-ui";
@@ -114,6 +115,12 @@ export function FlightsPage() {
             </PublicButtonLink>
           </div>
         </section>
+
+        <nav className={styles.platformTabs} aria-label="Iumrah platform sections">
+          <Link href="/" className={styles.platformTab}><Symbol name="sparkles" size={17} /><span>Iumrah Platform</span></Link>
+          <Link href="/hotels" className={styles.platformTab}><Symbol name="bed" size={17} /><span>{t.nav.hotels}</span></Link>
+          <Link href="/flights" className={styles.platformTab} data-active="true" aria-current="page"><Symbol name="airplane" size={17} /><span>{t.nav.flights}</span></Link>
+        </nav>
 
         <section className={styles.controlsCard} aria-label={t.nav.menuTitle}>
           <PublicChoiceButton

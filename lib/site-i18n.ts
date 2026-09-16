@@ -11,6 +11,7 @@ type Translations = {
   nav: {
     home: string;
     flights: string;
+    hotels: string;
     configurator: string;
     care: string;
     menuTitle: string;
@@ -106,6 +107,7 @@ export const translations: Record<SiteLocale, Translations> = {
     nav: {
       home: "Для паломников",
       flights: "Авиабилеты",
+      hotels: "Отели",
       configurator: "Конфигуратор",
       care: "Iumrah Care",
       menuTitle: "Навигация",
@@ -199,6 +201,7 @@ export const translations: Record<SiteLocale, Translations> = {
     nav: {
       home: "For pilgrims",
       flights: "Flights",
+      hotels: "Hotels",
       configurator: "Configurator",
       care: "Iumrah Care",
       menuTitle: "Navigation",
@@ -292,6 +295,7 @@ export const translations: Record<SiteLocale, Translations> = {
     nav: {
       home: "Ziyoratchilar uchun",
       flights: "Aviachiptalar",
+      hotels: "Mehmonxonalar",
       configurator: "Konfigurator",
       care: "Iumrah Care",
       menuTitle: "Navigatsiya",
@@ -385,6 +389,7 @@ export const translations: Record<SiteLocale, Translations> = {
     nav: {
       home: "Зиёратчилар учун",
       flights: "Авиачипталар",
+      hotels: "Меҳмонхоналар",
       configurator: "Конфигуратор",
       care: "Iumrah Care",
       menuTitle: "Навигация",

@@ -39,6 +39,7 @@ type ProductCopy = {
 type HomeCopy = {
   platformTab: string;
   flightsTab: string;
+  hotelsTab: string;
   audienceTitle: string;
   audience: AudienceItem[];
   servicesTitle: string;
@@ -83,6 +84,7 @@ const COPY: Record<SiteLocale, HomeCopy> = {
   ru: {
     platformTab: "Iumrah Platform",
     flightsTab: "Flights",
+    hotelsTab: "Отели",
     audienceTitle: "Для кого создан Iumrah",
     audience: [
       { id: "self", icon: "ellipsis", title: "Соберите поездку сами", body: "Перелёт, отели, трансфер и сервисы — один персональный пакет Умры, который Вы собираете под себя.", tone: "blue" },
@@ -117,6 +119,7 @@ const COPY: Record<SiteLocale, HomeCopy> = {
   en: {
     platformTab: "Iumrah Platform",
     flightsTab: "Flights",
+    hotelsTab: "Hotels",
     audienceTitle: "Who Iumrah is for",
     audience: [
       { id: "self", icon: "ellipsis", title: "Build it your way", body: "Flights, hotels, transfer and services in one personal Umrah package you configure for yourself.", tone: "blue" },
@@ -151,6 +154,7 @@ const COPY: Record<SiteLocale, HomeCopy> = {
   uz: {
     platformTab: "Iumrah Platform",
     flightsTab: "Flights",
+    hotelsTab: "Mehmonxonalar",
     audienceTitle: "Iumrah kimlar uchun",
     audience: [
       { id: "self", icon: "ellipsis", title: "Safarni o‘zingiz tuzing", body: "Parvoz, mehmonxona, transfer va servislar — o‘zingizga mos bitta shaxsiy Umra paketi.", tone: "blue" },
@@ -185,6 +189,7 @@ const COPY: Record<SiteLocale, HomeCopy> = {
   "uz-Cyrl": {
     platformTab: "Iumrah Platform",
     flightsTab: "Flights",
+    hotelsTab: "Меҳмонхоналар",
     audienceTitle: "Iumrah кимлар учун",
     audience: [
       { id: "self", icon: "ellipsis", title: "Сафарни ўзингиз тузинг", body: "Парвоз, меҳмонхона, трансфер ва сервислар — ўзингизга мос битта шахсий Умра пакети.", tone: "blue" },
@@ -457,6 +462,10 @@ export function HomePage() {
           <Link href="/flights" className={styles.platformTab}>
             <Symbol name="airplane" size={18} />
             <span>{copy.flightsTab}</span>
+          </Link>
+          <Link href="/hotels" className={styles.platformTab}>
+            <Symbol name="bed" size={18} />
+            <span>{copy.hotelsTab}</span>
           </Link>
         </nav>
 

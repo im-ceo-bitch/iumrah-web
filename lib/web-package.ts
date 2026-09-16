@@ -107,6 +107,11 @@ export type PackageQuote = {
   quoteProof: string;
 };
 
+// Public storefront previews intentionally do not carry a quote proof. The
+// PackageEngine resolves supplier fares and hotel pricing server-side and returns
+// only the final public package totals required by Hotels/Flights cards.
+export type StorefrontPreviewQuote = Omit<PackageQuote, "quoteProof">;
+
 export type TravelerSelection = {
   adults: number;
   children: number;
@@ -493,7 +498,7 @@ export async function requestHotelStorefrontQuote(input: {
   inboundOrigin: string;
   inboundDestination: string;
   inboundDate: string;
-}, baseUrl?: string): Promise<PackageQuote> {
+}, baseUrl?: string): Promise<StorefrontPreviewQuote> {
   const response = await fetch(apiUrl("/api/package/storefront/quote", baseUrl), {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -515,7 +520,7 @@ export async function requestHotelStorefrontQuote(input: {
       },
     }),
   });
-  const result = await response.json() as { ok?: boolean; quote?: PackageQuote; error?: string };
+  const result = await response.json() as { ok?: boolean; quote?: StorefrontPreviewQuote; error?: string };
   if (!response.ok || !result.ok || !result.quote) throw new Error(result.error || "STOREFRONT_QUOTE_UNAVAILABLE");
   return result.quote;
 }
