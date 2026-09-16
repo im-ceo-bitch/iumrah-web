@@ -146,3 +146,14 @@ At 390 / 430 / 768 / 1024 / 1440px verify:
 - product preview enters from the bottom of the hero without horizontal overflow or accidental card stacking;
 - no decorative floating icons or generic gradient blobs are reintroduced;
 - later Home storytelling sections keep their established centered narrative axis.
+
+## Home v4 visual acceptance
+
+- Video story rail is edge-to-edge with no rounded card shell and measures 50% of the viewport height in normal portrait layouts.
+- Exactly three approved native story videos are present and horizontally snap; only the active story plays.
+- `Iumrah Platform / Flights` switch sits immediately below the story rail and `/flights` opens the existing package storefront.
+- Audience cards preserve the native pastel identity but every functional icon container is circular.
+- Services use the native app imagery for Transfer, Ziyarat, eSIM, Flights and Care.
+- Configurator and Care cards use the native app hero images, equal 34px-token geometry and equal 540px mobile height.
+- Product cards remain visually complete but non-interactive placeholders.
+- No page-local icon package, raw SVG, random card radius or alternate header is introduced.

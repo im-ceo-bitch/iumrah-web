@@ -389,3 +389,7 @@ System implications applied in this pass:
 - The Home hero uses one left-aligned axis; downstream storytelling sections remain centered unless their content structure justifies otherwise.
 - Decorative floating category icons were removed from the hero; the product preview is the only product UI surface entering the scene.
 - No API, Generator, Booking, Care, auth, database or deployment logic is changed by this visual pass.
+
+## 2026-09-16 — Home v4 native parity
+
+The public Home route now mirrors the approved native Iumrah Home content model rather than a generic marketing landing page. Native video and card media are copied into `/public/iumrah/home/`; the Home composition is registered as canonical geometry in the hard Design Guard.

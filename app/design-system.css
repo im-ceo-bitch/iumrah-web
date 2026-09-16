@@ -894,6 +894,17 @@ html {
   --public-dark-line: rgba(255, 255, 255, .12);
   --public-dark-surface: rgba(255, 255, 255, .055);
 
+  /* Home marketing surfaces copied from the native Iumrah home experience. */
+  --home-audience-blue-surface: #e8f2ff;
+  --home-audience-blue-text: #0d2957;
+  --home-audience-green-surface: #eff9eb;
+  --home-audience-green-text: #1a4721;
+  --home-audience-warm-surface: #faefe3;
+  --home-audience-warm-text: #4f2e12;
+  --home-product-dark: #070708;
+  --home-product-purple-glow: rgba(91, 56, 224, .34);
+  --home-product-blue-glow: rgba(68, 139, 255, .28);
+
   --public-shadow-control: inset 0 1px 0 rgba(255,255,255,.44), 0 5px 16px rgba(15,18,22,.045);
   --public-shadow-card: 0 14px 42px rgba(0, 0, 0, .045);
   --public-shadow-card-hover: 0 24px 66px rgba(10,10,12,.085);

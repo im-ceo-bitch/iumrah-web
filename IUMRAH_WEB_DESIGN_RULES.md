@@ -306,3 +306,20 @@ A public UI change is not complete when it merely looks acceptable in one screen
 - lint, TypeScript, Next production build and OpenNext/Cloudflare build pass when the environment can install dependencies.
 
 If a proposed design needs a new primitive, add it to the shared system first, document it here, lock its geometry in policy/guard, then consume it from pages. A page must never be the first place where a new design language appears.
+
+## Home page composition contract — v4
+
+The public `/` route has a frozen composition. Future agents must preserve this order and must not replace it with a generic marketing landing page:
+
+1. Global `SiteHeader` from `app/layout.tsx`. No page-local header.
+2. Borderless full-bleed native-story video rail. Exactly three approved home videos, `height: 50dvh`; no card frame, no side radius.
+3. Two-way platform switch directly under video: `Iumrah Platform` (current `/`) and `Flights` (`/flights`).
+4. `Who Iumrah is for` / audience rail using the three approved native-app cards. Audience icon containers are circular even though the original native card used rounded squares; public-web Cupertino geometry wins.
+5. `Iumrah Services` rail using native-app imagery and copy for Transfer, Ziyarat, eSIM, Flights and Care.
+6. `Build your Umrah` rail: black Configurator card + white Iumrah Care request card, both using the native app imagery and the canonical `34px` public large-card token.
+7. `Our products` rail: two dark product cards. These may remain non-interactive placeholders until their web products ship.
+8. Footer.
+
+### Frozen Home geometry
+
+`components/home/HomePage.module.css` is part of `canonicalCssRules` in `design/public-ui-policy.json`. The Design Guard must block changes that turn the video into a rounded card, make audience icons non-circular, or drift the core Home card radii/shadows away from the public tokens. All Home icons use `components/design/Symbol.tsx`; no SVG/icon package exceptions.

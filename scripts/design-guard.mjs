@@ -57,7 +57,10 @@ for (const required of [
   "components/design/Symbol.tsx",
   "components/site/SiteHeader.tsx",
   "components/public-ui/PublicUI.tsx",
-  "components/public-ui/PublicUI.module.css"
+  "components/public-ui/PublicUI.module.css",
+  "components/home/HomePage.tsx",
+  "components/home/HomeVideoCarousel.tsx",
+  "components/home/HomePage.module.css"
 ]) {
   if (!exists(required)) fail(required, "required design-system source is missing");
 }
