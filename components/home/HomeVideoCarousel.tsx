@@ -1,12 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Symbol } from "@/components/design/Symbol";
 import styles from "./HomePage.module.css";
 
 const STORIES = [
   "/iumrah/home/story-01.mp4",
   "/iumrah/home/story-02.mp4",
   "/iumrah/home/story-03.mp4",
+  "/iumrah/home/story-04.mp4",
+  "/iumrah/home/story-05.mp4",
+  "/iumrah/home/story-06.mp4",
 ] as const;
 
 export function HomeVideoCarousel() {
@@ -14,18 +18,19 @@ export function HomeVideoCarousel() {
   const videosRef = useRef<Array<HTMLVideoElement | null>>([]);
   const scrollFrame = useRef<number | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [isMuted, setIsMuted] = useState(true);
 
   useEffect(() => {
     videosRef.current.forEach((video, index) => {
       if (!video) return;
-      video.muted = true;
+      video.muted = isMuted;
       if (index === activeIndex) {
         void video.play().catch(() => undefined);
       } else {
         video.pause();
       }
     });
-  }, [activeIndex]);
+  }, [activeIndex, isMuted]);
 
   useEffect(() => {
     return () => {
@@ -66,6 +71,16 @@ export function HomeVideoCarousel() {
     setActiveIndex(index);
   }
 
+  function toggleSound() {
+    const nextMuted = !isMuted;
+    videosRef.current.forEach((video) => {
+      if (video) video.muted = nextMuted;
+    });
+    setIsMuted(nextMuted);
+    const activeVideo = videosRef.current[activeIndex];
+    if (activeVideo && !nextMuted) void activeVideo.play().catch(() => undefined);
+  }
+
   return (
     <section className={styles.videoStage} aria-label="Iumrah journey stories">
       <div ref={railRef} className={styles.videoRail} onScroll={onScroll}>
@@ -76,7 +91,7 @@ export function HomeVideoCarousel() {
               className={styles.storyVideo}
               src={src}
               autoPlay={index === 0}
-              muted
+              muted={isMuted}
               loop
               playsInline
               preload={index === 0 ? "auto" : "metadata"}
@@ -85,6 +100,17 @@ export function HomeVideoCarousel() {
           </div>
         ))}
       </div>
+
+      <button
+        type="button"
+        className={styles.videoSoundButton}
+        onClick={toggleSound}
+        aria-label={isMuted ? "Enable video sound" : "Mute video sound"}
+        aria-pressed={!isMuted}
+        title={isMuted ? "Enable sound" : "Mute sound"}
+      >
+        <Symbol name={isMuted ? "speakerSlash" : "speaker"} size={18} />
+      </button>
 
       <div className={styles.videoIndicator} aria-label="Video pages">
         {STORIES.map((src, index) => (

@@ -13,6 +13,8 @@ export type SymbolName =
   | "message"
   | "mic"
   | "waveform"
+  | "speaker"
+  | "speakerSlash"
   | "location"
   | "chevron"
   | "plus"
@@ -41,6 +43,8 @@ const codepoints: Record<SymbolName, number> = {
   message: 0xf5a6,
   mic: 0xf460,
   waveform: 0xf894,
+  speaker: 0xf3ba,
+  speakerSlash: 0xf3b9,
   location: 0xf6f1,
   chevron: 0xf3d1,
   plus: 0xf489,

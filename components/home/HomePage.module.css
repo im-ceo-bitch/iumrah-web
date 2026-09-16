@@ -103,6 +103,35 @@
   background: var(--public-inverse);
 }
 
+.videoSoundButton {
+  position: absolute;
+  z-index: 5;
+  right: 20px;
+  bottom: 14px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: var(--public-radius-circle);
+  color: var(--public-inverse);
+  background: rgba(15,15,17,.28);
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  backdrop-filter: blur(18px) saturate(155%);
+  box-shadow: none;
+  transition: transform var(--public-motion-fast) var(--public-spring), background var(--public-motion-fast) ease;
+}
+
+.videoSoundButton:active {
+  transform: scale(.94);
+}
+
+.videoSoundButton:focus-visible {
+  outline: 2px solid rgba(255,255,255,.88);
+  outline-offset: 3px;
+}
+
 .platformTabs {
   width: min(560px, calc(100% - 44px));
   min-height: var(--public-control-height);
@@ -941,6 +970,7 @@
   }
 
   .videoSlide { flex-basis: 100vw; }
+  .videoSoundButton { right: 14px; }
 
   .platformTabs {
     width: calc(100% - 32px);
@@ -995,7 +1025,8 @@
   .videoRail { scroll-behavior: auto; }
   .serviceCard,
   .platformTab,
-  .videoDot { transition: none; }
+  .videoDot,
+  .videoSoundButton { transition: none; }
   .networkGlow,
   .networkCore,
   .networkCore i,

@@ -1,5 +1,5 @@
 {
-  "contractVersion": "5.0.0",
+  "contractVersion": "6.0.0",
   "contractName": "Iumrah Public UI",
   "sourceReference": "Auto Sale Umar public UI geometry + Iumrah Cupertino icon system",
   "publicRoutes": [
@@ -283,6 +283,12 @@
       ".productCard": {
         "border-radius": "var(--public-radius-card-large)",
         "box-shadow": "none"
+      },
+      ".videoSoundButton": {
+        "width": "44px",
+        "height": "44px",
+        "border-radius": "var(--public-radius-circle)",
+        "box-shadow": "none"
       }
     },
     "components/home/AboutPage.module.css": {
@@ -299,5 +305,13 @@
         "border-radius": "var(--public-radius-card-large)"
       }
     }
-  }
+  },
+  "homeVideoStories": [
+    "/iumrah/home/story-01.mp4",
+    "/iumrah/home/story-02.mp4",
+    "/iumrah/home/story-03.mp4",
+    "/iumrah/home/story-04.mp4",
+    "/iumrah/home/story-05.mp4",
+    "/iumrah/home/story-06.mp4"
+  ]
 }

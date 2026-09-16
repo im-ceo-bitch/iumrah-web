@@ -218,6 +218,20 @@ for (const [file, selectorRules] of Object.entries(policy.canonicalCssRules || {
   }
 }
 
+// 8c) The Home story carousel is a frozen product surface: all six approved
+// iOS-origin story videos must remain registered and physically present.
+const homeCarouselSource = read(path.join(root, "components/home/HomeVideoCarousel.tsx"));
+for (const story of policy.homeVideoStories || []) {
+  if (!homeCarouselSource.includes(`"${story}"`)) {
+    fail("components/home/HomeVideoCarousel.tsx", `required Home story ${story} is not registered`);
+  }
+  const publicAsset = `public${story}`;
+  if (!exists(publicAsset)) fail(publicAsset, "required Home story asset is missing");
+}
+if ((policy.homeVideoStories || []).length !== 6) {
+  fail("design/public-ui-policy.json", "Home carousel must define exactly six approved story videos");
+}
+
 // 9) The production scripts must include the guard so GitHub ZIP installer/deploy cannot bypass it.
 const pkg = JSON.parse(read(path.join(root, "package.json")));
 for (const script of ["prelint", "prebuild", "predeploy", "prepreview", "preupload"]) {

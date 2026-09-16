@@ -393,3 +393,9 @@ System implications applied in this pass:
 ## 2026-09-16 — Home v4 native parity
 
 The public Home route now mirrors the approved native Iumrah Home content model rather than a generic marketing landing page. Native video and card media are copied into `/public/iumrah/home/`; the Home composition is registered as canonical geometry in the hard Design Guard.
+## Iumrah Home v6 — carousel media contract
+
+- The Home hero carousel uses exactly six approved iOS-origin story videos: `story-01.mp4` through `story-06.mp4`.
+- The carousel starts muted so browser autoplay remains reliable; the only audio control is the canonical circular Cupertino speaker button over the video stage.
+- The sound control is 44×44, circular, shadowless, glass-backed, and must use `Symbol` (`speaker` / `speakerSlash`).
+- Removing a registered story asset or changing the sound-control geometry must block `design:check`.
