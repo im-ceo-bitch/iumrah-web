@@ -1,0 +1,217 @@
+.page {
+  min-height: 100dvh;
+  overflow-x: clip;
+  color: var(--public-text);
+  background: var(--public-bg);
+  font-family: var(--public-font);
+}
+
+.page *,
+.page *::before,
+.page *::after { box-sizing: border-box; }
+
+.hero {
+  position: relative;
+  width: min(var(--public-wide), calc(100% - (var(--public-page-gutter) * 2)));
+  min-height: min(780px, 82dvh);
+  margin: calc(var(--public-chrome-top) + var(--public-chrome-min-height) + 24px) auto 0;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  border: 1px solid var(--public-line);
+  border-radius: var(--public-radius-hero);
+  background: var(--public-surface-strong);
+  box-shadow: none;
+}
+
+.heroImage,
+.coverImage { object-fit: cover; }
+.heroImage { object-position: center 54%; }
+
+.heroShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0,0,0,.02) 30%, rgba(0,0,0,.70) 100%);
+}
+
+.heroContent {
+  position: relative;
+  z-index: 2;
+  width: min(820px, 100%);
+  padding: 56px;
+  color: var(--public-inverse);
+}
+
+.kicker {
+  display: block;
+  color: rgba(255,255,255,.68);
+  font-size: var(--public-kicker-size);
+  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: var(--public-kicker-tracking);
+}
+
+.hero h1 {
+  max-width: 760px;
+  margin: 14px 0 0;
+  font-size: var(--type-marketing-display-size);
+  line-height: var(--type-marketing-display-line);
+  font-weight: var(--type-marketing-display-weight);
+  letter-spacing: var(--type-marketing-display-tracking);
+}
+
+.hero p {
+  max-width: 650px;
+  margin: 18px 0 0;
+  color: rgba(255,255,255,.78);
+  font-size: var(--type-marketing-body-size);
+  line-height: var(--type-marketing-body-line);
+}
+
+.metrics {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.metrics span {
+  min-height: 38px;
+  padding: 0 13px;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: var(--public-radius-pill);
+  background: rgba(255,255,255,.08);
+  color: rgba(255,255,255,.90);
+  font-size: var(--type-caption-size);
+  font-weight: 750;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.storySection {
+  width: min(920px, calc(100% - (var(--public-page-gutter) * 2)));
+  margin: 0 auto;
+  padding: var(--public-section-space) 0 0;
+  display: grid;
+  gap: 24px;
+}
+
+.storyParagraph {
+  max-width: 760px;
+  margin: 0;
+  color: var(--public-muted);
+  font-size: var(--type-marketing-body-size);
+  line-height: var(--type-marketing-body-line);
+  letter-spacing: var(--type-marketing-body-tracking);
+}
+
+.softCard,
+.principleCard,
+.missionCard,
+.worldImage {
+  border: 1px solid var(--public-line);
+  border-radius: var(--public-radius-card-large);
+  box-shadow: none;
+}
+
+.softCard {
+  padding: 30px;
+  background: var(--public-surface-soft);
+}
+
+.softCard h2,
+.principles > h2,
+.missionCard h2 {
+  margin: 0;
+  font-size: var(--type-h2-size);
+  line-height: var(--type-h2-line);
+  font-weight: var(--type-h2-weight);
+  letter-spacing: var(--type-h2-tracking);
+}
+
+.softCard p {
+  margin: 12px 0 0;
+  color: var(--public-muted);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+
+.worldImage {
+  position: relative;
+  min-height: 520px;
+  overflow: hidden;
+  background: var(--public-surface-soft);
+}
+
+.principles {
+  padding-top: 24px;
+}
+
+.principleGrid {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.principleCard {
+  min-height: 220px;
+  padding: 24px;
+  background: var(--public-surface);
+}
+
+.principleIcon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--public-radius-circle);
+  background: var(--public-surface-soft);
+}
+
+.principleCard h3 {
+  margin: 22px 0 0;
+  font-size: var(--type-h3-size);
+  line-height: var(--type-h3-line);
+  font-weight: var(--type-h3-weight);
+  letter-spacing: var(--type-h3-tracking);
+}
+
+.principleCard p {
+  margin: 10px 0 0;
+  color: var(--public-muted);
+  font-size: var(--type-body-secondary-size);
+  line-height: var(--type-body-secondary-line);
+}
+
+.missionCard {
+  padding: 34px;
+  color: var(--public-inverse);
+  background: var(--public-surface-strong);
+}
+
+.missionCard span {
+  color: var(--public-dark-muted);
+  font-size: var(--type-caption-size);
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.missionCard h2 { margin-top: 14px; }
+
+@media (max-width: 700px) {
+  .hero {
+    width: calc(100% - 24px);
+    min-height: 620px;
+    margin-top: calc(var(--public-chrome-top) + var(--public-chrome-min-height) + 14px);
+  }
+
+  .heroContent { padding: 28px 24px; }
+  .storySection { width: calc(100% - 40px); padding-top: 68px; }
+  .worldImage { min-height: 390px; }
+  .principleGrid { grid-template-columns: 1fr; }
+  .principleCard { min-height: 0; }
+}

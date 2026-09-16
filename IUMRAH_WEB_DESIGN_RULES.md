@@ -1,9 +1,9 @@
 # Iumrah Public Web Design Contract
 
 Status: **MANDATORY**
-Version: **2026-09-15 / Public UI v3 — HARD GATE**
+Version: **2026-09-16 / Public UI v5 — HARD GATE**
 Priority: **highest public-UI rule in this repository; enforced by build**
-Scope: Home, Flights, Package Detail, Configurator, Care and every future public Iumrah web surface.
+Scope: Home, Flights, Package Detail, Configurator, Care, Product Stories, About and every future public Iumrah web surface.
 
 This contract exists to prevent page-by-page design improvisation. The visual system is derived from the public Auto Sale Umar website/repository geometry and interaction model, translated to Iumrah content and Cupertino icons. Public pages must feel like one product.
 
@@ -14,7 +14,7 @@ This contract is enforced by `scripts/design-guard.mjs` and `design/public-ui-po
 - `npm run lint`, `npm run build` and `npm run deploy` run the Design Guard first through npm pre-scripts.
 - A new public route must be registered in `design/public-ui-policy.json` before it can build.
 - Every new component/page stylesheet is strict by default, regardless of folder name. Existing legacy CSS is a finite explicit allowlist; new legacy files are forbidden.
-- Strict public CSS cannot introduce raw card radii or raw elevation values. Use semantic `--public-radius-*` and `--public-shadow-*` tokens.
+- Strict public CSS cannot introduce raw card radii or raw elevation values. Use semantic `--public-radius-*` and `--public-shadow-*` tokens. `box-shadow: none` is the only raw elevation value allowed and is mandatory for flat Home content cards.
 - Product code cannot create raw `<select>` / `<input>` / `<textarea>` controls outside canonical field primitives and the finite named legacy debt. Use canonical public UI primitives.
 - Third-party icon libraries and inline SVG UI icons are blocked. Cupertino `Symbol` is the only functional icon system.
 - Product pages cannot import the old `components/design-system` showcase layer.
@@ -237,16 +237,20 @@ Do not duplicate page headings, price blocks, headers or CTA systems.
 
 Canonical Home hierarchy:
 
-1. large media hero below PublicChrome;
-2. left-aligned editorial mission statement;
-3. ready-package rail with live package cards;
-4. product/capability rail;
-5. private-Umrah hotel/experience split card;
-6. dark Iumrah Care/trust block;
-7. final conversion row;
-8. restrained brand footer.
+1. borderless three-video story rail at exactly `50dvh`;
+2. `Iumrah Platform / Flights` switch;
+3. `Who Iumrah is for` audience rail;
+4. `Iumrah Services` rail;
+5. Configurator + Iumrah Care build rail;
+6. two interactive `Our products` cards, matching the native-app product language and motion;
+7. trust / connected-trip marketing blocks;
+8. personal-Umrah FAQ;
+9. About-project card;
+10. production black footer with App Store action.
 
-The real product (packages, hotels, routes, Care) is the visual subject. Avoid decorative generic feature grids when a real product object can be shown.
+Home content surfaces are **flat**: `platformTabs`, audience cards, service cards, build cards, product cards, marketing cards, FAQ group and About card use `box-shadow: none`. Depth comes from border, surface contrast, media and motion. The global PublicChrome remains elevated.
+
+The real product (packages, services, routes, Care) is the visual subject. Avoid decorative generic feature grids when a real product object can be shown.
 
 ## 14. Motion
 

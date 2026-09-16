@@ -11,6 +11,8 @@ export type SymbolName =
   | "person"
   | "heart"
   | "message"
+  | "mic"
+  | "waveform"
   | "location"
   | "chevron"
   | "plus"
@@ -37,6 +39,8 @@ const codepoints: Record<SymbolName, number> = {
   person: 0xf74d,
   heart: 0xf443,
   message: 0xf5a6,
+  mic: 0xf460,
+  waveform: 0xf894,
   location: 0xf6f1,
   chevron: 0xf3d1,
   plus: 0xf489,

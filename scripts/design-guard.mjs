@@ -145,7 +145,8 @@ for (const file of cssFiles) {
   }
 
   for (const value of cssDeclarations(text, "box-shadow")) {
-    if (!usesToken(value, policy.shadowTokens)) fail(r, `raw box-shadow "${value}" is forbidden; use a --public-shadow-* token`);
+    if (value === "none") continue;
+    if (!usesToken(value, policy.shadowTokens)) fail(r, `raw box-shadow "${value}" is forbidden; use a --public-shadow-* token or none`);
   }
 
   for (const value of cssDeclarations(text, "font-family")) {

@@ -1,5 +1,5 @@
 {
-  "contractVersion": "4.0.0",
+  "contractVersion": "5.0.0",
   "contractName": "Iumrah Public UI",
   "sourceReference": "Auto Sale Umar public UI geometry + Iumrah Cupertino icon system",
   "publicRoutes": [
@@ -13,7 +13,10 @@
     "/plan",
     "/privacy",
     "/refund",
-    "/support"
+    "/support",
+    "/about",
+    "/products/configurator",
+    "/products/advisor"
   ],
   "internalRoutes": [
     "/design-lab"
@@ -258,11 +261,11 @@
       },
       ".platformTabs": {
         "border-radius": "var(--public-radius-pill)",
-        "box-shadow": "var(--public-shadow-control)"
+        "box-shadow": "none"
       },
       ".audienceCard": {
         "border-radius": "var(--public-radius-card)",
-        "box-shadow": "var(--public-shadow-card)"
+        "box-shadow": "none"
       },
       ".audienceIcon": {
         "width": "52px",
@@ -271,15 +274,29 @@
       },
       ".serviceCard": {
         "border-radius": "var(--public-radius-card-large)",
-        "box-shadow": "var(--public-shadow-card)"
+        "box-shadow": "none"
       },
       ".buildCard": {
         "border-radius": "var(--public-radius-card-large)",
-        "box-shadow": "var(--public-shadow-panel)"
+        "box-shadow": "none"
       },
       ".productCard": {
         "border-radius": "var(--public-radius-card-large)",
-        "box-shadow": "var(--public-shadow-dark)"
+        "box-shadow": "none"
+      }
+    },
+    "components/home/AboutPage.module.css": {
+      ".hero": {
+        "border-radius": "var(--public-radius-hero)",
+        "box-shadow": "none"
+      }
+    },
+    "components/home/ProductStoryPage.module.css": {
+      ".metricCard": {
+        "border-radius": "var(--public-radius-card-compact)"
+      },
+      ".moduleSection": {
+        "border-radius": "var(--public-radius-card-large)"
       }
     }
   }
