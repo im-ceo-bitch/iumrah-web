@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Symbol } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { SiteLocale } from "@/lib/site-i18n";
 import styles from "./HomePage.module.css";
@@ -56,7 +57,7 @@ export function MarketingFooter() {
         </div>
 
         <a className={styles.appStoreButton} href={APP_STORE_URL} target="_blank" rel="noreferrer" aria-label={`${copy.download} ${copy.appStore}`}>
-          <span className={styles.appleMark} aria-hidden="true"></span>
+          <span className={styles.appleMark} aria-hidden="true"><Symbol name="apple" size={25} /></span>
           <span><small>{copy.download}</small><strong>{copy.appStore}</strong></span>
         </a>
       </div>

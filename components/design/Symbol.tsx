@@ -22,8 +22,12 @@ export type SymbolName =
   | "minus"
   | "check"
   | "shield"
-  | "lock"
   | "envelope"
+  | "lock"
+  | "archive"
+  | "branch"
+  | "arrowLeft"
+  | "apple"
   | "phone"
   | "globe"
   | "arrowRight"
@@ -45,7 +49,7 @@ type IconDefinition = {
   filled?: boolean;
 };
 
-const stroke = 1.8;
+const stroke = 1.9;
 
 const icons: Record<SymbolName, IconDefinition> = {
   sparkles: {
@@ -71,8 +75,12 @@ const icons: Record<SymbolName, IconDefinition> = {
   minus: { body: <path d="M5 12h14"/> },
   check: { body: <path d="m5 12.5 4.1 4.1L19 6.9"/> },
   shield: { body: <><path d="M12 2.7 19 5.5v5.4c0 4.65-2.75 7.8-7 10.4-4.25-2.6-7-5.75-7-10.4V5.5l7-2.8Z"/><path d="m8.6 11.8 2.15 2.15 4.7-4.7"/></> },
-  lock: { body: <><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><path d="M12 14.5v2.5"/></> },
   envelope: { body: <><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4.5 7 7.5 6 7.5-6"/></> },
+  lock: { body: <><rect x="4.5" y="10" width="15" height="11" rx="3"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10"/><circle cx="12" cy="15.3" r="1.2" fill="currentColor" stroke="none"/></> },
+  archive: { body: <><rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M3 4h18v4H3zM9 12h6"/></> },
+  branch: { body: <><circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M8 5h3a4 4 0 0 1 4 4v8M8 5h4a6 6 0 0 1 6 6v6"/></> },
+  arrowLeft: { body: <><path d="M20 12H5"/><path d="m10 6-6 6 6 6"/></> },
+  apple: { body: <path d="M15.9 3.2c-.8.05-1.75.56-2.27 1.18-.48.56-.9 1.39-.74 2.2.87.07 1.76-.44 2.26-1.08.49-.62.86-1.44.75-2.3Zm2.86 11.53c-.48 1.1-.71 1.58-1.33 2.56-.86 1.35-2.08 3.04-3.58 3.06-1.33.01-1.68-.88-3.48-.87-1.79.01-2.18.89-3.51.88-1.5-.02-2.65-1.54-3.51-2.89-2.4-3.77-2.65-8.2-1.17-10.54 1.05-1.66 2.71-2.63 4.28-2.63 1.59 0 2.59.89 3.91.89 1.28 0 2.06-.89 3.91-.89 1.4 0 2.88.78 3.93 2.12-3.45 1.93-2.89 6.93.55 8.31Z" fill="currentColor" stroke="none"/>, filled: true },
   phone: { body: <path d="M7.1 3.6 10 7.3 8.3 9.1c1.2 2.4 2.2 3.4 4.6 4.6l1.8-1.7 3.7 2.9-.7 3.2c-.25 1.1-1.2 1.9-2.35 1.9C8.9 20 4 15.1 4 8.65 4 7.5 4.8 6.55 5.9 6.3l1.2-2.7Z"/> },
   globe: { body: <><circle cx="12" cy="12" r="9"/><path d="M3.4 12h17.2M12 3c2.2 2.35 3.3 5.35 3.3 9S14.2 18.65 12 21M12 3C9.8 5.35 8.7 8.35 8.7 12S9.8 18.65 12 21"/></> },
   arrowRight: { body: <><path d="M4 12h15"/><path d="m14 6 6 6-6 6"/></> },

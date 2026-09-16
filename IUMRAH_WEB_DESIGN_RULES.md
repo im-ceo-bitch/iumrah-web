@@ -237,8 +237,8 @@ Do not duplicate page headings, price blocks, headers or CTA systems.
 
 Canonical Home hierarchy:
 
-1. shared borderless six-video `PlatformMediaNav` rail at exactly `50dvh`;
-2. shared `Iumrah Platform / Flights / Hotels` three-way switch;
+1. borderless six-video story rail at exactly `50dvh`;
+2. `Iumrah Platform / Flights / Hotels` switch;
 3. `Who Iumrah is for` audience rail;
 4. `Iumrah Services` rail;
 5. Configurator + Iumrah Care build rail;
@@ -302,7 +302,7 @@ A public UI change is not complete when it merely looks acceptable in one screen
 - no new local header, icon library, inline SVG, raw radius or raw shadow exists;
 - filters/buttons/list rows use canonical `components/public-ui/` primitives where a primitive exists;
 - functional icon containers are circular when the canonical component says circle;
-- filter height remains `60px` desktop / `56px` mobile;
+- filter height remains `64px` desktop / `60px` mobile;
 - header controls remain `50px` desktop / `48px` mobile;
 - public card/list/control radii come from the frozen semantic radius scale;
 - typography is from the frozen public type scale/system stack;
@@ -311,16 +311,33 @@ A public UI change is not complete when it merely looks acceptable in one screen
 
 If a proposed design needs a new primitive, add it to the shared system first, document it here, lock its geometry in policy/guard, then consume it from pages. A page must never be the first place where a new design language appears.
 
-## Iumrah public UI contract — v9 (authoritative)
+## Home page composition contract — v4
 
-This section supersedes older Home v4/v5/v6 notes. The public product has one enforced visual grammar.
+The public `/` route has a frozen composition. Future agents must preserve this order and must not replace it with a generic marketing landing page:
 
-- `components/platform/PlatformMediaNav.tsx` is the sole owner of the shared 50dvh six-video rail, sound control and three-way `Iumrah Platform / Flights / Hotels` switcher. Home, Flights and Hotels must consume it; page-local copies are forbidden.
-- All functional public icons use the self-contained `components/design/Symbol.tsx` Cupertino/SF-style vector set. Remote icon fonts, page-local SVG icons and third-party icon packages are forbidden because they can render missing-glyph squares on Safari.
-- Public filters are fixed at 60px desktop / 56px mobile. Canonical text-field and choice icons are circular and token-sized. Cards/panels are flat by default; the public card/panel elevation tokens resolve to `none`.
-- Typography is a frozen finite scale. Arbitrary `clamp()` values are blocked by Design Guard just like arbitrary raw font sizes.
-- Radii, header geometry, form geometry, shared list rows and platform navigation are selector-locked in `design/public-ui-policy.json`. A page cannot substitute another approved radius token to change a canonical circle or control shape.
-- `/products/configurator` follows the native iOS `IumrahBackendSystemPresentationView` geometry: 20px mobile side gutters, 38px title, 420px network stage, 50px circular module nodes, 3 metric cards, 58px module rows and 30px system cards.
-- Hotels remain server-priced full Iumrah packages. The client must never calculate or expose a standalone supplier hotel rate.
+1. Global `SiteHeader` from `app/layout.tsx`. No page-local header.
+2. Borderless full-bleed native-story video rail. Exactly six approved home videos, `height: 50dvh`; no card frame, no side radius.
+3. Three-way platform switch directly under video: `Iumrah Platform` (`/`), `Flights` (`/flights`) and `Hotels` (`/hotels`).
+4. `Who Iumrah is for` / audience rail using the three approved native-app cards. Audience icon containers are circular even though the original native card used rounded squares; public-web Cupertino geometry wins.
+5. `Iumrah Services` rail using native-app imagery and copy for Transfer, Ziyarat, eSIM, Flights and Care.
+6. `Build your Umrah` rail: black Configurator card + white Iumrah Care request card, both using the native app imagery and the canonical `34px` public large-card token.
+7. `Our products` rail: two dark product cards. These may remain non-interactive placeholders until their web products ship.
+8. Footer.
 
-The six approved media assets are `story-01.mp4` through `story-06.mp4`. Video starts muted for autoplay reliability; the 44×44 circular Cupertino speaker control is the only sound toggle.
+### Frozen Home geometry
+
+`components/home/HomePage.module.css` is part of `canonicalCssRules` in `design/public-ui-policy.json`. The Design Guard must block changes that turn the video into a rounded card, make audience icons non-circular, or drift the core Home card radii/shadows away from the public tokens. All Home icons use `components/design/Symbol.tsx`; no SVG/icon package exceptions.
+## Iumrah Home v6 — carousel media contract
+
+- The Home hero carousel uses exactly six approved iOS-origin story videos: `story-01.mp4` through `story-06.mp4`.
+- The carousel starts muted so browser autoplay remains reliable; the only audio control is the canonical circular Cupertino speaker button over the video stage.
+- The sound control is 44×44, circular, shadowless, glass-backed, and must use `Symbol` (`speaker` / `speakerSlash`).
+- Removing a registered story asset or changing the sound-control geometry must block `design:check`.
+## Public UI v10 — global Cupertino icon and shared media contract
+
+- `components/design/Symbol.tsx` is the **only** owner of functional public-web icons. It uses self-contained vector geometry so Safari/Chrome never depend on a private-use icon font.
+- Private-use-area glyphs (`U+E000–U+F8FF`), text-symbol icon maps, remote Cupertino icon fonts, inline page SVG icons and third-party icon libraries are forbidden. `npm run design:check` must block them.
+- Account fields use semantic symbols (`envelope`, `lock`, `numberCircle`, `person`) and Apple actions use the vector `apple` symbol; never use the `` text glyph.
+- Privacy and Refund use canonical `SymbolName` values; do not use Unicode glyphs such as `⌾`, `◉`, `✈`, `◆`, `♥`, `↶` or `↗`.
+- Home, Flights and Hotels must render the single shared `PlatformMediaNav`. It owns the same six-video carousel, 44×44 circular sound control and the three-way `Iumrah Platform / Flights / Hotels` switch. Page-local clones are forbidden.
+- Any new public icon is added to `Symbol.tsx` first, documented in the contract if it changes semantics, and then consumed by pages. A page must never invent its own icon source.

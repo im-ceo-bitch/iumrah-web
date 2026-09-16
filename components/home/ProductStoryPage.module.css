@@ -309,7 +309,7 @@
   font-size: var(--type-button-size);
   font-weight: 800;
 }
-.storeAction span { font-size: var(--type-h3-size); line-height: 1; }
+.storeAction span { display: grid; place-items: center; line-height: 1; }
 
 @keyframes networkBreath { 0%,100% { transform: scale(.92); opacity: .58; } 50% { transform: scale(1.08); opacity: .95; } }
 @keyframes ringSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }

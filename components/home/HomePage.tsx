@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
+import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
 import { PublicButtonLink } from "@/components/public-ui";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { SiteLocale } from "@/lib/site-i18n";
-import { HomeVideoCarousel } from "./HomeVideoCarousel";
 import { MarketingFooter } from "./MarketingFooter";
 import styles from "./HomePage.module.css";
 
@@ -452,7 +452,7 @@ export function HomePage() {
   return (
     <div className={styles.page}>
       <main>
-        <HomeVideoCarousel />
+        <PlatformMediaNav active="platform" />
 
         <section className={styles.contentSection}>
           <SectionHeader title={copy.audienceTitle} />

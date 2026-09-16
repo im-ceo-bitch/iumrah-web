@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Symbol } from "@/components/design/Symbol";
-import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
 import { PublicButton, PublicButtonLink, PublicChoiceButton, PublicCountPill, PublicFilterSelect } from "@/components/public-ui";
+import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
 import { useSiteDictionary } from "@/components/site/SiteLocaleProvider";
 import {
   STORE_ORIGINS,
@@ -116,7 +116,6 @@ export function FlightsPage() {
             </PublicButtonLink>
           </div>
         </section>
-
 
         <section className={styles.controlsCard} aria-label={t.nav.menuTitle}>
           <PublicChoiceButton

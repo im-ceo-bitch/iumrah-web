@@ -1,18 +1,19 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { Symbol, type SymbolName } from "@/components/design/Symbol";
+import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
+import type { SiteLocale } from "@/lib/site-i18n";
 import styles from "./LegalPolicyPage.module.css";
 
 type PolicyKind = "privacy" | "refund";
-type Language = "ru" | "en" | "uz" | "uzCy";
+type Language = SiteLocale;
 
 type Section = {
   title: string;
   body: string;
   badge?: string;
-  icon: string;
+  icon: SymbolName;
 };
 
 type PolicyCopy = {
@@ -21,12 +22,7 @@ type PolicyCopy = {
   sections: Section[];
 };
 
-const languages: Array<{ id: Language; label: string }> = [
-  { id: "ru", label: "RU" },
-  { id: "en", label: "EN" },
-  { id: "uz", label: "UZ" },
-  { id: "uzCy", label: "ЎЗ" },
-];
+
 
 const privacy: Record<Language, PolicyCopy> = {
   ru: {
@@ -137,7 +133,7 @@ const privacy: Record<Language, PolicyCopy> = {
       },
     ],
   },
-  uzCy: {
+  "uz-Cyrl": {
     title: "Махфийлик сиёсати",
     subtitle: "iumrah аккаунт, брон, сафар ва ёрдам учун қайси маълумотлардан фойдаланишини аниқ тушунтиради.",
     sections: [
@@ -181,13 +177,13 @@ const refund: Record<Language, PolicyCopy> = {
     subtitle: "Каждый компонент поездки имеет собственные условия. iumrah показывает их до оплаты и применяет к конкретному бронированию.",
     sections: [
       {
-        icon: "plane",
+        icon: "airplane",
         title: "Авиабилет",
         badge: "По умолчанию без возврата",
         body: "В базовый пакет включаются наиболее доступные тарифы. Такие билеты по умолчанию считаются невозвратными, если на конкретном тарифе прямо не указано иное. Возврат или изменение возможны только по правилам выбранного тарифа и авиакомпании.",
       },
       {
-        icon: "hotel",
+        icon: "bed",
         title: "Отель",
         badge: "По умолчанию без возврата",
         body: "Базовая цена пакета использует невозвратный тариф отеля, если в карточке конкретного варианта не указана бесплатная отмена. Если отель или поставщик разрешает отмену, точный срок и удержание показываются до оплаты.",
@@ -216,13 +212,13 @@ const refund: Record<Language, PolicyCopy> = {
     subtitle: "Each travel component has its own terms. iumrah shows them before payment and applies them to your booking.",
     sections: [
       {
-        icon: "plane",
+        icon: "airplane",
         title: "Flight",
         badge: "Non-refundable by default",
         body: "The base package uses the most affordable fares. These tickets are treated as non-refundable unless the selected fare explicitly says otherwise. Any refund or change follows the fare and airline rules.",
       },
       {
-        icon: "hotel",
+        icon: "bed",
         title: "Hotel",
         badge: "Non-refundable by default",
         body: "The base package uses a non-refundable hotel rate unless a specific option shows free cancellation. If the hotel or supplier permits cancellation, the exact deadline and fee are shown before payment.",
@@ -251,13 +247,13 @@ const refund: Record<Language, PolicyCopy> = {
     subtitle: "Safarning har bir komponenti o‘z shartlariga ega. iumrah ularni to‘lovdan oldin ko‘rsatadi va broningizga qo‘llaydi.",
     sections: [
       {
-        icon: "plane",
+        icon: "airplane",
         title: "Aviachipta",
         badge: "Odatda qaytarilmaydi",
         body: "Asosiy paketda eng qulay tariflar ishlatiladi. Tanlangan tarifda boshqacha ko‘rsatilmasa, bunday chiptalar qaytarilmaydi. Qaytarish yoki o‘zgartirish faqat tarif va aviakompaniya qoidalariga muvofiq amalga oshiriladi.",
       },
       {
-        icon: "hotel",
+        icon: "bed",
         title: "Mehmonxona",
         badge: "Odatda qaytarilmaydi",
         body: "Asosiy paket narxi, agar aniq variantda bepul bekor qilish ko‘rsatilmagan bo‘lsa, qaytarilmaydigan mehmonxona tarifidan foydalanadi. Bekor qilish mumkin bo‘lsa, aniq muddat va ushlab qolish to‘lovdan oldin ko‘rsatiladi.",
@@ -281,18 +277,18 @@ const refund: Record<Language, PolicyCopy> = {
       },
     ],
   },
-  uzCy: {
+  "uz-Cyrl": {
     title: "Қайтариш сиёсати",
     subtitle: "Сафарнинг ҳар бир компоненти ўз шартларига эга. iumrah уларни тўловдан олдин кўрсатади ва бронга қўллайди.",
     sections: [
       {
-        icon: "plane",
+        icon: "airplane",
         title: "Авиачипта",
         badge: "Одатда қайтарилмайди",
         body: "Асосий пакетда энг қулай тарифлар ишлатилади. Танланган тарифда бошқача кўрсатилмаса, бундай чипталар қайтарилмайди. Қайтариш ёки ўзгартириш фақат тариф ва авиакомпания қоидаларига мувофиқ амалга оширилади.",
       },
       {
-        icon: "hotel",
+        icon: "bed",
         title: "Меҳмонхона",
         badge: "Одатда қайтарилмайди",
         body: "Асосий пакет нархи, агар аниқ вариантда бепул бекор қилиш кўрсатилмаган бўлса, қайтарилмайдиган меҳмонхона тарифидан фойдаланади. Бекор қилиш мумкин бўлса, аниқ муддат ва ушлаб қолиш тўловдан олдин кўрсатилади.",
@@ -318,48 +314,18 @@ const refund: Record<Language, PolicyCopy> = {
   },
 };
 
-const iconGlyph: Record<string, string> = {
-  person: "◉",
-  shield: "✓",
-  branch: "↗",
-  lock: "⌾",
-  archive: "−",
-  message: "•••",
-  plane: "✈",
-  hotel: "▦",
-  car: "◆",
-  heart: "♥",
-  calendar: "◫",
-};
+
 
 export function LegalPolicyPage({ kind }: { kind: PolicyKind }) {
-  const [language, setLanguage] = useState<Language>("en");
-  const copy = (kind === "privacy" ? privacy : refund)[language];
+  const { locale } = useSiteLocale();
+  const copy = (kind === "privacy" ? privacy : refund)[locale];
 
   return (
     <main className={styles.page}>
-      <header className={styles.topbar}>
-        <Link className={styles.brand} href="/" aria-label="iumrah home">
-          <Image src="/iumrah-logo-brand-black.png" alt="iumrah" width={112} height={32} priority />
-        </Link>
-        <nav className={styles.languageSwitch} aria-label="Policy language">
-          {languages.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={language === item.id ? styles.languageActive : ""}
-              onClick={() => setLanguage(item.id)}
-              aria-pressed={language === item.id}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-      </header>
 
       <section className={styles.hero}>
         <div className={styles.heroIcon} aria-hidden="true">
-          {kind === "privacy" ? "⌾" : "↶"}
+          <Symbol name={kind === "privacy" ? "lock" : "arrowLeft"} size={25} />
         </div>
         <div>
           <p className={styles.kicker}>iumrah</p>
@@ -372,7 +338,7 @@ export function LegalPolicyPage({ kind }: { kind: PolicyKind }) {
         {copy.sections.map((section) => (
           <article className={styles.card} key={section.title}>
             <div className={styles.cardHeader}>
-              <span className={styles.icon} aria-hidden="true">{iconGlyph[section.icon]}</span>
+              <span className={styles.icon} aria-hidden="true"><Symbol name={section.icon} size={19} /></span>
               <div>
                 <h2>{section.title}</h2>
                 {section.badge ? <p className={styles.badge}>{section.badge}</p> : null}

@@ -399,7 +399,6 @@ The public Home route now mirrors the approved native Iumrah Home content model 
 - The carousel starts muted so browser autoplay remains reliable; the only audio control is the canonical circular Cupertino speaker button over the video stage.
 - The sound control is 44×44, circular, shadowless, glass-backed, and must use `Symbol` (`speaker` / `speakerSlash`).
 - Removing a registered story asset or changing the sound-control geometry must block `design:check`.
+## 2026-09-16 — Public UI v10 Cupertino regression audit
 
-## Audit update — v9
-
-Design Guard v9 now locks the shared Platform/Flights/Hotels media switcher, six story assets, circular 44px sound control, compact 60px/56px form geometry, flat public card/panel elevation, the finite responsive type scale, self-contained Cupertino `Symbol` vectors, and the native-derived Configurator geometry. This closes the prior drift paths that produced missing icon glyphs, oversized fields and page-local navigation variants.
+Live production inspection exposed three icon sources at once: private-use icon-font glyphs on Flights, raw Unicode icon glyphs on Privacy/Refund, and the canonical `Symbol` layer elsewhere. v10 removes those parallel paths. `Symbol.tsx` is now the only functional icon owner; Account, legal pages, App Store actions and shared platform navigation consume it directly. Home, Flights and Hotels use one `PlatformMediaNav` with the same six-video carousel, sound control and three-way navigation. Design Guard rejects private-use glyphs, legacy Unicode UI glyphs, inline page SVGs, external icon packages, page-local platform tabs and page-local carousel clones.

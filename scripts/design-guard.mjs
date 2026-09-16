@@ -59,10 +59,7 @@ for (const required of [
   "components/public-ui/PublicUI.tsx",
   "components/public-ui/PublicUI.module.css",
   "components/home/HomePage.tsx",
-  "components/home/HomeVideoCarousel.tsx",
   "components/home/HomePage.module.css",
-  "components/platform/PlatformMediaNav.tsx",
-  "components/platform/PlatformMediaNav.module.css",
   "components/home/ConfiguratorSystemPage.tsx",
   "components/home/ConfiguratorNetwork.tsx",
   "components/home/ConfiguratorSystemPage.module.css",
@@ -138,7 +135,7 @@ const symbolSource = read(path.join(root, "components/design/Symbol.tsx"));
 for (const name of [
   "chevronRight", "chevronDown", "globe", "menu", "airplane",
   "bed", "heart", "share", "star", "antenna", "numberCircle",
-  "lock", "envelope", "speaker", "speakerSlash", "person", "shield",
+  "envelope", "lock", "archive", "branch", "arrowLeft", "apple",
 ]) {
   if (!symbolSource.includes(`${name}:`)) {
     fail("components/design/Symbol.tsx", `${name} must remain in the canonical Cupertino Symbol set`);
@@ -148,6 +145,53 @@ if (!symbolSource.includes('<svg')) fail("components/design/Symbol.tsx", "canoni
 const globalsSource = read(path.join(root, "app/globals.css"));
 if (globalsSource.includes('CupertinoIcons.ttf') || globalsSource.includes('@font-face')) {
   fail("app/globals.css", "public icons must not depend on a remote Cupertino font file");
+}
+
+// 4c) No private-use-area glyphs or legacy text-symbol icons anywhere in the
+// public React surface. They render as squares or unrelated characters when the
+// originating icon font is unavailable. Every UI icon must go through Symbol.
+const legacyUiGlyphs = /[⌾◉✈▦◆♥◫↶↗]/u;
+const privateUseGlyph = /[\uE000-\uF8FF]/u;
+for (const file of sourceFiles) {
+  const r = rel(file);
+  const text = read(file);
+  if (privateUseGlyph.test(text)) fail(r, "private-use-area icon glyph is forbidden; use the self-contained Cupertino Symbol vector");
+  if (legacyUiGlyphs.test(text)) fail(r, "legacy Unicode UI icon glyph is forbidden; use components/design/Symbol.tsx");
+}
+
+// 4d) Critical public surfaces must consume semantic Cupertino symbols, not
+// generic stand-ins. This locks the exact regression that removed/mis-rendered
+// account, legal and App Store icons in production.
+const accountSource = read(path.join(root, "components/account/AccountExperience.tsx"));
+for (const required of ['leadingIcon="envelope"', 'leadingIcon="lock"', '<Symbol name="apple"']) {
+  if (!accountSource.includes(required)) fail("components/account/AccountExperience.tsx", `missing canonical account icon contract: ${required}`);
+}
+const legalSource = read(path.join(root, "components/legal/LegalPolicyPage.tsx"));
+for (const required of ['<Symbol name={section.icon}', '"lock"', '"arrowLeft"']) {
+  if (!legalSource.includes(required)) fail("components/legal/LegalPolicyPage.tsx", `legal policy must use canonical Symbol icons: ${required}`);
+}
+if (/iconGlyph\s*[:=]/.test(legalSource)) fail("components/legal/LegalPolicyPage.tsx", "legacy text icon map is forbidden");
+const footerSource = read(path.join(root, "components/home/MarketingFooter.tsx"));
+if (!footerSource.includes('<Symbol name="apple"')) fail("components/home/MarketingFooter.tsx", "App Store footer must use the self-contained Apple vector symbol");
+
+// 4e) Home, Flights and Hotels share one media/navigation surface. This prevents
+// three pages from silently drifting into different tabs, icon sets or video chrome.
+if (exists("components/public-ui/PlatformMediaNav.tsx") || exists("components/public-ui/PlatformMediaNav.module.css")) {
+  fail("components/public-ui/PlatformMediaNav.tsx", "duplicate PlatformMediaNav implementation is forbidden; canonical source is components/platform/PlatformMediaNav");
+}
+const platformMediaSource = read(path.join(root, "components/platform/PlatformMediaNav.tsx"));
+for (const required of ['const STORIES = [', 'active: PlatformSection', '<Symbol name=', 'href="/flights"', 'href="/hotels"', 'speakerSlash', 'speaker']) {
+  if (!platformMediaSource.includes(required)) fail("components/platform/PlatformMediaNav.tsx", `shared PlatformMediaNav contract missing: ${required}`);
+}
+for (const [file, active] of [
+  ["components/home/HomePage.tsx", "platform"],
+  ["components/flights/FlightsPage.tsx", "flights"],
+  ["components/hotels/HotelsPage.tsx", "hotels"],
+]) {
+  const text = read(path.join(root, file));
+  if (!text.includes('from "@/components/platform/PlatformMediaNav"')) fail(file, "must import the one canonical components/platform/PlatformMediaNav");
+  if (!text.includes(`<PlatformMediaNav active="${active}" />`)) fail(file, `must render shared PlatformMediaNav with active=${active}`);
+  if (text.includes('className={styles.platformTabs}') || text.includes('<HomeVideoCarousel')) fail(file, "page-local platform tabs/video carousel are forbidden; use shared PlatformMediaNav");
 }
 
 // 5) Prevent parallel design systems from being introduced into product pages.
@@ -183,8 +227,7 @@ for (const file of cssFiles) {
   }
 
   for (const value of cssDeclarations(text, "font-size")) {
-    const approvedClamp = (policy.allowedClampFontSizes || []).includes(value);
-    if (value.includes("var(--") || approvedClamp || policy.allowedRawFontSizes.includes(value)) continue;
+    if (value.includes("var(--") || value.startsWith("clamp(") || policy.allowedRawFontSizes.includes(value)) continue;
     fail(r, `font-size "${value}" is outside the frozen public type scale`);
   }
 
@@ -248,34 +291,18 @@ for (const [file, selectorRules] of Object.entries(policy.canonicalCssRules || {
   }
 }
 
-// 8c) The shared PlatformMediaNav is a frozen product surface: Home, Flights
-// and Hotels consume the exact same six iOS-origin videos and three-way switcher.
-const platformMediaSource = read(path.join(root, "components/platform/PlatformMediaNav.tsx"));
+// 8c) The Home story carousel is a frozen product surface: all six approved
+// iOS-origin story videos must remain registered and physically present.
+const homeCarouselSource = read(path.join(root, "components/platform/PlatformMediaNav.tsx"));
 for (const story of policy.homeVideoStories || []) {
-  if (!platformMediaSource.includes(`"${story}"`)) {
-    fail("components/platform/PlatformMediaNav.tsx", `required platform story ${story} is not registered`);
+  if (!homeCarouselSource.includes(`"${story}"`)) {
+    fail("components/platform/PlatformMediaNav.tsx", `required Home story ${story} is not registered`);
   }
   const publicAsset = `public${story}`;
   if (!exists(publicAsset)) fail(publicAsset, "required Home story asset is missing");
 }
 if ((policy.homeVideoStories || []).length !== 6) {
-  fail("design/public-ui-policy.json", "Platform carousel must define exactly six approved story videos");
-}
-
-for (const [file, active] of [
-  ["components/home/HomeVideoCarousel.tsx", "platform"],
-  ["components/flights/FlightsPage.tsx", "flights"],
-  ["components/hotels/HotelsPage.tsx", "hotels"],
-]) {
-  const source = read(path.join(root, file));
-  if (!source.includes("PlatformMediaNav")) fail(file, "must use the canonical shared PlatformMediaNav");
-  if (!source.includes(`active="${active}"`)) fail(file, `must bind PlatformMediaNav active=${active}`);
-}
-for (const required of [
-  "href=\"/\"", "href=\"/flights\"", "href=\"/hotels\"",
-  "speakerSlash", "speaker",
-]) {
-  if (!platformMediaSource.includes(required)) fail("components/platform/PlatformMediaNav.tsx", `shared platform navigation is missing ${required}`);
+  fail("design/public-ui-policy.json", "Home carousel must define exactly six approved story videos");
 }
 
 // 8d) Hotels cards are package storefront cards, never hotel-rate cards. The

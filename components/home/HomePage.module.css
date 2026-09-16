@@ -777,7 +777,7 @@
   color: var(--public-inverse);
   background: rgba(255,255,255,.04);
 }
-.appleMark { font-size: var(--type-h2-size); line-height: 1; }
+.appleMark { width: 28px; height: 28px; display: grid; place-items: center; line-height: 1; }
 .appStoreButton > span:last-child { display: grid; gap: 2px; }
 .appStoreButton small { color: rgba(255,255,255,.62); font-size: var(--type-caption-size); line-height: 1; }
 .appStoreButton strong { font-size: var(--type-h3-size); line-height: 1; }

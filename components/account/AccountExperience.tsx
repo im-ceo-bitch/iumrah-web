@@ -533,7 +533,7 @@ export function AccountExperience() {
                 {error ? <p className={styles.error}>{error}</p> : null}
                 <PublicButton type="submit" disabled={working || !firstName.trim() || !lastName.trim() || !email.trim() || password.length < 8 || confirmPassword.length < 8} trailingIcon="arrowRight">{authCopy.sendCode}</PublicButton>
               </form> : <form onSubmit={confirmRegistration} className={styles.form}>
-                <PublicTextField label={authCopy.verificationCode} hint="6 digits" leadingIcon="shield" inputMode="numeric" autoComplete="one-time-code" value={verificationCode} onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, "").slice(0, 6))} required />
+                <PublicTextField label={authCopy.verificationCode} hint="6 digits" leadingIcon="numberCircle" inputMode="numeric" autoComplete="one-time-code" value={verificationCode} onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, "").slice(0, 6))} required />
                 {notice ? <p className={styles.notice}>{notice}</p> : null}
                 {error ? <p className={styles.error}>{error}</p> : null}
                 <PublicButton type="submit" disabled={working || verificationCode.length !== 6} trailingIcon="arrowRight">{authCopy.createAccount}</PublicButton>
@@ -549,7 +549,7 @@ export function AccountExperience() {
                 <PublicButton type="submit" disabled={working || !email.trim()} trailingIcon="arrowRight">{authCopy.sendCode}</PublicButton>
                 <button type="button" className={styles.textAction} onClick={() => switchAuthMode("login")}>{authCopy.backToSignIn}</button>
               </form> : <form onSubmit={confirmRecovery} className={styles.form}>
-                <PublicTextField label={authCopy.verificationCode} hint="6 digits" leadingIcon="shield" inputMode="numeric" autoComplete="one-time-code" value={verificationCode} onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, "").slice(0, 6))} required />
+                <PublicTextField label={authCopy.verificationCode} hint="6 digits" leadingIcon="numberCircle" inputMode="numeric" autoComplete="one-time-code" value={verificationCode} onChange={(event) => setVerificationCode(event.target.value.replace(/\D/g, "").slice(0, 6))} required />
                 <PublicTextField label={authCopy.newPassword} leadingIcon="lock" type="password" value={password} onChange={(event) => setPassword(event.target.value.slice(0, 128))} autoComplete="new-password" minLength={8} required />
                 <PublicTextField label={authCopy.confirmPassword} leadingIcon="lock" type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value.slice(0, 128))} autoComplete="new-password" minLength={8} required />
                 {notice ? <p className={styles.notice}>{notice}</p> : null}
@@ -563,7 +563,7 @@ export function AccountExperience() {
               <div className={styles.divider}><span />{copy.or}<span /></div>
               <div className={styles.socialBlock}>
                 <div><strong>{copy.socialTitle}</strong><p>{copy.socialBody}</p></div>
-                <button type="button" className={styles.appleButton} onClick={() => void appleSignIn()} disabled={working}><span className={styles.appleGlyph}></span>{copy.apple}</button>
+                <button type="button" className={styles.appleButton} onClick={() => void appleSignIn()} disabled={working}><span className={styles.appleGlyph}><Symbol name="apple" size={20} /></span>{copy.apple}</button>
                 {GOOGLE_WEB_CLIENT_ID ? <div ref={googleMount} className={styles.googleMount} aria-label={copy.google} /> : <button type="button" className={styles.providerPlaceholder} onClick={() => setError(copy.configMissing)}>{copy.google}</button>}
               </div>
               <div className={styles.createBlock}><span className={styles.createIcon}><Symbol name="sparkles" size={20} /></span><div><strong>{copy.createTitle}</strong><p>{copy.createBody}</p><PublicButtonLink href="/generator" tone="quiet" size="compact" trailingIcon="arrowRight">{copy.createCta}</PublicButtonLink></div></div>

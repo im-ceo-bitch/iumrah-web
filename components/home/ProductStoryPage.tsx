@@ -257,7 +257,7 @@ export function ProductStoryPage({ kind }: { kind: ProductKind }) {
             {kind === "configurator" ? (
               <PublicButtonLink href="/generator" tone="light" trailingIcon="arrowRight">{copy.cta}</PublicButtonLink>
             ) : (
-              <a href={APP_STORE_URL} className={styles.storeAction} target="_blank" rel="noreferrer"><span aria-hidden="true"></span>{copy.cta}</a>
+              <a href={APP_STORE_URL} className={styles.storeAction} target="_blank" rel="noreferrer"><span aria-hidden="true"><Symbol name="apple" size={18} /></span>{copy.cta}</a>
             )}
             <Link href="/" className={styles.secondaryLink}>{copy.secondary}</Link>
           </div>

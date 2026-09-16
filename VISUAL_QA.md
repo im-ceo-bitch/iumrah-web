@@ -147,7 +147,22 @@ At 390 / 430 / 768 / 1024 / 1440px verify:
 - no decorative floating icons or generic gradient blobs are reintroduced;
 - later Home storytelling sections keep their established centered narrative axis.
 
+## Home v4 visual acceptance
 
-## Visual QA — v9
+- Video story rail is edge-to-edge with no rounded card shell and measures 50% of the viewport height in normal portrait layouts.
+- Exactly three approved native story videos are present and horizontally snap; only the active story plays.
+- `Iumrah Platform / Flights` switch sits immediately below the story rail and `/flights` opens the existing package storefront.
+- Audience cards preserve the native pastel identity but every functional icon container is circular.
+- Services use the native app imagery for Transfer, Ziyarat, eSIM, Flights and Care.
+- Configurator and Care cards use the native app hero images, equal 34px-token geometry and equal 540px mobile height.
+- Product cards remain visually complete but non-interactive placeholders.
+- No page-local icon package, raw SVG, random card radius or alternate header is introduced.
+## Iumrah Home v6 — carousel media contract
 
-Before release, verify the same six-video rail and identical three-way Platform/Flights/Hotels switcher on `/`, `/flights` and `/hotels`; verify every functional icon renders as a `Symbol` (no square missing glyphs); verify filters are compact and circular icon shells remain circular; verify `/products/configurator` does not horizontally clip at 320–430px widths; and verify card/panel surfaces remain flat except approved chrome/overlays.
+- The Home hero carousel uses exactly six approved iOS-origin story videos: `story-01.mp4` through `story-06.mp4`.
+- The carousel starts muted so browser autoplay remains reliable; the only audio control is the canonical circular Cupertino speaker button over the video stage.
+- The sound control is 44×44, circular, shadowless, glass-backed, and must use `Symbol` (`speaker` / `speakerSlash`).
+- Removing a registered story asset or changing the sound-control geometry must block `design:check`.
+## Public UI v10 — Cupertino QA
+
+For every public route, verify that no empty squares/private-use glyphs appear at any viewport width. Account email/password/code fields must show the semantic envelope/lock/number symbols. Privacy/Refund section markers must be vector Symbols, not Unicode characters. The App Store button must show the vector Apple mark. Home, Flights and Hotels must show the same six-video rail, circular 44×44 sound control and identical `Iumrah Platform / Flights / Hotels` segmented navigation. Any regression must fail `npm run design:check` before visual review.
