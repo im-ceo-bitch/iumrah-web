@@ -52,7 +52,8 @@
   text-transform: uppercase;
 }
 
-.filterValueRow { position: relative; min-width: 0; display: flex; align-items: center; }
+.filterValueRow { position: relative; min-width: 0; display: flex; align-items: center; gap: 9px; }
+.filterIconShell { width: var(--public-field-icon); height: var(--public-field-icon); flex: 0 0 var(--public-field-icon); display: grid; place-items: center; border: 1px solid var(--public-line); border-radius: var(--public-radius-circle); color: var(--public-muted); background: var(--public-surface); }
 
 .filterSelect {
   width: 100%;

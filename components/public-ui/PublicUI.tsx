@@ -10,12 +10,14 @@ type PublicButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   children: ReactNode;
   tone?: ButtonTone;
   size?: ButtonSize;
+  leadingIcon?: SymbolName;
   trailingIcon?: SymbolName;
 };
 
-export function PublicButton({ children, tone = "dark", size = "regular", trailingIcon, type = "button", ...props }: PublicButtonProps) {
+export function PublicButton({ children, tone = "dark", size = "regular", leadingIcon, trailingIcon, type = "button", ...props }: PublicButtonProps) {
   return (
     <button {...props} type={type} className={styles.button} data-tone={tone} data-size={size}>
+      {leadingIcon ? <Symbol name={leadingIcon} size={18} /> : null}
       <span>{children}</span>
       {trailingIcon ? <Symbol name={trailingIcon} size={18} /> : null}
     </button>
@@ -44,13 +46,15 @@ type PublicFilterOption = { value: string; label: string };
 type PublicFilterSelectProps = Omit<SelectHTMLAttributes<HTMLSelectElement>, "children"> & {
   label: string;
   options: PublicFilterOption[];
+  icon?: SymbolName;
 };
 
-export function PublicFilterSelect({ label, options, ...props }: PublicFilterSelectProps) {
+export function PublicFilterSelect({ label, options, icon, ...props }: PublicFilterSelectProps) {
   return (
     <label className={styles.filterField}>
       <span className={styles.filterLabel}>{label}</span>
       <span className={styles.filterValueRow}>
+        {icon ? <span className={styles.filterIconShell}><Symbol name={icon} size={17} /></span> : null}
         <select {...props} className={styles.filterSelect}>
           {options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>

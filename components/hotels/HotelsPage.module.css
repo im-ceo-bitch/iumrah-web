@@ -197,6 +197,25 @@
   gap: 7px;
 }
 
+.hotelTitleRow {
+  min-width: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.hotelTitleIcon {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(17,17,20,.07);
+  border-radius: var(--public-radius-circle);
+  color: #6f7278;
+  background: #f7f7f9;
+}
+
 .hotelBody h3 {
   margin: 0;
   overflow: hidden;

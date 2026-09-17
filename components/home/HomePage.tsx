@@ -87,7 +87,7 @@ const COPY: Record<SiteLocale, HomeCopy> = {
     hotelsTab: "Отели",
     audienceTitle: "Для кого создан Iumrah",
     audience: [
-      { id: "self", icon: "ellipsis", title: "Соберите поездку сами", body: "Перелёт, отели, трансфер и сервисы — один персональный пакет Умры, который Вы собираете под себя.", tone: "blue" },
+      { id: "self", icon: "plus", title: "Соберите поездку сами", body: "Перелёт, отели, трансфер и сервисы — один персональный пакет Умры, который Вы собираете под себя.", tone: "blue" },
       { id: "family", icon: "person", title: "Семья и близкие", body: "Организуйте Умру для семьи или друзей вместе, сохраняя приватность и удобный темп поездки.", tone: "green" },
       { id: "vip", icon: "sparkles", title: "Индивидуальный и VIP", body: "Премиальные отели, приватный транспорт, индивидуальный сервис и максимум личного пространства.", tone: "warm" },
     ],
@@ -122,7 +122,7 @@ const COPY: Record<SiteLocale, HomeCopy> = {
     hotelsTab: "Hotels",
     audienceTitle: "Who Iumrah is for",
     audience: [
-      { id: "self", icon: "ellipsis", title: "Build it your way", body: "Flights, hotels, transfer and services in one personal Umrah package you configure for yourself.", tone: "blue" },
+      { id: "self", icon: "plus", title: "Build it your way", body: "Flights, hotels, transfer and services in one personal Umrah package you configure for yourself.", tone: "blue" },
       { id: "family", icon: "person", title: "Family & friends", body: "Organize Umrah together while keeping the journey private, comfortable and paced around your group.", tone: "green" },
       { id: "vip", icon: "sparkles", title: "Private & VIP", body: "Premium hotels, private transport, individual service and more personal space throughout the journey.", tone: "warm" },
     ],
@@ -157,7 +157,7 @@ const COPY: Record<SiteLocale, HomeCopy> = {
     hotelsTab: "Mehmonxonalar",
     audienceTitle: "Iumrah kimlar uchun",
     audience: [
-      { id: "self", icon: "ellipsis", title: "Safarni o‘zingiz tuzing", body: "Parvoz, mehmonxona, transfer va servislar — o‘zingizga mos bitta shaxsiy Umra paketi.", tone: "blue" },
+      { id: "self", icon: "plus", title: "Safarni o‘zingiz tuzing", body: "Parvoz, mehmonxona, transfer va servislar — o‘zingizga mos bitta shaxsiy Umra paketi.", tone: "blue" },
       { id: "family", icon: "person", title: "Oila va yaqinlar", body: "Oila yoki do‘stlar bilan guruhingizga mos, qulay va xususiy tempda Umra safarini tashkil qiling.", tone: "green" },
       { id: "vip", icon: "sparkles", title: "Individual va VIP", body: "Premium mehmonxonalar, xususiy transport, individual servis va safar davomida maksimal maxfiylik.", tone: "warm" },
     ],
@@ -192,7 +192,7 @@ const COPY: Record<SiteLocale, HomeCopy> = {
     hotelsTab: "Меҳмонхоналар",
     audienceTitle: "Iumrah кимлар учун",
     audience: [
-      { id: "self", icon: "ellipsis", title: "Сафарни ўзингиз тузинг", body: "Парвоз, меҳмонхона, трансфер ва сервислар — ўзингизга мос битта шахсий Умра пакети.", tone: "blue" },
+      { id: "self", icon: "plus", title: "Сафарни ўзингиз тузинг", body: "Парвоз, меҳмонхона, трансфер ва сервислар — ўзингизга мос битта шахсий Умра пакети.", tone: "blue" },
       { id: "family", icon: "person", title: "Оила ва яқинлар", body: "Оила ёки дўстлар билан гуруҳингизга мос, қулай ва хусусий темпда Умра сафарини ташкил қилинг.", tone: "green" },
       { id: "vip", icon: "sparkles", title: "Индивидуал ва VIP", body: "Премиум меҳмонхоналар, хусусий транспорт, индивидуал сервис ва сафар давомида максимал махфийлик.", tone: "warm" },
     ],
@@ -512,7 +512,7 @@ export function HomePage() {
           </div>
 
           <article className={styles.philosophyCard}>
-            <span className={styles.marketingBadge}>Iumrah</span>
+            <span className={styles.marketingBadge}><Symbol name="sparkles" size={14} />Iumrah</span>
             <h2>{extra.philosophyTitle}</h2>
             <p>{extra.philosophyBody}</p>
           </article>

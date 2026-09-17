@@ -178,7 +178,7 @@ function HotelPackageCard({ item, copy, locale }: { item: StorefrontPackage; cop
       <Link href={href} className={styles.cardLink} aria-label={`${item.hotelName} — ${money(item.pricePerPerson, item.currency, locale)}`}>
         <div className={styles.mediaColumn}><HotelCollage item={item} /></div>
         <div className={styles.hotelBody}>
-          <h3>{item.hotelName}</h3>
+          <div className={styles.hotelTitleRow}><span className={styles.hotelTitleIcon}><Symbol name="bed" size={15} /></span><h3>{item.hotelName}</h3></div>
           <div className={styles.ratingLine}>
             {stars > 0 ? <span className={styles.stars}>{Array.from({ length: stars }, (_, index) => <Symbol name="star" size={14} key={index} />)}</span> : null}
             {item.hotelRating !== null && item.hotelRating !== undefined ? <strong>{item.hotelRating.toFixed(1)}</strong> : null}
@@ -233,6 +233,7 @@ export function HotelsPage() {
 
         <section className={styles.originPanel}>
           <PublicFilterSelect
+            icon="airplane"
             label={copy.originLabel}
             value={origin}
             onChange={(event) => {
@@ -259,7 +260,7 @@ export function HotelsPage() {
           <span>{copy.subtitle}</span>
         </section>
 
-        {loading ? <div className={styles.status}><span className={styles.loader} /><p>{copy.loading}</p></div> : null}
+        {loading ? <div className={styles.status}><span className={styles.loader} /><Symbol name="sparkles" size={17} /><p>{copy.loading}</p></div> : null}
         {!loading && !items.length ? <div className={styles.empty}><Symbol name="bed" size={25} /><h3>{copy.emptyTitle}</h3><p>{copy.emptyBody}</p></div> : null}
 
         <section className={styles.hotelList} aria-live="polite">

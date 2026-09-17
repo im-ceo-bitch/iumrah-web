@@ -129,6 +129,7 @@ export function FlightsPage() {
 
           <div className={styles.filters}>
             <PublicFilterSelect
+              icon="airplane"
               label={t.flights.from}
               value={originFilter}
               onChange={(event) => setOriginFilter(event.target.value)}
@@ -139,6 +140,7 @@ export function FlightsPage() {
             />
 
             <PublicFilterSelect
+              icon="location"
               label={t.flights.to}
               value={destinationFilter}
               onChange={(event) => setDestinationFilter(event.target.value)}
@@ -153,7 +155,7 @@ export function FlightsPage() {
           <div className={styles.controlsFooter}>
             <PublicCountPill icon="calendar">{loading ? "—" : displayedItems.length} {t.flights.packageCount}</PublicCountPill>
             {(originFilter !== "all" || destinationFilter !== "all") ? (
-              <PublicButton tone="quiet" size="compact" onClick={() => { setOriginFilter("all"); setDestinationFilter("all"); }}>
+              <PublicButton tone="quiet" size="compact" leadingIcon="close" onClick={() => { setOriginFilter("all"); setDestinationFilter("all"); }}>
                 {t.flights.allPackages}
               </PublicButton>
             ) : null}

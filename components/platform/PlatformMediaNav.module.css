@@ -151,8 +151,21 @@
   transition: transform var(--public-motion-fast) var(--public-spring), background-color var(--public-motion-fast) ease, color var(--public-motion-fast) ease;
 }
 
+.tabIcon {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--public-radius-circle);
+  color: var(--public-text);
+  background: var(--public-surface);
+  border: 1px solid var(--public-line);
+}
+
 .tab:active { transform: scale(.985); }
 .tab[data-active="true"] { color: var(--public-inverse); background: var(--public-surface-strong); }
+.tab[data-active="true"] .tabIcon { color: var(--public-inverse); background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.12); }
 
 @media (min-width: 900px) {
   .videoRail { scroll-padding-inline: 12vw; }
@@ -163,7 +176,8 @@
   .root { padding-top: calc(var(--public-chrome-top) + var(--public-chrome-min-height) + 10px); }
   .videoStage { min-height: 300px; max-height: 560px; }
   .tabs { width: calc(100% - 28px); margin-top: 14px; padding: 3px; gap: 3px; }
-  .tab { min-height: 44px; padding-inline: 8px; gap: 6px; }
+  .tab { min-height: 44px; padding-inline: 7px; gap: 6px; }
+  .tabIcon { width: 28px; height: 28px; flex-basis: 28px; }
   .tab span { overflow: hidden; text-overflow: ellipsis; }
 }
 
