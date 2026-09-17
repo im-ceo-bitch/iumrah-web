@@ -1,5 +1,12 @@
 import type { CSSProperties, ReactNode } from "react";
 
+/**
+ * Canonical Iumrah public-web icon layer.
+ *
+ * The geometry intentionally follows the restrained, rounded proportions of
+ * Cupertino controls while remaining self-contained SVG so the public web UI
+ * never depends on an icon font, PUA glyphs, a CDN, or a third-party icon lib.
+ */
 export type SymbolName =
   | "sparkles"
   | "airplane"
@@ -50,54 +57,282 @@ type IconDefinition = {
   filled?: boolean;
 };
 
-const stroke = 1.9;
+const stroke = 1.72;
 
 const icons: Record<SymbolName, IconDefinition> = {
   sparkles: {
-    body: <><path d="M12 2.8c.55 3.1 2.1 4.65 5.2 5.2-3.1.55-4.65 2.1-5.2 5.2-.55-3.1-2.1-4.65-5.2-5.2 3.1-.55 4.65-2.1 5.2-5.2Z"/><path d="M5.2 13.6c.35 1.95 1.32 2.92 3.28 3.27-1.96.35-2.93 1.33-3.28 3.28-.35-1.95-1.32-2.93-3.28-3.28 1.96-.35 2.93-1.32 3.28-3.27Z"/><path d="M18.9 13.7c.25 1.4.95 2.1 2.35 2.35-1.4.25-2.1.95-2.35 2.35-.25-1.4-.95-2.1-2.35-2.35 1.4-.25 2.1-.95 2.35-2.35Z"/></>,
+    body: (
+      <>
+        <path d="M12.15 2.9c.42 2.55 1.8 3.94 4.35 4.35-2.55.42-3.93 1.8-4.35 4.35-.42-2.55-1.8-3.93-4.35-4.35 2.55-.41 3.93-1.8 4.35-4.35Z" />
+        <path d="M5.45 12.85c.3 1.86 1.31 2.87 3.17 3.17-1.86.3-2.87 1.31-3.17 3.17-.3-1.86-1.31-2.87-3.17-3.17 1.86-.3 2.87-1.31 3.17-3.17Z" />
+        <path d="M18.55 13.65c.22 1.35.95 2.08 2.3 2.3-1.35.22-2.08.95-2.3 2.3-.22-1.35-.95-2.08-2.3-2.3 1.35-.22 2.08-.95 2.3-2.3Z" />
+      </>
+    ),
   },
-  airplane: { body: <><path d="M2.8 13.25 21 5.4l-5.55 13.2-3.15-5.5-5.95 2.25-3.55-2.1Z"/><path d="m12.3 13.1 3.75-3.35"/></> },
-  bed: { body: <><path d="M3 17V8.5a2 2 0 0 1 2-2h4.2a2 2 0 0 1 2 2V17"/><path d="M11.2 11.2h6.4A3.4 3.4 0 0 1 21 14.6V17H3"/><path d="M3 20v-3h18v3M6 9.2h2.4"/></> },
-  car: { body: <><path d="m4.4 10.5 1.7-4.1A2.2 2.2 0 0 1 8.15 5h7.7a2.2 2.2 0 0 1 2.05 1.4l1.7 4.1"/><path d="M4 10.5h16a1.8 1.8 0 0 1 1.8 1.8v4.4A1.8 1.8 0 0 1 20 18.5H4a1.8 1.8 0 0 1-1.8-1.8v-4.4A1.8 1.8 0 0 1 4 10.5Z"/><path d="M5.2 18.5v1.7M18.8 18.5v1.7M6.1 14.1h.01M17.9 14.1h.01"/></> },
-  train: { body: <><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M8 7h8M8 12h8M8 21l2-3M16 18l2 3M9 15h.01M15 15h.01"/></> },
-  map: { body: <><path d="m3 5.2 5-2 8 2.6 5-2v15l-5 2-8-2.6-5 2v-15Z"/><path d="M8 3.2v15M16 5.8v15"/></> },
-  calendar: { body: <><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 9h18M7.2 13h.01M12 13h.01M16.8 13h.01M7.2 17h.01M12 17h.01"/></> },
-  person: { body: <><circle cx="12" cy="8" r="3.25"/><path d="M5.2 20c.8-4.1 3-6.1 6.8-6.1s6 2 6.8 6.1"/></> },
-  people: { body: <><circle cx="9" cy="8.2" r="2.7"/><circle cx="16.3" cy="9.1" r="2.2"/><path d="M3.8 19.4c.7-3.7 2.5-5.45 5.2-5.45 2.9 0 4.7 1.8 5.4 5.45M14.1 14.7c3.1-.45 5 .9 6 4.7"/></> },
-  heart: { body: <path d="M20.5 5.8c-2.1-2.2-5.5-2-7.5.35L12 7.35l-1-1.2C9 3.8 5.6 3.6 3.5 5.8 1.35 8.05 1.6 11.5 4 13.7L12 21l8-7.3c2.4-2.2 2.65-5.65.5-7.9Z"/> },
-  message: { body: <path d="M5.2 4.5h13.6A2.7 2.7 0 0 1 21.5 7.2v8.1a2.7 2.7 0 0 1-2.7 2.7H11l-4.9 3 .75-3H5.2a2.7 2.7 0 0 1-2.7-2.7V7.2a2.7 2.7 0 0 1 2.7-2.7Z"/> },
-  mic: { body: <><rect x="8.3" y="3" width="7.4" height="12" rx="3.7"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7"/></> },
-  waveform: { body: <><path d="M3 10v4M6 7v10M9 4v16M12 8v8M15 5v14M18 7v10M21 10v4"/></> },
-  speaker: { body: <><path d="M4 9h4l5-4v14l-5-4H4V9Z"/><path d="M16 9.2a4 4 0 0 1 0 5.6M18.5 6.6a7.2 7.2 0 0 1 0 10.8"/></> },
-  speakerSlash: { body: <><path d="M4 9h4l5-4v7M13 16v3l-5-4H4V9"/><path d="m4 4 16 16"/></> },
-  location: { body: <><path d="M12 21s6-5.4 6-11a6 6 0 1 0-12 0c0 5.6 6 11 6 11Z"/><circle cx="12" cy="10" r="2.1"/></> },
-  chevron: { body: <path d="m9 5.5 6 6-6 6"/> },
-  plus: { body: <path d="M12 5v14M5 12h14"/> },
-  minus: { body: <path d="M5 12h14"/> },
-  check: { body: <path d="m5 12.5 4.1 4.1L19 6.9"/> },
-  shield: { body: <><path d="M12 2.7 19 5.5v5.4c0 4.65-2.75 7.8-7 10.4-4.25-2.6-7-5.75-7-10.4V5.5l7-2.8Z"/><path d="m8.6 11.8 2.15 2.15 4.7-4.7"/></> },
-  envelope: { body: <><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4.5 7 7.5 6 7.5-6"/></> },
-  lock: { body: <><rect x="4.5" y="10" width="15" height="11" rx="3"/><path d="M8 10V7.6a4 4 0 0 1 8 0V10"/><circle cx="12" cy="15.3" r="1.2" fill="currentColor" stroke="none"/></> },
-  archive: { body: <><rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M3 4h18v4H3zM9 12h6"/></> },
-  branch: { body: <><circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><circle cx="18" cy="7" r="2"/><path d="M8 5h3a4 4 0 0 1 4 4v8M8 5h4a6 6 0 0 1 6 6v6"/></> },
-  arrowLeft: { body: <><path d="M20 12H5"/><path d="m10 6-6 6 6 6"/></> },
-  apple: { body: <path d="M15.9 3.2c-.8.05-1.75.56-2.27 1.18-.48.56-.9 1.39-.74 2.2.87.07 1.76-.44 2.26-1.08.49-.62.86-1.44.75-2.3Zm2.86 11.53c-.48 1.1-.71 1.58-1.33 2.56-.86 1.35-2.08 3.04-3.58 3.06-1.33.01-1.68-.88-3.48-.87-1.79.01-2.18.89-3.51.88-1.5-.02-2.65-1.54-3.51-2.89-2.4-3.77-2.65-8.2-1.17-10.54 1.05-1.66 2.71-2.63 4.28-2.63 1.59 0 2.59.89 3.91.89 1.28 0 2.06-.89 3.91-.89 1.4 0 2.88.78 3.93 2.12-3.45 1.93-2.89 6.93.55 8.31Z" fill="currentColor" stroke="none"/>, filled: true },
-  phone: { body: <path d="M7.1 3.6 10 7.3 8.3 9.1c1.2 2.4 2.2 3.4 4.6 4.6l1.8-1.7 3.7 2.9-.7 3.2c-.25 1.1-1.2 1.9-2.35 1.9C8.9 20 4 15.1 4 8.65 4 7.5 4.8 6.55 5.9 6.3l1.2-2.7Z"/> },
-  globe: { body: <><circle cx="12" cy="12" r="9"/><path d="M3.4 12h17.2M12 3c2.2 2.35 3.3 5.35 3.3 9S14.2 18.65 12 21M12 3C9.8 5.35 8.7 8.35 8.7 12S9.8 18.65 12 21"/></> },
-  arrowRight: { body: <><path d="M4 12h15"/><path d="m14 6 6 6-6 6"/></> },
-  chevronRight: { body: <path d="m9 5.5 6 6-6 6"/> },
-  chevronDown: { body: <path d="m5.5 9 6 6 6-6"/> },
-  menu: { body: <><path d="M4 6.5h16M4 12h16M4 17.5h16"/></> },
-  close: { body: <><path d="m5 5 14 14M19 5 5 19"/></> },
-  ellipsis: { body: <><circle cx="5" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.25" fill="currentColor" stroke="none"/></> },
-  share: { body: <><path d="M12 15V3M8 7l4-4 4 4"/><path d="M7 10H5.8A2.8 2.8 0 0 0 3 12.8v5.4A2.8 2.8 0 0 0 5.8 21h12.4a2.8 2.8 0 0 0 2.8-2.8v-5.4a2.8 2.8 0 0 0-2.8-2.8H17"/></> },
-  star: { body: <path d="m12 3 2.65 5.55 6.05.8-4.4 4.2 1.1 6-5.4-2.9-5.4 2.9 1.1-6-4.4-4.2 6.05-.8L12 3Z" fill="currentColor" stroke="none"/>, filled: true },
-  antenna: { body: <><path d="M12 12v9M8.5 21h7"/><circle cx="12" cy="8" r="1.4" fill="currentColor" stroke="none"/><path d="M8.7 4.7a4.7 4.7 0 0 0 0 6.6M15.3 4.7a4.7 4.7 0 0 1 0 6.6M5.8 2a8.5 8.5 0 0 0 0 12M18.2 2a8.5 8.5 0 0 1 0 12"/></> },
-  box: { body: <><path d="m4 7 8-4 8 4-8 4-8-4Z"/><path d="M4 7v10l8 4 8-4V7M12 11v10"/></> },
-  creditCard: { body: <><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9h18M7 15h3"/></> },
-  function: { body: <><path d="M15.8 4.3c-2.25-.8-4.15.2-4.65 2.8L9 17c-.5 2.35-2.1 3.15-4.3 2.55M7.5 10h7"/><path d="m15.5 13.2 4 4M19.5 13.2l-4 4"/></> },
-  numberCircle: { body: <><circle cx="12" cy="12" r="9"/><path d="M10.2 8.3h1.6v7.4M9.5 15.7h4.8"/></> },
-  exclamationCircle: { body: <><circle cx="12" cy="12" r="9"/><path d="M12 7.2v6.3"/><circle cx="12" cy="17.1" r="1" fill="currentColor" stroke="none"/></> },
+  airplane: {
+    body: (
+      <path
+        d="M12 2.7c-.82 0-1.42.72-1.42 1.64v4.02L4.1 11.91c-.5.28-.8.8-.8 1.37v1.1l7.28-1.9v3.9l-2.25 1.57v1.18L12 18.18l3.67.95v-1.18l-2.25-1.57v-3.9l7.28 1.9v-1.1c0-.57-.3-1.1-.8-1.37l-6.48-3.55V4.34C13.42 3.42 12.82 2.7 12 2.7Z"
+        fill="currentColor"
+        stroke="none"
+      />
+    ),
+    filled: true,
+  },
+  bed: {
+    body: (
+      <>
+        <path d="M3.25 18.5V8.6c0-1.12.9-2.02 2.02-2.02h3.56c1.12 0 2.02.9 2.02 2.02v3.05" />
+        <path d="M10.85 11.65h6.9a3 3 0 0 1 3 3v3.85H3.25v-3.22c0-2 1.62-3.63 3.63-3.63h3.97Z" />
+        <path d="M3.25 21v-2.5M20.75 21v-2.5" />
+        <path d="M6.15 9.15h2.15" />
+      </>
+    ),
+  },
+  car: {
+    body: (
+      <>
+        <path d="m5.2 10.35 1.43-3.5A2.45 2.45 0 0 1 8.9 5.32h6.2c1 0 1.9.61 2.28 1.53l1.42 3.5" />
+        <path d="M5 10.35h14a2.2 2.2 0 0 1 2.2 2.2v3.55a2.2 2.2 0 0 1-2.2 2.2H5a2.2 2.2 0 0 1-2.2-2.2v-3.55a2.2 2.2 0 0 1 2.2-2.2Z" />
+        <path d="M5.1 18.3v1.45M18.9 18.3v1.45" />
+        <circle cx="6.25" cy="14.2" r=".85" fill="currentColor" stroke="none" />
+        <circle cx="17.75" cy="14.2" r=".85" fill="currentColor" stroke="none" />
+      </>
+    ),
+  },
+  train: {
+    body: (
+      <>
+        <rect x="5.2" y="3.05" width="13.6" height="15.1" rx="3.1" />
+        <path d="M8 7h8M7.7 11.3h8.6M8.3 21l2-2.85M15.7 18.15l2 2.85" />
+        <circle cx="8.35" cy="14.65" r=".75" fill="currentColor" stroke="none" />
+        <circle cx="15.65" cy="14.65" r=".75" fill="currentColor" stroke="none" />
+      </>
+    ),
+  },
+  map: {
+    body: (
+      <>
+        <path d="m3.15 5.55 5.7-2.3 6.3 2.3 5.7-2.3v15.2l-5.7 2.3-6.3-2.3-5.7 2.3V5.55Z" />
+        <path d="M8.85 3.25v15.2M15.15 5.55v15.2" />
+      </>
+    ),
+  },
+  calendar: {
+    body: (
+      <>
+        <rect x="3.25" y="5.35" width="17.5" height="15.15" rx="3.15" />
+        <path d="M7.45 3.25v4.2M16.55 3.25v4.2M3.25 9.25h17.5" />
+        <circle cx="8" cy="13.25" r=".78" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="13.25" r=".78" fill="currentColor" stroke="none" />
+        <circle cx="16" cy="13.25" r=".78" fill="currentColor" stroke="none" />
+        <circle cx="8" cy="17.1" r=".78" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="17.1" r=".78" fill="currentColor" stroke="none" />
+      </>
+    ),
+  },
+  person: {
+    body: (
+      <>
+        <circle cx="12" cy="7.55" r="3.15" />
+        <path d="M5.35 20.15c.58-4.07 2.88-6.1 6.65-6.1s6.07 2.03 6.65 6.1" />
+      </>
+    ),
+  },
+  people: {
+    body: (
+      <>
+        <circle cx="9.25" cy="7.75" r="2.72" />
+        <circle cx="16.5" cy="9.05" r="2.18" />
+        <path d="M3.7 19.6c.52-3.7 2.4-5.57 5.55-5.57 3.2 0 5.06 1.87 5.58 5.57" />
+        <path d="M14.55 14.8c3.2-.45 5.15 1.18 5.75 4.8" />
+      </>
+    ),
+  },
+  heart: {
+    body: <path d="M20.45 5.85c-2.05-2.16-5.4-2-7.42.32L12 7.35l-1.03-1.18C8.95 3.85 5.6 3.69 3.55 5.85c-2.12 2.22-1.85 5.65.52 7.84L12 20.95l7.93-7.26c2.37-2.19 2.64-5.62.52-7.84Z" />,
+  },
+  message: {
+    body: <path d="M5.15 4.3h13.7a2.85 2.85 0 0 1 2.85 2.85v7.7a2.85 2.85 0 0 1-2.85 2.85h-7.17l-4.9 3.05.73-3.05H5.15a2.85 2.85 0 0 1-2.85-2.85v-7.7A2.85 2.85 0 0 1 5.15 4.3Z" />,
+  },
+  mic: {
+    body: (
+      <>
+        <rect x="8.35" y="2.9" width="7.3" height="12.15" rx="3.65" />
+        <path d="M5.45 11.65a6.55 6.55 0 0 0 13.1 0M12 18.2v2.9M8.5 21.1h7" />
+      </>
+    ),
+  },
+  waveform: {
+    body: (
+      <>
+        <path d="M3.15 10.15v3.7M6.1 7.6v8.8M9.05 4.7v14.6M12 8.45v7.1M14.95 5.8v12.4M17.9 7.6v8.8M20.85 10.15v3.7" />
+      </>
+    ),
+  },
+  speaker: {
+    body: (
+      <>
+        <path d="M4 9.2h3.8l5.1-4.05v13.7L7.8 14.8H4V9.2Z" />
+        <path d="M16 9.35a3.85 3.85 0 0 1 0 5.3M18.4 6.65a7.45 7.45 0 0 1 0 10.7" />
+      </>
+    ),
+  },
+  speakerSlash: {
+    body: (
+      <>
+        <path d="M4 9.2h3.8l5.1-4.05v6.15M12.9 15.7v3.15L7.8 14.8H4V9.2" />
+        <path d="M4.1 4.1 19.9 19.9" />
+      </>
+    ),
+  },
+  location: {
+    body: (
+      <>
+        <path d="M12 21.1s6.05-5.2 6.05-11.15a6.05 6.05 0 1 0-12.1 0C5.95 15.9 12 21.1 12 21.1Z" />
+        <circle cx="12" cy="9.95" r="2.12" />
+      </>
+    ),
+  },
+  chevron: { body: <path d="m9.15 5.75 5.85 5.85-5.85 5.85" /> },
+  plus: { body: <path d="M12 5.1v13.8M5.1 12h13.8" /> },
+  minus: { body: <path d="M5.1 12h13.8" /> },
+  check: { body: <path d="m4.95 12.45 4.15 4.15 10-10" /> },
+  shield: {
+    body: (
+      <>
+        <path d="M12 2.75 19.1 5.5v5.35c0 4.6-2.8 7.82-7.1 10.4-4.3-2.58-7.1-5.8-7.1-10.4V5.5L12 2.75Z" />
+        <path d="m8.45 11.75 2.2 2.2 4.9-4.9" />
+      </>
+    ),
+  },
+  envelope: {
+    body: (
+      <>
+        <rect x="3.1" y="5.25" width="17.8" height="13.5" rx="3" />
+        <path d="m4.45 7.1 7.55 5.95 7.55-5.95" />
+      </>
+    ),
+  },
+  lock: {
+    body: (
+      <>
+        <rect x="4.65" y="10.05" width="14.7" height="10.75" rx="3" />
+        <path d="M8.05 10.05V7.5a3.95 3.95 0 0 1 7.9 0v2.55" />
+        <circle cx="12" cy="15.35" r="1.05" fill="currentColor" stroke="none" />
+      </>
+    ),
+  },
+  archive: {
+    body: (
+      <>
+        <rect x="4.1" y="7.4" width="15.8" height="12.7" rx="2.55" />
+        <path d="M3.15 3.95h17.7v4.1H3.15zM8.7 12.05h6.6" />
+      </>
+    ),
+  },
+  branch: {
+    body: (
+      <>
+        <circle cx="6" cy="5" r="2" />
+        <circle cx="18" cy="7" r="2" />
+        <circle cx="18" cy="19" r="2" />
+        <path d="M8 5h3.1A4.9 4.9 0 0 1 16 9.9V17M8 5h4.1A5.9 5.9 0 0 1 18 10.9V17" />
+      </>
+    ),
+  },
+  arrowLeft: { body: <><path d="M20 12H4.6" /><path d="m10.05 6.45-5.55 5.55 5.55 5.55" /></> },
+  apple: {
+    body: <path d="M15.9 3.2c-.8.05-1.75.56-2.27 1.18-.48.56-.9 1.39-.74 2.2.87.07 1.76-.44 2.26-1.08.49-.62.86-1.44.75-2.3Zm2.86 11.53c-.48 1.1-.71 1.58-1.33 2.56-.86 1.35-2.08 3.04-3.58 3.06-1.33.01-1.68-.88-3.48-.87-1.79.01-2.18.89-3.51.88-1.5-.02-2.65-1.54-3.51-2.89-2.4-3.77-2.65-8.2-1.17-10.54 1.05-1.66 2.71-2.63 4.28-2.63 1.59 0 2.59.89 3.91.89 1.28 0 2.06-.89 3.91-.89 1.4 0 2.88.78 3.93 2.12-3.45 1.93-2.89 6.93.55 8.31Z" fill="currentColor" stroke="none" />,
+    filled: true,
+  },
+  phone: {
+    body: <path d="M7.25 3.35 10 7.05 8.35 8.8c1.15 2.52 2.33 3.7 4.85 4.85L14.95 12l3.7 2.75-.8 3.15a2.63 2.63 0 0 1-2.55 2C8.85 19.9 4.1 15.15 4.1 8.7c0-1.2.82-2.25 2-2.55l1.15-2.8Z" />,
+  },
+  globe: {
+    body: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3.3 12h17.4M12 3c2.18 2.43 3.27 5.43 3.27 9S14.18 18.57 12 21M12 3C9.82 5.43 8.73 8.43 8.73 12S9.82 18.57 12 21" />
+      </>
+    ),
+  },
+  arrowRight: { body: <><path d="M4 12h15.4" /><path d="m13.95 6.45 5.55 5.55-5.55 5.55" /></> },
+  chevronRight: { body: <path d="m9.15 5.75 5.85 5.85-5.85 5.85" /> },
+  chevronDown: { body: <path d="m5.75 9.15 5.85 5.85 5.85-5.85" /> },
+  menu: { body: <><path d="M4.2 6.5h15.6M4.2 12h15.6M4.2 17.5h15.6" /></> },
+  close: { body: <><path d="m5.35 5.35 13.3 13.3M18.65 5.35 5.35 18.65" /></> },
+  ellipsis: {
+    body: (
+      <>
+        <circle cx="5.15" cy="12" r="1.15" fill="currentColor" stroke="none" />
+        <circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none" />
+        <circle cx="18.85" cy="12" r="1.15" fill="currentColor" stroke="none" />
+      </>
+    ),
+  },
+  share: {
+    body: (
+      <>
+        <path d="M12 14.6V3.2M8.15 7.05 12 3.2l3.85 3.85" />
+        <path d="M7.05 9.7H5.8a2.75 2.75 0 0 0-2.75 2.75v5.45a2.75 2.75 0 0 0 2.75 2.75h12.4a2.75 2.75 0 0 0 2.75-2.75v-5.45A2.75 2.75 0 0 0 18.2 9.7h-1.25" />
+      </>
+    ),
+  },
+  star: {
+    body: <path d="m12 3.05 2.68 5.48 6.04.88-4.36 4.25 1.03 6-5.39-2.83-5.39 2.83 1.03-6-4.36-4.25 6.04-.88L12 3.05Z" fill="currentColor" stroke="none" />,
+    filled: true,
+  },
+  antenna: {
+    body: (
+      <>
+        <path d="M12 12.25v8.65M8.45 20.9h7.1" />
+        <circle cx="12" cy="8.25" r="1.25" fill="currentColor" stroke="none" />
+        <path d="M8.75 4.95a4.65 4.65 0 0 0 0 6.6M15.25 4.95a4.65 4.65 0 0 1 0 6.6M5.85 2.15a8.55 8.55 0 0 0 0 12.2M18.15 2.15a8.55 8.55 0 0 1 0 12.2" />
+      </>
+    ),
+  },
+  box: {
+    body: (
+      <>
+        <path d="m4.05 7.1 7.95-4 7.95 4L12 11.1l-7.95-4Z" />
+        <path d="M4.05 7.1v9.8l7.95 4 7.95-4V7.1M12 11.1v9.8" />
+      </>
+    ),
+  },
+  creditCard: {
+    body: (
+      <>
+        <rect x="3.05" y="5.15" width="17.9" height="13.7" rx="2.8" />
+        <path d="M3.05 9.25h17.9M6.85 14.8h3.4" />
+      </>
+    ),
+  },
+  function: {
+    body: (
+      <>
+        <path d="M15.7 4.25c-2.2-.75-4.05.2-4.6 2.75L8.95 17c-.5 2.3-2.05 3.1-4.2 2.55M7.35 10h7" />
+        <path d="m15.45 13.2 4 4M19.45 13.2l-4 4" />
+      </>
+    ),
+  },
+  numberCircle: {
+    body: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M10.15 8.25h1.9v7.5M9.55 15.75h4.65" />
+      </>
+    ),
+  },
+  exclamationCircle: {
+    body: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7.1v6.35" />
+        <circle cx="12" cy="17.1" r="1" fill="currentColor" stroke="none" />
+      </>
+    ),
+  },
 };
 
 export function Symbol({ name, size = 20, className }: { name: SymbolName; size?: number; className?: string }) {
@@ -107,6 +342,7 @@ export function Symbol({ name, size = 20, className }: { name: SymbolName; size?
     <svg
       aria-hidden="true"
       className={className ? `ui-symbol ${className}` : "ui-symbol"}
+      data-symbol={name}
       style={style}
       viewBox="0 0 24 24"
       fill={icon.filled ? "currentColor" : "none"}
