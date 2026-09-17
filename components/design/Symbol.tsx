@@ -42,7 +42,8 @@ export type SymbolName =
   | "box"
   | "creditCard"
   | "function"
-  | "numberCircle";
+  | "numberCircle"
+  | "exclamationCircle";
 
 type IconDefinition = {
   body: ReactNode;
@@ -96,6 +97,7 @@ const icons: Record<SymbolName, IconDefinition> = {
   creditCard: { body: <><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9h18M7 15h3"/></> },
   function: { body: <><path d="M15.8 4.3c-2.25-.8-4.15.2-4.65 2.8L9 17c-.5 2.35-2.1 3.15-4.3 2.55M7.5 10h7"/><path d="m15.5 13.2 4 4M19.5 13.2l-4 4"/></> },
   numberCircle: { body: <><circle cx="12" cy="12" r="9"/><path d="M10.2 8.3h1.6v7.4M9.5 15.7h4.8"/></> },
+  exclamationCircle: { body: <><circle cx="12" cy="12" r="9"/><path d="M12 7.2v6.3"/><circle cx="12" cy="17.1" r="1" fill="currentColor" stroke="none"/></> },
 };
 
 export function Symbol({ name, size = 20, className }: { name: SymbolName; size?: number; className?: string }) {

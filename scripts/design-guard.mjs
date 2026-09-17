@@ -136,6 +136,7 @@ for (const name of [
   "chevronRight", "chevronDown", "globe", "menu", "airplane",
   "bed", "heart", "share", "star", "antenna", "numberCircle",
   "envelope", "lock", "archive", "branch", "arrowLeft", "apple",
+  "close", "arrowRight", "exclamationCircle",
 ]) {
   if (!symbolSource.includes(`${name}:`)) {
     fail("components/design/Symbol.tsx", `${name} must remain in the canonical Cupertino Symbol set`);
@@ -158,6 +159,42 @@ for (const file of sourceFiles) {
   if (privateUseGlyph.test(text)) fail(r, "private-use-area icon glyph is forbidden; use the self-contained Cupertino Symbol vector");
   if (legacyUiGlyphs.test(text)) fail(r, "legacy Unicode UI icon glyph is forbidden; use components/design/Symbol.tsx");
 }
+
+// 4c.1) Migrated legacy surfaces are stricter than the historical public tree.
+// Route arrows, stars, checks and close/warning pictograms must not fall back to
+// Unicode or CSS generated-content. Once a surface is listed in policy, it stays
+// Cupertino-only and can only render functional pictograms through Symbol.tsx.
+const migratedUiGlyphs = /[→←↑↓↗↘↙↖⌾◉✈▦◆♥◫↶✓✔★☆✕×›‹⌄⌃]/u;
+for (const r of policy.cupertinoOnlySurfaceFiles || []) {
+  if (!exists(r)) {
+    fail(r, "Cupertino-only migrated surface is missing");
+    continue;
+  }
+  const text = read(path.join(root, r));
+  if (migratedUiGlyphs.test(text)) fail(r, "migrated surface contains a Unicode UI pictogram; use components/design/Symbol.tsx");
+  if (!text.includes('@/components/design/Symbol')) fail(r, "migrated surface must consume the canonical Cupertino Symbol owner");
+}
+for (const r of policy.cupertinoOnlyStyleFiles || []) {
+  if (!exists(r)) {
+    fail(r, "Cupertino-only migrated stylesheet is missing");
+    continue;
+  }
+  const text = read(path.join(root, r));
+  if (migratedUiGlyphs.test(text)) fail(r, "CSS-generated Unicode icon is forbidden on a migrated surface; render a Symbol in React instead");
+}
+
+
+const bookingIconSource = read(path.join(root, "components/booking/BookingClient.tsx"));
+for (const required of ['name="close"', 'name="arrowRight"']) {
+  if (!bookingIconSource.includes(required)) fail("components/booking/BookingClient.tsx", `Booking Cupertino migration missing semantic symbol: ${required}`);
+}
+const generatorIconSource = read(path.join(root, "components/generator/FixedDatesGenerator.tsx"));
+for (const required of ['name="arrowLeft"', 'name="close"', 'name="star"', 'name="arrowRight"']) {
+  if (!generatorIconSource.includes(required)) fail("components/generator/FixedDatesGenerator.tsx", `Generator Cupertino migration missing semantic symbol: ${required}`);
+}
+const supportIconSource = read(path.join(root, "components/support/SupportClient.tsx"));
+if (!supportIconSource.includes('name="exclamationCircle"')) fail("components/support/SupportClient.tsx", "Support failed-message state must use Cupertino exclamationCircle");
+if (/message-failed[^>]*>\s*!\s*</.test(supportIconSource)) fail("components/support/SupportClient.tsx", "Support must not use a text exclamation mark as a status icon");
 
 // 4d) Critical public surfaces must consume semantic Cupertino symbols, not
 // generic stand-ins. This locks the exact regression that removed/mis-rendered

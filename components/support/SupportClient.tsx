@@ -271,7 +271,7 @@ export function SupportClient() {
                         <div className="message-meta">
                           <span>{formatTime(item.createdAt)}</span>
                           {mine && item.localState === "sending" && <span className="message-sending-dot" aria-label="Отправляется" />}
-                          {mine && item.localState === "failed" && <span className="message-failed" aria-label="Ошибка отправки">!</span>}
+                          {mine && item.localState === "failed" && <span className="message-failed" aria-label="Ошибка отправки"><Symbol name="exclamationCircle" size={12} /></span>}
                           {mine && !item.localState && (
                             <span className={`message-checks ${item.readByStaff ? "read" : "delivered"}`} aria-label={item.readByStaff ? "Прочитано" : "Доставлено"}>
                               <Symbol name="check" size={10} />

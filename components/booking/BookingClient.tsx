@@ -220,7 +220,10 @@ export function BookingClient() {
           <h1>Бронь закреплена.</h1>
           <p>iumrah проверяет доступность. Статус поездки и чат поддержки уже связаны с этим бронированием.</p>
           <div className="success-booking-id">{stored.id}</div>
-          <div className="success-route-pill">{formatTripDate(stored.draft.journey.outbound.departure_at)} — {formatTripDate(stored.draft.journey.inbound.departure_at)} · {stored.draft.originCode} → MED / JED → {stored.draft.originCode}</div>
+          <div className="success-route-pill">
+            <span>{formatTripDate(stored.draft.journey.outbound.departure_at)} — {formatTripDate(stored.draft.journey.inbound.departure_at)}</span>
+            <span className="success-route-segment"><span>{stored.draft.originCode}</span><Symbol name="arrowRight" size={11} /><span>MED / JED</span><Symbol name="arrowRight" size={11} /><span>{stored.draft.originCode}</span></span>
+          </div>
           <div className="success-price">{formatMoney(stored.draft.quote.totalPackagePrice, stored.draft.quote.currency)}</div>
           {(stored.pendingQuoteProof || commitWarning) && <div className="inline-warning">{commitWarning || "Синхронизируем защищённый отчёт бронирования…"}</div>}
           <div className="success-actions">
@@ -236,7 +239,7 @@ export function BookingClient() {
 
   const included: Array<[SymbolName, string, string]> = [
     ["airplane", "Прямые рейсы", `${draft.journey.outbound.airline} · ${draft.journey.inbound.airline}`],
-    ["bed", "Primary Hotels", `${draft.madinahHotel.stars ?? hotelStarsForTier(draft.tier)}★ Медина · ${draft.makkahHotel.stars ?? hotelStarsForTier(draft.tier)}★ Мекка`],
+    ["bed", "Primary Hotels", `${draft.madinahHotel.stars ?? hotelStarsForTier(draft.tier)} зв. Медина · ${draft.makkahHotel.stars ?? hotelStarsForTier(draft.tier)} зв. Мекка`],
     ["car", "Приватный трансфер", transferTitle(draft.transferVehicle)],
     ["train", "Между городами", draft.haramainEnabled ? `Haramain · ${draft.haramainFareClass === "business" ? "Business" : "Standard"}` : "Автотрансфер"],
     ["shield", "iumrah Care", "Visa · Ziyarat · eSIM · сопровождение"],
@@ -319,7 +322,7 @@ export function BookingClient() {
         <div className="profile-sheet-backdrop" role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) setProfileOpen(false); }}>
           <section className="profile-sheet" role="dialog" aria-modal="true" aria-labelledby="profile-sheet-title">
             <span className="profile-sheet-handle" />
-            <div className="profile-sheet-top"><button type="button" onClick={() => setProfileOpen(false)} aria-label="Закрыть"><Symbol name="plus" size={16} className="profile-close-symbol" /></button><strong id="profile-sheet-title">Данные паломника</strong><span /></div>
+            <div className="profile-sheet-top"><button type="button" onClick={() => setProfileOpen(false)} aria-label="Закрыть"><Symbol name="close" size={16} /></button><strong id="profile-sheet-title">Данные паломника</strong><span /></div>
             <div className="profile-sheet-copy"><span className="booking-eyebrow">ДЛЯ БРОНИРОВАНИЯ</span><h2>Как с Вами связаться?</h2><p>Имя и контакт нужны iumrah Care только для этой поездки.</p></div>
             <div className="profile-native-form">
               <label><span>Имя</span><input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" placeholder="Ваше имя" /></label>

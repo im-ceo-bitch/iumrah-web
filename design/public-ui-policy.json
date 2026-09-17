@@ -1,5 +1,5 @@
 {
-  "contractVersion": "10.1.0",
+  "contractVersion": "10.2.0",
   "contractName": "Iumrah Public UI",
   "sourceReference": "Auto Sale Umar public UI geometry + deployed v9 compact geometry + iOS Iumrah SF/Cupertino semantic icon language + self-contained vector Symbol system",
   "publicRoutes": [
@@ -43,6 +43,14 @@
     "components/flights/PackageDetailPage.module.css",
     "components/generator/FixedDatesGenerator.module.css",
     "components/support/SupportClient.tsx"
+  ],
+  "cupertinoOnlySurfaceFiles": [
+    "components/booking/BookingClient.tsx",
+    "components/generator/FixedDatesGenerator.tsx",
+    "components/support/SupportClient.tsx"
+  ],
+  "cupertinoOnlyStyleFiles": [
+    "components/generator/FixedDatesGenerator.module.css"
   ],
   "forbiddenIconPackages": [
     "lucide-react",

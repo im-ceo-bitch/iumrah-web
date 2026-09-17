@@ -341,3 +341,11 @@ The public `/` route has a frozen composition. Future agents must preserve this 
 - Privacy and Refund use canonical `SymbolName` values; do not use Unicode glyphs such as `⌾`, `◉`, `✈`, `◆`, `♥`, `↶` or `↗`.
 - Home, Flights and Hotels must render the single shared `PlatformMediaNav`. It owns the same six-video carousel, 44×44 circular sound control and the three-way `Iumrah Platform / Flights / Hotels` switch. Page-local clones are forbidden.
 - Any new public icon is added to `Symbol.tsx` first, documented in the contract if it changes semantics, and then consumed by pages. A page must never invent its own icon source.
+
+## Public UI v10.2 — Cupertino-only legacy surface migration
+
+- Booking, Generator and Support are the first legacy application surfaces promoted to the strict Cupertino-only icon contract.
+- Functional state, navigation, close, route, rating and status pictograms on those surfaces must be rendered by `components/design/Symbol.tsx`. Text glyphs such as star/check/cross/arrow characters must not be used as substitute icons.
+- CSS generated-content icons are forbidden on migrated public surfaces. A visual checkmark, warning or arrow must be a semantic `Symbol`.
+- `design/public-ui-policy.json` owns the migrated-surface file list. `npm run design:check` must fail if a migrated surface reintroduces Unicode UI glyphs, page-local SVG, a third-party icon package, or generated-content icon glyphs.
+- Close actions use `close`, back actions use `arrowLeft`, failed message state uses `exclamationCircle`, and route direction uses `arrowRight`.
