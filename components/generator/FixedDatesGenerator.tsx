@@ -3,7 +3,8 @@
 import Image from "next/image";
 import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Symbol, type SymbolName } from "@/components/design/Symbol";
+import { Symbol } from "@/components/design/Symbol";
+import { FinalPackageStep } from "./FinalPackageStep";
 import type { Airport } from "@/lib/airports/types";
 import {
   fetchCuratedRecommendations,
@@ -766,26 +767,6 @@ function HotelRefundModal({ onClose }: { onClose: () => void }) {
   );
 }
 
-function ReadyDetailRow({ icon, title, subtitle, expanded, onToggle, children }: {
-  icon: SymbolName;
-  title: string;
-  subtitle: string;
-  expanded: boolean;
-  onToggle: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={`${styles.readyDetailRow} ${expanded ? styles.readyDetailExpanded : ""}`}>
-      <button type="button" onClick={onToggle}>
-        <span className={styles.readyDetailIcon}><Symbol name={icon} size={18} /></span>
-        <span className={styles.readyDetailText}><small>{title}</small><strong>{subtitle}</strong></span>
-        <span className={styles.readyDetailChevron}><Symbol name={expanded ? "minus" : "plus"} size={13} /></span>
-      </button>
-      {expanded ? <div className={styles.readyDetailBody}>{children}</div> : null}
-    </div>
-  );
-}
-
 function PrimaryCTA({ children, disabled, busy, onClick }: { children: React.ReactNode; disabled?: boolean; busy?: boolean; onClick: () => void }) {
   return <button type="button" className={styles.primaryCTA} disabled={disabled || busy} onClick={onClick}>{busy ? <span className={styles.spinner} /> : null}<span>{children}</span>{!busy ? <span className={styles.ctaArrow}><Symbol name="chevron" size={15} /></span> : null}</button>;
 }
@@ -856,7 +837,6 @@ function TransferSearchExperience({
 
 export function FixedDatesGenerator() {
   const router = useRouter();
-  const comparisonScrollerRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<GeneratorStage>("trip");
   const [origin, setOrigin] = useState<Airport>(defaultAirport);
   const [airportQuery, setAirportQuery] = useState("TAS");
@@ -892,7 +872,6 @@ export function FixedDatesGenerator() {
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [comparisons, setComparisons] = useState<Partial<Record<PackageTier, ComparisonOption>>>({});
   const [comparisonLoading, setComparisonLoading] = useState(false);
-  const [expandedReady, setExpandedReady] = useState<"flight" | "madinah" | "makkah" | "transfer" | null>(null);
   const [error, setError] = useState("");
 
   const outboundDestination: SaudiArrivalAirport = routeScope === "makkah" ? "JED" : arrivalAirport;
@@ -1269,15 +1248,6 @@ export function FixedDatesGenerator() {
     } catch (requestError) { setError(friendlyGeneratorError(requestError, "Не удалось пересчитать пакет. Попробуйте ещё раз.")); }
     finally { setQuoteLoading(false); }
   }, [journey, hotels, stay, stage, tier, travelers, selectableMeals, meals, transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount]);
-
-  useEffect(() => {
-    if (stage !== "ready") return;
-    const frame = window.requestAnimationFrame(() => {
-      const target = comparisonScrollerRef.current?.querySelector<HTMLElement>(`[data-tier="${tier}"]`);
-      target?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [stage, tier]);
 
   useEffect(() => {
     if (stage !== "transfer" || !journey || !hotels || !stay) return;
@@ -1748,31 +1718,13 @@ export function FixedDatesGenerator() {
         ) : null}
 
         {stage === "ready" && journey && hotels && stay && quote ? (
-          <div className={styles.stageContent}>
-            <section className={styles.readyIntro}><span className={styles.readySeal}><Symbol name="check" size={20} /></span><span>ПАКЕТ ГОТОВ</span><h1>Ваша приватная Умра собрана.</h1><p>Все компоненты проверены сервером. Вы можете сравнить категории и закрепить выбранный пакет бронированием.</p></section>
-
-            <div className={styles.comparisonScroller} ref={comparisonScrollerRef}>{tiers.map((item) => { const option = comparisons[item.id]; const isCurrent = item.id === tier; return <article key={item.id} data-tier={item.id} className={`${styles.packageComparison} ${styles[`tier_${item.id}`]} ${isCurrent ? styles.packageCurrent : ""}`}><div className={styles.packageTop}><span>{item.title.toUpperCase()}</span>{isCurrent ? <b>Текущий</b> : null}<em>{travelerCount} чел.</em></div>{option ? <><strong className={styles.packagePrice}>{formatMoney(option.quote.totalPackagePrice, option.quote.currency)}</strong><span className={styles.packagePer}>{formatMoney(option.quote.pricePerPerson, option.quote.currency)} / человек</span><h3>{item.stars} · {item.title}</h3><p>{item.subtitle}</p><ul><li><span className={styles.comparisonCheck}><Symbol name="check" size={10} /></span>Прямые опубликованные рейсы</li><li><span className={styles.comparisonCheck}><Symbol name="check" size={10} /></span>Primary Hotels в Мекке и Медине</li><li><span className={styles.comparisonCheck}><Symbol name="check" size={10} /></span>Visa · Transfer · Ziyarat · Care</li></ul>{!isCurrent ? <button type="button" onClick={() => selectComparison(option)}>Выбрать {item.title}<span><Symbol name="chevron" size={12} /></span></button> : <button type="button" onClick={() => router.push("/booking")}>Продолжить бронирование<span><Symbol name="chevron" size={12} /></span></button>}</> : <div className={styles.comparisonPending}>{comparisonLoading ? "Считаем серверную цену…" : "Категория временно недоступна"}</div>}</article>; })}</div>
-
-            <section className={styles.readySummary}>
-              <div className={styles.summaryRoute}><div><span>{journey.outbound.origin}</span><strong>{formatTime(journey.outbound.departure_at)}</strong><small>{formatTripDate(journey.outbound.departure_at)}</small></div><i className={styles.summaryRouteIcons}><Symbol name="arrowRight" size={10} /><span>{outboundDestination} · {returnOrigin}</span><Symbol name="arrowRight" size={10} /></i><div><span>{journey.inbound.destination}</span><strong>{formatTime(journey.inbound.arrival_at)}</strong><small>{formatTripDate(journey.inbound.departure_at)}</small></div></div>
-              <div className={styles.readyDetailList}>
-                <ReadyDetailRow icon="airplane" title="Прямые рейсы" subtitle={`${journey.outbound.airline} · ${journey.inbound.airline}`} expanded={expandedReady === "flight"} onToggle={() => setExpandedReady((value) => value === "flight" ? null : "flight")}>
-                  <div className={styles.flightDetailPair}><div><small>Туда</small><strong>{journey.outbound.flight_number}</strong><span><InlineRoute from={journey.outbound.origin} to={journey.outbound.destination} size={9} /> · {formatTime(journey.outbound.departure_at)}–{formatTime(journey.outbound.arrival_at)}</span></div><div><small>Обратно</small><strong>{journey.inbound.flight_number}</strong><span><InlineRoute from={journey.inbound.origin} to={journey.inbound.destination} size={9} /> · {formatTime(journey.inbound.departure_at)}–{formatTime(journey.inbound.arrival_at)}</span></div></div>
-                </ReadyDetailRow>
-                <ReadyDetailRow icon="bed" title="Медина" subtitle={hotels.madinahHotel.name} expanded={expandedReady === "madinah"} onToggle={() => setExpandedReady((value) => value === "madinah" ? null : "madinah")}>
-                  <p>{hotels.madinahHotel.stars ?? "—"} зв. · {stay.madinahNights} ноч. · {hotels.madinahHotel.rooms.find((room) => room.id === hotels.madinahRoomId)?.name ?? "Подходящий номер"}</p>
-                </ReadyDetailRow>
-                <ReadyDetailRow icon="bed" title="Мекка" subtitle={hotels.makkahHotel.name} expanded={expandedReady === "makkah"} onToggle={() => setExpandedReady((value) => value === "makkah" ? null : "makkah")}>
-                  <p>{hotels.makkahHotel.stars ?? "—"} зв. · {stay.makkahNights} ноч. · {hotels.makkahHotel.rooms.find((room) => room.id === hotels.makkahRoomId)?.name ?? "Подходящий номер"}</p>
-                </ReadyDetailRow>
-                <ReadyDetailRow icon="car" title="На месте" subtitle={`${currentVehicle.title}${haramainEnabled ? " + Haramain" : ""}`} expanded={expandedReady === "transfer"} onToggle={() => setExpandedReady((value) => value === "transfer" ? null : "transfer")}>
-                  <p>Приватный iumrah Transfer по маршруту поездки. {haramainEnabled ? `Между Мединой и Меккой — Haramain ${haramainFareClass === "business" ? "Business" : "Standard"}.` : "Междугородний участок выполняется автомобилем."}</p>
-                </ReadyDetailRow>
-              </div>
-            </section>
-            {error ? <div className={styles.errorCard}>{error}</div> : null}
-            <PrimaryCTA onClick={() => router.push("/booking")}>Забронировать пакет</PrimaryCTA>
-          </div>
+          <FinalPackageStep
+            draft={makeDraft(tier, hotels, quote)!}
+            comparisons={comparisons}
+            comparisonLoading={comparisonLoading}
+            currentTier={tier}
+            onSelectComparison={selectComparison}
+          />
         ) : null}
 
         {airportSheetOpen ? (
