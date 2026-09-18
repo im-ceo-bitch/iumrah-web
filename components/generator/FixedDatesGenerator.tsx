@@ -182,6 +182,60 @@ function shortRussianDate(value: string | null | undefined) {
   return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short" }).format(date).replace(".", "");
 }
 
+type EstimatedSavings = {
+  percent: number;
+  totalSavings: number;
+  perPersonSavings: number;
+};
+
+function estimatedSoloBasePrice(tier: PackageTier, routeScope: "makkah" | "both") {
+  const both = routeScope === "both";
+  if (tier === "economy") return both ? 980 : 860;
+  if (tier === "standard") return both ? 1210 : 1080;
+  if (tier === "comfort") return both ? 1480 : 1320;
+  return both ? 1880 : 1690;
+}
+
+function estimatedTripNights(departure?: string | null, returnDate?: string | null) {
+  if (!departure || !returnDate) return 6;
+  const start = new Date(`${departure.slice(0, 10)}T12:00:00`);
+  const end = new Date(`${returnDate.slice(0, 10)}T12:00:00`);
+  const diff = Math.round((end.getTime() - start.getTime()) / 86_400_000);
+  return Number.isFinite(diff) ? Math.max(3, diff) : 6;
+}
+
+function estimatedSavings({
+  people,
+  tier,
+  routeScope,
+  departure,
+  returnDate,
+}: {
+  people: number;
+  tier: PackageTier;
+  routeScope: "makkah" | "both";
+  departure?: string | null;
+  returnDate?: string | null;
+}): EstimatedSavings | null {
+  const count = Math.max(1, people);
+  if (count <= 1) return null;
+
+  // Exact parity with TripBuilderView.swift.
+  const sharedWeight = 0.24;
+  const occupancyFactor = (count - 1) / count;
+  const rawPercent = sharedWeight * occupancyFactor * 100;
+  const percent = Math.max(6, Math.round(rawPercent));
+  const nights = estimatedTripNights(departure, returnDate);
+  const soloPerPilgrim = estimatedSoloBasePrice(tier, routeScope) + Math.max(0, nights - 5) * 42;
+  const soloTotal = soloPerPilgrim * count;
+  const totalSavings = Math.max(0, soloTotal * percent / 100);
+  return { percent, totalSavings, perPersonSavings: totalSavings / count };
+}
+
+function savingsMoney(value: number) {
+  return new Intl.NumberFormat("ru-RU", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
+}
+
 function friendlyGeneratorError(error: unknown, fallback: string) {
   const raw = error instanceof Error ? error.message.trim() : "";
   if (!raw) return fallback;
@@ -830,6 +884,20 @@ export function FixedDatesGenerator() {
   const selectedComplete = groups.complete.find((item) => item.id === selection.completeID) ?? null;
   const selectedDepartureDate = selectedComplete?.outboundDate ?? selectedOutbound?.outboundDate ?? calendarDeparture;
   const selectedReturnDate = selectedComplete?.inboundDate ?? selectedReturn?.outboundDate ?? calendarReturn;
+  const groupSavings = useMemo(() => estimatedSavings({
+    people: travelerCount,
+    tier,
+    routeScope,
+    departure: selectedDepartureDate,
+    returnDate: selectedReturnDate,
+  }), [travelerCount, tier, routeScope, selectedDepartureDate, selectedReturnDate]);
+  const twoPersonSavings = useMemo(() => estimatedSavings({
+    people: 2,
+    tier,
+    routeScope,
+    departure: selectedDepartureDate,
+    returnDate: selectedReturnDate,
+  }), [tier, routeScope, selectedDepartureDate, selectedReturnDate]);
   const recommendedOutboundDates = useMemo(() => new Set([
     ...groups.outbound.map((item) => item.outboundDate.slice(0, 10)),
     ...groups.complete.map((item) => item.outboundDate.slice(0, 10)),
@@ -1346,13 +1414,29 @@ export function FixedDatesGenerator() {
                 <h2>Кто путешествует</h2>
               </div>
               <p className={styles.tripCardBody}>Добавьте взрослых, детей и младенцев. До 9 паломников можно собрать в один личный пакет.</p>
-              <div className={styles.groupPackageNote} data-solo={travelerCount === 1 ? "true" : "false"}>
-                <span className={styles.groupPackageIcon}><CupertinoGlyph name={travelerCount === 1 ? "exclamationmark_triangle_fill" : "person_2_fill"} size={18} /></span>
-                <span>
-                  <strong>{travelerCount === 1 ? "Вдвоём обычно выгоднее" : travelerCount === 2 ? "iumrah Family Package" : "iumrah Friends Package"}</strong>
-                  <small>{travelerCount === 1 ? "Добавьте спутника, чтобы разделить часть общих расходов поездки." : `${travelerCount} путешественника · расходы на номер и трансфер распределяются внутри личного пакета.`}</small>
-                </span>
-              </div>
+              {travelerCount === 1 ? (
+                <div className={`${styles.savingsCard} ${styles.savingsSolo}`}>
+                  <div className={styles.savingsSoloHeading}>
+                    <CupertinoGlyph name="person_2_fill" size={19} />
+                    <strong>Для одного человека пакет дороже</strong>
+                  </div>
+                  <p>{twoPersonSavings ? `Если ехать вдвоём, цена на человека сейчас ниже примерно на ${twoPersonSavings.percent}%. Вместе двое экономят ${savingsMoney(twoPersonSavings.totalSavings)} по сравнению с двумя отдельными такими поездками.` : "Совместная поездка обычно снижает цену на человека, потому что номер, трансфер, сопровождение и часть сервисов распределяются на группу."}</p>
+                </div>
+              ) : groupSavings ? (
+                <div className={`${styles.savingsCard} ${travelerCount === 2 ? styles.savingsFamily : styles.savingsFriends}`}>
+                  <div className={styles.savingsTopRow}>
+                    <span>
+                      <strong>{travelerCount === 2 ? "iumrah Family Package" : "iumrah Friends Package"}</strong>
+                      <small>Сравнение с таким же пакетом для 1 паломника</small>
+                    </span>
+                    <b>−{groupSavings.percent}%</b>
+                  </div>
+                  <div className={styles.savingsBottomRow}>
+                    <strong>Экономия группы {savingsMoney(groupSavings.totalSavings)}</strong>
+                    <small>{savingsMoney(groupSavings.perPersonSavings)} на человека</small>
+                  </div>
+                </div>
+              ) : null}
               <div className={styles.nativeCounterList}>
                 <Counter label="Взрослые" value={travelers.adults} min={1} max={9 - travelers.children - travelers.infants} onChange={(value) => updateTraveler("adults", value)} />
                 <Counter label="Дети" subtitle="2–11 лет" value={travelers.children} min={0} max={9 - travelers.adults - travelers.infants} onChange={(value) => updateTraveler("children", value)} />

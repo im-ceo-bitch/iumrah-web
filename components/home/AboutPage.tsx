@@ -4,7 +4,6 @@ import Image from "next/image";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { SiteLocale } from "@/lib/site-i18n";
-import { MarketingFooter } from "./MarketingFooter";
 import styles from "./AboutPage.module.css";
 
 type Principle = { icon: SymbolName; title: string; body: string };
@@ -168,7 +167,6 @@ export function AboutPage() {
           </article>
         </section>
       </main>
-      <MarketingFooter />
     </div>
   );
 }

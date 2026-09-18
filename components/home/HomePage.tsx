@@ -8,7 +8,6 @@ import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
 import { PublicButtonLink } from "@/components/public-ui";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { SiteLocale } from "@/lib/site-i18n";
-import { MarketingFooter } from "./MarketingFooter";
 import styles from "./HomePage.module.css";
 
 type AudienceItem = {
@@ -561,7 +560,6 @@ export function HomePage() {
         </section>
       </main>
 
-      <MarketingFooter />
     </div>
   );
 }

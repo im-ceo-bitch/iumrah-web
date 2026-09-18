@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { Symbol } from "@/components/design/Symbol";
-import { BrandNav, IconTile, IumrahButton, IumrahFooter, SectionHeader } from "@/components/design-system";
+import { BrandNav, IconTile, IumrahButton, SectionHeader } from "@/components/design-system";
 import styles from "./design-lab.module.css";
 
 export const metadata: Metadata = {
@@ -145,7 +145,6 @@ export default function DesignLabPage() {
           <p className={styles.note}><strong>This route is intentionally private.</strong> `/design-lab` is not linked from the public navigation and is marked `noindex`. We approve this visual language first; only then do we redesign Home one section at a time.</p>
         </section>
       </main>
-      <IumrahFooter />
     </div>
   );
 }

@@ -6,7 +6,6 @@ import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { PublicButtonLink } from "@/components/public-ui";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { SiteLocale } from "@/lib/site-i18n";
-import { MarketingFooter } from "./MarketingFooter";
 import styles from "./ProductStoryPage.module.css";
 
 type ProductKind = "configurator" | "advisor";
@@ -263,7 +262,6 @@ export function ProductStoryPage({ kind }: { kind: ProductKind }) {
           </div>
         </section>
       </main>
-      <MarketingFooter />
     </div>
   );
 }
