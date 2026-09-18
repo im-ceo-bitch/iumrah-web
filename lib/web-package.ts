@@ -284,16 +284,34 @@ export async function fetchStorefrontFlightBoard(origin = "TAS", baseUrl?: strin
 }
 
 
-export function publishedFlightGroups(recommendations: CuratedFlightRecommendation[], origin: string) {
+export function publishedFlightGroups(
+  recommendations: CuratedFlightRecommendation[],
+  origin: string,
+  outboundDestination: "JED" | "MED" = "MED",
+  returnOrigin: "JED" | "MED" = "JED",
+) {
   const code = origin.toUpperCase();
+  const outboundCode = outboundDestination.toUpperCase();
+  const returnCode = returnOrigin.toUpperCase();
+
+  // Match the same route rules as the iOS generator/calendar. The selected
+  // pilgrimage route is authoritative: do not mix JED and MED publications.
   const outbound = recommendations
-    .filter((item) => isOneWayRecommendation(item) && recommendationRole(item) === "outbound" && item.outbound.origin === code && item.outbound.destination === "MED")
+    .filter((item) => !item.inbound && item.outbound.origin.toUpperCase() === code && item.outbound.destination.toUpperCase() === outboundCode)
     .sort((a, b) => a.outboundDate.localeCompare(b.outboundDate));
   const returns = recommendations
-    .filter((item) => isOneWayRecommendation(item) && recommendationRole(item) === "return" && item.outbound.origin === "JED" && item.outbound.destination === code)
+    .filter((item) => !item.inbound && item.outbound.origin.toUpperCase() === returnCode && item.outbound.destination.toUpperCase() === code)
     .sort((a, b) => a.outboundDate.localeCompare(b.outboundDate));
   const complete = recommendations
-    .filter((item) => item.inbound && recommendationRole(item) === "complete" && item.outbound.origin === code && item.outbound.destination === "MED" && item.inbound.origin === "JED" && item.inbound.destination === code)
+    .filter((item) => {
+      const inbound = item.inbound;
+      if (!inbound) return false;
+      return item.outbound.origin.toUpperCase() === code
+        && item.outbound.destination.toUpperCase() === outboundCode
+        && inbound.origin.toUpperCase() === returnCode
+        && inbound.destination.toUpperCase() === code
+        && Boolean(item.inboundDate);
+    })
     .sort((a, b) => a.outboundDate.localeCompare(b.outboundDate));
   return { outbound, returns, complete };
 }
@@ -342,6 +360,8 @@ export async function resolvePublishedSelection(input: {
   selection: PublishedFlightSelection;
   travelerCount: number;
   origin: string;
+  outboundDestination?: "JED" | "MED";
+  returnOrigin?: "JED" | "MED";
 }, baseUrl?: string): Promise<DirectJourneyOption> {
   const response = await fetch(apiUrl("/api/package/flights/recommendations/resolve", baseUrl), {
     method: "POST",
@@ -352,8 +372,8 @@ export async function resolvePublishedSelection(input: {
       returnID: input.selection.returnID,
       travelerCount: input.travelerCount,
       origin: input.origin.toUpperCase(),
-      outboundDestination: "MED",
-      returnOrigin: "JED",
+      outboundDestination: input.outboundDestination ?? "MED",
+      returnOrigin: input.returnOrigin ?? "JED",
       returnDestination: input.origin.toUpperCase(),
     }),
   });

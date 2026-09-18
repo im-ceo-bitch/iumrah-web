@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { BottomNav } from "./BottomNav";
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -10,7 +9,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main id="app-content" className="app-main" tabIndex={-1}>
         {children}
       </main>
-      <BottomNav />
     </div>
   );
 }

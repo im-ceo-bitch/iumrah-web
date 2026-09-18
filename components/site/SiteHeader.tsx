@@ -23,7 +23,6 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [activePanel, setActivePanel] = useState<ActivePanel>(null);
   const open = activePanel !== null;
-  const hiddenForConfigurator = pathname.startsWith("/generator");
 
   const links = useMemo<NavItem[]>(
     () => [
@@ -55,7 +54,6 @@ export function SiteHeader() {
     setActivePanel(null);
   }
 
-  if (hiddenForConfigurator) return null;
 
   return (
     <>
