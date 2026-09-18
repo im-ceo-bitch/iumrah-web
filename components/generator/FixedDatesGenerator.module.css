@@ -450,3 +450,159 @@ button.directStatus{cursor:pointer}.directStatusOk{background:rgba(67,195,112,.0
 .hotelChoiceList{gap:10px!important}
 .hotelChoiceCard{border-color:rgba(17,17,20,.06)!important;box-shadow:0 8px 22px rgba(20,22,27,.035)!important}
 .hotelChoiceSelected{outline:2px solid rgba(109,93,211,.22)!important;background:#fbfaff!important}
+
+/* v6 — hotel cleanup + consistent CTA + elevated sheets */
+.sheetBackdrop{
+  z-index:1600!important;
+  padding-top:max(16px,env(safe-area-inset-top))!important;
+}
+
+.hotelSheet{
+  max-height:calc(100dvh - max(16px,env(safe-area-inset-top)))!important;
+}
+
+.primaryCTA{
+  position:relative!important;
+  bottom:auto!important;
+  width:100%;
+  min-height:64px;
+  padding:0 72px 0 24px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  border:0!important;
+  border-radius:999px!important;
+  background:#111216!important;
+  color:#fff!important;
+  box-shadow:0 14px 34px rgba(15,16,20,.14)!important;
+}
+
+.primaryCTA:disabled{
+  background:#d4d6db!important;
+  color:#fff!important;
+  box-shadow:none!important;
+}
+
+.stageContent>.primaryCTA:after{display:none!important}
+
+.ctaArrow{
+  position:absolute!important;
+  right:24px!important;
+  top:50%!important;
+  transform:translateY(-50%)!important;
+  width:26px;
+  height:26px;
+  border-radius:999px;
+  display:grid;
+  place-items:center;
+  color:currentColor;
+  opacity:.94;
+}
+
+.hotelMealHeader strong,.hotelMealRow strong{font-size:15px!important}
+.hotelMealHeader small,.hotelMealRow small{font-size:13px!important;line-height:1.4!important}
+
+.hotelMealStaticNote{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  padding:12px 14px 14px;
+  border-top:1px solid rgba(18,19,22,.06);
+}
+
+.hotelMealStaticNote p{
+  margin:0;
+  font-size:13px;
+  line-height:1.45;
+  color:#727680;
+}
+
+.hotelRefundButton,
+.hotelRefundCard{
+  width:100%;
+  min-height:72px;
+  margin-top:14px;
+  padding:13px 14px;
+  display:grid;
+  grid-template-columns:40px 1fr 18px;
+  gap:12px;
+  align-items:center;
+  border:1px solid rgba(17,17,20,.075);
+  border-radius:20px;
+  background:#fff;
+  color:#17181c;
+  text-align:left;
+  text-decoration:none;
+}
+
+.hotelRefundCard{margin-top:0}
+
+.hotelRefundButtonIcon,
+.hotelRefundCard>span,
+.refundPolicyIcon{
+  width:40px;
+  height:40px;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  background:#eeeaff;
+  color:#6d5dd3;
+}
+
+.hotelRefundButtonText,
+.hotelRefundCard p{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  margin:0;
+  min-width:0;
+}
+
+.hotelRefundButtonText strong,
+.hotelRefundCard strong{font-size:15px}
+.hotelRefundButtonText small,
+.hotelRefundCard small{font-size:12px;line-height:1.35;color:#858890}
+
+.refundPolicyStack{
+  display:grid;
+  gap:12px;
+}
+
+.refundPolicyCard{
+  display:grid;
+  grid-template-columns:40px 1fr;
+  gap:12px;
+  padding:16px;
+  border-radius:22px;
+  background:#fff;
+  border:1px solid rgba(18,19,22,.055);
+  box-shadow:0 10px 24px rgba(24,27,32,.035);
+}
+
+.refundPolicyCard strong{
+  display:block;
+  margin-bottom:4px;
+  font-size:16px;
+  color:#17181c;
+}
+
+.refundPolicyCard p{
+  margin:0;
+  font-size:13px;
+  line-height:1.5;
+  color:#727680;
+}
+
+.vehicleCard,
+.haramainCard,
+.liveTotal{
+  max-width:680px;
+  margin-inline:auto;
+}
+
+@media(max-width:680px){
+  .primaryCTA{min-height:60px;padding:0 64px 0 20px!important;font-size:16px!important}
+  .ctaArrow{right:20px!important}
+  .hotelRefundButton,
+  .hotelRefundCard{min-height:68px;border-radius:18px}
+}

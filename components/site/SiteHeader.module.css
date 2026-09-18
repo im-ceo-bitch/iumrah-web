@@ -275,3 +275,7 @@
 }
 .control{box-shadow:none!important}
 .logo{filter:brightness(0)!important}
+
+/* v6 — optical logo alignment */
+.brand{align-items:flex-start!important}
+.logo{transform:translateY(-3px)!important}

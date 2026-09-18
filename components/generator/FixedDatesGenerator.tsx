@@ -517,10 +517,10 @@ function MealPlan({
   mealUnit: number;
   onChange: (next: MealSelection) => void;
 }) {
-  if (tier !== "comfort" && tier !== "luxury") return null;
   const rows: Array<{ key: keyof MealSelection; title: string }> = city === "makkah"
     ? [{ key: "makkahLunch", title: "Обед" }, { key: "makkahDinner", title: "Ужин" }]
     : [{ key: "madinahDinner", title: "Ужин" }];
+  const selectable = tier === "comfort" || tier === "luxury";
   return (
     <div className={styles.hotelMealPlan}>
       <div className={styles.hotelMealHeader}>
@@ -531,13 +531,19 @@ function MealPlan({
         <div><b><CupertinoGlyph name="sunrise_fill" size={14} /></b><p><strong>Завтрак</strong><small>Включено · без доплаты</small></p></div>
         <span className={styles.includedCheck}><CupertinoGlyph name="checkmark" size={11} /></span>
       </div>
-      {rows.map((row) => (
+      {!selectable ? (
+        <div className={styles.hotelMealStaticNote}>
+          <span className={styles.includedCheck}><CupertinoGlyph name="info_circle" size={12} /></span>
+          <p>{tier === "economy" || tier === "standard" ? "Для этой категории дополнительные приёмы пищи не добавляются. Завтрак включён только если он уже есть у выбранного опубликованного тарифа." : "Состав питания зависит от выбранного отеля и категории пакета."}</p>
+        </div>
+      ) : null}
+      {selectable ? rows.map((row) => (
         <label className={styles.hotelMealRow} key={row.key}>
           <div><b><CupertinoGlyph name={row.title === "Ужин" ? "moon_stars_fill" : "sun_max_fill"} size={13} /></b><p><strong>{row.title}</strong><small>${mealUnit} · за человека / день</small></p></div>
           <input type="checkbox" checked={meals[row.key]} onChange={(event) => onChange({ ...meals, [row.key]: event.target.checked })} />
           <i />
         </label>
-      ))}
+      )) : null}
     </div>
   );
 }
@@ -554,6 +560,7 @@ function HotelCard({
   onMealsChange,
   onDetails,
   onChangeHotel,
+  onRefundPolicy,
 }: {
   role: "makkah" | "madinah";
   city: string;
@@ -566,6 +573,7 @@ function HotelCard({
   onMealsChange: (next: MealSelection) => void;
   onDetails: () => void;
   onChangeHotel: () => void;
+  onRefundPolicy: () => void;
 }) {
   const cover = hotel.images.find((image) => image.isCover)?.url ?? hotel.images[0]?.url ?? "/iumrah/hotels-showcase.jpeg";
   const room = hotel.rooms.find((item) => item.id === roomId);
@@ -597,6 +605,14 @@ function HotelCard({
           <button type="button" onClick={onDetails}><CupertinoGlyph name="info_circle" size={15} /> Посмотреть отель</button>
           <button type="button" onClick={onChangeHotel}><CupertinoGlyph name="arrow_2_circlepath" size={15} /> Изменить отель</button>
         </div>
+        <button type="button" className={styles.hotelRefundButton} onClick={onRefundPolicy}>
+          <span className={styles.hotelRefundButtonIcon}><CupertinoGlyph name="arrow_uturn_left_circle_fill" size={18} /></span>
+          <span className={styles.hotelRefundButtonText}>
+            <strong>Политика возврата</strong>
+            <small>Условия отмены и возврата по отелю</small>
+          </span>
+          <CupertinoGlyph name="chevron_right" size={15} />
+        </button>
       </div>
     </article>
   );
@@ -612,6 +628,7 @@ function HotelSheet({
   selecting,
   onClose,
   onSelect,
+  onRefundOpen,
 }: {
   mode: "detail" | "select";
   role: "makkah" | "madinah";
@@ -622,6 +639,7 @@ function HotelSheet({
   selecting: string | null;
   onClose: () => void;
   onSelect: (hotel: HotelSummary) => void;
+  onRefundOpen: () => void;
 }) {
   const city = role === "makkah" ? "Мекка" : "Медина";
   const images = current.images.length ? current.images : [{ id: "fallback", url: "/iumrah/hotels-showcase.jpeg", isCover: true, position: 0 }];
@@ -674,11 +692,11 @@ function HotelSheet({
         ) : (
           <div className={styles.hotelChoiceContent}>
             <div className={styles.sheetIntro}><span>{tier.toUpperCase()} · {selectableHotelStarsForTier(tier).join(" / ")} зв.</span><h2>Выберите отель в городе {city}</h2><p>Показываем только уровень проживания, который соответствует выбранной категории пакета.</p></div>
-            <a className={styles.hotelRefundCard} href="/refund">
+            <button type="button" className={styles.hotelRefundCard} onClick={onRefundOpen}>
               <span><CupertinoGlyph name="building_2_fill" size={18} /></span>
               <p><strong>Отель</strong><small>По умолчанию без возврата · условия конкретного тарифа показываются до оплаты</small></p>
               <CupertinoGlyph name="chevron_right" size={14} />
-            </a>
+            </button>
             {loading ? <div className={styles.sheetLoading}><span className={styles.spinnerDark} /> Загружаем каталог…</div> : null}
             {!loading && !choices.length ? <div className={styles.sheetLoading}>Для этой категории сейчас нет опубликованных вариантов.</div> : null}
             {!loading && primaryChoices.length ? (
@@ -695,6 +713,54 @@ function HotelSheet({
             ) : null}
           </div>
         )}
+      </section>
+    </div>
+  );
+}
+
+function HotelRefundModal({ onClose }: { onClose: () => void }) {
+  return (
+    <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}>
+      <section className={styles.hotelSheet} role="dialog" aria-modal="true" aria-label="Политика возврата отеля">
+        <div className={styles.sheetHandle} />
+        <div className={styles.sheetTopbar}>
+          <button type="button" className={styles.sheetClose} onClick={onClose}><CupertinoGlyph name="xmark" size={19} /></button>
+          <strong>Политика возврата</strong>
+          <span />
+        </div>
+        <div className={styles.hotelChoiceContent}>
+          <div className={styles.sheetIntro}>
+            <span>ОТЕЛИ · ВОЗВРАТ</span>
+            <h2>Понятные условия отмены по проживанию</h2>
+            <p>Для пакета по умолчанию используется самый доступный опубликованный тариф. Если конкретный вариант поддерживает возврат, точный срок и возможный штраф всегда показываются до оплаты.</p>
+          </div>
+
+          <div className={styles.refundPolicyStack}>
+            <article className={styles.refundPolicyCard}>
+              <span className={styles.refundPolicyIcon}><CupertinoGlyph name="clock_fill" size={18} /></span>
+              <div>
+                <strong>До оплаты</strong>
+                <p>Вы свободно выбираете или меняете отель внутри своей категории. Никакие штрафы не применяются, пока пакет не оплачен.</p>
+              </div>
+            </article>
+            <article className={styles.refundPolicyCard}>
+              <span className={styles.refundPolicyIcon}><CupertinoGlyph name="xmark_circle_fill" size={18} /></span>
+              <div>
+                <strong>Базовый тариф</strong>
+                <p>По умолчанию используется невозвратный тариф отеля. Это позволяет держать итоговую цену вашего пакета ниже.</p>
+              </div>
+            </article>
+            <article className={styles.refundPolicyCard}>
+              <span className={styles.refundPolicyIcon}><CupertinoGlyph name="checkmark_circle_fill" size={18} /></span>
+              <div>
+                <strong>Если доступен возврат</strong>
+                <p>Когда поставщик или конкретный тариф позволяет бесплатную отмену, точное окно возврата и все условия будут отдельно показаны перед подтверждением бронирования.</p>
+              </div>
+            </article>
+          </div>
+
+          <button type="button" className={styles.sheetPrimary} onClick={onClose}>Понятно</button>
+        </div>
       </section>
     </div>
   );
@@ -746,6 +812,7 @@ export function FixedDatesGenerator() {
   const [hotels, setHotels] = useState<HotelBundle | null>(null);
   const [meals, setMeals] = useState<MealSelection>(defaultMeals);
   const [hotelSheet, setHotelSheet] = useState<{ mode: "detail" | "select"; role: "makkah" | "madinah" } | null>(null);
+  const [hotelRefundOpen, setHotelRefundOpen] = useState(false);
   const [hotelChoices, setHotelChoices] = useState<HotelSummary[]>([]);
   const [hotelChoicesLoading, setHotelChoicesLoading] = useState(false);
   const [selectingHotel, setSelectingHotel] = useState<string | null>(null);
@@ -1524,23 +1591,16 @@ export function FixedDatesGenerator() {
               <HotelCard
                 role="makkah" city="Мекка" hotel={hotels.makkahHotel} nights={stay.makkahNights} roomId={hotels.makkahRoomId}
                 tier={tier} meals={meals} mealUnit={mealUnit} onMealsChange={setMeals}
-                onDetails={() => void openHotelSheet("detail", "makkah")} onChangeHotel={() => void openHotelSheet("select", "makkah")}
+                onDetails={() => void openHotelSheet("detail", "makkah")} onChangeHotel={() => void openHotelSheet("select", "makkah")} onRefundPolicy={() => setHotelRefundOpen(true)}
               />
               {routeScope === "both" ? (
                 <HotelCard
                   role="madinah" city="Медина" hotel={hotels.madinahHotel} nights={stay.madinahNights} roomId={hotels.madinahRoomId}
                   tier={tier} meals={meals} mealUnit={mealUnit} onMealsChange={setMeals}
-                  onDetails={() => void openHotelSheet("detail", "madinah")} onChangeHotel={() => void openHotelSheet("select", "madinah")}
+                  onDetails={() => void openHotelSheet("detail", "madinah")} onChangeHotel={() => void openHotelSheet("select", "madinah")} onRefundPolicy={() => setHotelRefundOpen(true)}
                 />
               ) : null}
             </div>
-
-            {!selectableMeals ? <section className={styles.miniInfoCard}><span className={styles.iconBadge}><CupertinoGlyph name="checkmark_circle_fill" size={18} /></span><div><strong>Питание соответствует выбранной категории</strong><p>Для Economy и Standard дополнительные платные приёмы пищи не добавляются. В Comfort и Luxury завтрак включён, а обед и ужин можно выбрать отдельно.</p></div></section> : null}
-
-            <section className={styles.tripRecap}>
-              <div><span>Прямые рейсы</span><strong>{journey.outbound.airline} · {journey.outbound.flight_number}</strong><small><InlineRoute from={formatTripDate(journey.outbound.departure_at)} to={formatTripDate(journey.inbound.departure_at)} size={9} /></small></div>
-              <div><span>Размещение</span><strong>{stay.totalDays} дней · {stay.totalNights} ночей</strong><small>{routeScope === "both" ? `${stay.makkahNights} Мекка · ${stay.madinahNights} Медина` : `${stay.totalNights} Мекка`}</small></div>
-            </section>
             {error ? <div className={styles.errorCard}>{error}</div> : null}
             <PrimaryCTA onClick={() => void continueToTransfer()}>Продолжить к трансферу</PrimaryCTA>
           </div>
@@ -1709,8 +1769,11 @@ export function FixedDatesGenerator() {
             selecting={selectingHotel}
             onClose={() => setHotelSheet(null)}
             onSelect={(hotel) => void selectHotel(hotelSheet.role, hotel)}
+            onRefundOpen={() => setHotelRefundOpen(true)}
           />
         ) : null}
+
+        {hotelRefundOpen ? <HotelRefundModal onClose={() => setHotelRefundOpen(false)} /> : null}
       </div>
     </div>
   );
