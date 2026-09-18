@@ -790,6 +790,70 @@ function PrimaryCTA({ children, disabled, busy, onClick }: { children: React.Rea
   return <button type="button" className={styles.primaryCTA} disabled={disabled || busy} onClick={onClick}>{busy ? <span className={styles.spinner} /> : null}<span>{children}</span>{!busy ? <span className={styles.ctaArrow}><Symbol name="chevron" size={15} /></span> : null}</button>;
 }
 
+function TransferSearchExperience({
+  second,
+  duration,
+  travelers,
+  route,
+}: {
+  second: number;
+  duration: number;
+  travelers: number;
+  route: string;
+}) {
+  const progress = Math.max(0, Math.min(100, Math.round((second / Math.max(duration, 1)) * 100)));
+  const status = second < 5
+    ? "Сканируем дороги рядом с Харамом"
+    : second < 10
+      ? "Проверяем доступность водителей"
+      : second < 15
+        ? "Сопоставляем ваши даты"
+        : second < 20
+          ? "Учитываем гостей и багаж"
+          : second < 25
+            ? "Проверяем маршрут Мекка — Медина"
+            : "Закрепляем лучший доступный вариант";
+  const nearby = Math.min(11, 2 + Math.floor(second / 3));
+
+  return (
+    <section className={styles.transferSearchExperience} aria-live="polite">
+      <div className={styles.transferMapShell}>
+        <iframe
+          className={styles.transferMapFrame}
+          title="Поиск трансфера в Мекке"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=39.789%2C21.389%2C39.900%2C21.480&layer=mapnik"
+          loading="eager"
+          tabIndex={-1}
+        />
+        <div className={styles.transferMapShade} />
+        <span className={`${styles.transferMapPulse} ${styles.transferMapPulseOne}`}><i><CupertinoGlyph name="car_fill" size={15} /></i></span>
+        <span className={`${styles.transferMapPulse} ${styles.transferMapPulseTwo}`}><i><CupertinoGlyph name="car_fill" size={13} /></i></span>
+        <span className={`${styles.transferMapPulse} ${styles.transferMapPulseThree}`}><i><CupertinoGlyph name="car_fill" size={14} /></i></span>
+        <span className={styles.transferMapCenter}><CupertinoGlyph name="location_fill" size={20} /></span>
+        <div className={styles.transferSearchRoutePill}><CupertinoGlyph name="map_fill" size={14} /><span>{route}</span></div>
+      </div>
+
+      <div className={styles.transferSearchSheet}>
+        <div className={styles.transferSearchHeader}>
+          <span className={styles.transferSearchIcon}><CupertinoGlyph name="car_fill" size={20} /></span>
+          <div>
+            <strong>Ищем свободный трансфер</strong>
+            <small>{status}</small>
+          </div>
+          <span className={styles.transferSearchTimer}><b>{second}s</b><small>идёт поиск</small></span>
+        </div>
+        <div className={styles.transferSearchProgress}><i style={{ width: `${progress}%` }} /></div>
+        <div className={styles.transferSearchChips}>
+          <span><CupertinoGlyph name="location_fill" size={13} /> {route}</span>
+          <span><CupertinoGlyph name="person_2_fill" size={13} /> {travelers}</span>
+          <span><CupertinoGlyph name="car_fill" size={13} /> {nearby} рядом</span>
+        </div>
+        <p>Проверяем автомобили в Мекке, маршрут поездки, количество гостей и багаж. После проверки iumrah предложит подходящий свободный автомобиль.</p>
+      </div>
+    </section>
+  );
+}
+
 export function FixedDatesGenerator() {
   const router = useRouter();
   const comparisonScrollerRef = useRef<HTMLDivElement>(null);
@@ -817,10 +881,12 @@ export function FixedDatesGenerator() {
   const [hotelChoicesLoading, setHotelChoicesLoading] = useState(false);
   const [selectingHotel, setSelectingHotel] = useState<string | null>(null);
   const [transferVehicle, setTransferVehicle] = useState<TransferVehicle>("carnival");
-  const [haramainEnabled, setHaramainEnabled] = useState(true);
+  const [haramainEnabled, setHaramainEnabled] = useState(false);
   const [haramainFareClass, setHaramainFareClass] = useState<"economy" | "business">("economy");
   const [quote, setQuote] = useState<PackageQuote | null>(null);
   const [matching, setMatching] = useState(false);
+  const [transferSearchSecond, setTransferSearchSecond] = useState(0);
+  const [transferSearchDuration, setTransferSearchDuration] = useState(24);
   const [loadingFlights, setLoadingFlights] = useState(false);
   const [loadingStage, setLoadingStage] = useState(false);
   const [quoteLoading, setQuoteLoading] = useState(false);
@@ -848,6 +914,12 @@ export function FixedDatesGenerator() {
   const mealUnit = tier === "luxury" ? 50 : 30;
   const currentVehicle = vehicles.find((item) => item.id === transferVehicle) ?? vehicles[1];
   const haramainTicketCount = Math.min(9, travelers.adults + travelers.children);
+  const transferRouteTitle = routeScope === "makkah"
+    ? "JED → Makkah"
+    : arrivalAirport === "MED"
+      ? "MED → Madinah → Makkah → JED"
+      : "JED → Makkah → Madinah → MED";
+  const transferVehicleDelta = (vehicle: TransferVehicle) => vehicle === "yukon" && routeScope === "both" ? 750 : 0;
 
   const loadRecommendations = useCallback(async (code: string) => {
     setLoadingFlights(true);
@@ -1147,9 +1219,11 @@ export function FixedDatesGenerator() {
     if (!journey || !hotels || !stay) return;
     setError("");
     setStage("transfer");
+    setTransferVehicle("carnival");
+    setTransferSearchSecond(0);
+    setTransferSearchDuration(20 + Math.floor(Math.random() * 21));
     setMatching(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
-    window.setTimeout(() => setMatching(false), 1250);
     setQuoteLoading(true);
     try {
       const nextQuote = await requestPackageQuote({
@@ -1164,6 +1238,20 @@ export function FixedDatesGenerator() {
       setError(friendlyGeneratorError(requestError, "Не удалось обновить пакет. Попробуйте ещё раз."));
     } finally { setQuoteLoading(false); }
   }
+
+  useEffect(() => {
+    if (stage !== "transfer" || !matching) return;
+    let elapsed = 0;
+    const timer = window.setInterval(() => {
+      elapsed += 1;
+      setTransferSearchSecond(Math.min(elapsed, transferSearchDuration));
+      if (elapsed >= transferSearchDuration) {
+        window.clearInterval(timer);
+        window.setTimeout(() => setMatching(false), 260);
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [stage, matching, transferSearchDuration]);
 
   const refreshTransferQuote = useCallback(async () => {
     if (!journey || !hotels || !stay || stage !== "transfer") return;
@@ -1607,20 +1695,55 @@ export function FixedDatesGenerator() {
         ) : null}
 
         {stage === "transfer" && journey && hotels && stay ? (
-          <div className={styles.stageContent}>
-            {matching ? <section className={styles.matchingCard}><div className={styles.matchRings}><span /><span /><span /><Symbol name="car" size={30} /></div><span>IUMRAH TRANSFER</span><h2>Подбираем транспорт для вашей группы</h2><p>{travelerCount} паломн. · {travelers.rooms} номер.</p></section> : null}
-            <section className={styles.intro}><span>IUMRAH TRANSFER</span><h1>Ваш маршрут на месте.</h1><p>Выберите автомобиль. Локальные поездки, встреча и трансферы остаются частью одного пакета.</p></section>
+          <div className={`${styles.stageContent} ${styles.transferStage}`}>
+            {matching ? (
+              <TransferSearchExperience second={transferSearchSecond} duration={transferSearchDuration} travelers={travelerCount} route={transferRouteTitle} />
+            ) : (
+              <>
+                <section className={`${styles.intro} ${styles.transferIntro}`}>
+                  <span>ТРАНСФЕР НАЙДЕН · {vehicles.findIndex((item) => item.id === transferVehicle) + 1} / {vehicles.length}</span>
+                  <h1>{transferVehicle === "yukon" ? "VIP трансфер" : "Мы нашли свободный автомобиль"}</h1>
+                  <p>{transferRouteTitle}. Выберите подходящий автомобиль — базовый iumrah Transfer уже входит в пакет.</p>
+                </section>
 
-            <div className={styles.vehicleScroller}>{vehicles.map((vehicle) => { const selected = vehicle.id === transferVehicle; return <button type="button" key={vehicle.id} className={`${styles.vehicleCard} ${selected ? styles.vehicleSelected : ""} ${vehicle.id === "yukon" ? styles.vehicleVip : ""}`} onClick={() => setTransferVehicle(vehicle.id)}><div className={styles.vehicleBackdrop}><span>{vehicle.className}</span><b>{String(vehicles.findIndex((item) => item.id === vehicle.id) + 1).padStart(2, "0")}</b><Image src={vehicle.image} alt={vehicle.title} width={680} height={420} className={styles.vehicleImage} /></div><div className={styles.vehicleInfo}><div><small>{vehicle.className}</small><h3>{vehicle.title}</h3></div><span className={selected ? styles.vehicleAvailable : styles.vehicleChoice}>{selected ? <><Symbol name="check" size={11} /> Выбрано</> : <>Выбрать <Symbol name="chevron" size={10} /></>}</span><p>{vehicle.description}</p><div className={styles.vehicleMetrics}><span><Symbol name="person" size={15} /> до {vehicle.people}</span><span><Symbol name="globe" size={13} /> {vehicle.luggage} багажа</span><strong>{vehicle.delta}</strong></div></div></button>; })}</div>
+                <div className={styles.vehicleScroller}>{vehicles.map((vehicle) => { const selected = vehicle.id === transferVehicle; return <button type="button" key={vehicle.id} className={`${styles.vehicleCard} ${selected ? styles.vehicleSelected : ""} ${vehicle.id === "yukon" ? styles.vehicleVip : ""}`} onClick={() => setTransferVehicle(vehicle.id)}><div className={styles.vehicleBackdrop}><span>{vehicle.className}</span><b>{String(vehicles.findIndex((item) => item.id === vehicle.id) + 1).padStart(2, "0")}</b><Image src={vehicle.image} alt={vehicle.title} width={680} height={420} className={styles.vehicleImage} /></div><div className={styles.vehicleInfo}><div><small>{vehicle.className}</small><h3>{vehicle.title}</h3></div><span className={selected ? styles.vehicleAvailable : styles.vehicleChoice}>{selected ? <><Symbol name="check" size={11} /> Выбрано</> : <>Выбрать <Symbol name="chevron" size={10} /></>}</span><p>{vehicle.description}</p><div className={styles.vehicleMetrics}><span><Symbol name="person" size={15} /> до {vehicle.people}</span><span><CupertinoGlyph name="bag_fill" size={13} /> {vehicle.luggage} багажа</span><strong>{transferVehicleDelta(vehicle.id) ? `+$${transferVehicleDelta(vehicle.id)}` : "+$0"}</strong></div></div></button>; })}</div>
 
-            <section className={styles.haramainCard}>
-              <div className={styles.haramainHero}><Image src="/iumrah/haramain-hero.jpg" alt="Haramain High Speed Railway" fill sizes="(max-width: 760px) 100vw, 760px" className={styles.haramainPhoto} /><div className={styles.haramainShade} /><Image src="/iumrah/haramain-mark.png" alt="" width={52} height={52} className={styles.haramainMark} /><div><span><InlineRoute from="Медина" to="Мекка" size={9} /></span><h2>Haramain High Speed Railway</h2></div></div>
-              <div className={styles.haramainBody}><div className={styles.switchRow}><div><strong>Междугородний участок поездом</strong><span>Автомобиль до станции и после прибытия остаётся в iumrah Transfer.</span></div><button type="button" aria-pressed={haramainEnabled} onClick={() => setHaramainEnabled((value) => !value)} className={`${styles.switch} ${haramainEnabled ? styles.switchOn : ""}`}><i /></button></div>{haramainEnabled ? <><div className={styles.trainFacts}><span>300 km/h</span><span>≈ 2 ч 20 мин</span><span>Wi‑Fi</span></div><div className={styles.fareSegment}><button type="button" className={haramainFareClass === "economy" ? styles.segmentActive : ""} onClick={() => setHaramainFareClass("economy")}>Standard · $150</button><button type="button" className={haramainFareClass === "business" ? styles.segmentActive : ""} onClick={() => setHaramainFareClass("business")}>Business · $200</button></div><p className={styles.trainPriceNote}>{haramainTicketCount} билет(а) · +${haramainTicketCount * (haramainFareClass === "business" ? 200 : 150)} к пакету</p></> : null}</div>
-            </section>
+                <section className={styles.transferPriceRail} aria-label="Доплата за класс автомобиля">
+                  {vehicles.map((vehicle) => { const selected = vehicle.id === transferVehicle; const delta = transferVehicleDelta(vehicle.id); return <button type="button" key={vehicle.id} data-selected={selected ? "true" : "false"} onClick={() => setTransferVehicle(vehicle.id)}><span>{vehicle.className}</span><strong>{delta > 0 ? `+$${delta}` : "+$0"}</strong><small>{vehicle.title}</small></button>; })}
+                </section>
 
-            <section className={styles.liveTotal}><div><span>Текущий пакет</span><strong>{quoteLoading ? "Пересчитываем…" : quote ? formatMoney(quote.totalPackagePrice, quote.currency) : "—"}</strong><small>{quote ? `${formatMoney(quote.pricePerPerson, quote.currency)} / человек` : "Цена приходит с PackageEngine"}</small></div><span className={styles.verifiedPill}><Symbol name="shield" size={15} /> Server price</span></section>
-            {error ? <div className={styles.errorCard}>{error}</div> : null}
-            <PrimaryCTA onClick={() => void finishPackage()} disabled={!quote || quoteLoading} busy={loadingStage}>Подтвердить и собрать пакет</PrimaryCTA>
+                <section className={`${styles.transferVehicleSummary} ${transferVehicle === "yukon" ? styles.transferVehicleSummaryVip : ""}`}>
+                  <div className={styles.transferVehicleSummaryTop}>
+                    <div><span>{currentVehicle.className}</span><h2>{currentVehicle.title}</h2></div>
+                    <span className={styles.vehicleAvailable}><CupertinoGlyph name="checkmark_circle_fill" size={14} /> Свободен на ваши даты</span>
+                  </div>
+                  <p>{currentVehicle.description}</p>
+                  <div className={styles.transferCoverage}>
+                    <span><CupertinoGlyph name="person_2_fill" size={14} /> до {currentVehicle.people}</span>
+                    <span><CupertinoGlyph name="bag_fill" size={14} /> ≤ {currentVehicle.luggage}</span>
+                    <span><CupertinoGlyph name="map_fill" size={14} /> весь маршрут</span>
+                  </div>
+                  <div className={styles.transferPricingRow}>
+                    <div><small>Изменение пакета</small><strong>{transferVehicleDelta(transferVehicle) ? `+$${transferVehicleDelta(transferVehicle)}` : "+$0"}</strong></div>
+                    <div><small>Итог сейчас</small><strong>{quoteLoading ? "Пересчитываем…" : quote ? formatMoney(quote.totalPackagePrice, quote.currency) : "—"}</strong></div>
+                  </div>
+                </section>
+
+                {routeScope === "both" ? (
+                  <section className={styles.haramainCard}>
+                    <div className={styles.haramainHero}><Image src="/iumrah/haramain-hero.jpg" alt="Haramain High Speed Railway" fill sizes="(max-width: 760px) 100vw, 760px" className={styles.haramainPhoto} /><div className={styles.haramainShade} /><Image src="/iumrah/haramain-mark.png" alt="" width={52} height={52} className={styles.haramainMark} /><div><span><InlineRoute from="Медина" to="Мекка" size={9} /></span><h2>Haramain High Speed Railway</h2></div></div>
+                    <div className={styles.haramainBody}>
+                      <div className={styles.switchRow}><div><strong>Междугородний участок поездом</strong><span>По умолчанию выключен и не входит в стоимость. Добавьте поезд только если хотите заменить участок Мекка ↔ Медина.</span></div><button type="button" aria-pressed={haramainEnabled} onClick={() => setHaramainEnabled((value) => !value)} className={`${styles.switch} ${haramainEnabled ? styles.switchOn : ""}`}><i /></button></div>
+                      {haramainEnabled ? <><div className={styles.trainFacts}><span>300 km/h</span><span>≈ 2 ч 20 мин</span><span>Wi‑Fi</span></div><div className={styles.fareSegment}><button type="button" className={haramainFareClass === "economy" ? styles.segmentActive : ""} onClick={() => setHaramainFareClass("economy")}>Standard · $150</button><button type="button" className={haramainFareClass === "business" ? styles.segmentActive : ""} onClick={() => setHaramainFareClass("business")}>Business · $200</button></div><p className={styles.trainPriceNote}>{haramainTicketCount} билет(а) · +${haramainTicketCount * (haramainFareClass === "business" ? 200 : 150)} к пакету</p></> : <button type="button" className={styles.addTrainButton} onClick={() => setHaramainEnabled(true)}><CupertinoGlyph name="plus_circle_fill" size={19} /><span><strong>Добавить поезд к поездке</strong><small>+${haramainTicketCount * 150} · Standard для вашей группы</small></span><CupertinoGlyph name="arrow_right" size={15} /></button>}
+                    </div>
+                  </section>
+                ) : null}
+
+                <section className={styles.liveTotal}><div><span>Текущий пакет</span><strong>{quoteLoading ? "Пересчитываем…" : quote ? formatMoney(quote.totalPackagePrice, quote.currency) : "—"}</strong><small>{quote ? `${formatMoney(quote.pricePerPerson, quote.currency)} / человек` : "Цена приходит с PackageEngine"}</small></div><span className={styles.verifiedPill}><Symbol name="shield" size={15} /> Server price</span></section>
+                {error ? <div className={styles.errorCard}>{error}</div> : null}
+                <PrimaryCTA onClick={() => void finishPackage()} disabled={!quote || quoteLoading} busy={loadingStage}>Подтвердить и собрать пакет</PrimaryCTA>
+              </>
+            )}
           </div>
         ) : null}
 
