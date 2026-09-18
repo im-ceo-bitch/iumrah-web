@@ -20,6 +20,15 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ru">
+      <head>
+        <link
+          rel="preload"
+          href="/vendor/cupertino_icons/1.0.9/assets/CupertinoIcons.ttf"
+          as="font"
+          type="font/ttf"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body>
         <SiteLocaleProvider><CupertinoIconScope><SiteHeader />{children}</CupertinoIconScope></SiteLocaleProvider>
       </body>

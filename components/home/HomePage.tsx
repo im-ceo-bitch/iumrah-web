@@ -82,7 +82,7 @@ const SERVICE_IMAGES = {
 
 const COPY: Record<SiteLocale, HomeCopy> = {
   ru: {
-    platformTab: "Iumrah Platform",
+    platformTab: "Iumrah",
     flightsTab: "Flights",
     hotelsTab: "Отели",
     audienceTitle: "Для кого создан Iumrah",
@@ -117,7 +117,7 @@ const COPY: Record<SiteLocale, HomeCopy> = {
     advisorProduct: { eyebrow: "iumrah Advisor", title: "Голосовой Iumrah Advisor", body: "Пошаговый голосовой гид по Умре с поддержкой нескольких языков, чтобы паломник не оставался один во время ритуалов.", cta: "Открыть Advisor" },
   },
   en: {
-    platformTab: "Iumrah Platform",
+    platformTab: "Iumrah",
     flightsTab: "Flights",
     hotelsTab: "Hotels",
     audienceTitle: "Who Iumrah is for",
@@ -152,7 +152,7 @@ const COPY: Record<SiteLocale, HomeCopy> = {
     advisorProduct: { eyebrow: "iumrah Advisor", title: "Voice Iumrah Advisor", body: "A step-by-step voice guide for Umrah in multiple languages, so the pilgrim is not left alone during the rituals.", cta: "Open Advisor" },
   },
   uz: {
-    platformTab: "Iumrah Platform",
+    platformTab: "Iumrah",
     flightsTab: "Flights",
     hotelsTab: "Mehmonxonalar",
     audienceTitle: "Iumrah kimlar uchun",
@@ -187,7 +187,7 @@ const COPY: Record<SiteLocale, HomeCopy> = {
     advisorProduct: { eyebrow: "iumrah Advisor", title: "Ovozli Iumrah Advisor", body: "Umra marosimlari davomida ziyoratchi yolg‘iz qolmasligi uchun bir nechta tillarda bosqichma-bosqich ovozli gid.", cta: "Advisorni ochish" },
   },
   "uz-Cyrl": {
-    platformTab: "Iumrah Platform",
+    platformTab: "Iumrah",
     flightsTab: "Flights",
     hotelsTab: "Меҳмонхоналар",
     audienceTitle: "Iumrah кимлар учун",

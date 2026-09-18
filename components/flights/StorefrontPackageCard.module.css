@@ -267,3 +267,5 @@
   .priceBox { align-items: flex-start; text-align: left; }
   .cardFooter { align-items: flex-end; }
 }
+
+.routeWithIcons{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}.routeWithIcons .ui-symbol{flex:none}

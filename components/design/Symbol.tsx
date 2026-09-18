@@ -60,10 +60,11 @@ type IconDefinition = {
   filled?: boolean;
 };
 
-// Official Flutter CupertinoIcons font code points. On the three public
-// storefront routes, every Symbol renders through this font instead of the
-// legacy hand-drawn SVG layer. Unused names fall back to Cupertino ellipsis
-// rather than ever falling back to a custom SVG on those routes.
+// Official Flutter cupertino_icons 1.0.9 font code points. On /, /flights,
+// and /hotels every Symbol renders through the locally vendored font instead
+// of the legacy SVG layer. The 25 symbols currently reachable on these routes
+// are mapped explicitly; any future unmapped symbol still falls back to an
+// official Cupertino ellipsis glyph, never to a custom SVG on these routes.
 const CUPERTINO_CODEPOINTS: Partial<Record<SymbolName, number>> = {
   sparkles: 0xf7e8,
   airplane: 0xf4d4,
@@ -88,7 +89,7 @@ const CUPERTINO_CODEPOINTS: Partial<Record<SymbolName, number>> = {
   envelope: 0xf422,
   lock: 0xf4c8,
   arrowLeft: 0xf3d2,
-  apple: 0xf8cf,
+  apple: 0xf4de,
   phone: 0xf4b8,
   globe: 0xf68d,
   arrowRight: 0xf50a,

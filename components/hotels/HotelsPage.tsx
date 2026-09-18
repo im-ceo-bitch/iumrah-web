@@ -36,7 +36,7 @@ type Copy = {
 const COPY: Record<SiteLocale, Copy> = {
   ru: {
     pageTitle: "Отели",
-    platform: "Iumrah Platform",
+    platform: "Iumrah",
     hotels: "Отели",
     flights: "Flights",
     originLabel: "Город вылета",
@@ -58,7 +58,7 @@ const COPY: Record<SiteLocale, Copy> = {
   },
   en: {
     pageTitle: "Hotels",
-    platform: "Iumrah Platform",
+    platform: "Iumrah",
     hotels: "Hotels",
     flights: "Flights",
     originLabel: "Departure city",
@@ -80,7 +80,7 @@ const COPY: Record<SiteLocale, Copy> = {
   },
   uz: {
     pageTitle: "Mehmonxonalar",
-    platform: "Iumrah Platform",
+    platform: "Iumrah",
     hotels: "Mehmonxonalar",
     flights: "Flights",
     originLabel: "Uchish shahri",
@@ -102,7 +102,7 @@ const COPY: Record<SiteLocale, Copy> = {
   },
   "uz-Cyrl": {
     pageTitle: "Меҳмонхоналар",
-    platform: "Iumrah Platform",
+    platform: "Iumrah",
     hotels: "Меҳмонхоналар",
     flights: "Flights",
     originLabel: "Учиш шаҳри",

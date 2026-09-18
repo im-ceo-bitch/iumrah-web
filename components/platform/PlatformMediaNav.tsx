@@ -82,7 +82,7 @@ export function PlatformMediaNav({ active }: { active: PlatformSection }) {
   }
 
   return (
-    <section className={styles.root} aria-label="Iumrah platform">
+    <section className={styles.root} aria-label="Iumrah">
       <div className={styles.videoStage} aria-label="Iumrah journey stories">
         <div ref={railRef} className={styles.videoRail} onScroll={onScroll}>
           {STORIES.map((src, index) => (
@@ -127,10 +127,10 @@ export function PlatformMediaNav({ active }: { active: PlatformSection }) {
         </div>
       </div>
 
-      <nav className={styles.tabs} aria-label="Iumrah platform sections">
+      <nav className={styles.tabs} aria-label="Iumrah sections">
         <Link href="/" className={styles.tab} data-active={active === "platform" ? "true" : "false"} aria-current={active === "platform" ? "page" : undefined}>
           <span className={styles.tabIcon}><Symbol name="sparkles" size={18} /></span>
-          <span>Iumrah Platform</span>
+          <span>Iumrah</span>
         </Link>
         <Link href="/flights" className={styles.tab} data-active={active === "flights" ? "true" : "false"} aria-current={active === "flights" ? "page" : undefined}>
           <span className={styles.tabIcon}><Symbol name="airplane" size={18} /></span>

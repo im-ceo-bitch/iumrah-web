@@ -1,6 +1,6 @@
 @font-face {
   font-family: "IumrahCupertinoIcons";
-  src: url("https://cdn.jsdelivr.net/gh/flutter/packages@main/third_party/packages/cupertino_icons/assets/CupertinoIcons.ttf") format("truetype");
+  src: url("/vendor/cupertino_icons/1.0.9/assets/CupertinoIcons.ttf") format("truetype");
   font-style: normal;
   font-weight: 400;
   font-display: block;

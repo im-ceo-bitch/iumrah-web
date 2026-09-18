@@ -91,7 +91,7 @@ export function StorefrontPackageCard({ item, variant = "grid" }: { item: Storef
         <div className={styles.body}>
           <div className={styles.routeRow}>
             <div className={styles.routeText}>
-              <strong>{item.outbound.origin} → {item.outbound.destination} · {item.inbound.origin} → {item.inbound.destination}</strong>
+              <strong className={styles.routeWithIcons}><span>{item.outbound.origin}</span><Symbol name="arrowRight" size={13} /><span>{item.outbound.destination}</span><span>·</span><span>{item.inbound.origin}</span><Symbol name="arrowRight" size={13} /><span>{item.inbound.destination}</span></strong>
               <span>{airlineLine}</span>
             </div>
             {isReady ? (
@@ -106,8 +106,8 @@ export function StorefrontPackageCard({ item, variant = "grid" }: { item: Storef
             <div className={styles.fact}>
               <span className={styles.factIcon}><Symbol name="airplane" size={19} /></span>
               <span className={styles.factText}>
-                <strong>{flightTime(item.outbound.departureAt, formatLocale)} → {flightTime(item.inbound.departureAt, formatLocale)}</strong>
-                <span>{item.outbound.origin} → {item.outbound.destination} · {item.inbound.origin} → {item.inbound.destination}</span>
+                <strong className={styles.routeWithIcons}><span>{flightTime(item.outbound.departureAt, formatLocale)}</span><Symbol name="arrowRight" size={13} /><span>{flightTime(item.inbound.departureAt, formatLocale)}</span></strong>
+                <span className={styles.routeWithIcons}><span>{item.outbound.origin}</span><Symbol name="arrowRight" size={12} /><span>{item.outbound.destination}</span><span>·</span><span>{item.inbound.origin}</span><Symbol name="arrowRight" size={12} /><span>{item.inbound.destination}</span></span>
               </span>
             </div>
             <div className={styles.fact}>
