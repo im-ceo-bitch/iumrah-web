@@ -25,7 +25,7 @@
   background: var(--chrome-glass);
   -webkit-backdrop-filter: blur(40px) saturate(170%);
   backdrop-filter: blur(40px) saturate(170%);
-  box-shadow: var(--public-shadow-chrome);
+  box-shadow: none;
   font-family: var(--public-font);
   box-sizing: border-box;
 }
@@ -44,6 +44,7 @@
   height: 100%;
   object-fit: contain;
   object-position: left center;
+  filter: brightness(0);
 }
 
 .actions {
@@ -263,3 +264,14 @@
   .segments { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: var(--public-radius-control); }
   .segments button { border-radius: var(--public-radius-compact); }
 }
+
+/* v5 — shadowless public chrome */
+.chrome{
+  box-shadow:none!important;
+  filter:none!important;
+  background:rgba(250,250,249,.975)!important;
+  -webkit-backdrop-filter:blur(34px) saturate(150%)!important;
+  backdrop-filter:blur(34px) saturate(150%)!important;
+}
+.control{box-shadow:none!important}
+.logo{filter:brightness(0)!important}

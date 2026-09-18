@@ -58,10 +58,10 @@ export function SiteHeader() {
   return (
     <>
       <header className={styles.chrome}>
-        <Link href="/" className={styles.brand} aria-label="Iumrah Project" onClick={close}>
+        <Link href="/" className={styles.brand} aria-label="iumrah" onClick={close}>
           <Image
-            src="/iumrah-logo-brand-black.png"
-            alt="Iumrah Project"
+            src="/iumrah-logo-clean.png"
+            alt="iumrah"
             width={856}
             height={334}
             className={styles.logo}
@@ -103,27 +103,29 @@ export function SiteHeader() {
             </nav>
           ) : null}
 
-          <div className={styles.settings} data-compact={activePanel === "locale" ? "true" : "false"}>
-            <div className={styles.settingGroup}>
-              <span>{t.nav.localeTitle}</span>
-              <div className={styles.segments}>
-                {SITE_LOCALES.map((item) => (
-                  <button
-                    type="button"
-                    key={item.code}
-                    data-active={locale === item.code ? "true" : "false"}
-                    onClick={() => {
-                      setLocale(item.code);
-                      close();
-                    }}
-                  >
-                    <b>{item.short}</b>
-                    <small>{item.label}</small>
-                  </button>
-                ))}
+          {activePanel === "locale" ? (
+            <div className={styles.settings} data-compact="true">
+              <div className={styles.settingGroup}>
+                <span>{t.nav.localeTitle}</span>
+                <div className={styles.segments}>
+                  {SITE_LOCALES.map((item) => (
+                    <button
+                      type="button"
+                      key={item.code}
+                      data-active={locale === item.code ? "true" : "false"}
+                      onClick={() => {
+                        setLocale(item.code);
+                        close();
+                      }}
+                    >
+                      <b>{item.short}</b>
+                      <small>{item.label}</small>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+          ) : null}
 
           {activePanel === "menu" ? (
             <Link href="/generator" className={styles.primaryAction} onClick={close}>

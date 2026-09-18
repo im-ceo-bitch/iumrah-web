@@ -524,16 +524,16 @@ function MealPlan({
   return (
     <div className={styles.hotelMealPlan}>
       <div className={styles.hotelMealHeader}>
-        <span className={styles.mealIcon}><Symbol name="sparkles" size={15} /></span>
+        <span className={styles.mealIcon}><CupertinoGlyph name="leaf_arrow_circlepath" size={15} /></span>
         <div><strong>Питание в отеле</strong><small>{city === "makkah" ? "Мекка · завтрак, обед и ужин" : "Медина · завтрак и ужин"}</small></div>
       </div>
       <div className={styles.hotelMealRow}>
-        <div><b><Symbol name="heart" size={14} /></b><p><strong>Завтрак</strong><small>Включено · без доплаты</small></p></div>
-        <span className={styles.includedCheck}><Symbol name="check" size={11} /></span>
+        <div><b><CupertinoGlyph name="sunrise_fill" size={14} /></b><p><strong>Завтрак</strong><small>Включено · без доплаты</small></p></div>
+        <span className={styles.includedCheck}><CupertinoGlyph name="checkmark" size={11} /></span>
       </div>
       {rows.map((row) => (
         <label className={styles.hotelMealRow} key={row.key}>
-          <div><b><Symbol name="sparkles" size={13} /></b><p><strong>{row.title}</strong><small>${mealUnit} · за человека / день</small></p></div>
+          <div><b><CupertinoGlyph name={row.title === "Ужин" ? "moon_stars_fill" : "sun_max_fill"} size={13} /></b><p><strong>{row.title}</strong><small>${mealUnit} · за человека / день</small></p></div>
           <input type="checkbox" checked={meals[row.key]} onChange={(event) => onChange({ ...meals, [row.key]: event.target.checked })} />
           <i />
         </label>
@@ -580,22 +580,22 @@ function HotelCard({
       </div>
       <div className={styles.hotelInfo}>
         <div className={styles.hotelRecommendationRow}>
-          <span className={styles.recommendBadge}><Symbol name="sparkles" size={11} /> Рекомендуем iumrah</span>
-          <span className={styles.hotelSelectedSeal}><Symbol name="check" size={12} /></span>
+          <span className={styles.recommendBadge}><CupertinoGlyph name="sparkles" size={12} /> Рекомендуем iumrah</span>
+          <span className={styles.hotelSelectedSeal}><CupertinoGlyph name="checkmark_circle_fill" size={20} /></span>
         </div>
         <div className={styles.hotelIdentity}>
           <small className={styles.hotelMeta}>PRIMARY HOTEL <StarRating value={hotel.stars ?? 3} size={9} /> <span>· {city}</span></small>
           <h2>{hotel.name}</h2>
         </div>
         <div className={styles.hotelFacts}>
-          <span><Symbol name="location" size={12} /> {hotel.city || city}</span>
-          <span><Symbol name="bed" size={12} /> {room?.name ?? "Подходящий номер"}</span>
+          <span><CupertinoGlyph name="location_fill" size={13} /> {hotel.city || city}</span>
+          <span><CupertinoGlyph name="bed_double_fill" size={13} /> {room?.name ?? "Подходящий номер"}</span>
           <span>{nights} ноч.</span>
         </div>
         <MealPlan city={role} tier={tier} meals={meals} mealUnit={mealUnit} onChange={onMealsChange} />
         <div className={styles.hotelActions}>
-          <button type="button" onClick={onDetails}><Symbol name="globe" size={13} /> Подробнее</button>
-          <button type="button" onClick={onChangeHotel}><Symbol name="sparkles" size={13} /> Изменить отель</button>
+          <button type="button" onClick={onDetails}><CupertinoGlyph name="info_circle" size={15} /> Посмотреть отель</button>
+          <button type="button" onClick={onChangeHotel}><CupertinoGlyph name="arrow_2_circlepath" size={15} /> Изменить отель</button>
         </div>
       </div>
     </article>
@@ -625,12 +625,29 @@ function HotelSheet({
 }) {
   const city = role === "makkah" ? "Мекка" : "Медина";
   const images = current.images.length ? current.images : [{ id: "fallback", url: "/iumrah/hotels-showcase.jpeg", isCover: true, position: 0 }];
+  const primaryStars = selectableHotelStarsForTier(tier)[0];
+  const primaryChoices = choices.filter((hotel) => hotel.stars === primaryStars);
+  const superEconomyChoices = tier === "economy" ? choices.filter((hotel) => hotel.stars === 1) : [];
+  const hotelChoice = (hotel: HotelSummary) => {
+    const cover = hotel.images.find((image) => image.isCover)?.url ?? hotel.images[0]?.url ?? "/iumrah/hotels-showcase.jpeg";
+    const selected = hotel.id === current.id;
+    return (
+      <button type="button" key={hotel.id} className={`${styles.hotelChoiceCard} ${selected ? styles.hotelChoiceSelected : ""}`} disabled={Boolean(selecting)} onClick={() => onSelect(hotel)}>
+        <span className={styles.hotelChoicePhoto}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={cover} alt="" />
+        </span>
+        <span className={styles.hotelChoiceText}><small>{hotel.stars ?? "—"} зв. · {hotel.city || city}</small><strong>{hotel.name}</strong><em>{hotel.rating ? `${hotel.rating.toFixed(1)} рейтинг` : "iumrah Hotels"}</em></span>
+        <span className={styles.hotelChoiceAction}>{selecting === hotel.id ? <span className={styles.spinnerDark} /> : <CupertinoGlyph name={selected ? "checkmark" : "chevron_right"} size={13} />}</span>
+      </button>
+    );
+  };
   return (
     <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}>
       <section className={styles.hotelSheet} role="dialog" aria-modal="true" aria-label={mode === "detail" ? current.name : `Изменить отель · ${city}`}>
         <div className={styles.sheetHandle} />
         <div className={styles.sheetTopbar}>
-          <button type="button" className={styles.sheetClose} onClick={onClose}><Symbol name="close" size={17} /></button>
+          <button type="button" className={styles.sheetClose} onClick={onClose}><CupertinoGlyph name="xmark" size={19} /></button>
           <strong>{mode === "detail" ? "Отель" : `Выбор · ${city}`}</strong>
           <span />
         </div>
@@ -645,7 +662,7 @@ function HotelSheet({
             <div className={styles.hotelDetailIdentity}>
               <StarRating value={current.stars ?? 3} size={12} />
               <h2>{current.name}</h2>
-              <p><Symbol name="location" size={12} /> {current.address || current.city || city}</p>
+              <p><CupertinoGlyph name="location_fill" size={13} /> {current.address || current.city || city}</p>
             </div>
             <div className={styles.hotelDetailBody}>
               <h3>Об отеле</h3>
@@ -656,25 +673,26 @@ function HotelSheet({
           </div>
         ) : (
           <div className={styles.hotelChoiceContent}>
-            <div className={styles.sheetIntro}><span>{tier.toUpperCase()} · {selectableHotelStarsForTier(tier).join(" / ")} зв.</span><h2>Выберите отель в городе {city}.</h2><p>Как в приложении: показываем только уровень проживания, допустимый выбранной категорией пакета.</p></div>
+            <div className={styles.sheetIntro}><span>{tier.toUpperCase()} · {selectableHotelStarsForTier(tier).join(" / ")} зв.</span><h2>Выберите отель в городе {city}</h2><p>Показываем только уровень проживания, который соответствует выбранной категории пакета.</p></div>
+            <a className={styles.hotelRefundCard} href="/refund">
+              <span><CupertinoGlyph name="building_2_fill" size={18} /></span>
+              <p><strong>Отель</strong><small>По умолчанию без возврата · условия конкретного тарифа показываются до оплаты</small></p>
+              <CupertinoGlyph name="chevron_right" size={14} />
+            </a>
             {loading ? <div className={styles.sheetLoading}><span className={styles.spinnerDark} /> Загружаем каталог…</div> : null}
             {!loading && !choices.length ? <div className={styles.sheetLoading}>Для этой категории сейчас нет опубликованных вариантов.</div> : null}
-            <div className={styles.hotelChoiceList}>
-              {choices.map((hotel) => {
-                const cover = hotel.images.find((image) => image.isCover)?.url ?? hotel.images[0]?.url ?? "/iumrah/hotels-showcase.jpeg";
-                const selected = hotel.id === current.id;
-                return (
-                  <button type="button" key={hotel.id} className={`${styles.hotelChoiceCard} ${selected ? styles.hotelChoiceSelected : ""}`} disabled={Boolean(selecting)} onClick={() => onSelect(hotel)}>
-                    <span className={styles.hotelChoicePhoto}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={cover} alt="" />
-                    </span>
-                    <span className={styles.hotelChoiceText}><small>{hotel.stars ?? "—"} зв. · {hotel.city || city}</small><strong>{hotel.name}</strong><em>{hotel.rating ? `${hotel.rating.toFixed(1)} рейтинг` : "iumrah Hotels"}</em></span>
-                    <span className={styles.hotelChoiceAction}>{selecting === hotel.id ? <span className={styles.spinnerDark} /> : <Symbol name={selected ? "check" : "chevron"} size={12} />}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {!loading && primaryChoices.length ? (
+              <section className={styles.hotelChoiceSection}>
+                {tier === "economy" ? <div className={styles.hotelChoiceSectionTitle}><strong>Эконом · 2★</strong><small>Основной выбор категории — практичные 2★ отели.</small></div> : null}
+                <div className={styles.hotelChoiceList}>{primaryChoices.map(hotelChoice)}</div>
+              </section>
+            ) : null}
+            {!loading && superEconomyChoices.length ? (
+              <section className={styles.hotelChoiceSection}>
+                <div className={styles.hotelChoiceSectionTitle}><strong>Super Economy · 1★</strong><small>Если важнее минимальная стоимость пакета — доступны и 1★ варианты.</small></div>
+                <div className={styles.hotelChoiceList}>{superEconomyChoices.map(hotelChoice)}</div>
+              </section>
+            ) : null}
           </div>
         )}
       </section>
@@ -1495,24 +1513,34 @@ export function FixedDatesGenerator() {
         ) : null}
 
         {stage === "hotel" && journey && hotels && stay ? (
-          <div className={styles.stageContent}>
-            <section className={styles.intro}><span>PRIMARY HOTELS</span><h1>Ваши отели.</h1><p>Как в приложении: iumrah сразу показывает рекомендованные отели в Медине и Мекке. Вы можете открыть карточку или заменить любой из них до расчёта пакета.</p></section>
+          <div className={`${styles.stageContent} ${styles.hotelStage}`}>
+            <section className={`${styles.intro} ${styles.hotelIntro}`}>
+              <span>ВАШИ ОТЕЛИ</span>
+              <h1>Отели для вашей поездки</h1>
+              <p>iumrah уже подобрал основные варианты. Проверьте Мекку{routeScope === "both" ? " и Медину" : ""} — любой отель можно заменить до бронирования.</p>
+            </section>
+
             <div className={styles.hotelStack}>
-              <HotelCard
-                role="madinah" city="Медина" hotel={hotels.madinahHotel} nights={stay.madinahNights} roomId={hotels.madinahRoomId}
-                tier={tier} meals={meals} mealUnit={mealUnit} onMealsChange={setMeals}
-                onDetails={() => void openHotelSheet("detail", "madinah")} onChangeHotel={() => void openHotelSheet("select", "madinah")}
-              />
               <HotelCard
                 role="makkah" city="Мекка" hotel={hotels.makkahHotel} nights={stay.makkahNights} roomId={hotels.makkahRoomId}
                 tier={tier} meals={meals} mealUnit={mealUnit} onMealsChange={setMeals}
                 onDetails={() => void openHotelSheet("detail", "makkah")} onChangeHotel={() => void openHotelSheet("select", "makkah")}
               />
+              {routeScope === "both" ? (
+                <HotelCard
+                  role="madinah" city="Медина" hotel={hotels.madinahHotel} nights={stay.madinahNights} roomId={hotels.madinahRoomId}
+                  tier={tier} meals={meals} mealUnit={mealUnit} onMealsChange={setMeals}
+                  onDetails={() => void openHotelSheet("detail", "madinah")} onChangeHotel={() => void openHotelSheet("select", "madinah")}
+                />
+              ) : null}
             </div>
 
-            {!selectableMeals ? <section className={styles.miniInfoCard}><span className={styles.iconBadge}><Symbol name="check" size={16} /></span><div><strong>Питание соответствует выбранной категории</strong><p>Для Economy и Standard дополнительные платные приёмы пищи не добавляются. В Comfort и Luxury завтрак включён, а обед и ужин можно выбрать отдельно.</p></div></section> : null}
+            {!selectableMeals ? <section className={styles.miniInfoCard}><span className={styles.iconBadge}><CupertinoGlyph name="checkmark_circle_fill" size={18} /></span><div><strong>Питание соответствует выбранной категории</strong><p>Для Economy и Standard дополнительные платные приёмы пищи не добавляются. В Comfort и Luxury завтрак включён, а обед и ужин можно выбрать отдельно.</p></div></section> : null}
 
-            <section className={styles.tripRecap}><div><span>Прямые рейсы</span><strong>{journey.outbound.airline} · {journey.outbound.flight_number}</strong><small><InlineRoute from={formatTripDate(journey.outbound.departure_at)} to={formatTripDate(journey.inbound.departure_at)} size={9} /></small></div><div><span>Размещение</span><strong>{stay.totalDays} дней · {stay.totalNights} ночей</strong><small>{stay.madinahNights} Медина · {stay.makkahNights} Мекка</small></div></section>
+            <section className={styles.tripRecap}>
+              <div><span>Прямые рейсы</span><strong>{journey.outbound.airline} · {journey.outbound.flight_number}</strong><small><InlineRoute from={formatTripDate(journey.outbound.departure_at)} to={formatTripDate(journey.inbound.departure_at)} size={9} /></small></div>
+              <div><span>Размещение</span><strong>{stay.totalDays} дней · {stay.totalNights} ночей</strong><small>{routeScope === "both" ? `${stay.makkahNights} Мекка · ${stay.madinahNights} Медина` : `${stay.totalNights} Мекка`}</small></div>
+            </section>
             {error ? <div className={styles.errorCard}>{error}</div> : null}
             <PrimaryCTA onClick={() => void continueToTransfer()}>Продолжить к трансферу</PrimaryCTA>
           </div>

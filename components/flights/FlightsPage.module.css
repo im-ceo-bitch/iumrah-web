@@ -187,3 +187,14 @@
 @media (max-width: 390px) {
   .main { width: calc(100% - 34px); }
 }
+
+/* V5 — centered product headline rhythm. */
+.heroStatement { text-align: center; }
+.heroStatement h1 { margin-left: auto; margin-right: auto; color: #17243d; text-wrap: balance; }
+.heroBottom { display: flex; flex-direction: column; align-items: center; gap: 22px; }
+.heroBottom > p { margin-left: auto; margin-right: auto; text-align: center; text-wrap: balance; }
+.kicker { color: #4772c6; }
+
+/* v5 title system */
+.heroStatement h1{font-family:var(--public-font)!important;color:#1d3d6f!important;font-weight:760!important;text-align:center!important}
+.heroStatement p,.heroStatement>span{text-align:center!important}

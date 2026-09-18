@@ -358,3 +358,14 @@
 @media (prefers-reduced-motion: reduce) {
   .loader { animation: none; }
 }
+
+/* V5 — centered editorial heading inspired by Tripsy's product pages. */
+.pageTitle { text-align: center; color: #2b2540; font-size: clamp(38px, 6vw, 56px); text-wrap: balance; }
+.originPanel { margin-top: 24px; }
+.showcaseBody { text-align: center; }
+.showcaseBody > p { max-width: 620px; margin-left: auto; margin-right: auto; text-wrap: balance; }
+.showcaseNote { justify-content: center; }
+
+/* v5 title system */
+.pageTitle,.showcaseBody h2{font-family:var(--public-font)!important;color:#343055!important;font-weight:760!important;text-align:center!important;text-wrap:balance}
+.showcaseBody p{margin-left:auto!important;margin-right:auto!important;text-align:center!important;text-wrap:balance}
