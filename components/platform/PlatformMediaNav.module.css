@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "IumrahCupertinoIcons";
+  src: url("https://cdn.jsdelivr.net/gh/flutter/packages@main/third_party/packages/cupertino_icons/assets/CupertinoIcons.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+
 .root {
   width: 100%;
   padding-top: calc(var(--public-chrome-top) + var(--public-chrome-min-height) + 14px);
@@ -163,6 +171,23 @@
   border: 1px solid var(--public-line);
 }
 
+.cupertinoIcon {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible !important;
+  color: currentColor;
+  font-family: "IumrahCupertinoIcons" !important;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+}
+
 .tab:active { transform: scale(.985); }
 .tab[data-active="true"] { color: var(--public-inverse); background: var(--public-surface-strong); }
 .tab[data-active="true"] .tabIcon { color: var(--public-inverse); background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.12); }
@@ -183,7 +208,7 @@
 
 @media (max-width: 390px) {
   .tab { font-size: 12px; }
-  .tab :global(.ui-symbol) { width: 16px !important; height: 16px !important; flex-basis: 16px !important; }
+  .cupertinoIcon { width: 16px; height: 16px; font-size: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

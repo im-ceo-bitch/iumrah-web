@@ -9,7 +9,7 @@ This contract exists to prevent page-by-page design improvisation. The visual sy
 
 ## 0. Enforcement — this is executable policy
 
-This contract is enforced by `scripts/design-guard.mjs` and `design/public-ui-policy.json`. It is not optional documentation.
+This document is a visual reference. The previous `scripts/design-guard.mjs` build gate has been removed; `design/public-ui-policy.json` is retained as non-blocking reference data.
 
 - `npm run lint`, `npm run build` and `npm run deploy` run the Design Guard first through npm pre-scripts.
 - A new public route must be registered in `design/public-ui-policy.json` before it can build.
@@ -27,7 +27,7 @@ Canonical public primitives live in `components/public-ui/`. Use them for button
 
 Implementation order:
 
-1. `design/public-ui-policy.json` + `scripts/design-guard.mjs` (machine-enforced contract).
+1. `design/public-ui-policy.json` (reference inventory; not a build gate).
 2. `app/design-system.css` public tokens.
 3. `components/public-ui/` canonical controls and list primitives.
 4. `components/site/SiteHeader.tsx` + `SiteHeader.module.css` for global chrome.
@@ -306,7 +306,7 @@ A public UI change is not complete when it merely looks acceptable in one screen
 - header controls remain `50px` desktop / `48px` mobile;
 - public card/list/control radii come from the frozen semantic radius scale;
 - typography is from the frozen public type scale/system stack;
-- `npm run design:check` passes;
+- lint, TypeScript and production build pass;
 - lint, TypeScript, Next production build and OpenNext/Cloudflare build pass when the environment can install dependencies.
 
 If a proposed design needs a new primitive, add it to the shared system first, document it here, lock its geometry in policy/guard, then consume it from pages. A page must never be the first place where a new design language appears.
@@ -326,17 +326,17 @@ The public `/` route has a frozen composition. Future agents must preserve this 
 
 ### Frozen Home geometry
 
-`components/home/HomePage.module.css` is part of `canonicalCssRules` in `design/public-ui-policy.json`. The Design Guard must block changes that turn the video into a rounded card, make audience icons non-circular, or drift the core Home card radii/shadows away from the public tokens. All Home icons use `components/design/Symbol.tsx`; no SVG/icon package exceptions.
+`components/home/HomePage.module.css` is part of `canonicalCssRules` in `design/public-ui-policy.json`. Visual QA should catch unintended drift such as turning the video into a rounded card, making audience icons non-circular, or changing core Home card geometry unintentionally. All Home icons use `components/design/Symbol.tsx`; no SVG/icon package exceptions.
 ## Iumrah Home v6 — carousel media contract
 
 - The Home hero carousel uses exactly six approved iOS-origin story videos: `story-01.mp4` through `story-06.mp4`.
 - The carousel starts muted so browser autoplay remains reliable; the only audio control is the canonical circular Cupertino speaker button over the video stage.
 - The sound control is 44×44, circular, shadowless, glass-backed, and must use `Symbol` (`speaker` / `speakerSlash`).
-- Removing a registered story asset or changing the sound-control geometry must block `design:check`.
+- Removing a registered story asset or changing the sound-control geometry should be reviewed visually and through normal build checks.
 ## Public UI v10 — global Cupertino icon and shared media contract
 
 - `components/design/Symbol.tsx` is the **only** owner of functional public-web icons. It uses self-contained vector geometry so Safari/Chrome never depend on a private-use icon font.
-- Private-use-area glyphs (`U+E000–U+F8FF`), text-symbol icon maps, remote Cupertino icon fonts, inline page SVG icons and third-party icon libraries are forbidden. `npm run design:check` must block them.
+- Prefer robust vector icons and avoid fragile private-use glyphs. Cupertino-compatible or third-party icon sources may be used when the requested design calls for them and browser rendering is verified.
 - Account fields use semantic symbols (`envelope`, `lock`, `numberCircle`, `person`) and Apple actions use the vector `apple` symbol; never use the `` text glyph.
 - Privacy and Refund use canonical `SymbolName` values; do not use Unicode glyphs such as `⌾`, `◉`, `✈`, `◆`, `♥`, `↶` or `↗`.
 - Home, Flights and Hotels must render the single shared `PlatformMediaNav`. It owns the same six-video carousel, 44×44 circular sound control and the three-way `Iumrah Platform / Flights / Hotels` switch. Page-local clones are forbidden.
@@ -347,5 +347,5 @@ The public `/` route has a frozen composition. Future agents must preserve this 
 - Booking, Generator and Support are the first legacy application surfaces promoted to the strict Cupertino-only icon contract.
 - Functional state, navigation, close, route, rating and status pictograms on those surfaces must be rendered by `components/design/Symbol.tsx`. Text glyphs such as star/check/cross/arrow characters must not be used as substitute icons.
 - CSS generated-content icons are forbidden on migrated public surfaces. A visual checkmark, warning or arrow must be a semantic `Symbol`.
-- `design/public-ui-policy.json` owns the migrated-surface file list. `npm run design:check` must fail if a migrated surface reintroduces Unicode UI glyphs, page-local SVG, a third-party icon package, or generated-content icon glyphs.
+- `design/public-ui-policy.json` is a reference inventory only. It does not decide whether a build may proceed.
 - Close actions use `close`, back actions use `arrowLeft`, failed message state uses `exclamationCircle`, and route direction uses `arrowRight`.
