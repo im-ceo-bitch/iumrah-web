@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { SiteLocaleProvider } from "@/components/site/SiteLocaleProvider";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { CupertinoIconScope } from "@/components/design/CupertinoIconScope";
 import "./design-system.css";
 import "./globals.css";
 
@@ -20,7 +21,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ru">
       <body>
-        <SiteLocaleProvider><SiteHeader />{children}</SiteLocaleProvider>
+        <SiteLocaleProvider><CupertinoIconScope><SiteHeader />{children}</CupertinoIconScope></SiteLocaleProvider>
       </body>
     </html>
   );

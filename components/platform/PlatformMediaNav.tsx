@@ -8,13 +8,6 @@ import styles from "./PlatformMediaNav.module.css";
 
 export type PlatformSection = "platform" | "flights" | "hotels";
 
-
-const CUPERTINO_TAB_GLYPHS = {
-  platform: String.fromCodePoint(0xf7e8), // CupertinoIcons.sparkles
-  flights: String.fromCodePoint(0xf4d4), // CupertinoIcons.airplane
-  hotels: String.fromCodePoint(0xf588), // CupertinoIcons.bed_double
-} as const;
-
 const STORIES = [
   "/iumrah/home/story-01.mp4",
   "/iumrah/home/story-02.mp4",
@@ -136,15 +129,15 @@ export function PlatformMediaNav({ active }: { active: PlatformSection }) {
 
       <nav className={styles.tabs} aria-label="Iumrah platform sections">
         <Link href="/" className={styles.tab} data-active={active === "platform" ? "true" : "false"} aria-current={active === "platform" ? "page" : undefined}>
-          <span className={styles.tabIcon}><span className={styles.cupertinoIcon} aria-hidden="true">{CUPERTINO_TAB_GLYPHS.platform}</span></span>
+          <span className={styles.tabIcon}><Symbol name="sparkles" size={18} /></span>
           <span>Iumrah Platform</span>
         </Link>
         <Link href="/flights" className={styles.tab} data-active={active === "flights" ? "true" : "false"} aria-current={active === "flights" ? "page" : undefined}>
-          <span className={styles.tabIcon}><span className={styles.cupertinoIcon} aria-hidden="true">{CUPERTINO_TAB_GLYPHS.flights}</span></span>
+          <span className={styles.tabIcon}><Symbol name="airplane" size={18} /></span>
           <span>{t.nav.flights}</span>
         </Link>
         <Link href="/hotels" className={styles.tab} data-active={active === "hotels" ? "true" : "false"} aria-current={active === "hotels" ? "page" : undefined}>
-          <span className={styles.tabIcon}><span className={styles.cupertinoIcon} aria-hidden="true">{CUPERTINO_TAB_GLYPHS.hotels}</span></span>
+          <span className={styles.tabIcon}><Symbol name="bed" size={18} /></span>
           <span>{t.nav.hotels}</span>
         </Link>
       </nav>

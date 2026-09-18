@@ -1,11 +1,14 @@
+"use client";
+
 import type { CSSProperties, ReactNode } from "react";
+import { useCupertinoIconScope } from "./CupertinoIconScope";
 
 /**
  * Canonical Iumrah public-web icon layer.
  *
- * The geometry intentionally follows the restrained, rounded proportions of
- * Cupertino controls while remaining self-contained SVG so the public web UI
- * never depends on an icon font, PUA glyphs, a CDN, or a third-party icon lib.
+ * The public storefront routes (Platform, Flights, Hotels) are forced through
+ * the official Flutter CupertinoIcons font. Other routes keep the legacy SVG
+ * layer until they are migrated separately.
  */
 export type SymbolName =
   | "sparkles"
@@ -56,6 +59,49 @@ type IconDefinition = {
   body: ReactNode;
   filled?: boolean;
 };
+
+// Official Flutter CupertinoIcons font code points. On the three public
+// storefront routes, every Symbol renders through this font instead of the
+// legacy hand-drawn SVG layer. Unused names fall back to Cupertino ellipsis
+// rather than ever falling back to a custom SVG on those routes.
+const CUPERTINO_CODEPOINTS: Partial<Record<SymbolName, number>> = {
+  sparkles: 0xf7e8,
+  airplane: 0xf4d4,
+  bed: 0xf588,
+  car: 0xf36f,
+  map: 0xf703,
+  calendar: 0xf5b0,
+  person: 0xf47d,
+  people: 0xf47b,
+  heart: 0xf442,
+  message: 0xf3fb,
+  mic: 0xf460,
+  waveform: 0xf894,
+  speaker: 0xf7e9,
+  speakerSlash: 0xf7ee,
+  location: 0xf6ee,
+  chevron: 0xf3d3,
+  plus: 0xf489,
+  minus: 0xf70f,
+  check: 0xf3fd,
+  shield: 0xf7cf,
+  envelope: 0xf422,
+  lock: 0xf4c8,
+  arrowLeft: 0xf3d2,
+  apple: 0xf8cf,
+  phone: 0xf4b8,
+  globe: 0xf68d,
+  arrowRight: 0xf50a,
+  chevronRight: 0xf3d3,
+  chevronDown: 0xf5d5,
+  menu: 0xf8b1,
+  close: 0xf404,
+  ellipsis: 0xf46a,
+  share: 0xf4ca,
+  star: 0xf81f,
+};
+
+const CUPERTINO_FALLBACK = 0xf46a; // CupertinoIcons.ellipsis
 
 const stroke = 1.6;
 
@@ -328,14 +374,46 @@ const icons: Record<SymbolName, IconDefinition> = {
 };
 
 export function Symbol({ name, size = 20, className }: { name: SymbolName; size?: number; className?: string }) {
+  const cupertinoOnly = useCupertinoIconScope();
+  const classNames = className ? `ui-symbol ${className}` : "ui-symbol";
+
+  if (cupertinoOnly) {
+    const codePoint = CUPERTINO_CODEPOINTS[name] ?? CUPERTINO_FALLBACK;
+    const style: CSSProperties = {
+      width: size,
+      height: size,
+      flex: `0 0 ${size}px`,
+      display: "inline-flex",
+      alignItems: "center",
+      justifyContent: "center",
+      fontFamily: "IumrahCupertinoIcons",
+      fontSize: size,
+      lineHeight: 1,
+      fontStyle: "normal",
+      fontWeight: 400,
+      WebkitFontSmoothing: "antialiased",
+    };
+    return (
+      <span
+        aria-hidden="true"
+        className={classNames}
+        data-symbol={name}
+        data-icon-system="flutter-cupertino-icons"
+        style={style}
+      >
+        {String.fromCodePoint(codePoint)}
+      </span>
+    );
+  }
+
   const icon = icons[name];
   const style: CSSProperties = { width: size, height: size, flex: `0 0 ${size}px` };
   return (
     <svg
       aria-hidden="true"
-      className={className ? `ui-symbol ${className}` : "ui-symbol"}
+      className={classNames}
       data-symbol={name}
-      data-icon-system="cupertino-v3"
+      data-icon-system="legacy-svg"
       style={style}
       viewBox="0 0 24 24"
       fill={icon.filled ? "currentColor" : "none"}
