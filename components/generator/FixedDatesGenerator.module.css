@@ -58,3 +58,158 @@
 
 /* Cupertino-only icon migration: Booking / Generator / Support tranche 1. */
 .inlineRoute{display:inline-flex;align-items:center;gap:4px;min-width:0;vertical-align:middle}.inlineRoute>span{min-width:0}.starRating{display:inline-flex;align-items:center;gap:2px;color:#b57b1d;vertical-align:middle}.hotelMeta{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.comparisonCheck{width:17px;height:17px;border-radius:50%;background:rgba(255,255,255,.12);display:inline-grid;place-items:center;flex:0 0 17px}.packageComparison li{display:flex;align-items:center;gap:8px}.packageComparison li:before{content:none!important;display:none!important}.summaryRouteIcons{display:inline-flex;align-items:center;gap:4px}.summaryRouteIcons>span{font-size:9px!important;color:#92959d!important}.flightDetailPair .inlineRoute{display:inline-flex}.haramainHero .inlineRoute{color:inherit}.rowHeading .inlineRoute{font-size:10px;color:#96989f;font-weight:650}.routeSummary .inlineRoute{font-size:10px}.completeLeg .inlineRoute{font-size:10px}.tripRecap .inlineRoute{font-size:inherit}.hotelDetailIdentity>.starRating{margin-bottom:2px}
+
+/* ========================================================================== */
+/* iOS TripBuilder parity — /generator step 1                                 */
+/* Source of truth: kepler-ios TripBuilderView + IumrahGeneratorHeader.       */
+/* ========================================================================== */
+.page{background:#fff;padding:12px 0 154px;min-height:100dvh}
+.content{width:min(760px,calc(100% - 36px));margin:0 auto}
+.generatorHeader{position:relative!important;top:auto!important;margin:0 0 34px;padding:10px 12px 14px;border-radius:28px;background:rgba(255,255,255,.9);border:1px solid rgba(18,19,22,.09);box-shadow:0 12px 34px rgba(25,28,35,.055),inset 0 1px 0 rgba(255,255,255,.92);backdrop-filter:blur(28px) saturate(1.18);-webkit-backdrop-filter:blur(28px) saturate(1.18);overflow:hidden}
+.generatorHeaderTop{position:relative;height:94px;display:flex;align-items:center;justify-content:center}
+.nativeBackButton{position:absolute;z-index:40;left:2px;top:16px;width:60px;height:60px;border-radius:50%;border:1px solid rgba(18,19,22,.085);background:rgba(255,255,255,.82);display:grid;place-items:center;box-shadow:0 7px 21px rgba(24,27,33,.055),inset 0 1px 0 rgba(255,255,255,.95);-webkit-tap-highlight-color:transparent;transition:transform .16s ease,background .16s ease}
+.nativeBackButton:active{transform:scale(.965);background:#f5f5f7}
+.stageCarousel{position:relative!important;width:min(280px,68vw);height:86px!important;display:grid!important;place-items:center;overflow:visible;perspective:420px}
+.stageAmbient{position:absolute;width:148px;height:42px;border-radius:50%;filter:blur(17px);opacity:.19;transform:translateY(20px);animation:generatorGlowBreath 2.8s ease-in-out infinite alternate;pointer-events:none}
+.stageTile{position:absolute!important;left:50%!important;top:50%!important;width:64px!important;height:64px!important;margin:-32px 0 0 -32px!important;border-radius:20px!important;background:rgba(255,255,255,.94)!important;border:1px solid rgba(17,18,22,.05)!important;display:grid!important;place-items:center!important;transform-origin:center!important;will-change:transform,filter,opacity;transition:color .3s ease;background-clip:padding-box}
+.progressRow{display:flex!important;flex-direction:column!important;gap:9px!important;padding:0 9px!important}
+.progressMeta{order:0;display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:12px!important}
+.progressMeta>span{font-size:12px!important;line-height:1.2;color:#95979d!important;font-weight:650!important}
+.progressMeta>strong{font-size:16px!important;line-height:1.2;color:#111216!important;font-weight:700!important;letter-spacing:-.02em}
+.progressSegments{order:1;display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:7px!important;width:100%!important}
+.progressSegments span{height:4px!important;border-radius:999px!important;background:#e3e4e7!important;transition:height .2s ease,background .2s ease}
+.progressSegments .progressDone{height:5px!important;background:#b8b9bd!important}
+@keyframes generatorGlowBreath{from{transform:translateY(20px) scale(.94);opacity:.14}to{transform:translateY(20px) scale(1.08);opacity:.27}}
+
+.tripStage{gap:18px!important;padding-bottom:130px!important}
+.tripIntro{padding:4px 2px 14px;text-align:left}
+.tripIntro>span{display:block;font-size:13px;line-height:1;font-weight:780;letter-spacing:.16em;color:#989a9f;margin-bottom:17px}
+.tripIntro h1{margin:0 0 13px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",sans-serif;font-size:clamp(38px,6vw,52px);line-height:.98;letter-spacing:-.055em;font-weight:760;color:#050506}
+.tripIntro p{max-width:690px;margin:0;font-size:17px;line-height:1.45;letter-spacing:-.025em;color:#8b8d92;font-weight:420}
+.tripNativeCard{padding:18px!important;border-radius:28px!important;background:#fbfbfc!important;border:1px solid rgba(18,19,22,.075)!important;box-shadow:0 12px 32px rgba(26,29,35,.045)!important}
+.tripCardHeading{display:flex;align-items:center;gap:11px;margin-bottom:16px;color:#08090a}
+.tripCardHeading h2{font-size:19px;line-height:1.12;letter-spacing:-.035em;margin:0;font-weight:720}
+.tripCardBody{margin:-5px 0 15px;font-size:12px;line-height:1.45;color:#8d9096}
+.airportTrigger{width:100%;min-height:78px;border:0;border-radius:20px;background:#f0eff5;display:grid;grid-template-columns:48px minmax(0,1fr) 42px;align-items:center;gap:12px;padding:10px 12px;text-align:left;-webkit-tap-highlight-color:transparent;transition:transform .16s ease,background .16s ease}
+.airportTrigger:active{transform:scale(.992);background:#ebeaf1}
+.airportIconCircle{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#1689f5;color:#fff}
+.airportTriggerCopy{min-width:0;display:flex;flex-direction:column;gap:2px}
+.airportTriggerCopy small{font-size:11px;color:#8b8d94;font-weight:500}
+.airportTriggerCopy strong{font-size:17px;line-height:1.15;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.airportTriggerCopy em{font-size:11px;color:#93959b;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.locateButton{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#050506}
+.destinationBlock{margin-top:17px}
+.destinationBlock>span{display:block;margin:0 0 10px;font-size:12px;color:#8e9096;font-weight:650}
+.tripSegmented{height:46px;padding:3px;border-radius:999px;background:#efeff2;display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.tripSegmented button{border:0;border-radius:999px;background:transparent;font-size:14px;font-weight:650;letter-spacing:-.02em;transition:background .18s ease,box-shadow .18s ease,transform .16s ease}
+.tripSegmented button[data-active="true"]{background:#fff;box-shadow:0 2px 9px rgba(20,22,27,.07),inset 0 0 0 1px rgba(18,19,22,.035)}
+.tripSegmented button:active{transform:scale(.985)}
+.flightDateTrigger{width:100%;min-height:76px;border:0;border-radius:20px;background:rgba(242,242,247,.92);display:grid;grid-template-columns:1fr 20px 1fr 34px;align-items:center;gap:9px;padding:11px 12px;text-align:left}
+.flightDateTrigger>span:not(.dateChevron){display:flex;flex-direction:column;gap:2px;min-width:0}
+.flightDateTrigger small{font-size:10px;color:#91939a}
+.flightDateTrigger strong{font-size:16px;letter-spacing:-.025em;white-space:nowrap}
+.flightDateTrigger em{font-size:10px;color:#8f9299;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dateChevron{width:32px;height:32px;border-radius:50%;display:grid!important;place-items:center;background:#fff;color:#696c73;box-shadow:0 2px 8px rgba(20,22,27,.04)}
+.directStatus{width:100%;min-height:62px;margin-top:13px;border:0;border-radius:18px;background:rgba(67,195,112,.08);color:#3e8b62;display:flex;align-items:flex-start;gap:11px;padding:13px 14px;text-align:left;font-size:11px;line-height:1.45;font-weight:560}
+button.directStatus{cursor:pointer}.directStatusOk{background:rgba(67,195,112,.085);color:#33845a}
+.nativeCounterList{border-radius:20px;overflow:hidden;background:#f2f2f5;padding:0 14px}
+.nativeCounterList .counterRow{min-height:66px;border-bottom-color:rgba(17,18,22,.07)}
+.nativeCounterList .counterRow strong{font-size:14px}.nativeCounterList .counterRow small{font-size:10px}
+.nativeCounterList .counterControl{grid-template-columns:38px 28px 38px}
+.nativeCounterList .counterControl button{height:38px;border-radius:13px;background:#fff;box-shadow:0 3px 10px rgba(20,22,26,.045)}
+.nativeTierList{display:grid;gap:7px}
+.nativeTierRow{width:100%;min-height:62px;border:1px solid rgba(18,19,22,.045);border-radius:18px;background:#f2f2f5;display:grid;grid-template-columns:27px 1fr auto;gap:10px;align-items:center;padding:10px 12px;text-align:left;transition:background .18s ease,transform .16s ease,box-shadow .18s ease}
+.nativeTierRow:active{transform:scale(.992)}.nativeTierRow[data-active="true"]{background:#fff;box-shadow:0 7px 22px rgba(25,28,34,.055);border-color:rgba(18,19,22,.08)}
+.nativeRadio{width:23px;height:23px;border-radius:50%;border:1px solid #cfd1d6;display:grid;place-items:center;background:#fff;color:#fff}.nativeTierRow[data-active="true"] .nativeRadio{background:#111216;border-color:#111216}
+.nativeTierRow>span:nth-child(2){min-width:0;display:flex;flex-direction:column;gap:2px}.nativeTierRow>span:nth-child(2)>strong{font-size:13px}.nativeTierRow>span:nth-child(2)>small{font-size:9px;color:#909299;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nativeTierRow>b{font-size:10px;color:#777a82;white-space:nowrap}
+.tripStage>.primaryCTA{height:58px!important;border-radius:19px!important;bottom:92px!important;font-size:16px!important}
+
+/* iOS AirportPicker parity */
+.nativeSheetBackdrop{position:fixed;inset:0;z-index:1000;background:rgba(24,25,28,.2);display:flex;align-items:flex-end;justify-content:center;padding-top:max(24px,env(safe-area-inset-top));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.nativeSheet{width:min(760px,100%);height:min(94dvh,980px);background:#fff;border-radius:38px 38px 0 0;box-shadow:0 -22px 70px rgba(10,12,16,.15);overflow:hidden;animation:nativeSheetRise .28s cubic-bezier(.2,.78,.22,1)}
+.airportSheet{padding:18px 17px max(20px,env(safe-area-inset-bottom))}
+.airportSheetHeader{height:70px;display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:12px}
+.airportSheetHeader h2{font-size:24px;line-height:1;letter-spacing:-.04em;margin:0;font-weight:750}
+.globeButton{width:50px;height:50px;border-radius:50%;border:1px solid rgba(18,19,22,.08);background:#fff;display:grid;place-items:center;box-shadow:0 5px 17px rgba(25,28,34,.035)}
+.closeTextButton{height:50px;border-radius:999px;border:1px solid rgba(18,19,22,.09);background:#fff;padding:0 19px;font-size:16px;font-weight:520;box-shadow:0 5px 17px rgba(25,28,34,.03)}
+.airportSearch{height:62px;margin:9px 0 11px;border-radius:21px;border:1px solid rgba(18,19,22,.09);display:grid;grid-template-columns:30px 1fr 30px;gap:8px;align-items:center;padding:0 14px;background:#fff}
+.airportSearch input{width:100%;border:0;outline:0;background:transparent;font-size:20px;font-weight:560;letter-spacing:-.025em;text-transform:none}
+.airportSearch button{width:30px;height:30px;border:0;background:transparent;display:grid;place-items:center;padding:0}
+.airportList{height:calc(100% - 152px);overflow:auto;border-top:1px solid #e6e7e9;scrollbar-width:none}.airportList::-webkit-scrollbar{display:none}
+.airportResultRow{width:100%;min-height:78px;border:0;border-bottom:1px solid #e6e7e9;background:transparent;display:grid;grid-template-columns:61px 1fr;gap:14px;align-items:center;padding:11px 0;text-align:left}
+.airportResultRow>strong{width:61px;height:54px;border-radius:14px;background:#f2f2f7;border:1px solid rgba(18,19,22,.045);display:grid;place-items:center;font:700 17px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.03em}
+.airportResultRow>span{min-width:0;display:flex;flex-direction:column;gap:3px}.airportResultRow b{font-size:18px;letter-spacing:-.025em}.airportResultRow small{font-size:12px;line-height:1.25;color:#909299;white-space:normal}
+.sheetEmpty{padding:30px 12px;text-align:center;color:#96989e;font-size:12px}
+
+/* iOS FlightDateCalendar parity */
+.calendarSheet{position:relative;display:flex;flex-direction:column;background:linear-gradient(155deg,#fff 0,#fff 56%,#f4fff7 130%)}
+.calendarTopbar{height:78px;display:grid;grid-template-columns:58px 1fr 58px;align-items:center;padding:10px 18px 4px;flex:0 0 auto}
+.calendarClose{width:54px;height:54px;border-radius:50%;border:1px solid rgba(18,19,22,.085);background:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(24,27,33,.04)}
+.calendarLogo{justify-self:center;width:138px;height:30px;object-fit:contain}
+.calendarScroll{flex:1;overflow:auto;padding:11px 22px 128px;scrollbar-width:none}.calendarScroll::-webkit-scrollbar{display:none}
+.calendarIntro h2{font-size:38px;line-height:1;letter-spacing:-.055em;margin:6px 0 11px;font-weight:760}.calendarIntro p{font-size:17px;line-height:1.25;color:#92949a;margin:0 0 25px;font-weight:520}
+.calendarRoute{height:72px;border-radius:25px;background:rgba(242,242,247,.93);border:1px solid rgba(18,19,22,.045);display:grid;grid-template-columns:1fr 24px 1fr 30px 1fr 24px 1fr;align-items:center;gap:4px;padding:0 17px;color:#93959b}
+.calendarRoute b{text-align:center;font-size:19px;letter-spacing:.01em;color:#0b0c0e;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.calendarLegend,.calendarWarning{margin-top:19px;border-radius:23px;padding:15px;display:grid;grid-template-columns:48px 1fr;gap:12px;align-items:center}
+.calendarLegend{background:rgba(68,199,112,.08);border:1px solid rgba(68,199,112,.19)}
+.legendIcon{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(68,199,112,.15);color:#41c86f}
+.calendarLegend>span:last-child,.calendarWarning>span{display:flex;flex-direction:column;gap:3px}.calendarLegend strong,.calendarWarning strong{font-size:15px}.calendarLegend small,.calendarWarning small{font-size:12px;line-height:1.35;color:#8a8d94}
+.calendarWarning{background:rgba(255,144,51,.085);border:1px solid rgba(255,144,51,.24);color:#ff8a2a}.calendarWarning small{color:#8c8e94}
+.calendarSelectionSummary{margin-top:19px;height:70px;border-radius:22px;background:#fff;border:1px solid rgba(18,19,22,.06);box-shadow:0 9px 26px rgba(25,28,34,.035);display:grid;grid-template-columns:1fr 24px 1fr;gap:9px;align-items:center;padding:10px 16px}
+.calendarSelectionSummary>span{display:flex;flex-direction:column;gap:2px}.calendarSelectionSummary>span:last-child{text-align:right}.calendarSelectionSummary small{font-size:10px;color:#95979d}.calendarSelectionSummary strong{font-size:15px;letter-spacing:-.02em}
+.calendarMonths{display:grid;gap:18px;margin-top:22px}.calendarMonth{border-radius:30px;background:#f3f3f7;border:1px solid rgba(18,19,22,.045);padding:18px 16px 20px}.calendarMonth h3{font-size:27px;line-height:1;letter-spacing:-.045em;margin:0 0 18px;font-weight:750}.weekdays,.monthGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.weekdays{margin-bottom:8px}.weekdays span{text-align:center;font-size:11px;color:#8f9197;font-weight:650}.calendarDay,.dayBlank{height:48px}.calendarDay{border:0;border-radius:15px;background:transparent;font-size:15px;font-weight:560;position:relative;z-index:1;transition:transform .13s ease,background .13s ease,color .13s ease}.calendarDay[data-direct="true"]{background:rgba(68,199,112,.13);color:#33a85b;font-weight:730;box-shadow:inset 0 0 0 1px rgba(68,199,112,.18)}.calendarDay[data-range="true"]{border-radius:0;background:rgba(17,18,22,.055);color:#111}.calendarDay[data-selected="true"]{background:#111216;color:#fff;font-weight:750;box-shadow:none}.calendarDay:disabled{opacity:.22}.calendarDay:not(:disabled):active{transform:scale(.94)}
+.calendarBottomBar{position:absolute;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:minmax(120px,.38fr) 1fr;gap:12px;padding:14px 22px max(17px,env(safe-area-inset-bottom));background:rgba(255,255,255,.91);border-top:1px solid rgba(18,19,22,.05);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+.calendarBottomBar button{height:58px;border-radius:20px;border:0;font-size:16px;font-weight:700}.resetDates{background:#f2f2f7;color:#111}.applyDates{background:#111216;color:#fff}.applyDates:disabled{opacity:.35}
+@keyframes nativeSheetRise{from{transform:translateY(34px);opacity:.7}to{transform:translateY(0);opacity:1}}
+
+@media(min-width:760px){
+  .page{padding-top:24px}.content{width:min(720px,calc(100% - 44px))}.generatorHeader{padding-inline:16px}.tripIntro{padding-top:12px}.tripIntro h1{font-size:50px}.tripIntro p{font-size:18px;max-width:650px}.tripNativeCard{padding:22px!important}.calendarScroll{padding-inline:28px}.nativeSheet{border-radius:38px 38px 0 0}
+}
+@media(max-width:520px){
+  .page{padding-top:8px}.content{width:calc(100% - 18px)}.generatorHeader{margin-bottom:32px;padding:8px 10px 13px;border-radius:27px}.generatorHeaderTop{height:88px}.nativeBackButton{width:56px;height:56px;top:15px}.stageCarousel{width:235px;height:82px!important}.stageTile{width:62px!important;height:62px!important;margin:-31px 0 0 -31px!important}.tripIntro{padding-left:9px;padding-right:9px}.tripIntro>span{font-size:11px;margin-bottom:16px}.tripIntro h1{font-size:36px}.tripIntro p{font-size:16px;line-height:1.42}.tripNativeCard{padding:17px!important}.tripCardHeading h2{font-size:18px}.airportTrigger{grid-template-columns:47px minmax(0,1fr) 37px}.tripSegmented button{font-size:13px}.flightDateTrigger{grid-template-columns:1fr 18px 1fr 31px;gap:6px}.flightDateTrigger strong{font-size:14px}.nativeSheetBackdrop{padding-top:max(18px,env(safe-area-inset-top))}.nativeSheet{height:calc(100dvh - max(18px,env(safe-area-inset-top)));border-radius:35px 35px 0 0}.airportSheet{padding-inline:17px}.airportSheetHeader h2{font-size:21px}.globeButton{width:50px;height:50px}.closeTextButton{height:50px;padding-inline:17px}.airportSearch input{font-size:19px}.airportResultRow b{font-size:17px}.calendarTopbar{padding-inline:17px}.calendarScroll{padding:11px 22px 128px}.calendarIntro h2{font-size:36px}.calendarIntro p{font-size:16px}.calendarRoute{grid-template-columns:1fr 21px 1fr 27px 1fr 21px 1fr;padding-inline:13px}.calendarRoute b{font-size:17px}.calendarMonth{padding:17px 12px 19px}.calendarMonth h3{font-size:25px}.calendarDay,.dayBlank{height:46px}.calendarBottomBar{padding-inline:22px}.tripStage>.primaryCTA{bottom:88px!important}
+}
+
+/* ========================================================================== */
+/* FINAL iOS PARITY OVERRIDES — TripBuilder step 1                            */
+/* Mirrors kepler-ios IumrahDesign: 18pt page inset, 28pt cards, native flow. */
+/* ========================================================================== */
+.page{padding-top:12px!important;padding-bottom:118px!important;background:#fff!important}
+.content{width:min(760px,calc(100% - 36px))!important}
+.generatorHeader{margin:0 0 24px!important;padding:7px 10px 10px!important;border-radius:28px!important;background:rgba(255,255,255,.90)!important;border:1px solid rgba(18,19,22,.075)!important;box-shadow:0 8px 28px rgba(0,0,0,.045)!important;overflow:hidden!important}
+.generatorHeaderTop{height:76px!important}
+.nativeBackButton{left:2px!important;top:8px!important;width:60px!important;height:60px!important;background:rgba(255,255,255,.88)!important;border:1px solid rgba(18,19,22,.075)!important;box-shadow:0 6px 18px rgba(0,0,0,.04)!important}
+.stageCarousel{width:min(250px,66vw)!important;height:74px!important;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.stageCarousel:active{cursor:grabbing}
+.stageTile{transition:transform .46s cubic-bezier(.22,.78,.27,1),opacity .34s ease,filter .34s ease,color .25s ease!important}
+.progressRow{gap:7px!important;padding:0 2px!important}
+.progressMeta>span{font-size:11px!important}.progressMeta>strong{font-size:15px!important}
+.progressSegments{gap:7px!important}.progressSegments span{height:3.5px!important}.progressSegments .progressDone{height:5px!important;background:#111216!important}
+.tripStage{gap:22px!important;padding-bottom:22px!important}
+.tripIntro{padding:0!important}.tripIntro>span{font-size:12px!important;letter-spacing:.13em!important;margin-bottom:10px!important}.tripIntro h1{font-size:33px!important;line-height:1.02!important;letter-spacing:-.04em!important;margin:0 0 10px!important;font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"SF Pro Rounded","SF Pro Display",sans-serif!important}.tripIntro p{font-size:17px!important;line-height:1.42!important;letter-spacing:-.015em!important;color:#8e8e93!important}
+.tripNativeCard{padding:18px!important;border-radius:28px!important;background:#fff!important;border:1px solid rgba(18,19,22,.075)!important;box-shadow:0 8px 18px rgba(0,0,0,.045)!important}
+.tripCardHeading{gap:10px!important;margin-bottom:14px!important}.tripCardHeading h2{font-size:18px!important;font-weight:700!important;letter-spacing:-.025em!important}
+.tripCardBody{margin:-2px 0 14px!important;font-size:12px!important;line-height:1.42!important;color:#8e8e93!important}
+.airportTrigger{min-height:72px!important;border-radius:17px!important;background:#f2f2f7!important;padding:10px 12px!important;grid-template-columns:42px minmax(0,1fr) 42px!important;gap:13px!important;box-shadow:inset 0 0 0 1px rgba(18,19,22,.025)!important}
+.airportIconCircle{width:38px!important;height:38px!important;background:#1689f5!important}.airportTriggerCopy small,.airportTriggerCopy em{font-size:12px!important}.airportTriggerCopy strong{font-size:17px!important}.locateButton{width:42px!important;height:42px!important}
+.destinationBlock{margin-top:14px!important}.destinationBlock>span{font-size:12px!important;margin-bottom:10px!important}.tripSegmented{height:42px!important;padding:2px!important;background:#f0f0f3!important}.tripSegmented button{font-size:14px!important}
+.flightDateTrigger{min-height:76px!important;border-radius:20px!important;background:#f2f2f7!important}
+.directStatus{margin-top:14px!important;border-radius:18px!important;padding:14px!important}
+.groupPackageNote{margin:0 0 12px;border-radius:18px;padding:13px 14px;display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;background:rgba(52,199,89,.09);border:1px solid rgba(52,199,89,.11)}
+.groupPackageNote[data-solo="true"]{background:rgba(255,149,0,.10);border-color:rgba(255,149,0,.13)}
+.groupPackageIcon{width:36px;height:36px;border-radius:13px;display:grid;place-items:center;color:#2ea85b;background:rgba(52,199,89,.12)}
+.groupPackageNote[data-solo="true"] .groupPackageIcon{color:#e98a00;background:rgba(255,149,0,.13)}
+.groupPackageNote>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}.groupPackageNote strong{font-size:13px;letter-spacing:-.015em}.groupPackageNote small{font-size:10px;line-height:1.35;color:#8e8e93}
+.nativeCounterList{border-radius:18px!important;background:#f2f2f7!important;padding:0 14px!important}.nativeCounterList .counterRow{min-height:64px!important}.nativeCounterList .counterControl button{border:0!important;background:#fff!important}
+.nativeTierList{display:grid!important;gap:14px!important}
+.packageTierCard{width:100%;border:0;border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:14px;text-align:left;color:#fff;box-shadow:0 12px 26px rgba(0,0,0,.14);transition:transform .18s ease,box-shadow .18s ease;overflow:hidden}
+.packageTierCard:active{transform:scale(.992)}.packageTierCard[data-active="true"]{box-shadow:0 16px 34px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.22)}
+.packageTier_economy{background:linear-gradient(145deg,rgb(82,143,87),rgb(33,64,41))}.packageTier_standard{background:linear-gradient(145deg,rgb(79,94,212),rgb(33,46,110))}.packageTier_comfort{background:linear-gradient(145deg,rgb(28,153,158),rgb(8,46,61))}.packageTier_luxury{background:linear-gradient(145deg,rgb(207,161,61),rgb(74,46,13))}
+.packageTierTop{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:start}.packageTierIcon{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.14);display:grid;place-items:center}.packageTierIdentity{min-width:0;display:flex;flex-direction:column;gap:5px}.packageTierTitleLine{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.packageTierTitleLine strong{font-size:22px;line-height:1;font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"SF Pro Rounded",sans-serif}.packageTierTitleLine em{font-style:normal;font-size:10px;font-weight:800;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.92);color:#4f5fd2}.packageTierIdentity>small{font-size:13px;font-weight:650;color:rgba(255,255,255,.86)}.packageTierMeta{display:flex;flex-direction:column;align-items:flex-end;gap:5px}.packageTierMeta b{font-size:11px;padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.16)}.packageTierMeta small{font-size:10px;font-weight:750;color:rgba(255,255,255,.92)}
+.packageTierBody{font-size:13px;line-height:1.45;color:rgba(255,255,255,.84)}.packageTierBullets{display:grid;gap:8px}.packageTierBullets>span{display:grid;grid-template-columns:15px 1fr;gap:8px;align-items:start;font-size:12px;line-height:1.35;color:rgba(255,255,255,.88)}.packageTierFooter{height:42px;border-radius:16px;background:rgba(255,255,255,.13);display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-size:12px;font-weight:700}
+.tripStage>.primaryCTA{position:relative!important;bottom:auto!important;height:56px!important;border-radius:19px!important;font-size:16px!important;margin-top:0!important}.tripStage>.primaryCTA:after{display:none!important}
+.nativeSheetBackdrop{padding-top:max(38px,env(safe-area-inset-top))!important}.nativeSheet{height:calc(100dvh - max(38px,env(safe-area-inset-top)))!important;border-radius:34px 34px 0 0!important}
+.airportSheetHeader{height:58px!important}.airportSheetHeader h2{font-size:22px!important}.globeButton{width:46px!important;height:46px!important}.closeTextButton{height:46px!important;padding-inline:17px!important}.airportSearch{height:54px!important;border-radius:18px!important;margin:9px 0 10px!important}.airportSearch input{font-size:18px!important}.airportList{height:calc(100% - 132px)!important}.airportResultRow{min-height:66px!important;padding:9px 0!important;grid-template-columns:54px 1fr!important;gap:14px!important}.airportResultRow>strong{width:54px!important;height:42px!important;border-radius:12px!important;font-size:17px!important}.airportResultRow b{font-size:17px!important}.airportResultRow small{font-size:12px!important}
+.calendarTopbar{height:70px!important;padding-top:8px!important}.calendarClose{width:54px!important;height:54px!important}.calendarLogo{width:136px!important;height:28px!important}.calendarIntro h2{font-size:35px!important}.calendarIntro p{font-size:16px!important}.calendarRoute{height:70px!important;border-radius:24px!important}.calendarMonth{border-radius:30px!important;background:#f2f2f7!important}.calendarDay,.dayBlank{height:52px!important}.calendarDay{font-size:16px!important}.calendarBottomBar button{height:60px!important;border-radius:22px!important}
+@media(max-width:520px){
+  .page{padding-top:12px!important}.content{width:calc(100% - 36px)!important}.generatorHeader{margin-bottom:24px!important;padding:7px 10px 10px!important}.generatorHeaderTop{height:76px!important}.nativeBackButton{top:8px!important;width:60px!important;height:60px!important}.stageCarousel{width:min(245px,66vw)!important;height:74px!important}.stageTile{width:64px!important;height:64px!important;margin:-32px 0 0 -32px!important}.tripIntro{padding:0!important}.tripIntro>span{font-size:12px!important;margin-bottom:10px!important}.tripIntro h1{font-size:33px!important}.tripIntro p{font-size:17px!important;line-height:1.42!important}.tripNativeCard{padding:18px!important}.tripCardHeading h2{font-size:18px!important}.airportTrigger{grid-template-columns:42px minmax(0,1fr) 42px!important}.flightDateTrigger{grid-template-columns:1fr 18px 1fr 31px!important}.flightDateTrigger strong{font-size:15px!important}.nativeSheetBackdrop{padding-top:max(38px,env(safe-area-inset-top))!important}.nativeSheet{height:calc(100dvh - max(38px,env(safe-area-inset-top)))!important}.airportSheet{padding-inline:18px!important}.calendarScroll{padding:10px 22px 132px!important}.calendarIntro h2{font-size:35px!important}.calendarMonth h3{font-size:25px!important}.calendarDay,.dayBlank{height:50px!important}.tripStage>.primaryCTA{bottom:auto!important}
+}

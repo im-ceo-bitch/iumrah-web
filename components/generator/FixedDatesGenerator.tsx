@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import type { Airport } from "@/lib/airports/types";
@@ -48,18 +48,68 @@ type ComparisonOption = {
 const initialTravelers: TravelerSelection = { adults: 2, children: 0, infants: 0, rooms: 1 };
 const defaultMeals: MealSelection = { makkahLunch: false, makkahDinner: false, madinahDinner: false };
 
-const stages: Array<{ id: GeneratorStage; icon: SymbolName; label: string }> = [
-  { id: "trip", icon: "calendar", label: "Поездка" },
-  { id: "hotel", icon: "bed", label: "Отели" },
-  { id: "transfer", icon: "car", label: "Трансфер" },
-  { id: "ready", icon: "check", label: "Готово" },
-];
+const visualStages = [
+  { id: "trip", icon: "calendar", label: "Поездка", color: "#ff8a2a" },
+  { id: "hotel", icon: "building_2_fill", label: "Отели", color: "#6f63e8" },
+  { id: "flight", icon: "airplane", label: "Перелёт", color: "#1689f5" },
+  { id: "transfer", icon: "car_fill", label: "Трансфер", color: "#2dbfc7" },
+  { id: "ready", icon: "checkmark_seal_fill", label: "Готово", color: "#42c879" },
+] as const;
 
-const tiers: Array<{ id: PackageTier; title: string; stars: string; subtitle: string }> = [
-  { id: "economy", title: "Economy", stars: "2 зв. · 1 зв.", subtitle: "Самое необходимое для самостоятельной Умры." },
-  { id: "standard", title: "Standard", stars: "3 зв.", subtitle: "Оптимальный баланс цены, расположения и сервиса." },
-  { id: "comfort", title: "Comfort", stars: "4 зв.", subtitle: "Комфортные отели и завтрак уже включён." },
-  { id: "luxury", title: "Luxury", stars: "5 зв.", subtitle: "Премиальный уровень проживания и сервиса." },
+const generatorStageIndex: Record<GeneratorStage, number> = { trip: 0, hotel: 1, transfer: 3, ready: 4 };
+
+const tiers: Array<{
+  id: PackageTier;
+  title: string;
+  stars: string;
+  subtitle: string;
+  headline: string;
+  body: string;
+  bullets: string[];
+  icon: string;
+  popular?: boolean;
+}> = [
+  {
+    id: "economy",
+    title: "Economy",
+    stars: "2★ · 1★",
+    subtitle: "Самое необходимое для самостоятельной Умры.",
+    headline: "Практичный пакет",
+    body: "Для тех, кто хочет сохранить бюджет и собрать полноценную поездку без лишнего. Основная цель — выгодная личная Умра с базовым комфортом.",
+    bullets: ["Базовый уровень отеля 2★ / 1★", "Лучше всего, если приоритет — цена", "Все основные этапы уже внутри одного пакета"],
+    icon: "leaf_arrow_circlepath",
+  },
+  {
+    id: "standard",
+    title: "Standard",
+    stars: "3★",
+    subtitle: "Оптимальный баланс цены, расположения и сервиса.",
+    headline: "Сбалансированная база",
+    body: "Оптимальный старт для большинства поездок: аккуратный баланс цены, расположения и привычных удобств.",
+    bullets: ["3★ отель как основной уровень", "Хороший баланс цены и повседневного удобства", "Подходит для большинства индивидуальных поездок"],
+    icon: "list_bullet",
+    popular: true,
+  },
+  {
+    id: "comfort",
+    title: "Comfort",
+    stars: "4★",
+    subtitle: "Комфортные отели и завтрак уже включён.",
+    headline: "Больше ежедневного удобства",
+    body: "Комфортный вариант для тех, кто хочет меньше бытовой нагрузки и более приятный ежедневный ритм поездки.",
+    bullets: ["4★ уровень с более удобным проживанием", "Меньше бытовых компромиссов каждый день", "Хороший выбор для семей и спокойной поездки"],
+    icon: "sparkles",
+  },
+  {
+    id: "luxury",
+    title: "Luxury",
+    stars: "5★",
+    subtitle: "Премиальный уровень проживания и сервиса.",
+    headline: "Максимально близко к Хараму",
+    body: "Премиальный формат для тех, кто хочет самый высокий уровень сервиса и максимально сократить дорогу до Харама.",
+    bullets: ["5★ уровень и премиальная подача", "Максимальная близость к Хараму", "Для тех, кто хочет сократить нагрузку в поездке"],
+    icon: "star_fill",
+  },
 ];
 
 const vehicles: Array<{
@@ -81,8 +131,54 @@ const defaultAirport: Airport = {
   iata: "TAS", icao: "UTTT", name: "Tashkent International Airport", city: "Tashkent", country: "Uzbekistan", countryCode: "UZ", region: "Tashkent", lat: 41.2579, lon: 69.2812, type: "large", score: 1000, aliases: [],
 };
 
+function CupertinoGlyph({ name, size = 20, className }: { name: string; size?: number; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={className}
+      data-icon-system="flutter-cupertino-icons"
+      style={{
+        width: size, height: size, flex: `0 0 ${size}px`, display: "inline-flex", alignItems: "center", justifyContent: "center",
+        fontFamily: "IumrahCupertinoIcons", fontSize: size, lineHeight: 1, fontStyle: "normal", fontWeight: 400,
+        letterSpacing: "normal", whiteSpace: "nowrap", fontFeatureSettings: '"liga"', WebkitFontFeatureSettings: '"liga"',
+        WebkitFontSmoothing: "antialiased", textRendering: "optimizeLegibility",
+      }}
+    >
+      {name}
+    </span>
+  );
+}
+
 function totalTravelers(value: TravelerSelection) {
   return value.adults + value.children + value.infants;
+}
+
+function localDateKey(date: Date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function monthGrid(month: Date) {
+  const first = new Date(month.getFullYear(), month.getMonth(), 1);
+  const mondayOffset = (first.getDay() + 6) % 7;
+  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  return [
+    ...Array.from({ length: mondayOffset }, () => null as Date | null),
+    ...Array.from({ length: days }, (_, index) => new Date(month.getFullYear(), month.getMonth(), index + 1)),
+  ];
+}
+
+function monthTitle(date: Date) {
+  const value = new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" }).format(date);
+  return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
+function shortRussianDate(value: string | null | undefined) {
+  if (!value) return "Не выбрано";
+  const date = new Date(`${value.slice(0, 10)}T12:00:00`);
+  return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short" }).format(date).replace(".", "");
 }
 
 function friendlyGeneratorError(error: unknown, fallback: string) {
@@ -143,39 +239,107 @@ function AirlineMark({ name, code, size = 46 }: { name: string; code: string; si
   );
 }
 
-function GeneratorHeader({ stage, onBack, currentPrice }: { stage: GeneratorStage; onBack?: () => void; currentPrice?: string }) {
-  const activeIndex = stages.findIndex((item) => item.id === stage);
+function GeneratorHeader({ stage, onBack, currentPrice }: { stage: GeneratorStage; onBack: () => void; currentPrice?: string }) {
+  const activeIndex = generatorStageIndex[stage];
+  const [lapOffset, setLapOffset] = useState(0);
+  const [manualOffset, setManualOffset] = useState(0);
+  const [dragTranslation, setDragTranslation] = useState(0);
+  const dragStartXRef = useRef<number | null>(null);
+  const resetTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let frame = 0;
+    let cancelled = false;
+    const delay = window.setTimeout(() => {
+      const started = performance.now();
+      const duration = 1550;
+      const tick = (now: number) => {
+        if (cancelled) return;
+        const progress = Math.min(1, (now - started) / duration);
+        const eased = 0.5 - (Math.cos(Math.PI * progress) / 2);
+        setLapOffset(eased * visualStages.length);
+        if (progress < 1) frame = window.requestAnimationFrame(tick);
+        else setLapOffset(0);
+      };
+      frame = window.requestAnimationFrame(tick);
+    }, 260);
+    return () => { cancelled = true; window.clearTimeout(delay); if (frame) window.cancelAnimationFrame(frame); };
+  }, [stage]);
+
+  useEffect(() => () => {
+    if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current);
+  }, []);
+
+  function onCarouselPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (resetTimerRef.current !== null) window.clearTimeout(resetTimerRef.current);
+    dragStartXRef.current = event.clientX;
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function onCarouselPointerMove(event: ReactPointerEvent<HTMLDivElement>) {
+    if (dragStartXRef.current === null) return;
+    setDragTranslation(event.clientX - dragStartXRef.current);
+  }
+
+  function onCarouselPointerEnd(event: ReactPointerEvent<HTMLDivElement>) {
+    if (dragStartXRef.current === null) return;
+    const steps = Math.max(-2, Math.min(2, Math.round(-dragTranslation / 68)));
+    setManualOffset((value) => value + steps);
+    setDragTranslation(0);
+    dragStartXRef.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    resetTimerRef.current = window.setTimeout(() => setManualOffset(0), 1000);
+  }
+
+  const carouselPosition = activeIndex + lapOffset + manualOffset - (dragTranslation / 68);
+
   return (
     <header className={styles.generatorHeader}>
-      <div className={styles.stageCarousel}>
-        {onBack ? (
-          <button type="button" className={styles.backButton} onClick={onBack} aria-label="Назад">
-            <Symbol name="arrowLeft" size={18} />
-          </button>
-        ) : <span className={styles.backButtonPlaceholder} />}
-        <div className={styles.stageOrbit}>
-          {stages.map((item, index) => {
-            const distance = index - activeIndex;
-            const active = index === activeIndex;
+      <div className={styles.generatorHeaderTop}>
+        <button type="button" className={styles.nativeBackButton} onClick={onBack} aria-label="Назад">
+          <CupertinoGlyph name="chevron_left" size={25} />
+        </button>
+        <div
+          className={styles.stageCarousel}
+          aria-hidden="true"
+          onPointerDown={onCarouselPointerDown}
+          onPointerMove={onCarouselPointerMove}
+          onPointerUp={onCarouselPointerEnd}
+          onPointerCancel={onCarouselPointerEnd}
+        >
+          <span className={styles.stageAmbient} style={{ background: visualStages[activeIndex].color }} />
+          {visualStages.map((item, index) => {
+            const angle = ((index - carouselPosition) * Math.PI * 2) / visualStages.length;
+            const depth = Math.cos(angle);
+            const frontness = (depth + 1) / 2;
+            const x = Math.sin(angle) * 90;
+            const y = 6 * (1 - frontness);
+            const scale = 0.56 + (0.46 * frontness);
+            const opacity = 0.14 + (0.86 * Math.pow(frontness, 0.9));
+            const blur = 5.5 * (1 - frontness);
             return (
-              <div
+              <span
                 key={item.id}
-                className={`${styles.stageTile} ${active ? styles.stageTileActive : ""}`}
-                style={{ transform: `translateX(${distance * 58}px) scale(${active ? 1 : Math.max(.72, 1 - Math.abs(distance) * .09)})`, opacity: active ? 1 : Math.max(.22, .68 - Math.abs(distance) * .15), zIndex: active ? 9 : 5 - Math.abs(distance) }}
+                className={styles.stageTile}
+                style={{
+                  transform: `translate3d(${x}px, ${y}px, 0) scale(${scale}) rotateY(${-Math.sin(angle) * 18}deg)`,
+                  opacity, filter: `blur(${blur}px)`, zIndex: Math.round(depth * 10 + 20), color: item.color,
+                  boxShadow: `0 ${Math.round(7 * frontness)}px ${Math.round(14 * frontness)}px color-mix(in srgb, ${item.color} ${Math.round(13 * frontness)}%, transparent)`,
+                }}
               >
-                <Symbol name={item.icon} size={active ? 25 : 21} />
-              </div>
+                <CupertinoGlyph name={item.icon} size={30} />
+              </span>
             );
           })}
         </div>
       </div>
       <div className={styles.progressRow}>
-        <div className={styles.progressSegments}>
-          {stages.map((item, index) => <span key={item.id} className={index <= activeIndex ? styles.progressDone : ""} />)}
-        </div>
         <div className={styles.progressMeta}>
-          <strong>{stages[activeIndex]?.label}</strong>
-          {currentPrice ? <span>{currentPrice}</span> : <span>{activeIndex + 1} / {stages.length}</span>}
+          <span>Шаг {activeIndex + 1} / 5</span>
+          {currentPrice ? <strong>{currentPrice}</strong> : <strong>{visualStages[activeIndex].label}</strong>}
+        </div>
+        <div className={styles.progressSegments}>
+          {visualStages.map((item, index) => <span key={item.id} className={index <= activeIndex ? styles.progressDone : ""} />)}
         </div>
       </div>
     </header>
@@ -192,44 +356,6 @@ function Counter({ label, subtitle, value, min, max, onChange }: { label: string
         <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max}><Symbol name="plus" size={16} /></button>
       </div>
     </div>
-  );
-}
-
-function FlightCard({ recommendation, selected, kind, onSelect }: { recommendation: CuratedFlightRecommendation; selected: boolean; kind: "outbound" | "return"; onSelect: () => void }) {
-  const leg = recommendation.outbound;
-  return (
-    <button type="button" className={`${styles.flightCard} ${selected ? styles.flightCardSelected : ""}`} onClick={onSelect}>
-      <div className={styles.flightCardTop}>
-        <div className={styles.airlineIdentity}>
-          <AirlineMark name={leg.airline} code={leg.airline_code} />
-          <div><strong>{leg.airline || "Авиакомпания"}</strong><span>{leg.flight_number}</span></div>
-        </div>
-        <span className={styles.directBadge}>ПРЯМОЙ</span>
-      </div>
-      <div className={styles.flightDate}><Symbol name="calendar" size={17} /><strong>{formatLongTripDate(recommendation.outboundDate)}</strong></div>
-      <div className={styles.flightRoute}>
-        <div><strong>{formatTime(leg.departure_at)}</strong><span>{leg.origin}</span></div>
-        <div className={styles.routeLine}><span className={styles.routeDot} /><i /><span className={styles.routePlane}><Symbol name="airplane" size={15} /></span><i /><span className={styles.routeDot} /><small>{formatDuration(leg.duration_minutes)} · без пересадок</small></div>
-        <div className={styles.routeEnd}><strong>{formatTime(leg.arrival_at)}</strong><span>{leg.destination}</span></div>
-      </div>
-      <div className={styles.flightCardBottom}><span>{kind === "outbound" ? "В Медину" : "Домой"}</span><b>{selected ? "Выбрано" : "Выбрать рейс"}</b><span className={selected ? styles.selectedCheck : styles.arrowCircle}><Symbol name={selected ? "check" : "chevron"} size={13} /></span></div>
-    </button>
-  );
-}
-
-function CompleteFlightCard({ recommendation, selected, onSelect }: { recommendation: CuratedFlightRecommendation; selected: boolean; onSelect: () => void }) {
-  const inbound = recommendation.inbound;
-  if (!inbound) return null;
-  return (
-    <button type="button" className={`${styles.completeFlightCard} ${selected ? styles.flightCardSelected : ""}`} onClick={onSelect}>
-      <div className={styles.flightCardTop}>
-        <div className={styles.airlineIdentity}><AirlineMark name={recommendation.outbound.airline} code={recommendation.outbound.airline_code} /><div><strong>{recommendation.outbound.airline}</strong><span>{recommendation.flightNumbers.join(" · ")}</span></div></div>
-        <span className={styles.directBadge}>ТУДА-ОБРАТНО</span>
-      </div>
-      <div className={styles.completeLeg}><span>Туда</span><strong>{formatTripDate(recommendation.outboundDate)}</strong><b><InlineRoute from={recommendation.outbound.origin} to={recommendation.outbound.destination} /></b></div>
-      <div className={styles.completeLeg}><span>Обратно</span><strong>{formatTripDate(recommendation.inboundDate ?? "")}</strong><b><InlineRoute from={inbound.origin} to={inbound.destination} /></b></div>
-      <div className={styles.flightCardBottom}><span>Опубликовано iumrah</span><b>{selected ? "Даты выбраны" : "Выбрать эти даты"}</b><span className={selected ? styles.selectedCheck : styles.arrowCircle}><Symbol name={selected ? "check" : "chevron"} size={13} /></span></div>
-    </button>
   );
 }
 
@@ -440,8 +566,13 @@ export function FixedDatesGenerator() {
   const comparisonScrollerRef = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<GeneratorStage>("trip");
   const [origin, setOrigin] = useState<Airport>(defaultAirport);
-  const [airportQuery, setAirportQuery] = useState("TAS · Ташкент");
+  const [airportQuery, setAirportQuery] = useState("TAS");
   const [airportResults, setAirportResults] = useState<Airport[]>([]);
+  const [airportSheetOpen, setAirportSheetOpen] = useState(false);
+  const [calendarSheetOpen, setCalendarSheetOpen] = useState(false);
+  const [routeScope, setRouteScope] = useState<"makkah" | "both">("both");
+  const [calendarDeparture, setCalendarDeparture] = useState<string | null>(null);
+  const [calendarReturn, setCalendarReturn] = useState<string | null>(null);
   const [recommendations, setRecommendations] = useState<CuratedFlightRecommendation[]>([]);
   const [flightMode, setFlightMode] = useState<FlightDisplayMode>("separate");
   const [selection, setSelection] = useState<PublishedFlightSelection>({ completeID: null, outboundID: null, returnID: null });
@@ -469,7 +600,6 @@ export function FixedDatesGenerator() {
 
   const groups = useMemo(() => publishedFlightGroups(recommendations, origin.iata), [recommendations, origin.iata]);
   const selectedOutbound = useMemo(() => groups.outbound.find((item) => item.id === selection.outboundID) ?? null, [groups.outbound, selection.outboundID]);
-  const returnFlights = useMemo(() => groups.returns.filter((item) => !selectedOutbound || item.outboundDate >= selectedOutbound.outboundDate), [groups.returns, selectedOutbound]);
   const travelerCount = totalTravelers(travelers);
   const stay = useMemo(() => journey ? stayPlanForJourney(journey) : null, [journey]);
   const selectableMeals = tier === "comfort" || tier === "luxury";
@@ -500,18 +630,25 @@ export function FixedDatesGenerator() {
     return () => { cancelled = true; };
   }, [loadRecommendations]);
 
-  const shouldSearchAirports = airportQuery.trim().length >= 2 && !airportQuery.startsWith(`${origin.iata} ·`);
+  const shouldSearchAirports = airportSheetOpen && airportQuery.trim().length >= 2;
   useEffect(() => {
     if (!shouldSearchAirports) return;
     const timer = window.setTimeout(async () => {
       try {
-        const response = await fetch(`/api/airports?q=${encodeURIComponent(airportQuery)}&limit=6`);
+        const response = await fetch(`/api/airports?q=${encodeURIComponent(airportQuery.trim())}&limit=10`);
         const body = await response.json() as { airports?: Airport[] };
         setAirportResults(body.airports ?? []);
       } catch { setAirportResults([]); }
     }, 180);
     return () => window.clearTimeout(timer);
   }, [airportQuery, shouldSearchAirports]);
+
+  useEffect(() => {
+    if (!airportSheetOpen && !calendarSheetOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [airportSheetOpen, calendarSheetOpen]);
 
   function resetAfterTripChange() {
     setJourney(null);
@@ -523,9 +660,12 @@ export function FixedDatesGenerator() {
 
   function chooseAirport(airport: Airport) {
     setOrigin(airport);
-    setAirportQuery(`${airport.iata} · ${airport.city}`);
+    setAirportQuery(airport.iata);
     setAirportResults([]);
+    setAirportSheetOpen(false);
     setSelection({ completeID: null, outboundID: null, returnID: null });
+    setCalendarDeparture(null);
+    setCalendarReturn(null);
     resetAfterTripChange();
     void loadRecommendations(airport.iata);
   }
@@ -539,6 +679,79 @@ export function FixedDatesGenerator() {
     });
     resetAfterTripChange();
   }
+
+  const selectedComplete = groups.complete.find((item) => item.id === selection.completeID) ?? null;
+  const selectedReturn = groups.returns.find((item) => item.id === selection.returnID) ?? null;
+  const selectedDepartureDate = selectedComplete?.outboundDate ?? selectedOutbound?.outboundDate ?? calendarDeparture;
+  const selectedReturnDate = selectedComplete?.inboundDate ?? selectedReturn?.outboundDate ?? calendarReturn;
+  const directOutboundDates = useMemo(() => new Set([
+    ...groups.outbound.map((item) => item.outboundDate.slice(0, 10)),
+    ...groups.complete.map((item) => item.outboundDate.slice(0, 10)),
+  ]), [groups.outbound, groups.complete]);
+  const directReturnDates = useMemo(() => new Set([
+    ...groups.returns.map((item) => item.outboundDate.slice(0, 10)),
+    ...groups.complete.map((item) => (item.inboundDate ?? "").slice(0, 10)).filter(Boolean),
+  ]), [groups.returns, groups.complete]);
+
+  const calendarMonths = useMemo(() => {
+    const recommendationDates = recommendations.map((item) => item.outboundDate.slice(0, 10)).filter(Boolean).sort();
+    const now = new Date();
+    const firstRelevant = recommendationDates[0] ? new Date(`${recommendationDates[0]}T12:00:00`) : now;
+    const anchor = firstRelevant.getTime() < now.getTime() ? now : firstRelevant;
+    const base = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+    return Array.from({ length: 4 }, (_, index) => new Date(base.getFullYear(), base.getMonth() + index, 1));
+  }, [recommendations]);
+
+  const todayKey = localDateKey(new Date());
+
+  function openAirportSheet() {
+    setAirportQuery(origin.iata);
+    setAirportResults([]);
+    setAirportSheetOpen(true);
+  }
+
+  function openCalendarSheet() {
+    setCalendarDeparture(selectedDepartureDate?.slice(0, 10) ?? null);
+    setCalendarReturn(selectedReturnDate?.slice(0, 10) ?? null);
+    setCalendarSheetOpen(true);
+  }
+
+  function chooseCalendarDay(day: string) {
+    if (!calendarDeparture || (calendarDeparture && calendarReturn) || day < calendarDeparture) {
+      setCalendarDeparture(day);
+      setCalendarReturn(null);
+      return;
+    }
+    if (day === calendarDeparture) return;
+    setCalendarReturn(day);
+  }
+
+  function applyCalendarSelection() {
+    if (!calendarDeparture || !calendarReturn) return;
+    const complete = groups.complete.find((item) => item.outboundDate.slice(0, 10) === calendarDeparture && (item.inboundDate ?? "").slice(0, 10) === calendarReturn);
+    if (complete) {
+      setFlightMode("complete");
+      setSelection({ completeID: complete.id, outboundID: null, returnID: null });
+      setCalendarSheetOpen(false);
+      resetAfterTripChange();
+      return;
+    }
+    const outbound = groups.outbound.find((item) => item.outboundDate.slice(0, 10) === calendarDeparture);
+    const inbound = groups.returns.find((item) => item.outboundDate.slice(0, 10) === calendarReturn);
+    if (outbound && inbound) {
+      setFlightMode("separate");
+      setSelection({ completeID: null, outboundID: outbound.id, returnID: inbound.id });
+      setCalendarSheetOpen(false);
+      resetAfterTripChange();
+    }
+  }
+
+  const calendarPairIsDirect = Boolean(
+    calendarDeparture && calendarReturn && (
+      groups.complete.some((item) => item.outboundDate.slice(0, 10) === calendarDeparture && (item.inboundDate ?? "").slice(0, 10) === calendarReturn) ||
+      (groups.outbound.some((item) => item.outboundDate.slice(0, 10) === calendarDeparture) && groups.returns.some((item) => item.outboundDate.slice(0, 10) === calendarReturn))
+    )
+  );
 
   const tripComplete = flightMode === "complete" ? Boolean(selection.completeID) : Boolean(selection.outboundID && selection.returnID);
 
@@ -761,47 +974,86 @@ export function FixedDatesGenerator() {
   return (
     <div className={styles.page}>
       <div className={styles.content}>
-        <GeneratorHeader stage={stage} onBack={stage === "trip" ? undefined : back} currentPrice={quote ? formatMoney(quote.totalPackagePrice, quote.currency) : undefined} />
+        <GeneratorHeader key={stage} stage={stage} onBack={stage === "trip" ? () => router.push("/") : back} currentPrice={quote ? formatMoney(quote.totalPackagePrice, quote.currency) : undefined} />
 
         {stage === "trip" ? (
-          <div className={styles.stageContent}>
-            <section className={styles.intro}><span>IUMRAH CONFIGURATOR</span><h1>Соберите свою Умру.</h1><p>Сначала выберите прямые опубликованные рейсы. Авиабилет не показывается отдельной ценой — он войдёт в итог вашего приватного пакета.</p></section>
-
-            <section className={styles.card}>
-              <div className={styles.sectionTitle}><span className={styles.iconBadge}><Symbol name="airplane" size={19} /></span><div><h2>Маршрут</h2><p>Откуда вы начинаете путешествие</p></div></div>
-              <div className={styles.airportField}>
-                <Symbol name="location" size={21} />
-                <input value={airportQuery} onChange={(event) => { setAirportQuery(event.target.value); setAirportResults([]); }} aria-label="Аэропорт вылета" />
-                <b>{origin.iata}</b>
-                {airportResults.length ? <div className={styles.airportResults}>{airportResults.map((airport) => <button key={`${airport.iata}-${airport.name}`} type="button" onClick={() => chooseAirport(airport)}><strong>{airport.iata}</strong><span>{airport.city}<small>{airport.name}</small></span></button>)}</div> : null}
-              </div>
-              <div className={styles.routeSummary}><div><small>Вылет</small><b>{origin.iata}</b></div><span><Symbol name="arrowRight" size={12} /></span><div><small>Сначала</small><b>MED</b></div><span>·</span><div><small>Домой</small><b><InlineRoute from="JED" to={origin.iata} size={10} /></b></div></div>
+          <div className={`${styles.stageContent} ${styles.tripStage}`}>
+            <section className={styles.tripIntro}>
+              <span>СОБЕРИТЕ СВОЮ УМРУ</span>
+              <h1>Соберите свою Умру</h1>
+              <p>Личный пакет только для вас и ваших близких — без группы из 30–50 человек и без турфирмы. Вы выбираете удобный рейс и уровень поездки, а iumrah Services и персональный гид организуют остальное.</p>
             </section>
 
-            <section className={`${styles.card} ${styles.directSection}`}>
-              <div className={styles.sectionTitleRow}>
-                <div className={styles.sectionTitle}><span className={`${styles.iconBadge} ${styles.orangeBadge}`}><Symbol name="airplane" size={19} /></span><div><h2>Актуальные прямые рейсы</h2><p>Выберите удобные даты по опубликованным рейсам</p></div></div>
-                <span className={styles.iumrahPill}>iumrah</span>
+            <section className={`${styles.card} ${styles.tripNativeCard}`}>
+              <div className={styles.tripCardHeading}>
+                <CupertinoGlyph name="airplane" size={25} />
+                <h2>Откуда начинается поездка</h2>
               </div>
-              <div className={styles.segmented}>
-                <button type="button" className={flightMode === "separate" ? styles.segmentActive : ""} onClick={() => { setFlightMode("separate"); setSelection({ completeID: null, outboundID: null, returnID: null }); }}>В одну сторону</button>
-                <button type="button" className={flightMode === "complete" ? styles.segmentActive : ""} disabled={!groups.complete.length} onClick={() => { setFlightMode("complete"); setSelection({ completeID: null, outboundID: null, returnID: null }); }}>Туда-обратно</button>
-              </div>
-              {loadingFlights ? <div className={styles.loadingPanel}><span className={styles.spinnerDark} /> Загружаем опубликованные рейсы…</div> : null}
-              {!loadingFlights && flightMode === "separate" ? (
-                <div className={styles.flightRows}>
-                  <div className={styles.flightRowBlock}><div className={styles.rowHeading}><div><b>Туда</b><InlineRoute from={origin.iata} to="MED" size={9} /></div><em>{groups.outbound.length}</em></div><div className={styles.horizontalScroller}>{groups.outbound.map((item) => <FlightCard key={item.id} recommendation={item} kind="outbound" selected={selection.outboundID === item.id} onSelect={() => { setSelection({ completeID: null, outboundID: item.id, returnID: null }); resetAfterTripChange(); }} />)}</div></div>
-                  <div className={styles.softDivider} />
-                  <div className={styles.flightRowBlock}><div className={styles.rowHeading}><div><b>Обратно</b><InlineRoute from="JED" to={origin.iata} size={9} /></div><em>{returnFlights.length}</em></div>{returnFlights.length ? <div className={styles.horizontalScroller}>{returnFlights.map((item) => <FlightCard key={item.id} recommendation={item} kind="return" selected={selection.returnID === item.id} onSelect={() => { setSelection((current) => ({ ...current, completeID: null, returnID: item.id })); resetAfterTripChange(); }} />)}</div> : <div className={styles.hintPanel}>Нет совместимых опубликованных рейсов обратно для выбранной даты.</div>}</div>
+
+              <button type="button" className={styles.airportTrigger} onClick={openAirportSheet}>
+                <span className={styles.airportIconCircle}><CupertinoGlyph name="airplane" size={21} /></span>
+                <span className={styles.airportTriggerCopy}>
+                  <small>Аэропорт вылета</small>
+                  <strong>{origin.iata} · {origin.city}</strong>
+                  <em>{origin.name}</em>
+                </span>
+                <span className={styles.locateButton}><CupertinoGlyph name="location_fill" size={19} /></span>
+              </button>
+
+              <div className={styles.destinationBlock}>
+                <span>Куда хотите отправиться</span>
+                <div className={styles.tripSegmented}>
+                  <button type="button" data-active={routeScope === "makkah" ? "true" : "false"} onClick={() => setRouteScope("makkah")}>Только Мекка</button>
+                  <button type="button" data-active={routeScope === "both" ? "true" : "false"} onClick={() => setRouteScope("both")}>Мекка + Медина</button>
                 </div>
-              ) : null}
-              {!loadingFlights && flightMode === "complete" ? <div className={styles.horizontalScroller}>{groups.complete.map((item) => <CompleteFlightCard key={item.id} recommendation={item} selected={selection.completeID === item.id} onSelect={() => { setSelection({ completeID: item.id, outboundID: null, returnID: null }); resetAfterTripChange(); }} />)}</div> : null}
-              {!loadingFlights && !recommendations.length ? <div className={styles.hintPanel}>Для этого города пока нет опубликованных прямых рейсов.</div> : null}
+              </div>
             </section>
 
-            <section className={styles.card}>
-              <div className={styles.sectionTitle}><span className={styles.iconBadge}><Symbol name="person" size={19} /></span><div><h2>Путешественники</h2><p>До 9 человек в одном приватном пакете</p></div></div>
-              <div className={styles.counterList}>
+            <section className={`${styles.card} ${styles.tripNativeCard}`}>
+              <div className={styles.tripCardHeading}>
+                <CupertinoGlyph name="airplane" size={25} />
+                <h2>Сначала выберите перелёт</h2>
+              </div>
+              <p className={styles.tripCardBody}>Выберите прямой рейс с подходящими датами. Зелёные дни в календаре — опубликованные прямые рейсы iumrah.</p>
+
+              <button type="button" className={styles.flightDateTrigger} onClick={openCalendarSheet}>
+                <span>
+                  <small>Вылет</small>
+                  <strong>{shortRussianDate(selectedDepartureDate)}</strong>
+                  <em>{origin.iata} → JED</em>
+                </span>
+                <CupertinoGlyph name="arrow_right" size={18} />
+                <span>
+                  <small>Обратно</small>
+                  <strong>{shortRussianDate(selectedReturnDate)}</strong>
+                  <em>JED → {origin.iata}</em>
+                </span>
+                <span className={styles.dateChevron}><CupertinoGlyph name="chevron_right" size={17} /></span>
+              </button>
+
+              {loadingFlights ? (
+                <div className={styles.directStatus}><span className={styles.spinnerDark} /><span>Проверяем опубликованные прямые рейсы…</span></div>
+              ) : tripComplete ? (
+                <div className={`${styles.directStatus} ${styles.directStatusOk}`}><CupertinoGlyph name="checkmark_seal_fill" size={19} /><span>Прямой перелёт выбран. Стоимость войдёт в итоговую цену личного пакета.</span></div>
+              ) : (
+                <button type="button" className={styles.directStatus} onClick={openCalendarSheet}><CupertinoGlyph name="calendar" size={19} /><span>Откройте календарь и выберите даты перелёта.</span></button>
+              )}
+            </section>
+
+            <section className={`${styles.card} ${styles.tripNativeCard}`}>
+              <div className={styles.tripCardHeading}>
+                <CupertinoGlyph name="person_2" size={25} />
+                <h2>Кто путешествует</h2>
+              </div>
+              <p className={styles.tripCardBody}>Добавьте взрослых, детей и младенцев. До 9 паломников можно собрать в один личный пакет.</p>
+              <div className={styles.groupPackageNote} data-solo={travelerCount === 1 ? "true" : "false"}>
+                <span className={styles.groupPackageIcon}><CupertinoGlyph name={travelerCount === 1 ? "exclamationmark_triangle_fill" : "person_2_fill"} size={18} /></span>
+                <span>
+                  <strong>{travelerCount === 1 ? "Вдвоём обычно выгоднее" : travelerCount === 2 ? "iumrah Family Package" : "iumrah Friends Package"}</strong>
+                  <small>{travelerCount === 1 ? "Добавьте спутника, чтобы разделить часть общих расходов поездки." : `${travelerCount} путешественника · расходы на номер и трансфер распределяются внутри личного пакета.`}</small>
+                </span>
+              </div>
+              <div className={styles.nativeCounterList}>
                 <Counter label="Взрослые" value={travelers.adults} min={1} max={9 - travelers.children - travelers.infants} onChange={(value) => updateTraveler("adults", value)} />
                 <Counter label="Дети" subtitle="2–11 лет" value={travelers.children} min={0} max={9 - travelers.adults - travelers.infants} onChange={(value) => updateTraveler("children", value)} />
                 <Counter label="Младенцы" subtitle="до 2 лет" value={travelers.infants} min={0} max={Math.min(4, travelers.adults, 9 - travelers.adults - travelers.children)} onChange={(value) => updateTraveler("infants", value)} />
@@ -809,13 +1061,52 @@ export function FixedDatesGenerator() {
               </div>
             </section>
 
-            <section className={styles.card}>
-              <div className={styles.sectionTitle}><span className={styles.iconBadge}><Symbol name="sparkles" size={19} /></span><div><h2>Формат пакета</h2><p>Уровень отелей и сервиса</p></div></div>
-              <div className={styles.tierList}>{tiers.map((item) => { const selected = tier === item.id; return <button key={item.id} type="button" className={`${styles.tierRow} ${selected ? styles.tierSelected : ""}`} onClick={() => { setTier(item.id); setMeals(defaultMeals); resetAfterTripChange(); }}><span className={selected ? styles.radioOn : styles.radioOff}>{selected ? <Symbol name="check" size={10} /> : null}</span><div><strong>{item.title}{item.id === "standard" ? <em>Популярно</em> : null}</strong>{selected ? <p>{item.subtitle}</p> : null}</div><b>{item.stars}</b></button>; })}</div>
+            <section className={`${styles.card} ${styles.tripNativeCard}`}>
+              <div className={styles.tripCardHeading}>
+                <CupertinoGlyph name="square_grid_2x2" size={25} />
+                <h2>Уровень поездки</h2>
+              </div>
+              <div className={styles.nativeTierList}>
+                {tiers.map((item) => {
+                  const selected = tier === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`${styles.packageTierCard} ${styles[`packageTier_${item.id}`]}`}
+                      data-active={selected ? "true" : "false"}
+                      onClick={() => { setTier(item.id); setMeals(defaultMeals); resetAfterTripChange(); }}
+                    >
+                      <span className={styles.packageTierTop}>
+                        <span className={styles.packageTierIcon}><CupertinoGlyph name={selected ? "checkmark_circle_fill" : item.icon} size={19} /></span>
+                        <span className={styles.packageTierIdentity}>
+                          <span className={styles.packageTierTitleLine}>
+                            <strong>{item.title}</strong>
+                            {item.popular ? <em>Популярный</em> : null}
+                          </span>
+                          <small>{item.headline}</small>
+                        </span>
+                        <span className={styles.packageTierMeta}>
+                          <b>{item.stars}</b>
+                          {selected ? <small>Текущий</small> : null}
+                        </span>
+                      </span>
+                      <span className={styles.packageTierBody}>{item.body}</span>
+                      <span className={styles.packageTierBullets}>
+                        {item.bullets.map((benefit) => <span key={benefit}><CupertinoGlyph name="checkmark_circle_fill" size={13} /><span>{benefit}</span></span>)}
+                      </span>
+                      <span className={styles.packageTierFooter}>
+                        <span>{selected ? "Этот уровень уже выбран" : "Выбрать этот уровень"}</span>
+                        <CupertinoGlyph name={selected ? "checkmark" : "arrow_right"} size={13} />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </section>
 
             {error ? <div className={styles.errorCard}>{error}</div> : null}
-            <PrimaryCTA onClick={() => void continueToHotels()} disabled={!tripComplete} busy={loadingStage}>Продолжить к отелям</PrimaryCTA>
+            <PrimaryCTA onClick={() => void continueToHotels()} disabled={!tripComplete} busy={loadingStage}>Продолжить</PrimaryCTA>
           </div>
         ) : null}
 
@@ -886,6 +1177,112 @@ export function FixedDatesGenerator() {
             </section>
             {error ? <div className={styles.errorCard}>{error}</div> : null}
             <PrimaryCTA onClick={() => router.push("/booking")}>Забронировать пакет</PrimaryCTA>
+          </div>
+        ) : null}
+
+        {airportSheetOpen ? (
+          <div className={styles.nativeSheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setAirportSheetOpen(false); }}>
+            <section className={`${styles.nativeSheet} ${styles.airportSheet}`} role="dialog" aria-modal="true" aria-label="Аэропорт вылета">
+              <div className={styles.airportSheetHeader}>
+                <button type="button" className={styles.globeButton} aria-label="Выбрать на карте"><CupertinoGlyph name="globe" size={25} /></button>
+                <h2>Аэропорт вылета</h2>
+                <button type="button" className={styles.closeTextButton} onClick={() => setAirportSheetOpen(false)}>Закрыть</button>
+              </div>
+              <div className={styles.airportSearch}>
+                <CupertinoGlyph name="search" size={24} />
+                <input autoFocus value={airportQuery} onChange={(event) => setAirportQuery(event.target.value.toUpperCase())} placeholder="Город или код аэропорта" aria-label="Поиск аэропорта" />
+                {airportQuery ? <button type="button" onClick={() => { setAirportQuery(""); setAirportResults([]); }} aria-label="Очистить"><CupertinoGlyph name="xmark_circle_fill" size={22} /></button> : null}
+              </div>
+              <div className={styles.airportList}>
+                {airportResults.map((airport) => (
+                  <button key={`${airport.iata}-${airport.name}`} type="button" className={styles.airportResultRow} onClick={() => chooseAirport(airport)}>
+                    <strong>{airport.iata}</strong>
+                    <span><b>{airport.city}</b><small>{airport.name} · {airport.country}</small></span>
+                  </button>
+                ))}
+                {!airportResults.length && airportQuery.trim().length >= 2 ? <div className={styles.sheetEmpty}>Ищем аэропорты…</div> : null}
+              </div>
+            </section>
+          </div>
+        ) : null}
+
+        {calendarSheetOpen ? (
+          <div className={styles.nativeSheetBackdrop} role="presentation">
+            <section className={`${styles.nativeSheet} ${styles.calendarSheet}`} role="dialog" aria-modal="true" aria-label="Выберите даты">
+              <div className={styles.calendarTopbar}>
+                <button type="button" className={styles.calendarClose} onClick={() => setCalendarSheetOpen(false)} aria-label="Закрыть"><CupertinoGlyph name="xmark" size={27} /></button>
+                <Image src="/iumrah/generator/iumrah-flights-calendar-logo.png" alt="iumrah Flights" width={180} height={46} className={styles.calendarLogo} />
+                <span />
+              </div>
+              <div className={styles.calendarScroll}>
+                <header className={styles.calendarIntro}>
+                  <h2>Выберите даты</h2>
+                  <p>Зелёные дни — опубликованные прямые рейсы iumrah</p>
+                </header>
+
+                <div className={styles.calendarRoute}>
+                  <b>{origin.iata}</b><CupertinoGlyph name="arrow_right" size={19} /><b>JED</b>
+                  <CupertinoGlyph name="arrow_left_right" size={21} />
+                  <b>JED</b><CupertinoGlyph name="arrow_right" size={19} /><b>{origin.iata}</b>
+                </div>
+
+                <div className={styles.calendarLegend}>
+                  <span className={styles.legendIcon}><CupertinoGlyph name="sparkles" size={20} /></span>
+                  <span><strong>Рекомендует iumrah AI</strong><small>{loadingFlights ? "Проверяем опубликованные рейсы…" : "Прямые даты отмечены зелёным."}</small></span>
+                </div>
+
+                {calendarDeparture && calendarReturn && !calendarPairIsDirect ? (
+                  <div className={styles.calendarWarning}>
+                    <CupertinoGlyph name="exclamationmark_triangle_fill" size={22} />
+                    <span><strong>На эти даты нет прямых рейсов</strong><small>Выберите зелёные даты, чтобы продолжить с опубликованным прямым перелётом.</small></span>
+                  </div>
+                ) : null}
+
+                <div className={styles.calendarSelectionSummary}>
+                  <span><small>Вылет</small><strong>{shortRussianDate(calendarDeparture)}</strong></span>
+                  <CupertinoGlyph name="arrow_right" size={17} />
+                  <span><small>Обратно</small><strong>{shortRussianDate(calendarReturn)}</strong></span>
+                </div>
+
+                <div className={styles.calendarMonths}>
+                  {calendarMonths.map((month) => (
+                    <section key={`${month.getFullYear()}-${month.getMonth()}`} className={styles.calendarMonth}>
+                      <h3>{monthTitle(month)}</h3>
+                      <div className={styles.weekdays}>{["П", "В", "С", "Ч", "П", "С", "В"].map((day, index) => <span key={`${day}-${index}`}>{day}</span>)}</div>
+                      <div className={styles.monthGrid}>
+                        {monthGrid(month).map((date, index) => {
+                          if (!date) return <span key={`blank-${index}`} className={styles.dayBlank} />;
+                          const key = localDateKey(date);
+                          const disabled = key < todayKey;
+                          const selectedStart = calendarDeparture === key;
+                          const selectedEnd = calendarReturn === key;
+                          const inRange = Boolean(calendarDeparture && calendarReturn && key > calendarDeparture && key < calendarReturn);
+                          const direct = directOutboundDates.has(key) || directReturnDates.has(key);
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              className={styles.calendarDay}
+                              data-direct={direct ? "true" : "false"}
+                              data-selected={selectedStart || selectedEnd ? "true" : "false"}
+                              data-range={inRange ? "true" : "false"}
+                              disabled={disabled}
+                              onClick={() => chooseCalendarDay(key)}
+                            >
+                              {date.getDate()}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  ))}
+                </div>
+              </div>
+              <div className={styles.calendarBottomBar}>
+                <button type="button" className={styles.resetDates} onClick={() => { setCalendarDeparture(null); setCalendarReturn(null); }}>Сбросить</button>
+                <button type="button" className={styles.applyDates} disabled={!calendarPairIsDirect} onClick={applyCalendarSelection}>Продолжить</button>
+              </div>
+            </section>
           </div>
         ) : null}
 
