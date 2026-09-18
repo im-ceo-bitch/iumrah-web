@@ -9,8 +9,11 @@ import type { CSSProperties, ReactNode } from "react";
  */
 export type SymbolName =
   | "sparkles"
+  | "platformNav"
   | "airplane"
+  | "flightNav"
   | "bed"
+  | "hotelNav"
   | "car"
   | "train"
   | "map"
@@ -69,10 +72,33 @@ const icons: Record<SymbolName, IconDefinition> = {
       </>
     ),
   },
+  // Navigation-only Cupertino vectors. These are intentionally separate from
+  // the generic symbols so the Platform / Flights / Hotels switch can evolve
+  // without changing icons elsewhere in the storefront.
+  platformNav: {
+    body: (
+      <>
+        <path d="M11.95 2.65c.34 2.58 1.82 4.08 4.43 4.43-2.61.35-4.09 1.84-4.43 4.43-.35-2.59-1.83-4.08-4.44-4.43 2.61-.35 4.09-1.85 4.44-4.43Z" fill="currentColor" stroke="none" />
+        <path d="M5.35 11.95c.24 1.82 1.28 2.87 3.12 3.12-1.84.24-2.88 1.29-3.12 3.12-.25-1.83-1.29-2.88-3.13-3.12 1.84-.25 2.88-1.3 3.13-3.12Z" fill="currentColor" stroke="none" />
+        <path d="M18.45 13.05c.17 1.28.9 2.02 2.2 2.2-1.3.17-2.03.91-2.2 2.2-.18-1.29-.91-2.03-2.21-2.2 1.3-.18 2.03-.92 2.21-2.2Z" fill="currentColor" stroke="none" />
+      </>
+    ),
+    filled: true,
+  },
   airplane: {
     body: (
       <path
         d="M21.05 12.28c0-.54-.31-1.03-.8-1.28l-6.46-3.29V4.66c0-1.23-.75-2.21-1.79-2.21s-1.79.98-1.79 2.21v3.05L3.75 11c-.49.25-.8.74-.8 1.28v1.12l7.26-1.82v4.11l-2.33 1.63v1.12L12 17.43l4.12 1.01v-1.12l-2.33-1.63v-4.11l7.26 1.82v-1.12Z"
+        fill="currentColor"
+        stroke="none"
+      />
+    ),
+    filled: true,
+  },
+  flightNav: {
+    body: (
+      <path
+        d="M22.05 11.45c0-.7-.49-1.19-1.22-1.36l-6.06-1.44-3.42-5.55c-.31-.51-.7-.77-1.17-.77h-.9l1.38 5.76-4.9-1.16-1.72-2.17c-.28-.35-.59-.5-.96-.5h-.72l.83 3.63-1.74-.41c-.65-.16-1.18.31-1.18.94 0 .42.26.78.7.99l9.53 4.59-1.1 5.55h.78c.46 0 .84-.23 1.16-.7l3.53-4.42 5.98-1.58c.74-.19 1.2-.69 1.2-1.4Z"
         fill="currentColor"
         stroke="none"
       />
@@ -85,6 +111,16 @@ const icons: Record<SymbolName, IconDefinition> = {
         <path d="M3.25 19.25V8.1c0-1.11.9-2.01 2.01-2.01h3.42c1.11 0 2.01.9 2.01 2.01v3.35" />
         <path d="M10.69 11.45h6.35a3.71 3.71 0 0 1 3.71 3.71v4.09H3.25v-3.66a4.14 4.14 0 0 1 4.14-4.14h3.3Z" />
         <path d="M3.25 21.1v-1.85M20.75 21.1v-1.85M6.1 8.95h1.72" />
+      </>
+    ),
+  },
+  hotelNav: {
+    body: (
+      <>
+        <path d="M3.05 19.35V9.25c0-1.08.87-1.95 1.95-1.95h14c1.08 0 1.95.87 1.95 1.95v10.1" />
+        <path d="M3.05 13.35h17.9M7.15 7.3v6.05M16.85 7.3v6.05" />
+        <path d="M5.35 19.35h13.3M5.15 21.05v-1.7M18.85 21.05v-1.7" />
+        <path d="M7.15 10.1h3.15M13.7 10.1h3.15" />
       </>
     ),
   },
