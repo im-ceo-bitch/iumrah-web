@@ -181,6 +181,10 @@ export type StoredWebBooking = {
   profile?: BookingContactProfile;
   generatorTrace?: GeneratorTrace;
   pendingQuoteProof?: string;
+  bookingNumber?: number | null;
+  bookingDisplayNumber?: string | null;
+  pilgrimID?: string | null;
+  iumrahID?: string | null;
 };
 
 export const PACKAGE_DRAFT_KEY = "iumrah.web.package-draft.v1";
@@ -615,6 +619,43 @@ export async function reconcileStoredBooking(booking: StoredWebBooking): Promise
       body: JSON.stringify({ ...(profile ?? {}), displayName: profile ? `${profile.firstName} ${profile.lastName}`.trim() : "", generatorTrace: trace }),
     });
     syncOk = response.ok;
+    if (response.ok) {
+      try {
+        const payload = await response.json() as unknown;
+        const record = (value: unknown): Record<string, unknown> | null => typeof value === "object" && value !== null ? value as Record<string, unknown> : null;
+        const root = record(payload);
+        const candidates = [root, record(root?.trip), record(root?.booking), record(root?.data), record(record(root?.data)?.trip), record(record(root?.data)?.booking)].filter(Boolean) as Record<string, unknown>[];
+        const firstString = (...keys: string[]) => {
+          for (const item of candidates) for (const key of keys) {
+            const value = item[key];
+            if (typeof value === "string" && value.trim()) return value.trim();
+          }
+          return null;
+        };
+        const firstNumber = (...keys: string[]) => {
+          for (const item of candidates) for (const key of keys) {
+            const value = item[key];
+            if (typeof value === "number" && Number.isFinite(value)) return value;
+            if (typeof value === "string" && /^\d+$/.test(value.trim())) return Number(value.trim());
+          }
+          return null;
+        };
+        const bookingNumber = firstNumber("bookingNumber", "booking_number");
+        const bookingDisplayNumber = firstString("bookingDisplayNumber", "booking_display_number", "displayBookingNumber", "display_number");
+        const pilgrimID = firstString("pilgrimID", "pilgrimId", "pilgrim_id", "iumrahID", "iumrahId", "iumrah_id");
+        const iumrahID = firstString("iumrahID", "iumrahId", "iumrah_id", "pilgrimID", "pilgrimId", "pilgrim_id");
+        if (bookingNumber !== null || bookingDisplayNumber || pilgrimID || iumrahID) {
+          current = {
+            ...current,
+            bookingNumber: bookingNumber ?? current.bookingNumber ?? null,
+            bookingDisplayNumber: bookingDisplayNumber ?? current.bookingDisplayNumber ?? null,
+            pilgrimID: pilgrimID ?? current.pilgrimID ?? null,
+            iumrahID: iumrahID ?? current.iumrahID ?? null,
+          };
+          saveBooking(current);
+        }
+      } catch { /* Some sync implementations return an empty body; the booking remains valid. */ }
+    }
   } catch { syncOk = false; }
   return { booking: current, commitOk, syncOk };
 }

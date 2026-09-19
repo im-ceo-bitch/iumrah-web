@@ -81,3 +81,212 @@
   .tierCarousel{padding-top:10px!important;padding-bottom:18px!important}
   .tierCard{height:480px!important;padding:20px!important}
 }
+
+/* v11 — post-booking handoff to iumrah mobile */
+.celebration{
+  width:100%!important;
+  max-width:760px!important;
+  min-width:0!important;
+  min-height:auto!important;
+  margin:0 auto!important;
+  padding:42px 0 24px!important;
+  background:#fff!important;
+  color:#111217!important;
+  text-align:center;
+  overflow:visible!important;
+  display:grid;
+  gap:16px;
+}
+.successMark{
+  width:72px;
+  height:72px;
+  margin:0 auto 2px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:#eaf8f1;
+  color:#2e956f;
+  box-shadow:0 14px 36px rgba(46,149,111,.10);
+}
+.celebrationEyebrow{
+  display:block;
+  margin-top:4px;
+  color:#93969d;
+  font-size:12px;
+  font-weight:820;
+  letter-spacing:.13em;
+}
+.celebration h1{
+  position:relative!important;
+  z-index:auto!important;
+  max-width:620px;
+  margin:0 auto!important;
+  padding:0 12px;
+  color:#111217;
+  font-size:clamp(38px,7vw,58px)!important;
+  line-height:.98;
+  letter-spacing:-.055em;
+  text-wrap:balance;
+}
+.celebrationLead{
+  position:relative!important;
+  z-index:auto!important;
+  max-width:610px!important;
+  margin:0 auto!important;
+  padding:0 16px;
+  color:#7e828a!important;
+  font-size:16px!important;
+  line-height:1.5!important;
+  text-wrap:balance;
+}
+.availabilityTimer{
+  position:relative!important;
+  z-index:auto!important;
+  width:min(620px,100%);
+  max-width:none!important;
+  margin:8px auto 0!important;
+  padding:20px 22px!important;
+  border-radius:28px!important;
+  background:#f5f6f8!important;
+  border:1px solid rgba(18,19,22,.055)!important;
+  color:#111217!important;
+  box-shadow:none!important;
+}
+.availabilityTimer>span{color:#9699a1!important;font-size:11px!important}
+.availabilityTimer>strong{margin:8px 0!important;color:#111217!important;font-size:39px!important;letter-spacing:-.035em}
+.availabilityTimer>p{max-width:480px;margin:0 auto!important;color:#7e828a!important;font-size:13px!important;line-height:1.48!important}
+.bookingReferenceCard,
+.mobileContinueCard{
+  width:min(620px,100%);
+  margin:0 auto;
+  padding:20px;
+  border:1px solid rgba(18,19,22,.06);
+  border-radius:30px;
+  background:#fff;
+  box-shadow:0 18px 50px rgba(23,26,31,.055);
+  text-align:left;
+}
+.bookingReferenceTop{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+}
+.bookingReferenceTop>div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.bookingReferenceTop>div>span{color:#979aa2;font-size:10px;font-weight:820;letter-spacing:.11em}
+.bookingReferenceTop>div>strong{font-size:26px;line-height:1;letter-spacing:-.035em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bookingReferenceTop>button{
+  flex:0 0 auto;
+  min-height:42px;
+  padding:0 13px;
+  border:0;
+  border-radius:15px;
+  background:#f2f3f5;
+  color:#2d3036;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  font-size:12px;
+  font-weight:760;
+}
+.bookingReferenceCard>p{margin:14px 0 0;color:#777b84;font-size:13px;line-height:1.5}
+.bookingReferenceMeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.bookingReferenceMeta>span{min-height:31px;padding:0 10px;border-radius:999px;background:#f5f6f8;color:#8a8e96;display:inline-flex;align-items:center;gap:5px;font-size:10px}
+.bookingReferenceMeta b{color:#4f535b;font-weight:760}
+.mobileContinueCard{
+  background:linear-gradient(145deg,#fbfbfc 0%,#f5f6f8 100%);
+  border-color:rgba(18,19,22,.055);
+}
+.mobileContinueHead{display:grid;grid-template-columns:112px 1fr;gap:18px;align-items:center}
+.mobileAppIcon{width:112px;height:112px;object-fit:contain;border-radius:27px;filter:drop-shadow(0 18px 28px rgba(21,23,28,.12))}
+.mobileContinueHead>div{min-width:0}
+.mobileContinueHead span{display:block;color:#90939a;font-size:10px;font-weight:820;letter-spacing:.105em;margin-bottom:6px}
+.mobileContinueHead h2{margin:0;font-size:27px;line-height:1.03;letter-spacing:-.045em;color:#111217;text-wrap:balance}
+.mobileContinueHead p{margin:7px 0 0;color:#777b83;font-size:13px;line-height:1.47}
+.mobileBenefits{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}
+.mobileBenefits>span{min-height:48px;padding:11px 12px;border-radius:17px;background:#fff;color:#464a52;display:flex;align-items:center;gap:9px;font-size:12px;font-weight:680;line-height:1.3}
+.mobileBenefits>span>span{color:#5d67b7}
+.mobileSteps{display:grid;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid rgba(18,19,22,.06)}
+.mobileSteps>span{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center}
+.mobileSteps b{width:28px;height:28px;border-radius:50%;background:#111217;color:#fff;display:grid;place-items:center;font-size:11px}
+.mobileSteps em{font-style:normal;color:#5f636b;font-size:13px;font-weight:650}
+.storeActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.appStoreButton,
+.googlePlayButton{
+  min-height:62px;
+  border-radius:19px;
+  border:1px solid rgba(18,19,22,.08);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  text-decoration:none;
+}
+.appStoreButton{background:#111217;color:#fff}
+.googlePlayButton{background:#eceef1;color:#838790}
+.appleMark{font-size:28px;line-height:1}
+.appStoreButton>span:last-child,
+.googlePlayButton>span:last-child{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.appStoreButton small,.googlePlayButton small{font-size:9px;line-height:1.1;font-weight:600}
+.appStoreButton strong,.googlePlayButton strong{font-size:17px;line-height:1.05;letter-spacing:-.02em}
+.celebrationActions{width:min(620px,100%);margin:0 auto;display:grid;gap:8px}
+.celebrationPrimary,
+.celebrationHome{
+  position:relative!important;
+  z-index:auto!important;
+  width:100%!important;
+  margin:0!important;
+  border:0;
+  display:flex;
+  align-items:center;
+}
+.celebrationPrimary{height:60px!important;padding:0 20px!important;border-radius:20px!important;background:#111217!important;color:#fff!important;justify-content:space-between;font-size:15px!important;font-weight:800}
+.celebrationHome{height:50px!important;background:transparent!important;color:#646870!important;justify-content:center!important;gap:8px;font-size:14px!important;font-weight:700}
+.copyToast{
+  position:fixed;
+  z-index:2200;
+  left:50%;
+  bottom:max(22px,env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  width:min(520px,calc(100vw - 28px));
+  padding:12px 14px;
+  border-radius:20px;
+  background:rgba(18,19,22,.94);
+  color:#fff;
+  display:grid;
+  grid-template-columns:38px 1fr;
+  gap:10px;
+  align-items:center;
+  text-align:left;
+  box-shadow:0 18px 48px rgba(0,0,0,.24);
+  -webkit-backdrop-filter:blur(20px) saturate(140%);
+  backdrop-filter:blur(20px) saturate(140%);
+  animation:toastIn .28s cubic-bezier(.16,1,.3,1);
+}
+.copyToast>span{width:38px;height:38px;border-radius:13px;background:rgba(76,217,100,.14);color:#71df88;display:grid;place-items:center}
+.copyToast strong{display:block;font-size:13px}
+.copyToast small{display:block;margin-top:3px;color:rgba(255,255,255,.66);font-size:11px;line-height:1.35}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,12px) scale(.98)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+
+@media(max-width:680px){
+  .celebration{padding:32px 0 18px!important;gap:14px!important}
+  .successMark{width:66px;height:66px}
+  .celebration h1{font-size:39px!important;padding-inline:8px!important}
+  .celebrationLead{font-size:15px!important;padding-inline:6px!important}
+  .availabilityTimer,
+  .bookingReferenceCard,
+  .mobileContinueCard,
+  .celebrationActions{width:100%!important}
+  .availabilityTimer{border-radius:25px!important;padding:18px!important}
+  .bookingReferenceCard,.mobileContinueCard{padding:17px;border-radius:26px}
+  .bookingReferenceTop{align-items:flex-start}
+  .bookingReferenceTop>div>strong{font-size:23px}
+  .bookingReferenceTop>button{padding-inline:11px;font-size:11px}
+  .mobileContinueHead{grid-template-columns:92px 1fr;gap:14px}
+  .mobileAppIcon{width:92px;height:92px;border-radius:23px}
+  .mobileContinueHead h2{font-size:24px}
+  .mobileBenefits{grid-template-columns:1fr}
+  .storeActions{grid-template-columns:1fr}
+  .appStoreButton,.googlePlayButton{min-height:60px}
+  .celebrationPrimary{height:58px!important}
+}

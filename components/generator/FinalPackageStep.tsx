@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type ChangeEvent, type MouseEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import {
   buildGeneratorTrace,
@@ -34,6 +34,8 @@ type ComparisonOptionLike = { tier: PackageTier; quote: PackageQuote; hotels: Ho
 type TransferVehicle = "malibu" | "carnival" | "yukon";
 type SheetKind = "visa" | "guide" | "care" | "refund" | "payment" | null;
 type ExpandedService = "outbound" | "makkah" | "madinah" | "return" | "transfer" | "haramain" | "visa" | "meals" | null;
+
+const APP_STORE_URL = "https://apps.apple.com/uz/app/iumrah-%D0%BF%D1%80%D0%B8%D0%B2%D0%B0%D1%82%D0%BD%D0%B0%D1%8F-%D1%83%D0%BC%D1%80%D0%B0/id6759577859?l=ru";
 
 const tierMeta: Record<PackageTier, { title: string; stars: string; position: string; body: string; benefits: string[]; className: string }> = {
   economy: {
@@ -170,9 +172,15 @@ function ProfileSheet({ busy, onClose, onContinue }: { busy: boolean; onClose: (
   </div>;
 }
 
+function bookingReference(booking: StoredWebBooking) {
+  if (booking.bookingDisplayNumber?.trim()) return booking.bookingDisplayNumber.trim();
+  if (typeof booking.bookingNumber === "number" && Number.isFinite(booking.bookingNumber)) return `#${String(Math.trunc(booking.bookingNumber)).padStart(4, "0")}`;
+  return booking.id;
+}
+
 function BookingCelebration({ booking, onOpen, onHome }: { booking: StoredWebBooking; onOpen: () => void; onHome: () => void }) {
   const [now, setNow] = useState(() => Date.now());
-  const [burst, setBurst] = useState(0);
+  const [copied, setCopied] = useState(false);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
@@ -181,15 +189,78 @@ function BookingCelebration({ booking, onOpen, onHome }: { booking: StoredWebBoo
   const deadline = Number.isFinite(created) ? created + 6 * 60 * 60 * 1000 : now + 6 * 60 * 60 * 1000;
   const seconds = Math.max(0, Math.floor((deadline - now) / 1000));
   const countdown = [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60].map((value) => String(value).padStart(2, "0")).join(":");
+  const reference = bookingReference(booking);
+  const iumrahID = booking.iumrahID || booking.pilgrimID || null;
+
+  async function copyBookingReference() {
+    try {
+      await navigator.clipboard.writeText(reference);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = reference;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      textarea.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2600);
+  }
+
   return <section className={styles.celebration}>
-    <div key={burst} className={styles.particles}>{Array.from({ length: 34 }, (_, index) => <i key={index} style={{ "--i": index } as CSSProperties} />)}</div>
-    <button type="button" className={styles.celebrationIconButton} onClick={() => setBurst((value) => value + 1)} aria-label="iumrah"><Image src="/iumrah/app-icon-preview.png" alt="" width={96} height={96} className={styles.celebrationIcon} /></button>
+    <div className={styles.successMark}><Cupertino name="checkmark" size={28} /></div>
+    <span className={styles.celebrationEyebrow}>БРОНИРОВАНИЕ СОЗДАНО</span>
     <h1>Ваша Umrah создана</h1>
-    <p>Бронирование создано и передано на проверку наличия. Вам ничего не нужно делать прямо сейчас.</p>
-    <div className={styles.availabilityTimer}><span>ПРОВЕРКА НАЛИЧИЯ</span><strong>{countdown}</strong><p>После проверки наличия статус изменится автоматически. Можно закрыть сайт — iumrah обновит бронь и уведомит Вас.</p></div>
-    <div className={styles.celebrationBookingId}>ID {booking.id}</div>
-    <button type="button" className={styles.celebrationPrimary} onClick={onOpen}>Открыть бронирование <Cupertino name="arrow_right" size={16} /></button>
-    <button type="button" className={styles.celebrationHome} onClick={onHome}><Cupertino name="house_fill" size={15} /> На главную</button>
+    <p className={styles.celebrationLead}>Бронирование передано на проверку наличия. Статус обновится автоматически — продолжать поездку удобнее в мобильном приложении iumrah.</p>
+
+    <div className={styles.availabilityTimer}>
+      <span>ПРОВЕРКА НАЛИЧИЯ</span>
+      <strong>{countdown}</strong>
+      <p>После проверки наличия iumrah обновит статус рейсов, отелей и остальных компонентов бронирования.</p>
+    </div>
+
+    <section className={styles.bookingReferenceCard}>
+      <div className={styles.bookingReferenceTop}>
+        <div><span>НОМЕР БРОНИРОВАНИЯ</span><strong>{reference}</strong></div>
+        <button type="button" onClick={() => void copyBookingReference()} aria-label="Скопировать номер бронирования"><Cupertino name={copied ? "checkmark" : "doc_on_doc"} size={19} />{copied ? "Скопировано" : "Копировать"}</button>
+      </div>
+      <p>Сохраните этот номер. В мобильном приложении вставьте его в разделе подключения бронирования, затем войдите или зарегистрируйте email — существующий iumrah ID будет связан с вашим единым аккаунтом.</p>
+      <div className={styles.bookingReferenceMeta}>
+        <span>Web ID <b>{booking.id}</b></span>
+        {iumrahID ? <span>iumrah ID <b>{iumrahID}</b></span> : null}
+      </div>
+    </section>
+
+    <section className={styles.mobileContinueCard}>
+      <div className={styles.mobileContinueHead}>
+        <Image src="/iumrah/booking-app-icon.png" alt="iumrah" width={132} height={132} className={styles.mobileAppIcon} priority />
+        <div><span>ПРОДОЛЖИТЬ В ПРИЛОЖЕНИИ</span><h2>Вся поездка — всегда с вами</h2><p>В приложении удобнее получать обновления и хранить всё, что относится к вашей Umrah.</p></div>
+      </div>
+      <div className={styles.mobileBenefits}>
+        <span><Cupertino name="bell_fill" size={17} /> Статусы бронирования и уведомления</span>
+        <span><Cupertino name="airplane" size={17} /> Изменения и статусы авиарейсов</span>
+        <span><Cupertino name="doc_text_fill" size={17} /> Документы и номера подтверждений</span>
+        <span><Cupertino name="person_crop_circle_fill" size={17} /> Активация iumrah ID и единого аккаунта</span>
+      </div>
+      <div className={styles.mobileSteps}>
+        <span><b>1</b><em>Установите iumrah</em></span>
+        <span><b>2</b><em>Выберите «У меня есть бронирование»</em></span>
+        <span><b>3</b><em>Вставьте номер {reference}</em></span>
+      </div>
+      <div className={styles.storeActions}>
+        <a href={APP_STORE_URL} target="_blank" rel="noreferrer" className={styles.appStoreButton}><span className={styles.appleMark}></span><span><small>Загрузить в</small><strong>App Store</strong></span></a>
+        <button type="button" className={styles.googlePlayButton} disabled><Cupertino name="play_fill" size={18} /><span><small>Google Play</small><strong>Coming soon</strong></span></button>
+      </div>
+    </section>
+
+    <div className={styles.celebrationActions}>
+      <button type="button" className={styles.celebrationPrimary} onClick={onOpen}>Открыть бронирование <Cupertino name="arrow_right" size={16} /></button>
+      <button type="button" className={styles.celebrationHome} onClick={onHome}><Cupertino name="house_fill" size={15} /> На главную</button>
+    </div>
+
+    {copied ? <div className={styles.copyToast} role="status"><span><Cupertino name="checkmark_circle_fill" size={18} /></span><div><strong>Номер бронирования скопирован</strong><small>Вставьте этот номер брони в мобильном приложении iumrah.</small></div></div> : null}
   </section>;
 }
 
