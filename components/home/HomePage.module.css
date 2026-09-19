@@ -12,6 +12,251 @@
 
 .page a { text-decoration: none; }
 
+
+.narrativeSection {
+  width: min(var(--public-max), calc(100% - (var(--public-page-gutter) * 2)));
+  margin-inline: auto;
+  padding-top: clamp(34px, 5.5vw, 72px);
+}
+
+.narrativeHeader {
+  max-width: 900px;
+  margin: 0 auto 24px;
+  text-align: center;
+}
+
+.narrativeHeader > span {
+  display: inline-block;
+  margin-bottom: 14px;
+  color: var(--public-muted-2);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.narrativeHeader h2 {
+  margin: 0;
+  color: var(--public-text);
+  font-size: clamp(40px, 6vw, 72px);
+  line-height: .97;
+  letter-spacing: -.055em;
+  font-weight: 800;
+}
+
+.narrativeHeader p {
+  max-width: 760px;
+  margin: 18px auto 0;
+  color: var(--public-muted);
+  font-size: clamp(17px, 2.3vw, 22px);
+  line-height: 1.5;
+  letter-spacing: -.02em;
+}
+
+.narrativeRail {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 2px 8px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.narrativeRail::-webkit-scrollbar { display: none; }
+
+.narrativeCard {
+  position: relative;
+  flex: 0 0 min(92vw, 980px);
+  min-height: 560px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(320px, .98fr);
+  gap: 22px;
+  padding: clamp(24px, 4vw, 40px);
+  overflow: hidden;
+  border-radius: 44px;
+  border: 1px solid var(--public-line);
+  background:
+    radial-gradient(circle at top right, rgba(255,255,255,.82), rgba(255,255,255,0) 34%),
+    linear-gradient(180deg, #ffffff 0%, #f6f7fb 100%);
+  scroll-snap-align: start;
+}
+
+.narrativeCard[data-tone="worship"] {
+  background:
+    radial-gradient(circle at top right, rgba(220,255,242,.9), rgba(220,255,242,0) 28%),
+    linear-gradient(180deg, #fbfcfd 0%, #f3f7f6 100%);
+}
+
+.narrativeCardCopy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.narrativeCardEyebrow {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--public-muted-2);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+.narrativeCardCopy h3 {
+  max-width: 9ch;
+  margin: 0;
+  color: var(--public-text);
+  font-size: clamp(38px, 5vw, 68px);
+  line-height: .98;
+  letter-spacing: -.055em;
+  font-weight: 800;
+}
+
+.narrativeCardCopy p {
+  max-width: 560px;
+  margin: 18px 0 0;
+  color: var(--public-muted);
+  font-size: clamp(18px, 2vw, 21px);
+  line-height: 1.56;
+  letter-spacing: -.02em;
+}
+
+.narrativeCardCopy strong {
+  display: inline-block;
+  margin-top: 22px;
+  color: var(--public-text);
+  font-size: clamp(20px, 2.5vw, 28px);
+  line-height: 1.24;
+  letter-spacing: -.03em;
+  font-weight: 780;
+}
+
+.narrativeCardFooter {
+  margin-top: auto;
+  max-width: 560px;
+  padding-top: 24px;
+  color: var(--public-muted-2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.narrativeVisual {
+  position: relative;
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.narrativeScatter {
+  position: absolute;
+  inset: 0;
+}
+
+.narrativeChip {
+  position: absolute;
+  padding: 10px 14px;
+  border: 1px solid rgba(15,15,18,.08);
+  border-radius: 999px;
+  color: var(--public-text);
+  background: rgba(255,255,255,.88);
+  box-shadow: 0 18px 40px rgba(22, 27, 45, .06);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.narrativeCard[data-tone="worship"] .narrativeChip {
+  background: rgba(255,255,255,.78);
+}
+
+.narrativeChip[data-index="1"] { top: 2%; left: 8%; }
+.narrativeChip[data-index="2"] { top: 8%; right: 8%; }
+.narrativeChip[data-index="3"] { top: 39%; left: 0%; }
+.narrativeChip[data-index="4"] { top: 42%; right: 0%; }
+.narrativeChip[data-index="5"] { bottom: 11%; left: 10%; }
+.narrativeChip[data-index="6"] { bottom: 3%; right: 11%; }
+
+.narrativeJourneyCard {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 372px);
+  padding: 28px 24px 24px;
+  border-radius: 34px;
+  border: 1px solid rgba(17,17,18,.08);
+  background: rgba(255,255,255,.92);
+  box-shadow: 0 28px 70px rgba(18, 24, 43, .11);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+
+.narrativeJourneyCard small,
+.narrativeJourneyCard span {
+  display: block;
+}
+
+.narrativeJourneyCard small {
+  color: #4f46b4;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.narrativeJourneyCard span {
+  margin-top: 10px;
+  color: var(--public-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.narrativeJourneyCard h4 {
+  margin: 16px 0 0;
+  color: var(--public-text);
+  font-size: 30px;
+  line-height: 1.04;
+  letter-spacing: -.05em;
+  font-weight: 800;
+}
+
+.narrativeJourneyCard p {
+  margin: 14px 0 0;
+  color: var(--public-muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.narrativeJourneyCard b {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  margin-top: 18px;
+  padding: 0 15px;
+  border-radius: 999px;
+  color: var(--public-text);
+  background: color-mix(in srgb, var(--public-text) 6%, white);
+  font-size: 14px;
+  font-weight: 760;
+}
+
+.narrativeCard[data-tone="worship"] .narrativeJourneyCard small {
+  color: #08705f;
+}
+
+.narrativeCard[data-tone="worship"] .narrativeJourneyCard b {
+  background: rgba(13, 151, 117, .10);
+  color: #0a6d59;
+}
+
 .contentSection {
   width: min(var(--public-max), calc(100% - (var(--public-page-gutter) * 2)));
   margin-inline: auto;
@@ -858,6 +1103,45 @@
   .horizontalRail { width: calc(100% + 16px); padding-right: 16px; }
   .audienceCard { flex-basis: min(286px, calc(100vw - 48px)); }
   .serviceCard { flex-basis: min(306px, calc(100vw - 42px)); }
+}
+
+
+
+@media (max-width: 900px) {
+  .narrativeCard {
+    flex-basis: min(94vw, 720px);
+    min-height: 0;
+    grid-template-columns: 1fr;
+  }
+
+  .narrativeCardCopy h3 { max-width: none; }
+  .narrativeVisual { min-height: 360px; }
+}
+
+@media (max-width: 700px) {
+  .narrativeSection { width: calc(100% - 24px); }
+  .narrativeHeader { margin-bottom: 18px; }
+  .narrativeHeader h2 { font-size: clamp(34px, 11vw, 54px); }
+  .narrativeHeader p { font-size: 17px; }
+  .narrativeRail { gap: 12px; }
+  .narrativeCard {
+    flex-basis: calc(100vw - 24px);
+    padding: 22px 18px 18px;
+    border-radius: 34px;
+  }
+
+  .narrativeCardCopy p { font-size: 16px; }
+  .narrativeCardCopy strong { font-size: 21px; }
+  .narrativeVisual { min-height: 320px; }
+  .narrativeJourneyCard { width: min(100%, 310px); padding: 22px 18px 18px; border-radius: 28px; }
+  .narrativeJourneyCard h4 { font-size: 27px; }
+  .narrativeChip { padding: 9px 12px; font-size: 12px; }
+  .narrativeChip[data-index="1"] { top: 0; left: 2%; }
+  .narrativeChip[data-index="2"] { top: 7%; right: 2%; }
+  .narrativeChip[data-index="3"] { top: 41%; left: 0; }
+  .narrativeChip[data-index="4"] { top: 44%; right: 0; }
+  .narrativeChip[data-index="5"] { bottom: 12%; left: 4%; }
+  .narrativeChip[data-index="6"] { bottom: 2%; right: 4%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

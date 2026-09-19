@@ -238,6 +238,34 @@ type HomeExtraCopy = {
   aboutCta: string;
 };
 
+
+type NarrativeSlideCopy = {
+  id: string;
+  eyebrow: string;
+  title: string;
+  body: string;
+  quote: string;
+  labels: [string, string, string, string, string, string];
+  route: string;
+  journeyMeta: string;
+  journeyTitle: string;
+  journeySubtitle: string;
+  connectedLine: string;
+  footer: string;
+};
+
+type NarrativeBlockCopy = {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  slides: NarrativeSlideCopy[];
+};
+
+type HomeNarrativeCopy = {
+  category: NarrativeBlockCopy;
+  worship: NarrativeBlockCopy;
+};
+
 const EXTRA_COPY: Record<SiteLocale, HomeExtraCopy> = {
   ru: {
     confidence: ["Отели", "Авиабилеты", "Iumrah Care"],
@@ -318,6 +346,298 @@ const EXTRA_COPY: Record<SiteLocale, HomeExtraCopy> = {
     aboutEyebrow: "SINCE 2026 · BORN IN MAKKAH",
     aboutBody: "Iumrah — шахсий ва мустақил Умра лойиҳаси: йўналиш, меҳмонхона, трансфер ва ёрдамни битта сокин платформада жамлаш учун яратилган.",
     aboutCta: "Iumrah Project ҳақида",
+  },
+};
+
+
+const NARRATIVE_COPY: Record<SiteLocale, HomeNarrativeCopy> = {
+  ru: {
+    category: {
+      eyebrow: 'IUMRAH · A NEW WAY TO PILGRIMAGE',
+      title: 'Новая эра Умры',
+      subtitle: 'Iumrah поднимает идею персональной Umrah выше набора функций: это новый формат паломничества, где вся поездка строится вокруг Вас.',
+      slides: [
+        {
+          id: 'category-main',
+          eyebrow: 'IUMRAH · A NEW WAY TO PILGRIMAGE',
+          title: 'Новая эра Умры.',
+          body: 'Умра больше не должна подстраиваться под готовую поездку. Iumrah собирает путь вокруг Ваших дат, близких и нужного уровня комфорта — от перелёта до отеля, от трансфера до сопровождения.',
+          quote: 'Ваша Umrah. Ваш путь.',
+          labels: ['Flight', 'Hotel', 'Transfer', 'Care', 'Advisor', 'eSIM'],
+          route: 'Tashkent → Madinah → Makkah',
+          journeyMeta: '12–20 October · 2 pilgrims',
+          journeyTitle: 'Your Umrah',
+          journeySubtitle: 'Все ключевые сервисы собраны как одна спокойная поездка.',
+          connectedLine: 'One journey. One system.',
+          footer: 'Iumrah собирает перелёт, размещение и сервисы в одну личную систему поездки.',
+        },
+        {
+          id: 'category-path',
+          eyebrow: 'PERSONAL UMRah EXPERIENCE',
+          title: 'Ваша Umrah. Ваш путь.',
+          body: 'Iumrah не заставляет паломника подстраиваться под чужой формат. Вы выбираете даты, состав поездки и нужный уровень комфорта, а платформа объединяет всё в понятную структуру.',
+          quote: 'Не просто сервисы. Новая продуктовая категория вокруг паломника.',
+          labels: ['Flight', 'Hotel', 'Pickup', 'Ziyarat', 'Care', 'Guide'],
+          route: 'Dates · Family · Comfort level',
+          journeyMeta: 'Configured around you',
+          journeyTitle: 'Personal Umrah',
+          journeySubtitle: 'Маршрут и сервисы подстраиваются под Вас, а не наоборот.',
+          connectedLine: 'Nazorat sizda. G‘amxo‘rlik Iumrah’da.',
+          footer: 'Сначала идея персональной Umrah — затем уже выбор отеля, перелёта и сервиса.',
+        },
+      ],
+    },
+    worship: {
+      eyebrow: 'LESS NOISE · MORE WORSHIP',
+      title: 'Больше времени для поклонения',
+      subtitle: 'Главная ценность Iumrah не в том, что бронировать удобнее, а в том, что платформа убирает лишнюю организационную нагрузку, сохраняя контроль у паломника.',
+      slides: [
+        {
+          id: 'worship-main',
+          eyebrow: 'KAMROQ TASHVISH',
+          title: 'Меньше забот. Больше времени для поклонения.',
+          body: 'Вы выбираете саму поездку. Iumrah соединяет перелёт, отель, встречу, трансфер, зийарат, сопровождение и Care в одной системе. Контроль остаётся у Вас. Сложность — внутри Iumrah.',
+          quote: 'Меньше внимания к броням и логистике. Больше внимания к самой Umrah.',
+          labels: ['Flight confirmation', 'Hotel stay', 'Airport pickup', 'Transfer', 'Guide', 'Support'],
+          route: 'Everything connected',
+          journeyMeta: 'One personal journey',
+          journeyTitle: 'Your Umrah',
+          journeySubtitle: 'Все элементы поездки синхронизированы внутри одной системы.',
+          connectedLine: 'One journey. One system.',
+          footer: 'Когда сервисы связаны между собой, паломнику проще сохранять внимание на поклонении.',
+        },
+        {
+          id: 'worship-control',
+          eyebrow: 'CONTROL STAYS WITH YOU',
+          title: 'Контроль остаётся у Вас',
+          body: 'Iumrah не забирает у человека выбор. Вы сами определяете свой маршрут, а платформа координирует сервисы и снижает организационный шум по пути.',
+          quote: 'Nazorat sizda qoladi. Murakkablik esa — Iumrah ichida.',
+          labels: ['Visa', 'Flights', 'Hotel', 'Transfer', 'Ziyarat', 'Iumrah Care'],
+          route: 'Private package · Unified flow',
+          journeyMeta: 'Built around the pilgrim',
+          journeyTitle: 'One calm structure',
+          journeySubtitle: 'Одна система вместо разрозненных подтверждений, чатов и бронирований.',
+          connectedLine: 'Kamroq tashvish. Ko‘proq vaqt ibodat uchun.',
+          footer: 'Чем меньше организационного шума, тем свободнее паломник проживает саму Umrah.',
+        },
+      ],
+    },
+  },
+  en: {
+    category: {
+      eyebrow: 'IUMRAH · A NEW WAY TO PILGRIMAGE',
+      title: 'A new era of Umrah',
+      subtitle: 'Iumrah lifts the idea of a personal Umrah above a list of features: it presents a new way to organize pilgrimage around the pilgrim.',
+      slides: [
+        {
+          id: 'category-main',
+          eyebrow: 'IUMRAH · A NEW WAY TO PILGRIMAGE',
+          title: 'A new era of Umrah.',
+          body: 'Umrah no longer has to fit into a prebuilt trip. Iumrah shapes the journey around your dates, the people you travel with and the comfort level you want — from flights to hotel, from transfer to care.',
+          quote: 'Your Umrah. Your way.',
+          labels: ['Flight', 'Hotel', 'Transfer', 'Care', 'Advisor', 'eSIM'],
+          route: 'Tashkent → Madinah → Makkah',
+          journeyMeta: '12–20 October · 2 pilgrims',
+          journeyTitle: 'Your Umrah',
+          journeySubtitle: 'Core services are gathered into one calm journey.',
+          connectedLine: 'One journey. One system.',
+          footer: 'Iumrah brings flights, stay and care together as one personal trip system.',
+        },
+        {
+          id: 'category-path',
+          eyebrow: 'PERSONAL UMRAH EXPERIENCE',
+          title: 'Your Umrah. Your way.',
+          body: 'Iumrah does not force the pilgrim into someone else’s format. You choose the dates, the group and the comfort level, while the platform turns everything into one clear structure.',
+          quote: 'Not simply services. A new product category around the pilgrim.',
+          labels: ['Flight', 'Hotel', 'Pickup', 'Ziyarat', 'Care', 'Guide'],
+          route: 'Dates · Family · Comfort level',
+          journeyMeta: 'Configured around you',
+          journeyTitle: 'Personal Umrah',
+          journeySubtitle: 'The route and services adapt to you, not the other way around.',
+          connectedLine: 'Control stays with you. Care stays with Iumrah.',
+          footer: 'The idea of a personal Umrah comes first — then flights, hotel and service choices.',
+        },
+      ],
+    },
+    worship: {
+      eyebrow: 'LESS NOISE · MORE WORSHIP',
+      title: 'More time for worship',
+      subtitle: 'The strongest value is not that booking becomes easier. The real value is that Iumrah removes organizational burden while keeping control with the pilgrim.',
+      slides: [
+        {
+          id: 'worship-main',
+          eyebrow: 'LESS WORRY',
+          title: 'Less worry. More time for worship.',
+          body: 'You choose the journey itself. Iumrah connects flights, hotel, airport pickup, transfer, ziyarat, guidance and Care inside one system. Control stays with you. Complexity stays inside Iumrah.',
+          quote: 'Less attention on bookings and logistics. More attention on Umrah itself.',
+          labels: ['Flight confirmation', 'Hotel stay', 'Airport pickup', 'Transfer', 'Guide', 'Support'],
+          route: 'Everything connected',
+          journeyMeta: 'One personal journey',
+          journeyTitle: 'Your Umrah',
+          journeySubtitle: 'Every trip element stays synchronized inside one system.',
+          connectedLine: 'One journey. One system.',
+          footer: 'When services move together, the pilgrim can focus more on worship.',
+        },
+        {
+          id: 'worship-control',
+          eyebrow: 'CONTROL STAYS WITH YOU',
+          title: 'Control stays with you',
+          body: 'Iumrah does not take choice away from the pilgrim. You still shape the route, while the platform coordinates services and lowers the operational noise around the trip.',
+          quote: 'Control stays with you. Complexity stays inside Iumrah.',
+          labels: ['Visa', 'Flights', 'Hotel', 'Transfer', 'Ziyarat', 'Iumrah Care'],
+          route: 'Private package · Unified flow',
+          journeyMeta: 'Built around the pilgrim',
+          journeyTitle: 'One calm structure',
+          journeySubtitle: 'One system instead of scattered confirmations, chats and bookings.',
+          connectedLine: 'Less worry. More time for worship.',
+          footer: 'The less organizational noise there is, the more freely the pilgrim can live the journey.',
+        },
+      ],
+    },
+  },
+  uz: {
+    category: {
+      eyebrow: 'IUMRAH · A NEW WAY TO PILGRIMAGE',
+      title: 'Umraning yangi davri',
+      subtitle: 'Iumrah shaxsiy Umra g‘oyasini oddiy funksiyalar to‘plamidan yuqoriga ko‘taradi: bu ziyoratchi atrofida qurilgan yangi safar formati.',
+      slides: [
+        {
+          id: 'category-main',
+          eyebrow: 'IUMRAH · A NEW WAY TO PILGRIMAGE',
+          title: 'Umraning yangi davri.',
+          body: 'Umra endi tayyor sayohatga moslashish emas. Iumrah safarni sizning sanalaringiz, yaqinlaringiz va qulaylik darajangiz atrofida birlashtiradi — parvozdan mehmonxonagacha, transferdan hamrohlikkacha.',
+          quote: 'Sizning Umrangiz. Sizning yo‘lingiz.',
+          labels: ['Flight', 'Hotel', 'Transfer', 'Care', 'Advisor', 'eSIM'],
+          route: 'Tashkent → Madinah → Makkah',
+          journeyMeta: '12–20 October · 2 ziyoratchi',
+          journeyTitle: 'Your Umrah',
+          journeySubtitle: 'Asosiy servislar bitta sokin safarga yig‘iladi.',
+          connectedLine: 'One journey. One system.',
+          footer: 'Iumrah parvoz, joylashuv va xizmatlarni bitta shaxsiy safar tizimiga birlashtiradi.',
+        },
+        {
+          id: 'category-path',
+          eyebrow: 'PERSONAL UMRAH EXPERIENCE',
+          title: 'Sizning Umrangiz. Sizning yo‘lingiz.',
+          body: 'Iumrah ziyoratchini boshqalarning formatiga majburlamaydi. Siz sanalarni, safar tarkibini va qulaylik darajasini tanlaysiz, platforma esa barchasini tushunarli tizimga birlashtiradi.',
+          quote: 'Bu shunchaki servislar emas. Ziyoratchi atrofida yaratilgan yangi mahsulot kategoriyasi.',
+          labels: ['Flight', 'Hotel', 'Pickup', 'Ziyarat', 'Care', 'Guide'],
+          route: 'Sanalar · Oila · Qulaylik darajasi',
+          journeyMeta: 'Sizga mos tarzda tuzilgan',
+          journeyTitle: 'Personal Umrah',
+          journeySubtitle: 'Yo‘nalish va servislar Sizga moslashadi, aksincha emas.',
+          connectedLine: 'Nazorat sizda. G‘amxo‘rlik Iumrah’da.',
+          footer: 'Avval shaxsiy Umra g‘oyasi, keyin esa mehmonxona, parvoz va servis tanlovi.',
+        },
+      ],
+    },
+    worship: {
+      eyebrow: 'KAMROQ TASHVISH · KO‘PROQ IBODAT',
+      title: 'Ko‘proq vaqt ibodat uchun',
+      subtitle: 'Iumrahning eng katta qiymati shunchaki bron qilishning qulayligida emas. Asl qiymat — tashkiliy yukni kamaytirib, nazoratni ziyoratchining o‘zida qoldirishida.',
+      slides: [
+        {
+          id: 'worship-main',
+          eyebrow: 'KAMROQ TASHVISH',
+          title: 'Kamroq tashvish. Ko‘proq vaqt ibodat uchun.',
+          body: 'Siz safaringizni tanlaysiz. Iumrah parvoz, mehmonxona, kutib olish, transfer, ziyorat, yo‘l-yo‘riq va Iumrah Care’ni bitta tizimga birlashtiradi. Nazorat sizda qoladi. Murakkablik esa — Iumrah ichida.',
+          quote: 'Bronlar va logistika haqida kamroq o‘ylash. Umraning o‘zi haqida ko‘proq o‘ylash.',
+          labels: ['Flight confirmation', 'Hotel stay', 'Airport pickup', 'Transfer', 'Guide', 'Support'],
+          route: 'Hammasi bog‘langan',
+          journeyMeta: 'Bitta shaxsiy safar',
+          journeyTitle: 'Your Umrah',
+          journeySubtitle: 'Safarning barcha qismlari bitta tizim ichida sinxron ishlaydi.',
+          connectedLine: 'One journey. One system.',
+          footer: 'Servislar birga ishlaganda, ziyoratchi ko‘proq e’tiborini ibodatga qaratadi.',
+        },
+        {
+          id: 'worship-control',
+          eyebrow: 'NAZORAT SIZDA QOLADI',
+          title: 'Nazorat sizda qoladi',
+          body: 'Iumrah ziyoratchidan tanlovni olib qo‘ymaydi. Siz yo‘nalishni belgilaysiz, platforma esa servislarni muvofiqlashtirib, safar atrofidagi tashkiliy shovqinni kamaytiradi.',
+          quote: 'Nazorat sizda qoladi. Murakkablik esa — Iumrah ichida.',
+          labels: ['Visa', 'Flights', 'Hotel', 'Transfer', 'Ziyarat', 'Iumrah Care'],
+          route: 'Shaxsiy paket · Yagona oqim',
+          journeyMeta: 'Ziyoratchi atrofida qurilgan',
+          journeyTitle: 'One calm structure',
+          journeySubtitle: 'Tarqoq bronlar, chatlar va tasdiqlar o‘rniga bitta tizim.',
+          connectedLine: 'Kamroq tashvish. Ko‘proq vaqt ibodat uchun.',
+          footer: 'Tashkiliy shovqin qancha kam bo‘lsa, ziyoratchi Umrani shuncha xotirjam yashaydi.',
+        },
+      ],
+    },
+  },
+  'uz-Cyrl': {
+    category: {
+      eyebrow: 'IUMRAH · A NEW WAY TO PILGRIMAGE',
+      title: 'Умранинг янги даври',
+      subtitle: 'Iumrah шахсий Умра ғоясини оддий функциялар тўпламидан юқорига кўтаради: бу зиёратчи атрофида қурилган янги сафар формати.',
+      slides: [
+        {
+          id: 'category-main',
+          eyebrow: 'IUMRAH · A NEW WAY TO PILGRIMAGE',
+          title: 'Умранинг янги даври.',
+          body: 'Умра энди тайёр саёҳатга мослашиш эмас. Iumrah сафарни сизнинг саналарингиз, яқинларингиз ва қулайлик даражангиз атрофида бирлаштиради — парвоздан меҳмонхонагача, трансфердан ҳамроҳликкача.',
+          quote: 'Сизнинг Умрангиз. Сизнинг йўлингиз.',
+          labels: ['Flight', 'Hotel', 'Transfer', 'Care', 'Advisor', 'eSIM'],
+          route: 'Tashkent → Madinah → Makkah',
+          journeyMeta: '12–20 October · 2 зиёратчи',
+          journeyTitle: 'Your Umrah',
+          journeySubtitle: 'Асосий сервислар битта сокин сафарга йиғилади.',
+          connectedLine: 'One journey. One system.',
+          footer: 'Iumrah парвоз, жойлашув ва хизматларни битта шахсий сафар тизимига бирлаштиради.',
+        },
+        {
+          id: 'category-path',
+          eyebrow: 'PERSONAL UMRAH EXPERIENCE',
+          title: 'Сизнинг Умрангиз. Сизнинг йўлингиз.',
+          body: 'Iumrah зиёратчини бошқаларнинг форматига мажбурламайди. Сиз саналарни, сафар таркибини ва қулайлик даражасини танлайсиз, платформа эса барчасини тушунарли тизимга бирлаштиради.',
+          quote: 'Бу шунчаки сервислар эмас. Зиёратчи атрофида яратилган янги маҳсулот категорияси.',
+          labels: ['Flight', 'Hotel', 'Pickup', 'Ziyarat', 'Care', 'Guide'],
+          route: 'Саналар · Оила · Қулайлик даражаси',
+          journeyMeta: 'Сизга мос тарзда тузилган',
+          journeyTitle: 'Personal Umrah',
+          journeySubtitle: 'Йўналиш ва сервислар Сизга мослашади, аксинча эмас.',
+          connectedLine: 'Назорат сизда. Ғамхўрлик Iumrah’да.',
+          footer: 'Аввал шахсий Умра ғояси, кейин эса меҳмонхона, парвоз ва сервис танлови.',
+        },
+      ],
+    },
+    worship: {
+      eyebrow: 'КАМРОҚ ТАШВИШ · КЎПРОҚ ИБОДАТ',
+      title: 'Кўпроқ вақт ибодат учун',
+      subtitle: 'Iumrah’нинг энг катта қиймати шунчаки брон қилишнинг қулайлигида эмас. Асл қиймат — ташкилий юкни камайтириб, назоратни зиёратчининг ўзида қолдиришида.',
+      slides: [
+        {
+          id: 'worship-main',
+          eyebrow: 'КАМРОҚ ТАШВИШ',
+          title: 'Камроқ ташвиш. Кўпроқ вақт ибодат учун.',
+          body: 'Сиз сафарингизни танлайсиз. Iumrah парвоз, меҳмонхона, кутиб олиш, трансфер, зиёрат, йўл-йўриқ ва Iumrah Care’ни битта тизимга бирлаштиради. Назорат сизда қолади. Мураккаблик эса — Iumrah ичида.',
+          quote: 'Бронлар ва логистика ҳақида камроқ ўйлаш. Умранинг ўзи ҳақида кўпроқ ўйлаш.',
+          labels: ['Flight confirmation', 'Hotel stay', 'Airport pickup', 'Transfer', 'Guide', 'Support'],
+          route: 'Ҳаммаси боғланган',
+          journeyMeta: 'Битта шахсий сафар',
+          journeyTitle: 'Your Umrah',
+          journeySubtitle: 'Сафарнинг барча қисмлари битта тизим ичида синхрон ишлайди.',
+          connectedLine: 'One journey. One system.',
+          footer: 'Сервислар бирга ишлаганда, зиёратчи кўпроқ эътиборини ибодатга қаратади.',
+        },
+        {
+          id: 'worship-control',
+          eyebrow: 'НАЗОРАТ СИЗДА ҚОЛАДИ',
+          title: 'Назорат сизда қолади',
+          body: 'Iumrah зиёратчидан танловни олиб қўймайди. Сиз йўналишни белгилайсиз, платформа эса сервисларни мувофиқлаштириб, сафар атрофидаги ташкилий шовқинни камайтиради.',
+          quote: 'Назорат сизда қолади. Мураккаблик эса — Iumrah ичида.',
+          labels: ['Visa', 'Flights', 'Hotel', 'Transfer', 'Ziyarat', 'Iumrah Care'],
+          route: 'Шахсий пакет · Ягона оқим',
+          journeyMeta: 'Зиёратчи атрофида қурилган',
+          journeyTitle: 'One calm structure',
+          journeySubtitle: 'Тарқоқ бронлар, чатлар ва тасдиқлар ўрнига битта тизим.',
+          connectedLine: 'Камроқ ташвиш. Кўпроқ вақт ибодат учун.',
+          footer: 'Ташкилий шовқин қанча кам бўлса, зиёратчи Умрани шунча хотиржам яшайди.',
+        },
+      ],
+    },
   },
 };
 
@@ -442,16 +762,66 @@ function ProductCard({ type, copy }: { type: "system" | "advisor"; copy: Product
   );
 }
 
+
+function NarrativeCard({ slide, tone }: { slide: NarrativeSlideCopy; tone: 'category' | 'worship' }) {
+  const labelNodes = slide.labels.map((label, index) => (
+    <span key={label} className={styles.narrativeChip} data-index={String(index + 1)}>{label}</span>
+  ));
+
+  return (
+    <article className={styles.narrativeCard} data-tone={tone}>
+      <div className={styles.narrativeCardCopy}>
+        <span className={styles.narrativeCardEyebrow}>{slide.eyebrow}</span>
+        <h3>{slide.title}</h3>
+        <p>{slide.body}</p>
+        <strong>{slide.quote}</strong>
+        <div className={styles.narrativeCardFooter}>{slide.footer}</div>
+      </div>
+
+      <div className={styles.narrativeVisual}>
+        <div className={styles.narrativeScatter}>{labelNodes}</div>
+        <div className={styles.narrativeJourneyCard}>
+          <small>{slide.route}</small>
+          <span>{slide.journeyMeta}</span>
+          <h4>{slide.journeyTitle}</h4>
+          <p>{slide.journeySubtitle}</p>
+          <b>{slide.connectedLine}</b>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function NarrativeSection({ block, tone }: { block: NarrativeBlockCopy; tone: 'category' | 'worship' }) {
+  return (
+    <section className={styles.narrativeSection} data-tone={tone}>
+      <div className={styles.narrativeHeader}>
+        <span>{block.eyebrow}</span>
+        <h2>{block.title}</h2>
+        <p>{block.subtitle}</p>
+      </div>
+
+      <div className={styles.narrativeRail}>
+        {block.slides.map((slide) => <NarrativeCard key={slide.id} slide={slide} tone={tone} />)}
+      </div>
+    </section>
+  );
+}
+
 export function HomePage() {
   const { locale } = useSiteLocale();
   const copy = COPY[locale];
   const extra = EXTRA_COPY[locale];
+  const narrative = NARRATIVE_COPY[locale];
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
 
   return (
     <div className={styles.page}>
       <main>
         <PlatformMediaNav active="platform" />
+
+        <NarrativeSection block={narrative.category} tone="category" />
+        <NarrativeSection block={narrative.worship} tone="worship" />
 
         <section className={styles.contentSection}>
           <SectionHeader title={copy.audienceTitle} />
