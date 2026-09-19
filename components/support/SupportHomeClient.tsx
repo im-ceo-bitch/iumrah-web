@@ -1,0 +1,177 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { loadBooking, type StoredWebBooking } from "@/lib/web-package";
+import styles from "./SupportHome.module.css";
+
+function CupertinoIcon({ name, size = 20 }: { name: string; size?: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        width: size,
+        height: size,
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flex: `0 0 ${size}px`,
+        fontFamily: "IumrahCupertinoIcons",
+        fontSize: size,
+        lineHeight: 1,
+        fontWeight: 400,
+        fontStyle: "normal",
+        fontFeatureSettings: '"liga"',
+        WebkitFontFeatureSettings: '"liga"',
+        WebkitFontSmoothing: "antialiased",
+      }}
+    >
+      {name}
+    </span>
+  );
+}
+
+const helpTopics = [
+  ["airplane", "Перелёт и маршрут"],
+  ["building_2_fill", "Отель и размещение"],
+  ["car_fill", "Трансфер и услуги"],
+  ["arrow_2_circlepath", "Изменения бронирования"],
+] as const;
+
+const answers = [
+  {
+    icon: "chat_bubble_fill",
+    title: "Когда откроется личный чат?",
+    body: "Он открывается автоматически для активного бронирования, чтобы переписка всегда была привязана к конкретной поездке.",
+  },
+  {
+    icon: "phone_fill",
+    title: "Можно обратиться до бронирования?",
+    body: "Да. Позвоните или напишите в Telegram — поможем разобраться с вариантами ещё до создания бронирования.",
+  },
+  {
+    icon: "checkmark_shield_fill",
+    title: "С чем поможет Care?",
+    body: "Маршрут, отель, трансфер, услуги, вопросы по бронированию и практические изменения, связанные с поездкой.",
+  },
+] as const;
+
+export function SupportHomeClient() {
+  const [booking, setBooking] = useState<StoredWebBooking | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) setBooking(loadBooking());
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  const route = booking ? `${booking.draft.originCode} → ${booking.draft.journey.outbound.destination}` : "";
+  const shortID = booking?.id ? booking.id.slice(0, 8).toUpperCase() : "";
+
+  return (
+    <main className={styles.page}>
+      <div className={styles.container}>
+        <header className={styles.intro}>
+          <span className={styles.eyebrow}>IUMRAH CARE</span>
+          <h1>Поможем собрать и оформить вашу Умру</h1>
+          <p>Если не хочется разбираться во всём самостоятельно, iumrah Care поможет подобрать маршрут, отель и услуги, проверить детали и довести бронирование до готовой поездки.</p>
+        </header>
+
+        <section className={styles.heroCard}>
+          <div className={styles.heroMedia}>
+            <Image src="/iumrah/support/care-team-hero.jpeg" alt="iumrah Care" fill priority sizes="(max-width: 760px) 100vw, 860px" />
+            <div className={styles.heroShade} />
+            <span className={styles.heroBadge}><CupertinoIcon name="heart_fill" size={15} /> iumrah Care</span>
+          </div>
+
+          <div className={styles.heroBody}>
+            <div className={styles.heroTitle}>
+              <h2>iumrah Care</h2>
+              <p>Помощь до, во время и после поездки</p>
+            </div>
+
+            <div className={styles.actions}>
+              {booking ? (
+                <Link href="/support/chat" className={styles.actionTile}>
+                  <span className={styles.actionIcon}><CupertinoIcon name="chat_bubble_fill" size={21} /></span>
+                  <strong>Чат</strong>
+                  <small>Доступен</small>
+                </Link>
+              ) : (
+                <div className={`${styles.actionTile} ${styles.actionDisabled}`}>
+                  <span className={styles.actionIcon}><CupertinoIcon name="lock_fill" size={20} /></span>
+                  <strong>Чат</strong>
+                  <small>После брони</small>
+                </div>
+              )}
+
+              <a href="tel:+998508898845" className={styles.actionTile}>
+                <span className={styles.actionIcon}><CupertinoIcon name="phone_fill" size={20} /></span>
+                <strong>Позвонить</strong>
+                <small>Узбекистан</small>
+              </a>
+
+              <a href="https://t.me/saudiclub966" target="_blank" rel="noreferrer" className={styles.actionTile}>
+                <span className={styles.actionIcon}><CupertinoIcon name="paperplane_fill" size={20} /></span>
+                <strong>Telegram</strong>
+                <small>@saudiclub966</small>
+              </a>
+            </div>
+
+            {booking ? (
+              <Link href="/support/chat" className={styles.bookingContext}>
+                <span className={styles.bookingDot}><i /></span>
+                <span className={styles.bookingText}>
+                  <strong>Care привязан к вашей активной поездке</strong>
+                  <small>№ {shortID} · {route} · {booking.draft.tier}</small>
+                </span>
+                <CupertinoIcon name="chevron_right" size={15} />
+              </Link>
+            ) : (
+              <div className={styles.lockedNote}>
+                <span><CupertinoIcon name="lock_fill" size={13} /></span>
+                <p>Личный чат с iumrah Care откроется автоматически, когда появится активное бронирование. До этого можно позвонить или написать в Telegram.</p>
+              </div>
+            )}
+          </div>
+        </section>
+
+        <section className={styles.section}>
+          <div className={styles.sectionHeading}>
+            <h2>Чем мы можем помочь</h2>
+            <p>Один контакт для практических вопросов по вашей поездке.</p>
+          </div>
+          <div className={styles.listCard}>
+            {helpTopics.map(([icon, title]) => (
+              <div className={styles.topicRow} key={title}>
+                <span className={styles.topicIcon}><CupertinoIcon name={icon} size={18} /></span>
+                <strong>{title}</strong>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className={styles.section}>
+          <div className={styles.sectionHeading}>
+            <h2>Быстрые ответы</h2>
+            <p>Самое важное до обращения в Care.</p>
+          </div>
+          <div className={styles.listCard}>
+            {answers.map((item) => (
+              <article className={styles.answerRow} key={item.title}>
+                <span className={styles.answerIcon}><CupertinoIcon name={item.icon} size={17} /></span>
+                <div>
+                  <strong>{item.title}</strong>
+                  <p>{item.body}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}

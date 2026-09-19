@@ -917,3 +917,44 @@
   .footerNav a{font-size:18px!important}
   .footerNav strong{font-size:13px!important}
 }
+
+/* v9 — footer contact + full-width containment */
+.marketingFooter{
+  width:100%!important;
+  max-width:100vw!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+}
+.footerContact{
+  margin-top:34px;
+  padding-top:24px;
+  border-top:1px solid rgba(255,255,255,.10);
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 22px;
+}
+.footerContact a{
+  color:rgba(255,255,255,.82);
+  font-size:17px;
+  line-height:1.35;
+  font-weight:650;
+}
+.footerDomains{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+  gap:8px 18px;
+}
+.footerDomains a{
+  color:rgba(255,255,255,.56);
+  font-size:14px;
+  font-weight:620;
+}
+.footerDomains a:hover,.footerContact a:hover{color:#fff}
+@media(max-width:700px){
+  .marketingFooter{width:100%!important;max-width:100vw!important}
+  .footerContact{display:grid;gap:10px;margin-top:30px}
+  .footerContact a{font-size:18px}
+  .footerDomains{justify-content:flex-start;display:grid;gap:8px}
+  .footerDomains a{font-size:15px}
+}

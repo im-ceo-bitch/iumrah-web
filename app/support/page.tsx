@@ -1,6 +1,5 @@
-import { AppShell } from "@/components/app/AppShell";
-import { SupportClient } from "@/components/support/SupportClient";
+import { SupportHomeClient } from "@/components/support/SupportHomeClient";
 
 export default function SupportPage() {
-  return <AppShell><SupportClient /></AppShell>;
+  return <SupportHomeClient />;
 }

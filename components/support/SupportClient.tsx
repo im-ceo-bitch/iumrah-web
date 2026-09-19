@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import {
   FormEvent,
@@ -10,8 +11,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { Symbol } from "@/components/design/Symbol";
 import { loadBooking, reconcileStoredBooking, type StoredWebBooking } from "@/lib/web-package";
+import styles from "./SupportChat.module.css";
 
 type LocalMessageState = "sending" | "failed";
 
@@ -27,6 +28,32 @@ type ChatMessage = {
 };
 
 const CHAT_GROUP_WINDOW_MS = 2 * 60 * 1000;
+
+function CupertinoIcon({ name, size = 20 }: { name: string; size?: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        width: size,
+        height: size,
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        flex: `0 0 ${size}px`,
+        fontFamily: "IumrahCupertinoIcons",
+        fontSize: size,
+        lineHeight: 1,
+        fontWeight: 400,
+        fontStyle: "normal",
+        fontFeatureSettings: '"liga"',
+        WebkitFontFeatureSettings: '"liga"',
+        WebkitFontSmoothing: "antialiased",
+      }}
+    >
+      {name}
+    </span>
+  );
+}
 
 function isMine(item: ChatMessage) {
   const sender = item.senderType.toLowerCase();
@@ -79,6 +106,8 @@ export function SupportClient() {
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [infoOpen, setInfoOpen] = useState(false);
+  const [showJump, setShowJump] = useState(false);
   const messageListRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
@@ -153,6 +182,9 @@ export function SupportClient() {
     };
   }), [messages]);
 
+  const route = booking ? `${booking.draft.originCode} → ${booking.draft.journey.outbound.destination}` : "";
+  const bookingLabel = booking?.id ? booking.id.slice(0, 8).toUpperCase() : "";
+
   function resizeComposer(target: HTMLTextAreaElement) {
     target.style.height = "44px";
     const nextHeight = Math.min(Math.max(target.scrollHeight, 44), 104);
@@ -164,7 +196,15 @@ export function SupportClient() {
     const element = messageListRef.current;
     if (!element) return;
     const distance = element.scrollHeight - element.scrollTop - element.clientHeight;
-    stickToBottomRef.current = distance < 76;
+    const nearBottom = distance < 76;
+    stickToBottomRef.current = nearBottom;
+    setShowJump(!nearBottom);
+  }
+
+  function jumpToBottom() {
+    stickToBottomRef.current = true;
+    setShowJump(false);
+    bottomRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }
 
   async function submitMessage() {
@@ -223,71 +263,85 @@ export function SupportClient() {
   }
 
   return (
-    <div className="support-page page-width">
-      <section className="support-heading support-heading-chat">
-        <span className="flow-kicker"><span className="flow-dot" /> iumrah Care</span>
-        <h1>Чат поддержки<br /><span>без потери контекста.</span></h1>
-        <p>Одна история поездки на сайте и в приложении. Сообщения привязаны к Вашей брони.</p>
-      </section>
+    <main className={styles.page}>
+      <div className={styles.container}>
+        <div className={styles.breadcrumb}><Link href="/support"><CupertinoIcon name="chevron_left" size={13} /> iumrah Care</Link></div>
 
-      <div className="support-layout support-layout-chat">
-        <section className="support-chat-card support-chat-card-pro">
-          <header className="chat-card-head chat-card-head-pro">
-            <div className="chat-care-identity">
-              <span className="chat-care-avatar"><Symbol name="heart" size={17} /></span>
-              <div>
-                <strong>iumrah Care</strong>
-                <span>{booking ? `Бронь ${booking.id}` : "Поддержка по поездке"}</span>
-              </div>
-            </div>
-            <span className="chat-sync-pill"><span /> Единый чат</span>
+        <section className={styles.chatShell}>
+          <header className={styles.chatHeader}>
+            <button type="button" className={styles.identityButton} onClick={() => setInfoOpen(true)}>
+              <span className={styles.avatar}><Image src="/iumrah/support/care-chat-avatar.png" alt="iumrah Care" fill sizes="44px" /></span>
+              <span className={styles.identityText}>
+                <span><strong>iumrah Care</strong><CupertinoIcon name="chevron_right" size={10} /></span>
+                <small>Поддержка</small>
+              </span>
+            </button>
+            <button type="button" className={styles.infoButton} onClick={() => setInfoOpen(true)} aria-label="Информация iumrah Care"><CupertinoIcon name="info_circle" size={21} /></button>
           </header>
 
           {!booking ? (
-            <div className="chat-empty">
-              <span className="chat-empty-icon"><Symbol name="message" size={22} /></span>
-              <strong>Чат откроется после бронирования</strong>
-              <p>Соберите пакет и закрепите его — iumrah Care автоматически получит контекст поездки.</p>
-              <Link href="/generator" className="solid-link-button">Собрать пакет <Symbol name="chevron" size={16} /></Link>
+            <div className={styles.lockedState}>
+              <span className={styles.lockedIcon}><CupertinoIcon name="lock_fill" size={24} /></span>
+              <h1>Чат откроется после бронирования</h1>
+              <p>Соберите пакет и закрепите поездку. iumrah Care автоматически получит контекст брони и продолжит разговор уже по вашей поездке.</p>
+              <Link href="/generator" className={styles.primaryButton}>Собрать свою Умру <CupertinoIcon name="arrow_right" size={15} /></Link>
+              <div className={styles.preBookingActions}>
+                <a href="tel:+998508898845"><CupertinoIcon name="phone_fill" size={17} /> Позвонить</a>
+                <a href="https://t.me/saudiclub966" target="_blank" rel="noreferrer"><CupertinoIcon name="paperplane_fill" size={17} /> Telegram</a>
+              </div>
             </div>
           ) : (
             <>
-              <div className="message-list message-list-pro" ref={messageListRef} onScroll={handleListScroll}>
-                {loading && !messages.length && <div className="chat-loading"><span className="spinner" /> Загружаем диалог…</div>}
-                {!loading && !messages.length && (
-                  <div className="care-welcome care-welcome-pro">
-                    <span className="chat-care-avatar chat-care-avatar-large"><Symbol name="heart" size={22} /></span>
-                    <strong>Assalamu alaikum.</strong>
-                    <span>iumrah Care уже знает Вашу бронь. Напишите, чем помочь.</span>
-                  </div>
-                )}
+              <div className={styles.bookingStrip}>
+                <span className={styles.liveDot}><i /></span>
+                <span><strong>Активная поездка</strong><small>№ {bookingLabel} · {route} · {booking.draft.tier}</small></span>
+                <CupertinoIcon name="checkmark_shield_fill" size={18} />
+              </div>
 
-                {renderedMessages.map(({ item, mine, groupStart, groupEnd, showDate }) => (
-                  <div className="chat-message-fragment" key={item.id}>
-                    {showDate && <div className="chat-date-separator"><span>{dateLabel(item.createdAt)}</span></div>}
-                    <div className={`message-row ${mine ? "own" : "incoming"} ${groupStart ? "group-start" : ""} ${groupEnd ? "group-end" : ""}`}>
-                      <div className="message-bubble message-bubble-pro">
-                        <p>{item.body}</p>
-                        <div className="message-meta">
-                          <span>{formatTime(item.createdAt)}</span>
-                          {mine && item.localState === "sending" && <span className="message-sending-dot" aria-label="Отправляется" />}
-                          {mine && item.localState === "failed" && <span className="message-failed" aria-label="Ошибка отправки"><Symbol name="exclamationCircle" size={12} /></span>}
-                          {mine && !item.localState && (
-                            <span className={`message-checks ${item.readByStaff ? "read" : "delivered"}`} aria-label={item.readByStaff ? "Прочитано" : "Доставлено"}>
-                              <Symbol name="check" size={10} />
-                              {item.readByStaff && <Symbol name="check" size={10} />}
-                            </span>
-                          )}
+              <div className={styles.conversationWrap}>
+                <div className={styles.messageList} ref={messageListRef} onScroll={handleListScroll}>
+                  {loading && !messages.length ? <div className={styles.loading}><span className={styles.spinner} /> Загружаем диалог…</div> : null}
+
+                  {!loading && !messages.length ? (
+                    <div className={styles.welcome}>
+                      <span className={styles.welcomeAvatar}><Image src="/iumrah/support/care-chat-avatar.png" alt="" fill sizes="64px" /></span>
+                      <strong>Assalamu alaikum.</strong>
+                      <p>iumrah Care уже знает вашу бронь. Напишите, чем помочь.</p>
+                    </div>
+                  ) : null}
+
+                  {renderedMessages.map(({ item, mine, groupStart, groupEnd, showDate }) => (
+                    <div className={styles.messageFragment} key={item.id}>
+                      {showDate ? <div className={styles.dateSeparator}><span>{dateLabel(item.createdAt)}</span></div> : null}
+                      <div className={`${styles.messageRow} ${mine ? styles.mine : styles.incoming} ${groupStart ? styles.groupStart : ""} ${groupEnd ? styles.groupEnd : ""}`}>
+                        <div className={styles.bubble}>
+                          <p>{item.body}</p>
+                          <div className={styles.meta}>
+                            <span>{formatTime(item.createdAt)}</span>
+                            {mine && item.localState === "sending" ? <span className={styles.sendingDot} aria-label="Отправляется" /> : null}
+                            {mine && item.localState === "failed" ? <span className={styles.failed} aria-label="Ошибка"><CupertinoIcon name="exclamationmark_circle_fill" size={12} /></span> : null}
+                            {mine && !item.localState ? (
+                              <span className={`${styles.checks} ${item.readByStaff ? styles.read : ""}`} aria-label={item.readByStaff ? "Прочитано" : "Доставлено"}>
+                                <CupertinoIcon name="checkmark" size={10} />
+                                {item.readByStaff ? <CupertinoIcon name="checkmark" size={10} /> : null}
+                              </span>
+                            ) : null}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-                <div ref={bottomRef} className="chat-bottom-anchor" />
+                  ))}
+                  <div ref={bottomRef} className={styles.bottomAnchor} />
+                </div>
+
+                {showJump ? <button type="button" className={styles.jumpButton} onClick={jumpToBottom} aria-label="К последним сообщениям"><CupertinoIcon name="chevron_down" size={17} /></button> : null}
               </div>
 
-              <form className="chat-composer chat-composer-pro" onSubmit={send}>
-                <div className="chat-composer-field">
+              {error ? <div className={styles.errorBar} role="alert"><CupertinoIcon name="exclamationmark_circle_fill" size={15} /><span>{error}</span></div> : null}
+
+              <form className={styles.composer} onSubmit={send}>
+                <div className={styles.composerBar}>
+                  <span className={styles.plusButton} aria-hidden="true"><CupertinoIcon name="plus" size={18} /></span>
                   <textarea
                     ref={composerRef}
                     value={message}
@@ -301,23 +355,32 @@ export function SupportClient() {
                     rows={1}
                     aria-label="Сообщение для iumrah Care"
                   />
-                  <button type="submit" disabled={!message.trim() || sending} aria-label="Отправить сообщение">
-                    {sending ? <span className="composer-spinner" /> : <Symbol name="arrowRight" size={17} />}
+                  <button type="submit" className={styles.sendButton} disabled={!message.trim() || sending} aria-label="Отправить сообщение">
+                    {sending ? <span className={styles.sendSpinner} /> : <CupertinoIcon name="arrow_up" size={15} />}
                   </button>
                 </div>
-                <span className="chat-composer-hint">Enter — отправить · Shift + Enter — новая строка</span>
               </form>
             </>
           )}
-          {error && <div className="chat-error" role="alert">{error}</div>}
         </section>
-
-        <aside className="support-info-stack support-info-stack-chat">
-          <article className="support-info-card"><span className="support-info-icon tone-blue"><Symbol name="calendar" size={18} /></span><div><strong>Контекст брони</strong><p>Статус, даты, отели и детали поездки остаются рядом с диалогом.</p></div></article>
-          <article className="support-info-card"><span className="support-info-icon tone-mint"><Symbol name="message" size={18} /></span><div><strong>Одна история</strong><p>Продолжайте тот же разговор с другого устройства без нового обращения.</p></div></article>
-          <article className="support-info-card"><span className="support-info-icon tone-violet"><Symbol name="shield" size={18} /></span><div><strong>Статус сообщения</strong><p>Время видно у каждого сообщения; две галочки означают, что Care прочитал сообщение.</p></div></article>
-        </aside>
       </div>
-    </div>
+
+      {infoOpen ? (
+        <div className={styles.modalBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) setInfoOpen(false); }}>
+          <section className={styles.infoSheet} role="dialog" aria-modal="true" aria-label="iumrah Care">
+            <span className={styles.sheetHandle} />
+            <button type="button" className={styles.sheetClose} onClick={() => setInfoOpen(false)} aria-label="Закрыть"><CupertinoIcon name="xmark" size={19} /></button>
+            <span className={styles.infoAvatar}><Image src="/iumrah/support/care-chat-avatar.png" alt="iumrah Care" fill sizes="82px" /></span>
+            <h2>iumrah Care</h2>
+            <p>Помощь до, во время и после вашей поездки. Чат связан с конкретным бронированием, поэтому контекст не теряется.</p>
+            {booking ? <div className={styles.infoBooking}><strong>№ {bookingLabel}</strong><span>{route} · {booking.draft.tier}</span></div> : null}
+            <div className={styles.infoActions}>
+              <a href="tel:+998508898845"><span><CupertinoIcon name="phone_fill" size={18} /></span><strong>Позвонить</strong><small>+998 50 889 88 45</small></a>
+              <a href="https://t.me/saudiclub966" target="_blank" rel="noreferrer"><span><CupertinoIcon name="paperplane_fill" size={18} /></span><strong>Telegram</strong><small>@saudiclub966</small></a>
+            </div>
+          </section>
+        </div>
+      ) : null}
+    </main>
   );
 }

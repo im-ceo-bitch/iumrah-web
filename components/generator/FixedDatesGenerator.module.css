@@ -699,3 +699,13 @@ button.directStatus{cursor:pointer}.directStatusOk{background:rgba(67,195,112,.0
   .transferVehicleSummary h2{font-size:24px}
   .transferVehicleSummary>p{font-size:13px}
 }
+
+/* v9 — generator cannot enlarge the document viewport. */
+.page{width:100%!important;max-width:100vw!important;overflow-x:clip!important}
+.content,.stageContent{min-width:0!important;max-width:100%!important}
+
+/* v9 — airline marks: logo only, never airline/code initials over the image. */
+.airlineMark{position:relative!important}
+.airlineLogoFallback{position:absolute;inset:0;display:grid;place-items:center;color:#8c9098;background:#fff}
+.airlineLogo{position:absolute!important;inset:10%!important;width:80%!important;height:80%!important;object-fit:contain!important;z-index:2}
+.airlineMark>b{display:none!important}

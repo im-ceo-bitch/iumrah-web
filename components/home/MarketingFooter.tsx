@@ -116,9 +116,18 @@ export function MarketingFooter() {
         </nav>
       </div>
 
+      <div className={styles.footerContact}>
+        <a href="tel:+998508898845">+998 50 889 88 45</a>
+        <a href="tg://resolve?phone=998508898845">Telegram · +998 50 889 88 45</a>
+      </div>
+
       <div className={styles.footerBottom}>
-        <span>{copy.legal}</span>
-        <span>iumrah.app</span>
+        <span>© 2026 iumrah. Все права защищены.</span>
+        <span className={styles.footerDomains}>
+          <a href="https://iumrah.uz">iumrah.uz</a>
+          <a href="https://iumrahproject.com">iumrahproject.com</a>
+          <a href="https://iumrah.app">iumrah.app</a>
+        </span>
       </div>
     </footer>
   );

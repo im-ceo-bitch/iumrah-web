@@ -258,11 +258,6 @@ function remoteAirlineLogoSrc(code: string) {
     : null;
 }
 
-function airlineInitials(name: string, code: string) {
-  const normalized = name.trim().split(/\s+/).filter(Boolean).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
-  return normalized || code.trim().slice(0, 2).toUpperCase() || "IA";
-}
-
 function InlineRoute({ from, to, size = 11 }: { from: string; to: string; size?: number }) {
   return <span className={styles.inlineRoute}><span>{from}</span><Symbol name="arrowRight" size={size} /><span>{to}</span></span>;
 }
@@ -279,17 +274,17 @@ function StarRating({ value, size = 10 }: { value: number; size?: number }) {
 function AirlineMark({ name, code, size = 46 }: { name: string; code: string; size?: number }) {
   const localSrc = localAirlineLogoSrc(code);
   const remoteSrc = remoteAirlineLogoSrc(code);
+  const logoSrc = localSrc ?? remoteSrc;
   return (
-    <span className={styles.airlineMark} style={{ width: size, height: size }}>
-      <b>{airlineInitials(name, code)}</b>
-      {localSrc ? (
-        <Image src={localSrc} alt="" width={size} height={size} className={styles.airlineLogo} />
-      ) : remoteSrc ? (
-        <>
-          {/* Match iOS AirlineLogoView: verified IATA carriers use the Google Flights mark. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={remoteSrc} alt="" className={styles.airlineLogo} onError={(event) => { event.currentTarget.style.display = "none"; }} />
-        </>
+    <span className={styles.airlineMark} style={{ width: size, height: size }} aria-label={name || code || "Авиакомпания"}>
+      <span className={styles.airlineLogoFallback}><CupertinoGlyph name="airplane" size={Math.max(18, Math.round(size * 0.42))} /></span>
+      {logoSrc ? (
+        localSrc ? (
+          <Image src={localSrc} alt={name || "Логотип авиакомпании"} width={size} height={size} className={styles.airlineLogo} />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={logoSrc} alt={name || "Логотип авиакомпании"} className={styles.airlineLogo} onError={(event) => { event.currentTarget.style.display = "none"; }} />
+        )
       ) : null}
     </span>
   );
