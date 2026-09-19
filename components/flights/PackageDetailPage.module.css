@@ -1748,3 +1748,652 @@ button.serviceRow:active { background: #f7f7f9; }
   .hotelCopy strong { font-size: 17px; }
   .hotelChevron { width: 30px; height: 30px; margin-right: 7px; }
 }
+
+/* 2026-09-19 exact iOS-parity refinement: package bottom, assurance and sheets. */
+.travelersCard {
+  margin-top: 24px;
+  padding: 16px;
+  overflow: visible;
+  border-radius: 24px;
+  border: 1px solid rgba(17,17,20,.07);
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(18,20,26,.035);
+}
+
+.partyIntro {
+  display: grid;
+  grid-template-columns: 42px minmax(0,1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 0 0 12px;
+}
+
+.partyIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #eef7f3;
+  color: #278c6d;
+  display: grid;
+  place-items: center;
+}
+
+.partyIntro > div {
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.partyIntro strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.2;
+  font-weight: 760;
+  letter-spacing: -.025em;
+}
+
+.partyIntro p {
+  margin: 4px 0 0;
+  color: #7f838b;
+  font-size: 11px;
+  line-height: 1.42;
+  font-weight: 520;
+}
+
+.counterList {
+  overflow: hidden;
+  border-top: 1px solid rgba(17,17,20,.06);
+}
+
+.counterRow {
+  min-height: 58px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(17,17,20,.06);
+}
+
+.counterRow > span strong {
+  font-size: 14px;
+  font-weight: 720;
+}
+
+.counterRow > span small {
+  margin-top: 1px;
+  color: #9699a0;
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.counterControls {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.counterControls button {
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(17,17,20,.045);
+  background: rgba(242,243,245,.94);
+  box-shadow: inset 0 .5px 0 rgba(255,255,255,.85);
+}
+
+.counterControls b {
+  min-width: 22px;
+  color: #171719;
+  font-size: 14px;
+  font-weight: 720;
+  font-variant-numeric: tabular-nums;
+}
+
+.inviteButton {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 18px;
+  background: #111113;
+  color: #fff;
+  display: grid;
+  grid-template-columns: 22px minmax(0,1fr) 20px;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 730;
+  box-shadow: 0 10px 22px rgba(0,0,0,.09);
+}
+
+.inviteButton > :last-child { justify-self: end; opacity: .8; }
+
+.assuranceStack {
+  margin-top: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.refundCard,
+.trustCard {
+  width: 100%;
+  min-height: 74px;
+  margin: 0;
+  padding: 13px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(17,17,20,.075);
+  background: #fff;
+  color: #111113;
+  display: grid;
+  grid-template-columns: 42px minmax(0,1fr) 22px;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  box-shadow: none;
+}
+
+.refundCard:active,
+.trustCard:active { background: #f8f8fa; }
+
+.trustIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #eef8f3;
+  color: #268b6c;
+  display: grid;
+  place-items: center;
+}
+
+.refundIcon {
+  background: #f1f2f8;
+  color: #65709a;
+}
+
+.refundCard > span:nth-child(2),
+.trustCard > span:nth-child(2) {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.refundCard strong,
+.trustCard strong {
+  color: #171719;
+  font-size: 13.5px;
+  line-height: 1.2;
+  font-weight: 720;
+  letter-spacing: -.02em;
+}
+
+.refundCard small,
+.trustCard small {
+  color: #8d9097;
+  font-size: 10px;
+  line-height: 1.35;
+  font-weight: 520;
+}
+
+.refundCard > :last-child,
+.trustCard > :last-child { color: #a0a3aa; }
+
+.priceCard {
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 24px;
+  box-shadow: none;
+}
+
+.priceCard > span {
+  font-size: 10px;
+  letter-spacing: .09em;
+}
+
+.priceLine {
+  margin-top: 8px;
+  align-items: last baseline;
+  justify-content: space-between;
+}
+
+.priceLine strong {
+  font-size: clamp(38px, 8vw, 48px);
+  line-height: .94;
+  font-weight: 820;
+  letter-spacing: -.055em;
+}
+
+.priceLine small {
+  margin-left: auto;
+  color: #92959c;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.priceCard p {
+  margin-top: 9px;
+  font-size: 11px;
+}
+
+.bookButton {
+  min-height: 60px;
+  margin-top: 16px;
+  padding: 0 18px;
+  border-radius: 20px;
+  background: #111113;
+  color: #fff;
+  box-shadow: 0 12px 26px rgba(0,0,0,.12);
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 24px;
+  align-items: center;
+  text-align: left;
+}
+
+.bookButton > span {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bookButton strong { font-size: 14px; font-weight: 760; }
+.bookButton small { color: rgba(255,255,255,.64); font-size: 10px; font-weight: 620; }
+.bookButton > :last-child { justify-self: end; }
+
+.bookingHint {
+  margin-top: 10px;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.generatedStamp {
+  min-height: 34px;
+  margin: 14px auto 0;
+  padding: 0 12px;
+  font-size: 10px;
+}
+
+.sheet {
+  width: min(680px, 100%);
+  max-height: min(91dvh, 920px);
+  border-radius: 32px 32px 0 0;
+  background: #f6f6f8;
+}
+
+.sheetHeader {
+  min-height: 66px;
+  padding: 10px 16px 11px 20px;
+  border-bottom: 1px solid rgba(17,17,20,.06);
+}
+
+.sheetHeader h2 {
+  font-size: clamp(22px, 5vw, 29px);
+  line-height: 1.05;
+  font-weight: 790;
+  letter-spacing: -.045em;
+}
+
+.sheetHeader button {
+  width: 40px;
+  height: 40px;
+  background: #e9eaed;
+  color: #555961;
+}
+
+.infoBody {
+  max-height: calc(91dvh - 150px);
+  overflow-y: auto;
+  padding: 16px 16px 14px;
+}
+
+.sheetLead {
+  display: grid;
+  grid-template-columns: 46px minmax(0,1fr);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 0 2px;
+}
+
+.sheetLead p,
+.infoNarrative {
+  margin: 0;
+  color: #797d85;
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.infoLeadIcon {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: #eef8f3;
+  color: #278c6d;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.careLeadIcon { background: #f6eef7; color: #8c5e95; }
+.refundLeadIcon { background: #f1f2f8; color: #65709a; }
+
+.infoHero {
+  min-height: 205px;
+  margin-bottom: 12px;
+  border-radius: 24px;
+  padding: 18px;
+  align-items: flex-end;
+}
+
+.infoHero > div { max-width: 88%; }
+.infoHero strong {
+  display: block;
+  max-width: none;
+  font-size: 28px;
+  line-height: .98;
+  font-weight: 800;
+}
+.infoHero p {
+  margin: 7px 0 0;
+  color: rgba(255,255,255,.82);
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 560;
+}
+
+.visaOfficial {
+  display: grid;
+  grid-template-columns: 104px minmax(0,1fr);
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.visaOfficial > span {
+  width: 104px;
+  height: 60px;
+  border-radius: 15px;
+  border: 1px solid rgba(17,17,20,.06);
+  background: #fff center / 88% auto no-repeat;
+}
+
+.visaOfficial strong {
+  color: #737780;
+  font-size: 12px;
+  line-height: 1.38;
+  font-weight: 650;
+}
+
+.infoChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.infoChips span {
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: #eceef1;
+  color: #555961;
+  display: inline-flex;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 730;
+}
+
+.infoIntroCard,
+.policyHero,
+.refundCallout {
+  margin-bottom: 12px;
+  padding: 15px;
+  border-radius: 20px;
+  border: 1px solid rgba(17,17,20,.055);
+  background: #fff;
+}
+
+.infoIntroCard strong,
+.refundCallout strong {
+  display: block;
+  font-size: 13.5px;
+  line-height: 1.25;
+  font-weight: 730;
+  letter-spacing: -.02em;
+}
+
+.infoIntroCard p,
+.refundCallout p {
+  margin: 5px 0 0;
+  color: #747880;
+  font-size: 11.5px;
+  line-height: 1.48;
+}
+
+.policyHero {
+  display: grid;
+  grid-template-columns: 46px minmax(0,1fr);
+  align-items: start;
+  gap: 12px;
+}
+
+.policyHero strong {
+  display: block;
+  font-size: 18px;
+  line-height: 1.14;
+  font-weight: 770;
+  letter-spacing: -.03em;
+}
+
+.policyHero p {
+  margin: 5px 0 0;
+  color: #747880;
+  font-size: 11.5px;
+  line-height: 1.47;
+}
+
+.infoPointCard {
+  overflow: hidden;
+  margin-bottom: 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(17,17,20,.055);
+  background: #fff;
+}
+
+.infoPointRow {
+  min-height: 76px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(17,17,20,.055);
+  display: grid;
+  grid-template-columns: 38px minmax(0,1fr);
+  align-items: start;
+  gap: 11px;
+}
+
+.infoPointRow:last-child { border-bottom: 0; }
+
+.infoPointIcon,
+.policyRuleIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #eef8f3;
+  color: #278c6d;
+  display: grid;
+  place-items: center;
+}
+
+.carePointIcon { background: #f2eff8; color: #715f9d; }
+
+.infoPointRow > div { min-width: 0; }
+.infoPointRow strong {
+  display: block;
+  color: #202125;
+  font-size: 12.5px;
+  line-height: 1.25;
+  font-weight: 710;
+}
+.infoPointRow small {
+  display: block;
+  margin-top: 2px;
+  color: #8e9299;
+  font-size: 9.5px;
+  font-weight: 650;
+}
+.infoPointRow p {
+  margin: 4px 0 0;
+  color: #777b83;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.policyRuleGrid {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.policyRuleCard {
+  padding: 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(17,17,20,.055);
+  background: #fff;
+}
+
+.policyRuleHead {
+  display: grid;
+  grid-template-columns: 38px minmax(0,1fr);
+  align-items: center;
+  gap: 11px;
+}
+
+.policyRuleHead strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 720;
+}
+
+.policyRuleHead small {
+  display: block;
+  margin-top: 2px;
+  color: #8f9299;
+  font-size: 9.5px;
+  font-weight: 650;
+}
+
+.policyRuleCard p {
+  margin: 10px 0 0;
+  color: #737780;
+  font-size: 11px;
+  line-height: 1.48;
+}
+
+.careIdentity {
+  margin-bottom: 12px;
+  padding: 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(17,17,20,.055);
+}
+
+.careIdentity > span {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+}
+
+.careIdentity strong { font-size: 14px; }
+.careIdentity small { font-size: 10px; }
+
+.infoNarrative {
+  margin: 0 2px 14px;
+}
+
+.careActions {
+  display: grid;
+  gap: 9px;
+}
+
+.sheetAction {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 15px;
+  border-radius: 18px;
+  background: #111113;
+  color: #fff;
+  display: grid;
+  grid-template-columns: 22px minmax(0,1fr) auto;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 720;
+}
+
+.sheetAction small {
+  color: rgba(255,255,255,.62);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.refundCallout button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 15px;
+  background: #111113;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.doneButton {
+  width: calc(100% - 32px);
+  min-height: 54px;
+  margin: 0 16px max(14px, env(safe-area-inset-bottom));
+  border-radius: 19px;
+  background: #111113;
+  font-size: 14px;
+  font-weight: 760;
+}
+
+@media (max-width: 430px) {
+  .travelersCard { margin-top: 20px; padding: 14px; border-radius: 22px; }
+  .partyIntro { grid-template-columns: 40px minmax(0,1fr); gap: 10px; }
+  .partyIcon { width: 40px; height: 40px; border-radius: 13px; }
+  .counterRow { min-height: 54px; }
+  .counterControls { gap: 8px; }
+  .counterControls button { width: 31px; height: 31px; }
+  .refundCard, .trustCard { min-height: 70px; padding: 12px; grid-template-columns: 40px minmax(0,1fr) 20px; gap: 10px; }
+  .trustIcon { width: 40px; height: 40px; border-radius: 13px; }
+  .priceCard { padding: 17px; border-radius: 22px; }
+  .priceLine strong { font-size: 38px; }
+  .sheetBackdrop { padding-inline: 0; }
+  .sheet { border-radius: 30px 30px 0 0; }
+  .infoBody { padding-inline: 14px; }
+  .infoHero { min-height: 190px; border-radius: 22px; }
+  .visaOfficial { grid-template-columns: 94px minmax(0,1fr); gap: 10px; }
+  .visaOfficial > span { width: 94px; height: 56px; }
+}
+
+/* Policy role accents mirror the native IumrahIconBadge semantics. */
+.policyRuleGrid .policyRuleCard:nth-child(1) .policyRuleIcon {
+  background: var(--color-flight-surface, #e8efff);
+  color: var(--color-flight, #316cff);
+}
+.policyRuleGrid .policyRuleCard:nth-child(2) .policyRuleIcon {
+  background: var(--color-hotel-surface, #eee9ff);
+  color: var(--color-hotel, #7259db);
+}
+.policyRuleGrid .policyRuleCard:nth-child(3) .policyRuleIcon {
+  background: var(--color-transfer-surface, #e7f7f0);
+  color: var(--color-transfer, #258c6d);
+}
+.policyRuleGrid .policyRuleCard:nth-child(4) .policyRuleIcon {
+  background: var(--color-warm-surface, #fff0e8);
+  color: var(--color-warm, #c96b3f);
+}

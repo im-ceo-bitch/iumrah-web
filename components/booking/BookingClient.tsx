@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { SiteLocale } from "@/lib/site-i18n";
@@ -146,12 +146,6 @@ function tierTitle(value: WebPackageDraft["tier"]) {
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-function transferTitle(value: WebPackageDraft["transferVehicle"]) {
-  if (value === "carnival") return "Kia Carnival";
-  if (value === "yukon") return "GMC Yukon";
-  return "Chevrolet Malibu";
-}
-
 function coverImage(draft: WebPackageDraft) {
   return draft.makkahHotel.images.find((image) => image.isCover)?.url ?? draft.makkahHotel.images[0]?.url ?? "/iumrah/mobile-reference/flights-showcase.jpeg";
 }
@@ -202,7 +196,6 @@ export function BookingClient() {
     return () => { cancelled = true; };
   }, [t.syncWarning]);
 
-  const people = useMemo(() => draft ? draft.travelers.adults + draft.travelers.children + draft.travelers.infants : 0, [draft]);
   const valid = Boolean(firstName.trim() && lastName.trim() && (whatsapp.trim().length >= 6 || telegram.trim().length >= 2));
 
   async function submitBooking() {
@@ -253,17 +246,6 @@ export function BookingClient() {
   const includesMadinah = draft.stay.madinahNights > 0;
   const makkahRoom = roomName(draft.makkahHotel, draft.makkahRoomId);
   const madinahRoom = includesMadinah ? roomName(draft.madinahHotel, draft.madinahRoomId) : null;
-  const mealCount = Object.values(draft.meals).filter(Boolean).length;
-  const details: Array<{ icon: SymbolName; title: string; body: string; meta?: string }> = [
-    { icon: "airplane", title: t.flights, body: `${draft.journey.outbound.airline} ${draft.journey.outbound.flight_number} · ${draft.journey.inbound.airline} ${draft.journey.inbound.flight_number}`, meta: `${draft.journey.outbound.origin} → ${draft.journey.outbound.destination} · ${draft.journey.inbound.origin} → ${draft.journey.inbound.destination}` },
-    { icon: "bed", title: t.hotels, body: `${draft.makkahHotel.name}${includesMadinah ? ` · ${draft.madinahHotel.name}` : ""}`, meta: `${t.makkah} ${draft.stay.makkahNights} ${t.nights}${includesMadinah ? ` · ${t.madinah} ${draft.stay.madinahNights} ${t.nights}` : ""}` },
-    { icon: "car", title: t.transfer, body: transferTitle(draft.transferVehicle), meta: t.included },
-    { icon: "heart", title: t.meals, body: mealCount ? `${t.included} · ${mealCount}` : t.notIncluded, meta: draft.tier.toUpperCase() },
-    { icon: "people", title: t.travelers, body: `${people} ${people === 1 ? t.pilgrim : t.pilgrims}`, meta: `${draft.travelers.rooms} ${t.room.toLowerCase()}` },
-    { icon: "message", title: t.care, body: "Visa · Ziyarat · eSIM · Guide", meta: t.included },
-  ];
-
-  const refundRows = [t.flightFare, t.hotelFare, t.transferRefund, t.servicesRefund];
   const hero = coverImage(draft);
 
   return (
@@ -275,50 +257,173 @@ export function BookingClient() {
           <p>{t.subtitle}</p>
         </header>
 
-        <section className={styles.summaryHero}>
-          <div className={styles.summaryMedia} style={{ backgroundImage: `linear-gradient(180deg, rgba(0,0,0,.02), rgba(0,0,0,.58)), url("${hero.replace(/"/g, "%22")}")` }}>
-            <span>{t.packageLabel}</span>
-            <strong>{tierTitle(draft.tier)}</strong>
+        <section className={styles.checkoutSummary}>
+          <div className={styles.checkoutSummaryHead}>
+            <div>
+              <small>{t.packageLabel}</small>
+              <strong>{tierTitle(draft.tier)}</strong>
+            </div>
+            <span className={styles.verifiedBadge}><Symbol name="shield" size={13} />{t.serverVerified}</span>
           </div>
-          <div className={styles.summaryBody}>
-            <div className={styles.summaryTop}><span>{people} {people === 1 ? t.pilgrim : t.pilgrims}</span><span><Symbol name="shield" size={14} />{t.serverVerified}</span></div>
-            <div className={styles.routeStrip}>
-              <div><small>{t.outbound}</small><strong>{draft.originCode} → {draft.journey.outbound.destination}</strong><span>{formatTripDate(draft.journey.outbound.departure_at)} · {draft.journey.outbound.airline} {draft.journey.outbound.flight_number}</span></div>
-              <Symbol name="airplane" size={17} />
-              <div><small>{t.inbound}</small><strong>{draft.journey.inbound.origin} → {draft.originCode}</strong><span>{formatTripDate(draft.journey.inbound.departure_at)} · {draft.journey.inbound.airline} {draft.journey.inbound.flight_number}</span></div>
+
+          <div className={styles.hotelSnapshot}>
+            <span className={styles.hotelSnapshotImage} style={{ backgroundImage: `url("${hero.replace(/"/g, "%22")}")` }} />
+            <div>
+              <small>{t.makkah} · {draft.stay.makkahNights} {t.nights}</small>
+              <strong>{draft.makkahHotel.name}</strong>
+              {makkahRoom ? <span><Symbol name="bed" size={13} /> {makkahRoom}</span> : null}
             </div>
-            <div className={styles.hotelStrip}>
-              <article><small>{t.makkah} · {draft.stay.makkahNights} {t.nights}</small><strong>{draft.makkahHotel.name}</strong>{makkahRoom ? <span>{t.room}: {makkahRoom}</span> : null}</article>
-              {includesMadinah ? <article><small>{t.madinah} · {draft.stay.madinahNights} {t.nights}</small><strong>{draft.madinahHotel.name}</strong>{madinahRoom ? <span>{t.room}: {madinahRoom}</span> : null}</article> : null}
-            </div>
-            <div className={styles.totalRow}><div><span>{t.total}</span><strong>{formatMoney(draft.quote.totalPackagePrice, draft.quote.currency)}</strong></div><small>{formatMoney(draft.quote.pricePerPerson, draft.quote.currency)} · {t.perPerson}</small></div>
+          </div>
+
+          {includesMadinah ? <div className={styles.secondaryHotelSnapshot}><span className={styles.secondaryHotelIcon}><Symbol name="bed" size={17} /></span><div><small>{t.madinah} · {draft.stay.madinahNights} {t.nights}</small><strong>{draft.madinahHotel.name}</strong>{madinahRoom ? <span>{madinahRoom}</span> : null}</div></div> : null}
+
+          <div className={styles.checkoutRoute}>
+            <div><small>{t.outbound}</small><strong>{draft.originCode} → {draft.journey.outbound.destination}</strong><span>{formatTripDate(draft.journey.outbound.departure_at)} · {draft.journey.outbound.airline} {draft.journey.outbound.flight_number}</span></div>
+            <span className={styles.routeIcon}><Symbol name="airplane" size={16} /></span>
+            <div><small>{t.inbound}</small><strong>{draft.journey.inbound.origin} → {draft.originCode}</strong><span>{formatTripDate(draft.journey.inbound.departure_at)} · {draft.journey.inbound.airline} {draft.journey.inbound.flight_number}</span></div>
+          </div>
+
+          <div className={styles.checkoutTotal}>
+            <div><small>{t.total}</small><strong>{formatMoney(draft.quote.totalPackagePrice, draft.quote.currency)}</strong></div>
+            <span>{formatMoney(draft.quote.pricePerPerson, draft.quote.currency)} · {t.perPerson}</span>
           </div>
         </section>
 
-        <section className={styles.paymentCard}>
-          <span className={`${styles.iconBadge} ${styles.warningIcon}`}><Symbol name="shield" size={18} /></span>
-          <div className={styles.cardCopy}><small>{t.paymentKicker}</small><h2>{t.paymentTitle}</h2><p>{t.paymentBody}</p><div className={styles.chips}><span><Symbol name="creditCard" size={13} />{t.invoice}</span><span><Symbol name="check" size={13} />{t.receipt}</span></div><button type="button" onClick={() => setPaymentOpen((value) => !value)}>{t.paymentProtection}<Symbol name="chevronRight" size={14} /></button>{paymentOpen ? <p className={styles.expandedCopy}>{t.paymentProtectionBody}</p> : null}</div>
+        <section className={styles.paymentNotice}>
+          <span className={styles.paymentIcon}><Symbol name="shield" size={18} /></span>
+          <div>
+            <small>{t.paymentKicker}</small>
+            <h2>{t.paymentTitle}</h2>
+            <p>{t.paymentBody}</p>
+            <div className={styles.paymentChips}><span><Symbol name="creditCard" size={13} />{t.invoice}</span><span><Symbol name="check" size={13} />{t.receipt}</span></div>
+            <button type="button" onClick={() => setPaymentOpen(true)}><span>{t.paymentProtection}</span><Symbol name="chevronRight" size={14} /></button>
+          </div>
         </section>
 
-        <button type="button" className={styles.policyCard} onClick={() => setRefundOpen((value) => !value)} aria-expanded={refundOpen}>
-          <span className={styles.iconBadge}><Symbol name="shield" size={18} /></span><span><strong>{t.refundTitle}</strong><small>{t.refundBody}</small></span><span className={refundOpen ? styles.rotated : ""}><Symbol name="chevronRight" size={15} /></span>
+        <button type="button" className={styles.policyCard} onClick={() => setRefundOpen(true)}>
+          <span className={styles.policyIcon}><Symbol name="shield" size={18} /></span>
+          <span><strong>{t.refundTitle}</strong><small>{t.refundBody}</small></span>
+          <Symbol name="chevronRight" size={16} />
         </button>
-        {refundOpen ? <section className={styles.refundPanel}>{refundRows.map((row) => <div key={row}><span><Symbol name="check" size={12} /></span><p>{row}</p></div>)}</section> : null}
 
         <section className={styles.sectionHeader}><span>IUMRAH · NEXT</span><h2>{t.nextTitle}</h2></section>
         <section className={styles.stepsCard}>{t.next.map((step, index) => <div key={step}><span>{String(index + 1).padStart(2, "0")}</span><p>{step}</p></div>)}</section>
 
-        <section className={`${styles.sectionHeader} ${styles.sectionHeaderOrange}`}><span>YOUR PACKAGE · FINAL</span><h2>{t.tripTitle}</h2><p>{t.tripSubtitle}</p></section>
-        <section className={styles.detailsCard}>{details.map((detail) => <div className={styles.detailRow} key={detail.title}><span className={styles.detailIcon}><Symbol name={detail.icon} size={18} /></span><p><strong>{detail.title}</strong><span>{detail.body}</span>{detail.meta ? <small>{detail.meta}</small> : null}</p><span className={styles.detailCheck}><Symbol name="check" size={11} /></span></div>)}</section>
-
         {error ? <div className={styles.error}>{error}</div> : null}
         {commitWarning ? <div className={styles.warning}>{commitWarning}</div> : null}
 
-        <button type="button" className={styles.cta} disabled={submitting} onClick={() => setProfileOpen(true)}>{submitting ? <><span className={styles.spinner} />{t.ctaLoading}</> : <><span>{t.cta}<small>{formatMoney(draft.quote.totalPackagePrice, draft.quote.currency)} · {people} {people === 1 ? t.pilgrim : t.pilgrims}</small></span><Symbol name="chevronRight" size={18} /></>}</button>
+        <button type="button" className={styles.cta} disabled={submitting} onClick={() => setProfileOpen(true)}>{submitting ? <><span className={styles.spinner} />{t.ctaLoading}</> : <><span>{t.cta}</span><Symbol name="arrowRight" size={18} /></>}</button>
         <p className={styles.legal}>{t.legal}</p>
       </div>
 
-      {profileOpen ? <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) setProfileOpen(false); }}><section className={styles.sheet} role="dialog" aria-modal="true" aria-labelledby="profile-sheet-title"><span className={styles.sheetHandle} /><div className={styles.sheetTop}><button type="button" onClick={() => setProfileOpen(false)} aria-label={t.close}><Symbol name="close" size={16} /></button><strong id="profile-sheet-title">{t.profileTitle}</strong><span /></div><div className={styles.sheetIntro}><span>{t.profileSection}</span><h2>{t.profileTitle}</h2><p>{t.profileBody}</p></div><div className={styles.form}><label><span>{t.firstName}</span><input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" /></label><label><span>{t.lastName}</span><input value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" /></label><label><span>{t.telegram}</span><input value={telegram} onChange={(event) => setTelegram(event.target.value)} autoCapitalize="none" placeholder="@username" /></label><label><span>{t.whatsapp}</span><input value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label></div><button type="button" className={styles.sheetCta} disabled={!valid || submitting} onClick={() => void submitBooking()}>{submitting ? <><span className={styles.spinner} />{t.ctaLoading}</> : <>{t.save}<Symbol name="chevronRight" size={16} /></>}</button></section></div> : null}
+      {refundOpen ? <RefundPolicySheet locale={locale} done={t.close} onClose={() => setRefundOpen(false)} /> : null}
+      {paymentOpen ? <PaymentSecuritySheet locale={locale} t={t} onClose={() => setPaymentOpen(false)} /> : null}
+      {profileOpen ? <ProfileCaptureSheet t={t} firstName={firstName} lastName={lastName} telegram={telegram} whatsapp={whatsapp} valid={valid} submitting={submitting} setFirstName={setFirstName} setLastName={setLastName} setTelegram={setTelegram} setWhatsapp={setWhatsapp} onClose={() => setProfileOpen(false)} onSubmit={() => void submitBooking()} /> : null}
     </main>
   );
+}
+
+type CheckoutPolicyPoint = { icon: SymbolName; title: string; badge?: string; body: string };
+
+const CHECKOUT_POLICY_COPY: Record<SiteLocale, {
+  refundTitle: string; refundSubtitle: string; refundRules: CheckoutPolicyPoint[]; termsTitle: string; termsBody: string;
+  paymentTitle: string; paymentSubtitle: string; paymentRules: CheckoutPolicyPoint[];
+}> = {
+  ru: {
+    refundTitle: "Политика возврата", refundSubtitle: "Каждый компонент поездки имеет собственные условия. iumrah показывает их до оплаты и применяет к конкретному бронированию.",
+    refundRules: [
+      { icon: "airplane", title: "Авиабилет", badge: "По умолчанию без возврата", body: "В базовый пакет включаются наиболее доступные тарифы. Возврат или изменение возможны только по правилам выбранного тарифа и авиакомпании." },
+      { icon: "bed", title: "Отель", badge: "По умолчанию без возврата", body: "Базовая цена использует невозвратный тариф, если в выбранном варианте не указана бесплатная отмена. Точный срок и удержание показываются до оплаты." },
+      { icon: "car", title: "Трансфер", badge: "Бесплатно до 5 дней", body: "При отмене не позднее чем за 120 часов до подачи автомобиля возвращается полная стоимость. Позже удерживается $100; после начала услуги возврата нет." },
+      { icon: "heart", title: "Сервисы iumrah", badge: "Возврат до начала услуги", body: "Неиспользованные сервисы iumrah возвращаются полностью до начала соответствующей услуги. Начатая услуга считается использованной." },
+    ],
+    termsTitle: "Условия фиксируются при бронировании", termsBody: "Если конкретный тариф, отель или поставщик показывает другие условия, именно они имеют приоритет и отображаются перед оплатой. После подтверждения условия конкретного бронирования не ухудшаются задним числом.",
+    paymentTitle: "Безопасность ручной оплаты", paymentSubtitle: "Реквизиты, инвойс и подтверждение платежа привязаны к конкретному бронированию.",
+    paymentRules: [
+      { icon: "numberCircle", title: "Реквизиты только внутри бронирования", body: "Оплачивайте только по реквизитам, которые показаны в защищённом экране вашего конкретного бронирования. Перед переводом проверьте номер брони, сумму и получателя." },
+      { icon: "creditCard", title: "Инвойс и чек", body: "Инвойс формируется из данных конкретного бронирования. После ручной оплаты банковский чек прикрепляется к поездке и используется для сверки платежа." },
+      { icon: "shield", title: "Никаких PIN и CVV", body: "iumrah не просит PIN, CVV/CVC или пароль от банковского приложения. Подтверждение оплаты хранится вместе с бронированием и доступно iumrah Care." },
+    ],
+  },
+  en: {
+    refundTitle: "Refund Policy", refundSubtitle: "Each travel component has its own terms. iumrah shows them before payment and applies them to your booking.",
+    refundRules: [
+      { icon: "airplane", title: "Flight", badge: "Non-refundable by default", body: "The base package uses the most affordable fares. Refunds or changes follow the selected fare and airline rules." },
+      { icon: "bed", title: "Hotel", badge: "Non-refundable by default", body: "The base price uses a non-refundable hotel rate unless the selected option explicitly offers free cancellation. Exact deadlines and fees are shown before payment." },
+      { icon: "car", title: "Transfer", badge: "Free until 5 days before", body: "Cancel at least 120 hours before pickup for a full refund. Later cancellations carry a $100 fee; after service begins there is no refund." },
+      { icon: "heart", title: "iumrah services", badge: "Refundable before service starts", body: "Unused iumrah services are fully refundable before the relevant service starts. A started service is treated as used." },
+    ],
+    termsTitle: "Terms are fixed at booking", termsBody: "If a specific fare, hotel or supplier shows different terms, those terms take priority and are displayed before payment. Confirmed booking terms are not made worse retroactively.",
+    paymentTitle: "Manual payment security", paymentSubtitle: "Payment details, invoice and proof are tied to the specific booking.",
+    paymentRules: [
+      { icon: "numberCircle", title: "Payment details stay inside the booking", body: "Pay only using details shown in the protected screen for your booking. Verify the booking reference, amount and recipient before transferring." },
+      { icon: "creditCard", title: "Invoice and receipt", body: "The invoice is generated from the booking. After manual payment, the bank receipt is attached to the trip and used to reconcile the payment." },
+      { icon: "shield", title: "No PIN or CVV requests", body: "iumrah never asks for your PIN, CVV/CVC or banking-app password. Payment proof remains attached to the booking and visible to iumrah Care." },
+    ],
+  },
+  uz: {
+    refundTitle: "Qaytarish siyosati", refundSubtitle: "Safarning har bir komponenti o‘z shartlariga ega. iumrah ularni to‘lovdan oldin ko‘rsatadi va broningizga qo‘llaydi.",
+    refundRules: [
+      { icon: "airplane", title: "Aviachipta", badge: "Odatda qaytarilmaydi", body: "Asosiy paket eng qulay tariflardan foydalanadi. Qaytarish yoki o‘zgartirish tanlangan tarif va aviakompaniya qoidalariga bog‘liq." },
+      { icon: "bed", title: "Mehmonxona", badge: "Odatda qaytarilmaydi", body: "Tanlangan variantda bepul bekor qilish ko‘rsatilmagan bo‘lsa, asosiy narx qaytarilmaydigan tarifdan foydalanadi. Aniq muddat va yig‘im to‘lovdan oldin ko‘rsatiladi." },
+      { icon: "car", title: "Transfer", badge: "5 kun oldin bepul", body: "Avtomobil kelishidan kamida 120 soat oldin bekor qilinsa to‘liq qaytariladi. Keyin $100 ushlab qolinadi; xizmat boshlanganidan keyin qaytarilmaydi." },
+      { icon: "heart", title: "iumrah xizmatlari", badge: "Xizmat boshlanguncha qaytariladi", body: "Boshlanmagan iumrah xizmatlari to‘liq qaytariladi. Boshlangan xizmat ishlatilgan hisoblanadi." },
+    ],
+    termsTitle: "Shartlar bron paytida belgilanadi", termsBody: "Agar aniq tarif, mehmonxona yoki hamkor boshqa shartlarni ko‘rsatsa, ular ustuvor bo‘ladi va to‘lovdan oldin ko‘rsatiladi. Tasdiqlangan bron shartlari keyinchalik yomonlashtirilmaydi.",
+    paymentTitle: "Qo‘lda to‘lov xavfsizligi", paymentSubtitle: "Rekvizitlar, invoice va to‘lov tasdig‘i aniq bron bilan bog‘langan.",
+    paymentRules: [
+      { icon: "numberCircle", title: "Rekvizitlar faqat bron ichida", body: "Faqat aniq broningizning himoyalangan sahifasida ko‘rsatilgan rekvizitlar bo‘yicha to‘lang. O‘tkazmadan oldin bron raqami, summa va qabul qiluvchini tekshiring." },
+      { icon: "creditCard", title: "Invoice va chek", body: "Invoice bron ma’lumotlaridan yaratiladi. Qo‘lda to‘lovdan keyin bank cheki safarga biriktiriladi va to‘lovni tekshirish uchun ishlatiladi." },
+      { icon: "shield", title: "PIN yoki CVV so‘ralmaydi", body: "iumrah PIN, CVV/CVC yoki bank ilovasi parolini so‘ramaydi. To‘lov tasdig‘i bron bilan saqlanadi va iumrah Care uchun ko‘rinadi." },
+    ],
+  },
+  "uz-Cyrl": {
+    refundTitle: "Қайтариш сиёсати", refundSubtitle: "Сафарнинг ҳар бир компоненти ўз шартларига эга. iumrah уларни тўловдан олдин кўрсатади ва бронга қўллайди.",
+    refundRules: [
+      { icon: "airplane", title: "Авиачипта", badge: "Одатда қайтарилмайди", body: "Асосий пакет энг қулай тарифлардан фойдаланади. Қайтариш ёки ўзгартириш танланган тариф ва авиакомпания қоидаларига боғлиқ." },
+      { icon: "bed", title: "Меҳмонхона", badge: "Одатда қайтарилмайди", body: "Танланган вариантда бепул бекор қилиш кўрсатилмаган бўлса, асосий нарх қайтарилмайдиган тарифдан фойдаланади. Аниқ муддат ва йиғим тўловдан олдин кўрсатилади." },
+      { icon: "car", title: "Трансфер", badge: "5 кун олдин бепул", body: "Автомобиль келишидан камида 120 соат олдин бекор қилинса тўлиқ қайтарилади. Кейин $100 ушлаб қолинади; хизмат бошланганидан кейин қайтарилмайди." },
+      { icon: "heart", title: "iumrah хизматлари", badge: "Хизмат бошлангунча қайтарилади", body: "Бошланмаган iumrah хизматлари тўлиқ қайтарилади. Бошланган хизмат ишлатилган ҳисобланади." },
+    ],
+    termsTitle: "Шартлар брон пайтида белгиланади", termsBody: "Агар аниқ тариф, меҳмонхона ёки ҳамкор бошқа шартларни кўрсатса, улар устувор бўлади ва тўловдан олдин кўрсатилади. Тасдиқланган брон шартлари кейинчалик ёмонлаштирилмайди.",
+    paymentTitle: "Қўлда тўлов хавфсизлиги", paymentSubtitle: "Реквизитлар, invoice ва тўлов тасдиғи аниқ брон билан боғланган.",
+    paymentRules: [
+      { icon: "numberCircle", title: "Реквизитлар фақат брон ичида", body: "Фақат аниқ броннинг ҳимояланган саҳифасида кўрсатилган реквизитлар бўйича тўланг. Ўтказмадан олдин брон рақами, сумма ва қабул қилувчини текширинг." },
+      { icon: "creditCard", title: "Invoice ва чек", body: "Invoice брон маълумотларидан яратилади. Қўлда тўловдан кейин банк чеки сафарга бириктирилади ва тўловни текшириш учун ишлатилади." },
+      { icon: "shield", title: "PIN ёки CVV сўралмайди", body: "iumrah PIN, CVV/CVC ёки банк иловаси паролини сўрамайди. Тўлов тасдиғи брон билан сақланади ва iumrah Care учун кўринади." },
+    ],
+  },
+};
+
+function RefundPolicySheet({ locale, done, onClose }: { locale: SiteLocale; done: string; onClose: () => void }) {
+  const copy = CHECKOUT_POLICY_COPY[locale];
+  return <BottomSheet title={copy.refundTitle} onClose={onClose}><div className={styles.policySheetBody}>
+    <div className={styles.policyHero}><span className={styles.policyHeroIcon}><Symbol name="shield" size={20} /></span><div><strong>{copy.refundTitle}</strong><p>{copy.refundSubtitle}</p></div></div>
+    <div className={styles.policyRules}>{copy.refundRules.map((rule) => <PolicyRule key={rule.title} rule={rule} />)}</div>
+    <div className={styles.policyTerms}><strong>{copy.termsTitle}</strong><p>{copy.termsBody}</p></div>
+  </div><button type="button" className={styles.sheetCta} onClick={onClose}>{done}</button></BottomSheet>;
+}
+
+function PaymentSecuritySheet({ locale, t, onClose }: { locale: SiteLocale; t: Copy; onClose: () => void }) {
+  const copy = CHECKOUT_POLICY_COPY[locale];
+  return <BottomSheet title={copy.paymentTitle} onClose={onClose}><div className={styles.policySheetBody}>
+    <div className={`${styles.policyHero} ${styles.paymentPolicyHero}`}><span className={`${styles.policyHeroIcon} ${styles.paymentPolicyIcon}`}><Symbol name="creditCard" size={20} /></span><div><strong>{copy.paymentTitle}</strong><p>{copy.paymentSubtitle}</p></div></div>
+    <div className={styles.paymentMiniNotice}><small>{t.paymentKicker}</small><strong>{t.paymentTitle}</strong><p>{t.paymentBody}</p></div>
+    <div className={styles.policyRules}>{copy.paymentRules.map((rule) => <PolicyRule key={rule.title} rule={rule} />)}</div>
+  </div><button type="button" className={styles.sheetCta} onClick={onClose}>{t.close}</button></BottomSheet>;
+}
+
+function PolicyRule({ rule }: { rule: CheckoutPolicyPoint }) {
+  return <article className={styles.policyRule}><div className={styles.policyRuleHead}><span><Symbol name={rule.icon} size={16} /></span><div><strong>{rule.title}</strong>{rule.badge ? <small>{rule.badge}</small> : null}</div></div><p>{rule.body}</p></article>;
+}
+
+function ProfileCaptureSheet({ t, firstName, lastName, telegram, whatsapp, valid, submitting, setFirstName, setLastName, setTelegram, setWhatsapp, onClose, onSubmit }: {
+  t: Copy; firstName: string; lastName: string; telegram: string; whatsapp: string; valid: boolean; submitting: boolean;
+  setFirstName: (value: string) => void; setLastName: (value: string) => void; setTelegram: (value: string) => void; setWhatsapp: (value: string) => void; onClose: () => void; onSubmit: () => void;
+}) {
+  return <BottomSheet title={t.profileTitle} onClose={onClose}><div className={styles.sheetIntro}><span>{t.profileSection}</span><h2>{t.profileTitle}</h2><p>{t.profileBody}</p></div><div className={styles.form}><label><span>{t.firstName}</span><input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" /></label><label><span>{t.lastName}</span><input value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" /></label><label><span>{t.telegram}</span><input value={telegram} onChange={(event) => setTelegram(event.target.value)} autoCapitalize="none" placeholder="@username" /></label><label><span>{t.whatsapp}</span><input value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label></div><button type="button" className={styles.sheetCta} disabled={!valid || submitting} onClick={onSubmit}>{submitting ? <><span className={styles.spinner} />{t.ctaLoading}</> : <>{t.save}<Symbol name="chevronRight" size={16} /></>}</button></BottomSheet>;
+}
+
+function BottomSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  return <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={title}><span className={styles.sheetHandle} /><div className={styles.sheetTop}><strong>{title}</strong><button type="button" onClick={onClose} aria-label="Close"><Symbol name="close" size={16} /></button></div>{children}</section></div>;
 }
