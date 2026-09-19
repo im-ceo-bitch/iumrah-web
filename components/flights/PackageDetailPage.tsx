@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { useRouter } from "next/navigation";
 import { Symbol } from "@/components/design/Symbol";
-import { PublicListGroup, PublicListRow } from "@/components/public-ui";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import {
   loadStorefrontPackages,
@@ -15,16 +14,25 @@ import {
 } from "@/lib/storefront-packages";
 import {
   fetchHotelDetail,
+  fetchHotelsByCity,
+  fetchRoomCategories,
   requestPackageQuote,
   resolveHotelRoom,
   savePackageDraft,
   type DirectJourneyOption,
+  type HotelSummary,
+  type MealSelection,
+  type PackageQuote,
+  type RoomCategory,
   type StorefrontLeg,
+  type TravelerSelection,
 } from "@/lib/web-package";
 import styles from "./PackageDetailPage.module.css";
 
 type Direction = "outbound" | "inbound";
-type InfoKind = "visa" | "transfer" | "meals" | "guide" | "care" | "refund" | "trust";
+type InfoKind = "visa" | "guide" | "care" | "refund" | "trust";
+type HotelCity = "Makkah" | "Madinah";
+type TransferVehicle = "malibu" | "carnival" | "yukon";
 
 type FlightChoice = {
   id: string;
@@ -34,148 +42,79 @@ type FlightChoice = {
   isSelected: boolean;
 };
 
-const TEXT = {
+type Copy = {
+  back: string; kicker: string; pageTitleA: string; pageTitleB: string; pageSubtitle: string;
+  packageTitle: string; configurator: string; flights: string; flightsSub: string; hotels: string; hotelsSub: string; included: string; includedSub: string;
+  outbound: string; inbound: string; change: string; direct: string; days: string; nights: string; makkahOnly: string; makkahMadinah: string;
+  packagePrice: string; perPerson: string; book: string; preparing: string; generated: string; flightPickerOut: string; flightPickerIn: string;
+  matching: string; other: string; choose: string; selected: string; repricing: string; noFlights: string; flightError: string; departureAirport: string; airportHint: string;
+  visa: string; transfer: string; meals: string; guide: string; care: string; refund: string; trust: string; details: string; done: string;
+  departure: string; arrival: string; duration: string; cabin: string; flight: string; bookingError: string; includedLabel: string; travelers: string;
+  makkahZiyarat: string; madinahZiyarat: string; rooms: string; adults: string; children: string; infants: string; childrenAge: string; infantsAge: string;
+  hotelChange: string; chooseHotel: string; room: string; transferChange: string; transferSheetTitle: string; transferSheetBody: string; selectedVehicle: string;
+  breakfast: string; lunch: string; dinner: string; includedNoExtra: string; optionalMeal: string; travelersBody: string; packageFor: string; people: string;
+  quoteError: string; quoteUpdating: string; shareHint: string; packageSummary: string; packageSummarySub: string;
+};
+
+const COPY: Record<"ru" | "en" | "uz" | "uz-Cyrl", Copy> = {
   ru: {
-    back: "Авиабилеты",
-    title: "Пакет Умры",
-    configurator: "Iumrah Configurator",
-    flights: "Перелёты",
-    hotels: "Отели",
-    included: "Что включено",
-    outbound: "Туда",
-    inbound: "Обратно",
-    change: "Изменить",
-    direct: "прямой",
-    days: "дней",
-    nights: "ночей",
-    makkahOnly: "Только Мекка",
-    makkahMadinah: "Мекка + Медина",
-    packagePrice: "Итоговая цена поездки",
-    perPerson: "за 1 человека",
-    forTwo: "пакет на двоих",
-    book: "Забронировать поездку",
-    preparing: "Подготавливаем бронирование…",
-    generated: "Автоматически собрано в Iumrah Configurator",
-    flightPickerOut: "Изменить перелёт туда",
-    flightPickerIn: "Изменить обратный рейс",
-    matching: "Подходящие рейсы",
-    other: "Другие актуальные рейсы",
-    choose: "Выбрать",
-    selected: "Выбран",
-    repricing: "Пересчитываем пакет",
-    noFlights: "Подходящих рейсов сейчас нет.",
-    flightError: "Не удалось пересчитать пакет для этого рейса.",
-    departureAirport: "Аэропорт вылета",
-    airportHint: "Выберите аэропорт — ниже показаны все актуальные прямые рейсы из базы. Цена билета скрыта; после выбора пересчитывается только итоговая цена пакета.",
-    hotelLocked: "Выбор отеля будет доступен следующим обновлением.",
-    visa: "Туристическая виза",
-    transfer: "Трансферы",
-    meals: "Питание",
-    guide: "Iumrah Guide",
-    care: "Iumrah Care",
-    refund: "Политика возврата",
-    trust: "Доверие перед бронированием",
-    details: "Подробнее",
-    done: "Готово",
-    departure: "Вылет",
-    arrival: "Прилёт",
-    duration: "В пути",
-    cabin: "Класс",
-    flight: "Рейс",
-    bookingError: "Не удалось подготовить пакет к бронированию. Попробуйте ещё раз.",
-    includedLabel: "Включено в пакет", travelers: "Паломники", travelerSummary: "2 взрослых · 1 номер", makkahZiyarat: "Зияраты в Мекке", madinahZiyarat: "Зияраты в Медине",
+    back: "Авиабилеты", kicker: "FLIGHT FIRST · IUMRAH CONFIGURATOR", pageTitleA: "Ваша Умра.", pageTitleB: "Собрана вокруг рейса.", pageSubtitle: "Рейс, отель, трансфер и iumrah Services остаются одним пакетом. Меняйте детали — итоговая цена пересчитывается сервером.",
+    packageTitle: "Пакет Умры", configurator: "iumrah Configurator", flights: "Перелёты", flightsSub: "Туда и обратно — с возможностью заменить опубликованный прямой рейс.", hotels: "Отели", hotelsSub: "Отели и номер можно заменить внутри этого же пакета.", included: "Всё для поездки", includedSub: "Сервисы уже связаны с Вашим маршрутом и бронированием.",
+    outbound: "Туда", inbound: "Обратно", change: "Изменить", direct: "прямой", days: "дней", nights: "ночей", makkahOnly: "Только Мекка", makkahMadinah: "Мекка + Медина",
+    packagePrice: "Итоговая цена поездки", perPerson: "на паломника", book: "Забронировать поездку", preparing: "Подготавливаем бронирование…", generated: "Автоматически собрано в iumrah Configurator", flightPickerOut: "Изменить перелёт туда", flightPickerIn: "Изменить обратный рейс",
+    matching: "Подходящие рейсы", other: "Другие актуальные рейсы", choose: "Выбрать", selected: "Выбран", repricing: "Пересчитываем пакет", noFlights: "Подходящих рейсов сейчас нет.", flightError: "Не удалось пересчитать пакет для этого рейса.", departureAirport: "Аэропорт вылета", airportHint: "Выберите аэропорт — ниже показаны актуальные прямые рейсы. Цена отдельного билета скрыта: меняется только итоговая цена пакета.",
+    visa: "Туристическая eVisa", transfer: "Приватный трансфер", meals: "Питание", guide: "iumrah Guide", care: "iumrah Care", refund: "Политика возврата", trust: "Доверие и подтверждение", details: "Подробнее", done: "Готово",
+    departure: "Вылет", arrival: "Прилёт", duration: "В пути", cabin: "Класс", flight: "Рейс", bookingError: "Не удалось подготовить пакет к бронированию. Попробуйте ещё раз.", includedLabel: "Включено в пакет", travelers: "Паломники",
+    makkahZiyarat: "Зияраты в Мекке", madinahZiyarat: "Зияраты в Медине", rooms: "Номера", adults: "Взрослые", children: "Дети", infants: "Младенцы", childrenAge: "2–11 лет", infantsAge: "до 2 лет",
+    hotelChange: "Изменить отель или номер", chooseHotel: "Выберите отель", room: "Номер", transferChange: "Изменить автомобиль", transferSheetTitle: "iumrah Transfer", transferSheetBody: "Выберите автомобиль для встреч, трансферов и маршрута поездки.", selectedVehicle: "Выбрано",
+    breakfast: "Завтрак", lunch: "Обед", dinner: "Ужин", includedNoExtra: "Включено · без доплаты", optionalMeal: "Добавить к пакету", travelersBody: "Количество паломников и комнат участвует в серверном расчёте пакета.", packageFor: "Пакет на", people: "чел.",
+    quoteError: "Не удалось обновить цену. Текущая конфигурация сохранена — попробуйте ещё раз.", quoteUpdating: "Обновляем итоговую цену…", shareHint: "Перед бронированием Вы увидите финальную проверку всей поездки.", packageSummary: "Финальная конфигурация", packageSummarySub: "Все изменения ниже войдут в следующий экран проверки.",
   },
   en: {
-    back: "Flights", title: "Umrah package", configurator: "Iumrah Configurator", flights: "Flights", hotels: "Hotels", included: "What's included",
+    back: "Flights", kicker: "FLIGHT FIRST · IUMRAH CONFIGURATOR", pageTitleA: "Your Umrah.", pageTitleB: "Built around the flight.", pageSubtitle: "Flight, hotel, transfer and iumrah Services stay one package. Change the details and the server recalculates the final total.",
+    packageTitle: "Umrah package", configurator: "iumrah Configurator", flights: "Flights", flightsSub: "Outbound and return, with published direct-flight replacement.", hotels: "Hotels", hotelsSub: "Change the hotel or room without leaving this package.", included: "Everything for the trip", includedSub: "Services stay connected to the same route and booking.",
     outbound: "Outbound", inbound: "Return", change: "Change", direct: "direct", days: "days", nights: "nights", makkahOnly: "Makkah only", makkahMadinah: "Makkah + Madinah",
-    packagePrice: "Final trip price", perPerson: "for 1 person", forTwo: "package for two", book: "Book this trip", preparing: "Preparing booking…",
-    generated: "Automatically built in Iumrah Configurator", flightPickerOut: "Change outbound flight", flightPickerIn: "Change return flight", matching: "Matching flights", other: "Other current flights",
-    choose: "Choose", selected: "Selected", repricing: "Recalculating package", noFlights: "No matching flights are available right now.", flightError: "This flight could not be applied to the package.",
-    departureAirport: "Departure airport", airportHint: "Choose an airport to see every current direct flight in the published inventory. Ticket fares stay hidden; only the final package price is recalculated.",
-    hotelLocked: "Hotel changing will be enabled in the next update.", visa: "Tourist visa", transfer: "Transfers", meals: "Meals", guide: "Iumrah Guide", care: "Iumrah Care", refund: "Refund policy",
-    trust: "Confidence before booking", details: "Details", done: "Done", departure: "Departure", arrival: "Arrival", duration: "Duration", cabin: "Cabin", flight: "Flight",
-    bookingError: "The package could not be prepared for booking. Please try again.",
-    includedLabel: "Included in package", travelers: "Pilgrims", travelerSummary: "2 adults · 1 room", makkahZiyarat: "Makkah ziyarat", madinahZiyarat: "Madinah ziyarat",
+    packagePrice: "Final trip price", perPerson: "per pilgrim", book: "Book this trip", preparing: "Preparing booking…", generated: "Automatically built in iumrah Configurator", flightPickerOut: "Change outbound flight", flightPickerIn: "Change return flight",
+    matching: "Matching flights", other: "Other current flights", choose: "Choose", selected: "Selected", repricing: "Recalculating package", noFlights: "No matching flights are available right now.", flightError: "This flight could not be applied to the package.", departureAirport: "Departure airport", airportHint: "Choose an airport to see current direct flights. Individual supplier fares stay hidden; only the complete package total is recalculated.",
+    visa: "Tourist eVisa", transfer: "Private transfer", meals: "Meals", guide: "iumrah Guide", care: "iumrah Care", refund: "Refund policy", trust: "Booking trust & confirmation", details: "Details", done: "Done",
+    departure: "Departure", arrival: "Arrival", duration: "Duration", cabin: "Cabin", flight: "Flight", bookingError: "The package could not be prepared for booking. Please try again.", includedLabel: "Included", travelers: "Pilgrims",
+    makkahZiyarat: "Makkah ziyarat", madinahZiyarat: "Madinah ziyarat", rooms: "Rooms", adults: "Adults", children: "Children", infants: "Infants", childrenAge: "2–11 years", infantsAge: "under 2",
+    hotelChange: "Change hotel or room", chooseHotel: "Choose a hotel", room: "Room", transferChange: "Change vehicle", transferSheetTitle: "iumrah Transfer", transferSheetBody: "Choose the vehicle for airport welcome, transfers and your route.", selectedVehicle: "Selected",
+    breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", includedNoExtra: "Included · no extra charge", optionalMeal: "Add to package", travelersBody: "Pilgrims and rooms are included in the authoritative package calculation.", packageFor: "Package for", people: "people",
+    quoteError: "The price could not be updated. Your current configuration is kept — try again.", quoteUpdating: "Updating final price…", shareHint: "Before booking you will see a final review of the complete trip.", packageSummary: "Final configuration", packageSummarySub: "Everything below carries into the booking review.",
   },
   uz: {
-    back: "Aviachiptalar", title: "Umra paketi", configurator: "Iumrah Configurator", flights: "Parvozlar", hotels: "Mehmonxonalar", included: "Nimalar kiradi",
+    back: "Aviachiptalar", kicker: "FLIGHT FIRST · IUMRAH CONFIGURATOR", pageTitleA: "Umrangiz.", pageTitleB: "Reys atrofida yig‘ilgan.", pageSubtitle: "Parvoz, mehmonxona, transfer va iumrah Services bitta paket bo‘lib qoladi. Tafsilotlarni o‘zgartiring — yakuniy narx serverda qayta hisoblanadi.",
+    packageTitle: "Umra paketi", configurator: "iumrah Configurator", flights: "Parvozlar", flightsSub: "Borish va qaytish reyslarini shu paket ichida almashtiring.", hotels: "Mehmonxonalar", hotelsSub: "Mehmonxona yoki xonani paketni tark etmasdan almashtiring.", included: "Safar uchun hammasi", includedSub: "Xizmatlar yo‘nalish va bron bilan birga qoladi.",
     outbound: "Borish", inbound: "Qaytish", change: "O‘zgartirish", direct: "to‘g‘ridan-to‘g‘ri", days: "kun", nights: "tun", makkahOnly: "Faqat Makka", makkahMadinah: "Makka + Madina",
-    packagePrice: "Safarning yakuniy narxi", perPerson: "1 kishi uchun", forTwo: "ikki kishi uchun paket", book: "Safarni bron qilish", preparing: "Bron tayyorlanmoqda…",
-    generated: "Iumrah Configurator avtomatik yig‘di", flightPickerOut: "Borish reysini o‘zgartirish", flightPickerIn: "Qaytish reysini o‘zgartirish", matching: "Mos reyslar", other: "Boshqa dolzarb reyslar",
-    choose: "Tanlash", selected: "Tanlangan", repricing: "Paket qayta hisoblanmoqda", noFlights: "Hozir mos reyslar yo‘q.", flightError: "Bu reys bilan paketni qayta hisoblab bo‘lmadi.",
-    departureAirport: "Jo‘nash aeroporti", airportHint: "Aeroportni tanlang — quyida bazadagi barcha dolzarb to‘g‘ridan-to‘g‘ri reyslar ko‘rsatiladi. Chipta narxi yashirin; faqat yakuniy paket narxi qayta hisoblanadi.",
-    hotelLocked: "Mehmonxona tanlovi keyingi yangilanishda ochiladi.", visa: "Turistik viza", transfer: "Transferlar", meals: "Ovqatlanish", guide: "Iumrah Guide", care: "Iumrah Care", refund: "Qaytarish siyosati",
-    trust: "Bron oldidan ishonch", details: "Batafsil", done: "Tayyor", departure: "Jo‘nash", arrival: "Yetib kelish", duration: "Yo‘lda", cabin: "Klass", flight: "Reys",
-    bookingError: "Paketni bron qilishga tayyorlab bo‘lmadi. Qayta urinib ko‘ring.",
-    includedLabel: "Paketga kiritilgan", travelers: "Ziyoratchilar", travelerSummary: "2 katta · 1 xona", makkahZiyarat: "Makka ziyoratlari", madinahZiyarat: "Madina ziyoratlari",
+    packagePrice: "Safarning yakuniy narxi", perPerson: "ziyoratchiga", book: "Safarni bron qilish", preparing: "Bron tayyorlanmoqda…", generated: "iumrah Configurator avtomatik yig‘di", flightPickerOut: "Borish reysini o‘zgartirish", flightPickerIn: "Qaytish reysini o‘zgartirish",
+    matching: "Mos reyslar", other: "Boshqa dolzarb reyslar", choose: "Tanlash", selected: "Tanlangan", repricing: "Paket qayta hisoblanmoqda", noFlights: "Hozir mos reyslar yo‘q.", flightError: "Bu reys bilan paketni qayta hisoblab bo‘lmadi.", departureAirport: "Jo‘nash aeroporti", airportHint: "Aeroportni tanlang — dolzarb to‘g‘ridan-to‘g‘ri reyslar ko‘rsatiladi. Alohida chipta narxi yashirin; faqat paketning yakuniy narxi yangilanadi.",
+    visa: "Turistik eVisa", transfer: "Shaxsiy transfer", meals: "Ovqatlanish", guide: "iumrah Guide", care: "iumrah Care", refund: "Qaytarish siyosati", trust: "Bron ishonchi va tasdig‘i", details: "Batafsil", done: "Tayyor",
+    departure: "Jo‘nash", arrival: "Yetib kelish", duration: "Yo‘lda", cabin: "Klass", flight: "Reys", bookingError: "Paketni bron qilishga tayyorlab bo‘lmadi. Qayta urinib ko‘ring.", includedLabel: "Paketga kiradi", travelers: "Ziyoratchilar",
+    makkahZiyarat: "Makka ziyoratlari", madinahZiyarat: "Madina ziyoratlari", rooms: "Xonalar", adults: "Kattalar", children: "Bolalar", infants: "Chaqaloqlar", childrenAge: "2–11 yosh", infantsAge: "2 yoshgacha",
+    hotelChange: "Mehmonxona yoki xonani almashtirish", chooseHotel: "Mehmonxonani tanlang", room: "Xona", transferChange: "Avtomobilni almashtirish", transferSheetTitle: "iumrah Transfer", transferSheetBody: "Kutib olish, transferlar va yo‘nalish uchun avtomobilni tanlang.", selectedVehicle: "Tanlangan",
+    breakfast: "Nonushta", lunch: "Tushlik", dinner: "Kechki ovqat", includedNoExtra: "Kiritilgan · qo‘shimcha to‘lovsiz", optionalMeal: "Paketga qo‘shish", travelersBody: "Ziyoratchilar va xonalar serverdagi paket hisobiga kiradi.", packageFor: "Paket", people: "kishi uchun",
+    quoteError: "Narxni yangilab bo‘lmadi. Joriy konfiguratsiya saqlandi — qayta urinib ko‘ring.", quoteUpdating: "Yakuniy narx yangilanmoqda…", shareHint: "Bron oldidan butun safarning yakuniy tekshiruvini ko‘rasiz.", packageSummary: "Yakuniy konfiguratsiya", packageSummarySub: "Quyidagi barcha o‘zgarishlar bron tekshiruviga o‘tadi.",
   },
   "uz-Cyrl": {
-    back: "Авиачипталар", title: "Умра пакети", configurator: "Iumrah Configurator", flights: "Парвозлар", hotels: "Меҳмонхоналар", included: "Нималар киради",
+    back: "Авиачипталар", kicker: "FLIGHT FIRST · IUMRAH CONFIGURATOR", pageTitleA: "Умрангиз.", pageTitleB: "Рейс атрофида йиғилган.", pageSubtitle: "Парвоз, меҳмонхона, трансфер ва iumrah Services битта пакет бўлиб қолади. Тафсилотларни ўзгартиринг — якуний нарх серверда қайта ҳисобланади.",
+    packageTitle: "Умра пакети", configurator: "iumrah Configurator", flights: "Парвозлар", flightsSub: "Бориш ва қайтиш рейсларини шу пакет ичида алмаштиринг.", hotels: "Меҳмонхоналар", hotelsSub: "Меҳмонхона ёки хонани пакетни тарк этмасдан алмаштиринг.", included: "Сафар учун ҳаммаси", includedSub: "Хизматлар йўналиш ва брон билан бирга қолади.",
     outbound: "Бориш", inbound: "Қайтиш", change: "Ўзгартириш", direct: "тўғридан-тўғри", days: "кун", nights: "тун", makkahOnly: "Фақат Макка", makkahMadinah: "Макка + Мадина",
-    packagePrice: "Сафарнинг якуний нархи", perPerson: "1 киши учун", forTwo: "икки киши учун пакет", book: "Сафарни брон қилиш", preparing: "Брон тайёрланмоқда…",
-    generated: "Iumrah Configurator автоматик йиғди", flightPickerOut: "Бориш рейсини ўзгартириш", flightPickerIn: "Қайтиш рейсини ўзгартириш", matching: "Мос рейслар", other: "Бошқа долзарб рейслар",
-    choose: "Танлаш", selected: "Танланган", repricing: "Пакет қайта ҳисобланмоқда", noFlights: "Ҳозир мос рейслар йўқ.", flightError: "Бу рейс билан пакетни қайта ҳисоблаб бўлмади.",
-    departureAirport: "Жўнаш аэропорти", airportHint: "Аэропортни танланг — қуйида базадаги барча долзарб тўғридан-тўғри рейслар кўрсатилади. Чипта нархи яширин; фақат якуний пакет нархи қайта ҳисобланади.",
-    hotelLocked: "Меҳмонхона танлови кейинги янгиланишда очилади.", visa: "Туристик виза", transfer: "Трансферлар", meals: "Овқатланиш", guide: "Iumrah Guide", care: "Iumrah Care", refund: "Қайтариш сиёсати",
-    trust: "Брон олдидан ишонч", details: "Батафсил", done: "Тайёр", departure: "Жўнаш", arrival: "Етиб келиш", duration: "Йўлда", cabin: "Класс", flight: "Рейс",
-    bookingError: "Пакетни брон қилишга тайёрлаб бўлмади. Қайта уриниб кўринг.",
-    includedLabel: "Пакетга киритилган", travelers: "Зиёратчилар", travelerSummary: "2 катта · 1 хона", makkahZiyarat: "Макка зиёратлари", madinahZiyarat: "Мадина зиёратлари",
+    packagePrice: "Сафарнинг якуний нархи", perPerson: "зиёратчига", book: "Сафарни брон қилиш", preparing: "Брон тайёрланмоқда…", generated: "iumrah Configurator автоматик йиғди", flightPickerOut: "Бориш рейсини ўзгартириш", flightPickerIn: "Қайтиш рейсини ўзгартириш",
+    matching: "Мос рейслар", other: "Бошқа долзарб рейслар", choose: "Танлаш", selected: "Танланган", repricing: "Пакет қайта ҳисобланмоқда", noFlights: "Ҳозир мос рейслар йўқ.", flightError: "Бу рейс билан пакетни қайта ҳисоблаб бўлмади.", departureAirport: "Жўнаш аэропорти", airportHint: "Аэропортни танланг — долзарб тўғридан-тўғри рейслар кўрсатилади. Алоҳида чипта нархи яширин; фақат пакетнинг якуний нархи янгиланади.",
+    visa: "Туристик eVisa", transfer: "Шахсий трансфер", meals: "Овқатланиш", guide: "iumrah Guide", care: "iumrah Care", refund: "Қайтариш сиёсати", trust: "Брон ишончи ва тасдиғи", details: "Батафсил", done: "Тайёр",
+    departure: "Жўнаш", arrival: "Етиб келиш", duration: "Йўлда", cabin: "Класс", flight: "Рейс", bookingError: "Пакетни брон қилишга тайёрлаб бўлмади. Қайта уриниб кўринг.", includedLabel: "Пакетга киради", travelers: "Зиёратчилар",
+    makkahZiyarat: "Макка зиёратлари", madinahZiyarat: "Мадина зиёратлари", rooms: "Хоналар", adults: "Катталар", children: "Болалар", infants: "Чақалоқлар", childrenAge: "2–11 ёш", infantsAge: "2 ёшгача",
+    hotelChange: "Меҳмонхона ёки хонани алмаштириш", chooseHotel: "Меҳмонхонани танланг", room: "Хона", transferChange: "Автомобилни алмаштириш", transferSheetTitle: "iumrah Transfer", transferSheetBody: "Кутиб олиш, трансферлар ва йўналиш учун автомобилни танланг.", selectedVehicle: "Танланган",
+    breakfast: "Нонушта", lunch: "Тушлик", dinner: "Кечки овқат", includedNoExtra: "Киритилган · қўшимча тўловсиз", optionalMeal: "Пакетга қўшиш", travelersBody: "Зиёратчилар ва хоналар сервердаги пакет ҳисобига киради.", packageFor: "Пакет", people: "киши учун",
+    quoteError: "Нархни янгилаб бўлмади. Жорий конфигурация сақланди — қайта уриниб кўринг.", quoteUpdating: "Якуний нарх янгиланмоқда…", shareHint: "Брон олдидан бутун сафарнинг якуний текширувини кўрасиз.", packageSummary: "Якуний конфигурация", packageSummarySub: "Қуйидаги барча ўзгаришлар брон текширувига ўтади.",
   },
-} as const;
+};
 
-const INFO_COPY: Record<InfoKind, Record<"ru" | "en" | "uz" | "uz-Cyrl", { title: string; body: string; bullets?: string[] }>> = {
-  visa: {
-    ru: { title: "Saudi eVisa для Умры", body: "Туристическая eVisa используется для этой поездки: многократный въезд, срок действия и длительность пребывания определяются условиями выданной визы." },
-    en: { title: "Saudi eVisa for Umrah", body: "A tourist eVisa is used for this journey. Entry count, validity and permitted stay follow the visa that is issued." },
-    uz: { title: "Umra uchun Saudi eVisa", body: "Ushbu safar uchun turistik eVisa ishlatiladi. Kirish soni, amal qilish muddati va qolish vaqti berilgan viza shartlariga bog‘liq." },
-    "uz-Cyrl": { title: "Умра учун Saudi eVisa", body: "Ушбу сафар учун туристик eVisa ишлатилади. Кириш сони, амал қилиш муддати ва қолиш вақти берилган виза шартларига боғлиқ." },
-  },
-  transfer: {
-    ru: { title: "Трансферы поездки", body: "Трансферы связывают аэропорт, отель и переезд между Меккой и Мединой, если Медина включена в маршрут." },
-    en: { title: "Trip transfers", body: "Transfers connect the airport, hotel and the Makkah–Madinah intercity leg when Madinah is part of the route." },
-    uz: { title: "Safar transferlari", body: "Transferlar aeroport, mehmonxona va Madina kiritilgan bo‘lsa Makka–Madina yo‘lini bog‘laydi." },
-    "uz-Cyrl": { title: "Сафар трансферлари", body: "Трансферлар аэропорт, меҳмонхона ва Мадина киритилган бўлса Макка–Мадина йўлини боғлайди." },
-  },
-  meals: {
-    ru: { title: "Питание", body: "Состав питания зависит от категории пакета и выбранного отеля. Доступные дополнительные приёмы пищи пересчитываются в итоговой цене пакета." },
-    en: { title: "Meals", body: "Meal inclusion depends on package tier and hotel. Optional meal choices are reflected in the final package price." },
-    uz: { title: "Ovqatlanish", body: "Ovqatlanish tarkibi paket toifasi va mehmonxonaga bog‘liq. Qo‘shimcha ovqatlar yakuniy paket narxida qayta hisoblanadi." },
-    "uz-Cyrl": { title: "Овқатланиш", body: "Овқатланиш таркиби пакет тоифаси ва меҳмонхонага боғлиқ. Қўшимча овқатлар якуний пакет нархида қайта ҳисобланади." },
-  },
-  guide: {
-    ru: { title: "Iumrah Guide", body: "Команда Iumrah в Саудовской Аравии помогает с ключевыми этапами поездки: встречей, переездами, организационными вопросами Умры и зияратов." },
-    en: { title: "Iumrah Guide", body: "The Iumrah team in Saudi Arabia supports the key stages of the journey: arrival, transfers, Umrah logistics and ziyarat." },
-    uz: { title: "Iumrah Guide", body: "Saudiya Arabistonidagi Iumrah jamoasi kutib olish, transferlar, Umra va ziyoratlarning tashkiliy bosqichlarida yordam beradi." },
-    "uz-Cyrl": { title: "Iumrah Guide", body: "Саудия Арабистонидаги Iumrah жамоаси кутиб олиш, трансферлар, Умра ва зиёратларнинг ташкилий босқичларида ёрдам беради." },
-  },
-  care: {
-    ru: { title: "Iumrah Care", body: "Поддержка остаётся доступной до бронирования и во время поездки по вопросам пакета, оплаты, изменений и маршрута." },
-    en: { title: "Iumrah Care", body: "Support remains available before booking and during the journey for package, payment, changes and route questions." },
-    uz: { title: "Iumrah Care", body: "Bron qilishdan oldin va safar davomida paket, to‘lov, o‘zgarishlar va yo‘nalish bo‘yicha yordam mavjud." },
-    "uz-Cyrl": { title: "Iumrah Care", body: "Брон қилишдан олдин ва сафар давомида пакет, тўлов, ўзгаришлар ва йўналиш бўйича ёрдам мавжуд." },
-  },
-  refund: {
-    ru: { title: "Политика возврата", body: "Возврат рассчитывается отдельно по каждому компоненту.", bullets: [
-      "Авиабилеты: базовые тарифы считаются невозвратными, если выбранный тариф прямо не указывает иное. Изменение и возврат — по правилам авиакомпании.",
-      "Отели: базовая цена использует невозвратный тариф, если конкретный вариант не показывает бесплатную отмену.",
-      "Трансфер: полный возврат не позднее чем за 120 часов до подачи автомобиля; позже удерживается $100. После начала услуги или при неявке возврата нет.",
-      "Сервисы Iumrah: неиспользованные сервисы возвращаются до начала соответствующей услуги; начавшаяся или оказанная услуга считается использованной.",
-    ] },
-    en: { title: "Refund policy", body: "Refunds are calculated separately for every component.", bullets: [
-      "Flights: base fares are treated as non-refundable unless the selected fare explicitly states otherwise. Changes and refunds follow airline rules.",
-      "Hotels: the base package uses a non-refundable rate unless the selected option shows free cancellation.",
-      "Transfer: full refund until 120 hours before pickup; later cancellations carry a $100 fee. No refund after service starts or for no-show.",
-      "Iumrah services: unused services are refundable before that service starts; a started or delivered service is treated as used.",
-    ] },
-    uz: { title: "Qaytarish siyosati", body: "Qaytarish har bir komponent bo‘yicha alohida hisoblanadi.", bullets: ["Aviachiptalar tanlangan tarif va aviakompaniya qoidalariga bog‘liq.", "Mehmonxona bazaviy narxi odatda qaytarilmaydigan tarifga asoslanadi.", "Transfer 120 soatgacha to‘liq qaytariladi; keyin $100 ushlab qolinadi.", "Boshlanmagan Iumrah xizmatlari xizmat boshlanishidan oldin qaytariladi."] },
-    "uz-Cyrl": { title: "Қайтариш сиёсати", body: "Қайтариш ҳар бир компонент бўйича алоҳида ҳисобланади.", bullets: ["Авиачипталар танланган тариф ва авиакомпания қоидаларига боғлиқ.", "Меҳмонхона базавий нархи одатда қайтарилмайдиган тарифга асосланади.", "Трансфер 120 соатгача тўлиқ қайтарилади; кейин $100 ушлаб қолинади.", "Бошланмаган Iumrah хизматлари хизмат бошланишидан олдин қайтарилади."] },
-  },
-  trust: {
-    ru: { title: "Доверие перед бронированием", body: "Iumrah фиксирует состав заказа и сумму в бронировании. Отель и Iumrah Services контролируются Iumrah; выполнение, задержка и отмена рейса находятся в зоне ответственности авиакомпании." },
-    en: { title: "Confidence before booking", body: "Iumrah records the order contents and amount in the booking. The hotel and Iumrah Services are controlled by Iumrah; flight operation, delay and cancellation remain the airline’s responsibility." },
-    uz: { title: "Bron oldidan ishonch", body: "Iumrah buyurtma tarkibi va summasini bron ichida qayd etadi. Mehmonxona va Iumrah Services Iumrah tomonidan nazorat qilinadi; reys aviakompaniya javobgarligida." },
-    "uz-Cyrl": { title: "Брон олдидан ишонч", body: "Iumrah буюртма таркиби ва суммасини брон ичида қайд этади. Меҳмонхона ва Iumrah Services Iumrah томонидан назорат қилинади; рейс авиакомпания жавобгарлигида." },
-  },
+const TRANSFERS: Record<TransferVehicle, { title: string; subtitle: string; asset: string; people: number; luggage: number }> = {
+  malibu: { title: "Chevrolet Malibu", subtitle: "iumrah Transfer", asset: "/iumrah/mobile-reference/transfer-malibu.png", people: 3, luggage: 2 },
+  carnival: { title: "Kia Carnival", subtitle: "iumrah Transfer", asset: "/iumrah/mobile-reference/transfer-carnival.png", people: 7, luggage: 5 },
+  yukon: { title: "GMC Yukon", subtitle: "VIP Transfer", asset: "/iumrah/mobile-reference/transfer-yukon.png", people: 6, luggage: 5 },
 };
 
 function localeCode(locale: string) {
@@ -185,7 +124,7 @@ function localeCode(locale: string) {
   return "ru-RU";
 }
 
-function money(value: number | null, currency: string, locale: string) {
+function money(value: number | null | undefined, currency: string, locale: string) {
   const amount = value ?? 0;
   if (currency.toUpperCase() === "USD") return `${Math.round(amount)} $`;
   return new Intl.NumberFormat(locale, { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
@@ -195,6 +134,12 @@ function dateTime(value: string, locale: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(date);
+}
+
+function shortDate(value: string, locale: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value.slice(0, 10);
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(date);
 }
 
 function duration(minutes: number) {
@@ -224,10 +169,25 @@ function publicLegToStorefront(leg: StorefrontPackage["outbound"]): StorefrontLe
   };
 }
 
+function hotelCover(hotel: HotelSummary | null) {
+  if (!hotel) return "";
+  return [...hotel.images].sort((a, b) => Number(b.isCover) - Number(a.isCover))[0]?.url || "/iumrah/hotels-showcase.jpeg";
+}
+
+function hotelStars(hotel: HotelSummary | null) {
+  if (!hotel?.stars) return "";
+  return "★".repeat(Math.max(1, Math.min(5, hotel.stars)));
+}
+
+function cityMatches(hotel: HotelSummary, city: HotelCity) {
+  const value = hotel.city.toLowerCase();
+  return city === "Makkah" ? value.includes("makk") : (value.includes("mad") || value.includes("med"));
+}
+
 export function PackageDetailPage({ packageId }: { packageId: string }) {
   const router = useRouter();
   const { locale } = useSiteLocale();
-  const t = TEXT[locale];
+  const t = COPY[locale];
   const intl = localeCode(locale);
   const [item, setItem] = useState<StorefrontPackage | null>(null);
   const [loading, setLoading] = useState(true);
@@ -235,14 +195,29 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
   const [flightSheet, setFlightSheet] = useState<Direction | null>(null);
   const [choices, setChoices] = useState<FlightChoice[]>([]);
   const [choiceOrigins, setChoiceOrigins] = useState<string[]>([]);
-  const [pickerOrigin, setPickerOrigin] = useState<string>("");
+  const [pickerOrigin, setPickerOrigin] = useState("");
   const [choicesLoading, setChoicesLoading] = useState(false);
   const [repricing, setRepricing] = useState(false);
+  const [quoteUpdating, setQuoteUpdating] = useState(false);
   const [flightError, setFlightError] = useState<string | null>(null);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
   const [infoSheet, setInfoSheet] = useState<InfoKind | null>(null);
+  const [hotelSheet, setHotelSheet] = useState<HotelCity | null>(null);
+  const [transferSheet, setTransferSheet] = useState(false);
   const [bookingLoading, setBookingLoading] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [heroImageIndex, setHeroImageIndex] = useState(0);
+  const [travelers, setTravelers] = useState<TravelerSelection>({ adults: 2, children: 0, infants: 0, rooms: 1 });
+  const [meals, setMeals] = useState<MealSelection>({ makkahLunch: false, makkahDinner: false, madinahDinner: false });
+  const [mealsExpanded, setMealsExpanded] = useState(false);
+  const [transferVehicle, setTransferVehicle] = useState<TransferVehicle>("carnival");
+  const [makkahHotel, setMakkahHotel] = useState<HotelSummary | null>(null);
+  const [madinahHotel, setMadinahHotel] = useState<HotelSummary | null>(null);
+  const [makkahRoomId, setMakkahRoomId] = useState<string | null>(null);
+  const [madinahRoomId, setMadinahRoomId] = useState<string | null>(null);
+  const [currentQuote, setCurrentQuote] = useState<PackageQuote | null>(null);
+  const [preparedForId, setPreparedForId] = useState<string | null>(null);
+  const quoteRunRef = useRef(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -260,6 +235,91 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
   }, [packageId]);
 
   useEffect(() => {
+    if (!item?.makkahHotelId) return;
+    let cancelled = false;
+    Promise.all([
+      fetchHotelDetail(item.makkahHotelId),
+      item.kind === "makkah-madinah" && item.madinahHotelId ? fetchHotelDetail(item.madinahHotelId) : Promise.resolve(null),
+    ]).then(async ([makkah, madinah]) => {
+      if (cancelled) return;
+      const [makkahRoom, madinahRoom] = await Promise.all([
+        resolveHotelRoom(makkah.id, travelers),
+        madinah ? resolveHotelRoom(madinah.id, travelers) : Promise.resolve(null),
+      ]);
+      if (cancelled) return;
+      setMakkahHotel(makkah);
+      setMadinahHotel(madinah);
+      setMakkahRoomId(makkahRoom);
+      setMadinahRoomId(madinahRoom);
+      if (item.totalPackagePrice !== null && item.pricePerPerson !== null) {
+        setCurrentQuote({
+          totalPackagePrice: item.totalPackagePrice,
+          pricePerPerson: item.pricePerPerson,
+          currency: item.currency,
+          isEstimated: item.isEstimated,
+          quoteId: `storefront:${item.id}`,
+          quoteProof: "",
+        });
+      }
+      setPreparedForId(item.id);
+    }).catch(() => {
+      if (!cancelled) setPreparedForId(item.id);
+    });
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item?.id]);
+
+  const prepared = preparedForId === item?.id;
+
+  const journey = useMemo<DirectJourneyOption | null>(() => {
+    if (!item) return null;
+    return {
+      id: item.providerItineraryId,
+      providerItineraryId: item.providerItineraryId,
+      outboundOfferId: item.outboundOfferId,
+      inboundOfferId: item.inboundOfferId,
+      outbound: publicLegToStorefront(item.outbound),
+      inbound: publicLegToStorefront(item.inbound),
+      currency: item.currency,
+      observedAt: new Date().toISOString(),
+    };
+  }, [item]);
+
+  const stay = useMemo(() => item ? storefrontStayForPackage(item.kind, item.startDate, item.endDate) : null, [item]);
+
+  useEffect(() => {
+    if (!prepared || !item || !journey || !stay || !makkahHotel) return;
+    if (item.kind === "makkah-madinah" && !madinahHotel) return;
+    const run = ++quoteRunRef.current;
+    const timer = window.setTimeout(() => {
+      setQuoteUpdating(true);
+      setQuoteError(null);
+      void requestPackageQuote({
+        tier: item.tier,
+        travelers,
+        journey,
+        stay,
+        meals,
+        transferVehicle,
+        haramainEnabled: false,
+        haramainFareClass: "economy",
+        haramainTicketCount: 0,
+        makkahHotelId: makkahHotel.id,
+        makkahRoomId,
+        madinahHotelId: item.kind === "makkah-madinah" ? madinahHotel?.id ?? null : null,
+        madinahRoomId: item.kind === "makkah-madinah" ? madinahRoomId : null,
+      }).then((quote) => {
+        if (run === quoteRunRef.current) setCurrentQuote(quote);
+      }).catch(() => {
+        if (run === quoteRunRef.current) setQuoteError(t.quoteError);
+      }).finally(() => {
+        if (run === quoteRunRef.current) setQuoteUpdating(false);
+      });
+    }, 320);
+    return () => window.clearTimeout(timer);
+  }, [prepared, item, journey, stay, travelers, meals, transferVehicle, makkahHotel, madinahHotel, makkahRoomId, madinahRoomId, t.quoteError]);
+
+  useEffect(() => {
     if (!flightSheet || !item) return;
     let cancelled = false;
     const query = new URLSearchParams({
@@ -272,20 +332,12 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
       .then((response) => response.json())
       .then((body: { choices?: FlightChoice[]; originOptions?: string[]; currentOrigin?: string }) => {
         if (cancelled) return;
-        const nextChoices = Array.isArray(body.choices) ? body.choices : [];
-        const nextOrigins = Array.isArray(body.originOptions) ? body.originOptions : [];
-        setChoices(nextChoices);
-        setChoiceOrigins(nextOrigins);
-        if (flightSheet === "outbound") {
-          setPickerOrigin((existing) => existing || body.currentOrigin || item.originCode);
-        }
+        setChoices(Array.isArray(body.choices) ? body.choices : []);
+        setChoiceOrigins(Array.isArray(body.originOptions) ? body.originOptions : []);
+        if (flightSheet === "outbound") setPickerOrigin((existing) => existing || body.currentOrigin || item.originCode);
       })
-      .catch(() => {
-        if (!cancelled) setChoices([]);
-      })
-      .finally(() => {
-        if (!cancelled) setChoicesLoading(false);
-      });
+      .catch(() => { if (!cancelled) setChoices([]); })
+      .finally(() => { if (!cancelled) setChoicesLoading(false); });
     return () => { cancelled = true; };
   }, [flightSheet, item]);
 
@@ -317,6 +369,14 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
       const body = await response.json() as { ok?: boolean; package?: StorefrontPackage };
       if (!response.ok || !body.ok || !body.package) throw new Error("REQUOTE_FAILED");
       setItem(body.package);
+      setCurrentQuote(body.package.totalPackagePrice !== null && body.package.pricePerPerson !== null ? {
+        totalPackagePrice: body.package.totalPackagePrice,
+        pricePerPerson: body.package.pricePerPerson,
+        currency: body.package.currency,
+        isEstimated: body.package.isEstimated,
+        quoteId: `storefront:${body.package.id}`,
+        quoteProof: "",
+      } : currentQuote);
       setFlightSheet(null);
     } catch {
       setFlightError(t.flightError);
@@ -325,44 +385,70 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
     }
   }
 
+  function updateTraveler(key: keyof TravelerSelection, delta: number) {
+    setTravelers((current) => {
+      const next = { ...current };
+      if (key === "adults") next.adults = Math.min(9 - current.children - current.infants, Math.max(1, current.adults + delta));
+      if (key === "children") next.children = Math.min(9 - current.adults - current.infants, Math.max(0, current.children + delta));
+      if (key === "infants") next.infants = Math.min(Math.min(4, 9 - current.adults - current.children), Math.max(0, current.infants + delta));
+      if (key === "rooms") next.rooms = Math.min(9, Math.max(1, current.rooms + delta));
+      const paying = next.adults + next.children;
+      const minimumRooms = Math.max(1, Math.ceil(paying / 4));
+      if (next.rooms < minimumRooms) next.rooms = minimumRooms;
+      return next;
+    });
+  }
+
+  async function chooseHotel(city: HotelCity, hotel: HotelSummary, roomId?: string | null) {
+    try {
+      const detail = hotel.rooms.length || hotel.images.length > 1 ? hotel : await fetchHotelDetail(hotel.id);
+      const resolvedRoom = roomId ?? await resolveHotelRoom(detail.id, travelers);
+      if (city === "Makkah") {
+        setMakkahHotel(detail);
+        setMakkahRoomId(resolvedRoom);
+      } else {
+        setMadinahHotel(detail);
+        setMadinahRoomId(resolvedRoom);
+      }
+      setHotelSheet(null);
+    } catch {
+      setQuoteError(t.quoteError);
+    }
+  }
+
+  async function sharePackage(invitation = false) {
+    if (!item || typeof window === "undefined") return;
+    const title = locale === "ru" ? "Пакет Умры iumrah" : locale === "en" ? "iumrah Umrah package" : locale === "uz" ? "iumrah Umra paketi" : "iumrah Умра пакети";
+    const invite = locale === "ru" ? "Присоединяйтесь к моей поездке в iumrah" : locale === "en" ? "Join my Umrah trip in iumrah" : locale === "uz" ? "iumrah safarimga qo‘shiling" : "iumrah сафаримга қўшилинг";
+    const text = invitation ? `${invite} · ${item.originCode} · ${shortDate(item.outbound.departureAt, intl)}–${shortDate(item.inbound.departureAt, intl)}` : `${title} · ${item.originCode} · ${shortDate(item.outbound.departureAt, intl)}–${shortDate(item.inbound.departureAt, intl)}`;
+    const payload = { title, text, url: window.location.href };
+    try {
+      if (navigator.share) await navigator.share(payload);
+      else await navigator.clipboard.writeText(`${text} ${window.location.href}`);
+    } catch {
+      // Native share cancellation does not change the package state.
+    }
+  }
+
   async function bookPackage() {
-    if (!item?.makkahHotelId || item.pricePerPerson === null || item.totalPackagePrice === null) return;
+    if (!item || !journey || !stay || !makkahHotel || !currentQuote || quoteUpdating) return;
+    if (item.kind === "makkah-madinah" && !madinahHotel) return;
     setBookingLoading(true);
     setBookingError(null);
     try {
-      const travelers = { adults: 2, children: 0, infants: 0, rooms: 1 };
-      const makkahHotel = await fetchHotelDetail(item.makkahHotelId);
-      const madinahHotel = item.madinahHotelId ? await fetchHotelDetail(item.madinahHotelId) : makkahHotel;
-      const [makkahRoomId, madinahRoomId] = await Promise.all([
-        resolveHotelRoom(makkahHotel.id, travelers),
-        item.madinahHotelId ? resolveHotelRoom(madinahHotel.id, travelers) : Promise.resolve(null),
-      ]);
-      const outbound = publicLegToStorefront(item.outbound);
-      const inbound = publicLegToStorefront(item.inbound);
-      const journey: DirectJourneyOption = {
-        id: item.providerItineraryId,
-        providerItineraryId: item.providerItineraryId,
-        outboundOfferId: item.outboundOfferId,
-        inboundOfferId: item.inboundOfferId,
-        outbound,
-        inbound,
-        currency: item.currency,
-        observedAt: new Date().toISOString(),
-      };
-      const stay = storefrontStayForPackage(item.kind, item.startDate, item.endDate);
       const quote = await requestPackageQuote({
         tier: item.tier,
         travelers,
         journey,
         stay,
-        meals: { makkahLunch: false, makkahDinner: false, madinahDinner: false },
-        transferVehicle: null,
+        meals,
+        transferVehicle,
         haramainEnabled: false,
         haramainFareClass: "economy",
         haramainTicketCount: 0,
         makkahHotelId: makkahHotel.id,
         makkahRoomId,
-        madinahHotelId: item.kind === "makkah-madinah" ? madinahHotel.id : null,
+        madinahHotelId: item.kind === "makkah-madinah" ? madinahHotel?.id ?? null : null,
         madinahRoomId: item.kind === "makkah-madinah" ? madinahRoomId : null,
       });
       savePackageDraft({
@@ -373,13 +459,13 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
         travelers,
         journey,
         stay,
-        meals: { makkahLunch: false, makkahDinner: false, madinahDinner: false },
-        transferVehicle: null,
+        meals,
+        transferVehicle,
         haramainEnabled: false,
         haramainFareClass: "economy",
         haramainTicketCount: 0,
         makkahHotel,
-        madinahHotel,
+        madinahHotel: madinahHotel ?? makkahHotel,
         makkahRoomId,
         madinahRoomId,
         quote,
@@ -392,43 +478,37 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
     }
   }
 
-  if (loading) {
-    return <main className={styles.page}><div className={styles.loadingCard}><span className={styles.spinner} /><span>{t.repricing}</span></div></main>;
-  }
-
-  if (!item) {
-    return (
-      <main className={styles.page}>
-        <div className={styles.notFound}>
-          <Symbol name="airplane" size={30} />
-          <h1>{t.noFlights}</h1>
-          <Link href="/flights" className={styles.neutralButton}>{t.back}</Link>
-        </div>
-      </main>
-    );
-  }
+  if (loading) return <main className={styles.page}><div className={styles.loadingCard}><span className={styles.spinner} /><span>{t.repricing}</span></div></main>;
+  if (!item) return <main className={styles.page}><div className={styles.notFound}><Symbol name="airplane" size={30} /><h1>{t.noFlights}</h1><Link href="/flights" className={styles.neutralButton}>{t.back}</Link></div></main>;
 
   const scope = item.kind === "makkah-only" ? t.makkahOnly : t.makkahMadinah;
-  const heroPrice = money(item.pricePerPerson, item.currency, intl);
-  const heroImages = item.hotelImages?.length ? item.hotelImages : [item.imageUrl];
-  const heroImage = heroImages[Math.min(heroImageIndex, heroImages.length - 1)] ?? item.imageUrl;
+  const displayQuote = currentQuote ?? (item.totalPackagePrice !== null && item.pricePerPerson !== null ? {
+    totalPackagePrice: item.totalPackagePrice, pricePerPerson: item.pricePerPerson, currency: item.currency,
+  } : null);
+  const heroImages = makkahHotel?.images.length ? makkahHotel.images.map((image) => image.url) : (item.hotelImages?.length ? item.hotelImages : [item.imageUrl]);
+  const heroImage = heroImages[Math.min(heroImageIndex, Math.max(0, heroImages.length - 1))] ?? "/iumrah/mobile-reference/flights-showcase.jpeg";
+  const totalPeople = travelers.adults + travelers.children + travelers.infants;
+  const canBook = Boolean(makkahHotel && (item.kind === "makkah-only" || madinahHotel) && displayQuote && !quoteUpdating && !bookingLoading);
 
   return (
     <main className={styles.page}>
       <div className={styles.container}>
         <div className={styles.pageTop}>
-          <Link href="/flights" className={styles.backButton}>
-            <Symbol name="chevron" size={18} />
-            <span>{t.back}</span>
-          </Link>
-          <span className={styles.pageTitle}>{t.title}</span>
-          <span className={styles.topSpacer} />
+          <Link href="/flights" className={styles.backButton}><Symbol name="chevron" size={18} /><span>{t.back}</span></Link>
+          <span className={styles.pageTitle}>{t.packageTitle}</span>
+          <button type="button" className={styles.shareButton} onClick={() => void sharePackage(false)} aria-label="Share"><Symbol name="share" size={17} /></button>
         </div>
 
-        <section className={styles.hero} style={{ backgroundImage: `linear-gradient(180deg, rgba(8,8,10,.05), rgba(8,8,10,.68)), url("${heroImage.replace(/"/g, "%22")}")` }}>
+        <header className={styles.editorialHeader}>
+          <span>{t.kicker}</span>
+          <h1><em>{t.pageTitleA}</em> <strong>{t.pageTitleB}</strong></h1>
+          <p>{t.pageSubtitle}</p>
+        </header>
+
+        <section className={styles.hero} style={{ backgroundImage: `linear-gradient(180deg, rgba(8,8,10,.04), rgba(8,8,10,.74)), url("${heroImage.replace(/"/g, "%22")}")` }}>
           {heroImages.length > 1 ? (
-            <div className={styles.heroPager} aria-label="Hotel photos">
-              {heroImages.map((image, index) => (
+            <div className={styles.heroPager}>
+              {heroImages.slice(0, 6).map((image, index) => (
                 <button
                   type="button"
                   key={`${image}:${index}`}
@@ -441,112 +521,74 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
           ) : null}
           <div className={styles.heroCopy}>
             <span className={styles.heroKicker}><Symbol name="sparkles" size={17} /> {t.configurator}</span>
-            <h1>{item.outbound.origin} → {item.outbound.destination} · {item.inbound.origin} → {item.inbound.destination}</h1>
-            <div className={styles.heroPrice}><strong>{heroPrice}</strong><span>{t.perPerson}</span></div>
+            <h2>{item.outbound.origin} → {item.outbound.destination} · {item.inbound.origin} → {item.inbound.destination}</h2>
+            <div className={styles.heroPrice}><strong>{money(displayQuote?.pricePerPerson, displayQuote?.currency ?? item.currency, intl)}</strong><span>{t.perPerson}</span></div>
           </div>
         </section>
 
         <section className={styles.overview}>
-          <span className={styles.overviewIcon}><Symbol name="airplane" size={24} /></span>
-          <div>
-            <strong>{item.totalDays} {t.days} · {scope}</strong>
-            <span>{item.tier.charAt(0).toUpperCase() + item.tier.slice(1)} · {item.totalNights} {t.nights}</span>
-          </div>
+          <span className={styles.overviewIcon}><Symbol name="airplane" size={22} /></span>
+          <div><strong>{item.totalDays} {t.days} · {scope}</strong><span>{item.tier.charAt(0).toUpperCase() + item.tier.slice(1)} · {item.totalNights} {t.nights}</span></div>
+          <span className={styles.overviewDates}>{shortDate(item.outbound.departureAt, intl)} — {shortDate(item.inbound.departureAt, intl)}</span>
         </section>
 
-        <SectionTitle eyebrow="IUMRAH FLIGHTS SCANNER" title={t.flights} />
+        <SectionTitle eyebrow="IUMRAH FLIGHTS SCANNER" title={t.flights} subtitle={t.flightsSub} tone="blue" />
         <FlightLegCard title={t.outbound} leg={item.outbound} expanded={expanded === "outbound"} onToggle={() => setExpanded(expanded === "outbound" ? null : "outbound")} onChange={() => openFlightSheet("outbound")} changeText={t.change} directText={t.direct} labels={t} locale={intl} />
         <FlightLegCard title={t.inbound} leg={item.inbound} expanded={expanded === "inbound"} onToggle={() => setExpanded(expanded === "inbound" ? null : "inbound")} onChange={() => openFlightSheet("inbound")} changeText={t.change} directText={t.direct} labels={t} locale={intl} />
 
-        <SectionTitle eyebrow="IUMRAH HOTELS" title={t.hotels} />
-        <div className={styles.hotelCard} aria-label={t.hotelLocked}>
-          <div className={styles.hotelImage} style={{ backgroundImage: `url("${item.imageUrl.replace(/"/g, "%22")}")` }} />
-          <div className={styles.hotelCopy}>
-            <strong>{item.hotelName}</strong>
-            <span>{scope} · {item.totalNights} {t.nights}</span>
-            <small>{t.hotelLocked}</small>
-          </div>
-        </div>
-        {item.hotelSecondaryName ? (
-          <div className={styles.secondaryHotelCard}>
-            <Symbol name="bed" size={20} />
-            <div><strong>{item.hotelSecondaryName}</strong><span>Madinah</span></div>
-          </div>
-        ) : null}
+        <SectionTitle eyebrow="IUMRAH HOTELS" title={t.hotels} subtitle={t.hotelsSub} tone="purple" />
+        <HotelCard hotel={makkahHotel} fallbackName={item.hotelName} fallbackImage={item.imageUrl} nights={stay?.makkahNights ?? item.totalNights} roomId={makkahRoomId} city="Makkah" t={t} onClick={() => setHotelSheet("Makkah")} />
+        {item.kind === "makkah-madinah" ? <HotelCard hotel={madinahHotel} fallbackName={item.hotelSecondaryName ?? "Madinah hotel"} fallbackImage={item.hotelImages?.[1] ?? item.imageUrl} nights={stay?.madinahNights ?? 0} roomId={madinahRoomId} city="Madinah" t={t} onClick={() => setHotelSheet("Madinah")} /> : null}
 
-        <SectionTitle eyebrow="IUMRAH" title={t.included} />
-        <PublicListGroup>
-          <PublicListRow icon="shield" title={t.visa} subtitle="Saudi eVisa" interactive onClick={() => setInfoSheet("visa")} />
-          <PublicListRow icon="car" title={t.transfer} subtitle={t.includedLabel} interactive onClick={() => setInfoSheet("transfer")} />
-          <PublicListRow icon="heart" title={t.meals} subtitle={t.includedLabel} interactive onClick={() => setInfoSheet("meals")} />
-          <PublicListRow icon="person" title={t.guide} subtitle={t.includedLabel} interactive onClick={() => setInfoSheet("guide")} />
-          <PublicListRow icon="location" title={t.makkahZiyarat} subtitle={t.includedLabel} checked />
-          {item.kind === "makkah-madinah" ? <PublicListRow icon="map" title={t.madinahZiyarat} subtitle={t.includedLabel} checked /> : null}
-          <PublicListRow icon="message" title={t.care} subtitle={t.includedLabel} interactive onClick={() => setInfoSheet("care")} />
-        </PublicListGroup>
-
-        <section className={styles.travelersCard}>
-          <span className={styles.travelersIcon}><Symbol name="person" size={21} /></span>
-          <span><strong>{t.travelers}</strong><small>{t.travelerSummary}</small></span>
-          <Symbol name="check" size={18} />
+        <SectionTitle eyebrow="IUMRAH SERVICES" title={t.included} subtitle={t.includedSub} tone="orange" />
+        <section className={styles.servicesCard}>
+          <ServiceRow icon="shield" title={t.visa} subtitle="Saudi tourist eVisa" onClick={() => setInfoSheet("visa")} />
+          <ServiceRow icon="car" title={t.transfer} subtitle={TRANSFERS[transferVehicle].title} onClick={() => setTransferSheet(true)} />
+          <ServiceRow icon="heart" title={t.meals} subtitle={t.includedNoExtra} onClick={() => setMealsExpanded((value) => !value)} expanded={mealsExpanded} />
+          {mealsExpanded ? <MealConfigurator meals={meals} setMeals={setMeals} supportsOptional={item.tier === "comfort" || item.tier === "luxury"} t={t} includeMadinah={item.kind === "makkah-madinah"} /> : null}
+          <ServiceRow icon="person" title={t.guide} subtitle={t.includedLabel} onClick={() => setInfoSheet("guide")} />
+          <ServiceRow icon="location" title={t.makkahZiyarat} subtitle={t.includedLabel} checked />
+          {item.kind === "makkah-madinah" ? <ServiceRow icon="map" title={t.madinahZiyarat} subtitle={t.includedLabel} checked /> : null}
+          <ServiceRow icon="message" title={t.care} subtitle={t.includedLabel} onClick={() => setInfoSheet("care")} />
         </section>
 
-        <button type="button" className={styles.refundCard} onClick={() => setInfoSheet("refund")}>
-          <span className={styles.trustIcon}><Symbol name="shield" size={19} /></span>
-          <span><strong>{t.refund}</strong><small>{t.details}</small></span>
-          <Symbol name="chevronRight" size={18} />
-        </button>
+        <SectionTitle eyebrow="YOUR PARTY" title={t.travelers} subtitle={t.travelersBody} tone="green" />
+        <section className={styles.travelersCard}>
+          <CounterRow title={t.adults} value={travelers.adults} minimum={1} maximum={Math.max(1, 9 - travelers.children - travelers.infants)} onChange={(delta) => updateTraveler("adults", delta)} />
+          <CounterRow title={t.children} subtitle={t.childrenAge} value={travelers.children} minimum={0} maximum={Math.max(0, 9 - travelers.adults - travelers.infants)} onChange={(delta) => updateTraveler("children", delta)} />
+          <CounterRow title={t.infants} subtitle={t.infantsAge} value={travelers.infants} minimum={0} maximum={Math.min(4, Math.max(0, 9 - travelers.adults - travelers.children))} onChange={(delta) => updateTraveler("infants", delta)} />
+          <CounterRow title={t.rooms} value={travelers.rooms} minimum={Math.max(1, Math.ceil((travelers.adults + travelers.children) / 4))} maximum={9} onChange={(delta) => updateTraveler("rooms", delta)} />
+          <button type="button" className={styles.inviteButton} onClick={() => void sharePackage(true)}><Symbol name="share" size={16} /><span>{locale === "ru" ? "Пригласить паломника" : locale === "en" ? "Invite a pilgrim" : locale === "uz" ? "Ziyoratchini taklif qilish" : "Зиёратчини таклиф қилиш"}</span><Symbol name="chevronRight" size={15} /></button>
+        </section>
 
-        <button type="button" className={styles.trustCard} onClick={() => setInfoSheet("trust")}>
-          <span className={styles.trustIcon}><Symbol name="shield" size={19} /></span>
-          <span><strong>{t.trust}</strong><small>{t.details}</small></span>
-          <Symbol name="chevronRight" size={18} />
-        </button>
+        <button type="button" className={styles.refundCard} onClick={() => setInfoSheet("refund")}><span className={styles.trustIcon}><Symbol name="shield" size={19} /></span><span><strong>{t.refund}</strong><small>{t.details}</small></span><Symbol name="chevronRight" size={18} /></button>
+        <button type="button" className={styles.trustCard} onClick={() => setInfoSheet("trust")}><span className={styles.trustIcon}><Symbol name="shield" size={19} /></span><span><strong>{t.trust}</strong><small>{t.details}</small></span><Symbol name="chevronRight" size={18} /></button>
 
         <section className={styles.priceCard}>
           <span>{t.packagePrice}</span>
-          <div className={styles.priceLine}><strong>{heroPrice}</strong><small>{t.perPerson}</small></div>
-          <p>{money(item.totalPackagePrice, item.currency, intl)} · {t.forTwo}</p>
+          <div className={styles.priceLine}><strong>{money(displayQuote?.totalPackagePrice, displayQuote?.currency ?? item.currency, intl)}</strong><small>{t.packageFor} {totalPeople} {t.people}</small></div>
+          <p><Symbol name="person" size={14} /> {money(displayQuote?.pricePerPerson, displayQuote?.currency ?? item.currency, intl)} · {t.perPerson}</p>
+          {quoteUpdating ? <div className={styles.quoteStatus}><span className={styles.spinner} /> {t.quoteUpdating}</div> : null}
+          {quoteError ? <div className={styles.quoteError}>{quoteError}</div> : null}
         </section>
 
+        <section className={styles.reviewHint}><span><Symbol name="check" size={16} /></span><div><strong>{t.packageSummary}</strong><p>{t.packageSummarySub}</p></div></section>
         {bookingError ? <p className={styles.errorText}>{bookingError}</p> : null}
-        <button type="button" className={styles.bookButton} onClick={bookPackage} disabled={bookingLoading}>
-          <span>{bookingLoading ? t.preparing : t.book}</span>
-          <Symbol name="arrowRight" size={19} />
-        </button>
-
+        <button type="button" className={styles.bookButton} onClick={bookPackage} disabled={!canBook}><span><strong>{bookingLoading ? t.preparing : t.book}</strong>{!bookingLoading ? <small>{money(displayQuote?.totalPackagePrice, displayQuote?.currency ?? item.currency, intl)} · {t.packageFor} {totalPeople}</small> : null}</span><Symbol name="arrowRight" size={19} /></button>
+        <p className={styles.bookingHint}>{t.shareHint}</p>
         <span className={styles.generatedStamp}><Symbol name="sparkles" size={15} /> {t.generated}</span>
       </div>
 
-      {flightSheet ? (
-        <FlightPickerSheet
-          direction={flightSheet}
-          title={flightSheet === "outbound" ? t.flightPickerOut : t.flightPickerIn}
-          choices={choices}
-          originOptions={choiceOrigins}
-          pickerOrigin={pickerOrigin}
-          currentOrigin={item.originCode}
-          expectedSaudi={flightSheet === "outbound" ? item.outbound.destination : item.inbound.origin}
-          loading={choicesLoading}
-          repricing={repricing}
-          error={flightError}
-          t={t}
-          locale={intl}
-          onClose={() => setFlightSheet(null)}
-          onOriginChange={setPickerOrigin}
-          onSelect={selectFlight}
-        />
-      ) : null}
-
-      {infoSheet ? (
-        <InfoSheet kind={infoSheet} locale={locale} done={t.done} onClose={() => setInfoSheet(null)} />
-      ) : null}
+      {flightSheet ? <FlightPickerSheet direction={flightSheet} title={flightSheet === "outbound" ? t.flightPickerOut : t.flightPickerIn} choices={choices} originOptions={choiceOrigins} pickerOrigin={pickerOrigin} currentOrigin={item.originCode} expectedSaudi={flightSheet === "outbound" ? item.outbound.destination : item.inbound.origin} loading={choicesLoading} repricing={repricing} error={flightError} t={t} locale={intl} onClose={() => setFlightSheet(null)} onOriginChange={setPickerOrigin} onSelect={selectFlight} /> : null}
+      {hotelSheet ? <HotelPickerSheet city={hotelSheet} selectedHotel={hotelSheet === "Makkah" ? makkahHotel : madinahHotel} selectedRoomId={hotelSheet === "Makkah" ? makkahRoomId : madinahRoomId} travelers={travelers} t={t} onClose={() => setHotelSheet(null)} onSelect={(hotel, roomId) => void chooseHotel(hotelSheet, hotel, roomId)} /> : null}
+      {transferSheet ? <TransferPickerSheet selected={transferVehicle} t={t} onClose={() => setTransferSheet(false)} onSelect={(vehicle) => { setTransferVehicle(vehicle); setTransferSheet(false); }} /> : null}
+      {infoSheet ? <InfoSheet kind={infoSheet} locale={locale} done={t.done} onClose={() => setInfoSheet(null)} /> : null}
     </main>
   );
 }
 
-function SectionTitle({ eyebrow, title }: { eyebrow: string; title: string }) {
-  return <div className={styles.sectionTitle}><span>{eyebrow}</span><h2>{title}</h2></div>;
+function SectionTitle({ eyebrow, title, subtitle, tone }: { eyebrow: string; title: string; subtitle: string; tone: "blue" | "purple" | "orange" | "green" }) {
+  return <div className={`${styles.sectionTitle} ${styles[`tone_${tone}`]}`}><span>{eyebrow}</span><h2>{title}</h2><p>{subtitle}</p></div>;
 }
 
 function FlightLegCard({ leg, title, expanded, onToggle, onChange, changeText, directText, labels, locale }: {
@@ -557,151 +599,140 @@ function FlightLegCard({ leg, title, expanded, onToggle, onChange, changeText, d
   onChange: () => void;
   changeText: string;
   directText: string;
-  labels: { departure: string; arrival: string; duration: string; cabin: string; flight: string };
+  labels: Copy;
   locale: string;
 }) {
   const logo = airlineLogoSource(leg.airlineCode);
-  return (
-    <article className={styles.flightCard}>
-      <div className={styles.flightMain}>
+  return <article className={styles.flightCard}>
+    <div className={styles.flightMain}>
+      <button type="button" className={styles.flightSummary} onClick={onToggle}>
         <span className={styles.airlineLogo}>{logo ? <span style={{ backgroundImage: `url("${logo}")` }} /> : <Symbol name="airplane" size={20} />}</span>
-        <button type="button" className={styles.flightSummary} onClick={onToggle}>
-          <small>{title}</small>
-          <strong>{leg.origin} → {leg.destination}</strong>
-          <span>{leg.airline} {leg.flightNumber} · {dateTime(leg.departureAt, locale)}</span>
-        </button>
-        <div className={styles.flightActions}>
-          <span className={styles.directBadge}><Symbol name="airplane" size={16} /> {directText}</span>
-          <button type="button" className={styles.changeButton} onClick={onChange}>{changeText}</button>
-        </div>
-      </div>
-      {expanded ? (
-        <div className={styles.flightFacts}>
-          <Fact label={labels.departure} value={dateTime(leg.departureAt, locale)} />
-          <Fact label={labels.arrival} value={dateTime(leg.arrivalAt, locale)} />
-          <Fact label={labels.duration} value={duration(leg.durationMinutes)} />
-          <Fact label={labels.cabin} value={leg.cabinClass || "Economy"} />
-          <Fact label={labels.flight} value={leg.flightNumber} />
-        </div>
-      ) : null}
-    </article>
-  );
+        <span className={styles.flightCopy}><small>{title}</small><strong>{leg.origin} → {leg.destination}</strong><span>{leg.airline} {leg.flightNumber}</span><b>{shortDate(leg.departureAt, locale)} · {new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(leg.departureAt))}</b></span>
+        <span className={styles.flightDirect}><Symbol name="airplane" size={17} /><small>{leg.stops === 0 ? directText : `${leg.stops} stop`}</small><Symbol name="chevronDown" size={14} /></span>
+      </button>
+      <button type="button" className={styles.changeButton} onClick={onChange}>{changeText}</button>
+    </div>
+    {expanded ? <div className={styles.flightFacts}>
+      <Fact label={labels.departure} value={dateTime(leg.departureAt, locale)} />
+      <Fact label={labels.arrival} value={dateTime(leg.arrivalAt, locale)} />
+      <Fact label={labels.duration} value={duration(leg.durationMinutes)} />
+      <Fact label={labels.cabin} value={leg.cabinClass || "Economy"} />
+      <Fact label={labels.flight} value={leg.flightNumber} />
+    </div> : null}
+  </article>;
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
-  return <div className={styles.factLine}><span>{label}</span><strong>{value}</strong></div>;
+function Fact({ label, value }: { label: string; value: string }) { return <div className={styles.factLine}><span>{label}</span><strong>{value}</strong></div>; }
+
+function HotelCard({ hotel, fallbackName, fallbackImage, nights, roomId, city, t, onClick }: { hotel: HotelSummary | null; fallbackName: string; fallbackImage: string; nights: number; roomId: string | null; city: HotelCity; t: Copy; onClick: () => void }) {
+  return <button type="button" className={styles.hotelCard} onClick={onClick}>
+    <span className={styles.hotelImage} style={{ backgroundImage: `url("${(hotelCover(hotel) || fallbackImage).replace(/"/g, "%22")}")` }} />
+    <span className={styles.hotelCopy}><small>{city.toUpperCase()}</small><strong>{hotel?.name || fallbackName}</strong><span className={styles.hotelStars}>{hotelStars(hotel)}</span><span><Symbol name="calendar" size={13} /> {nights} {t.nights}</span><b><Symbol name="bed" size={13} /> {roomId ? `${t.room} · ${hotel?.rooms.find((room) => room.id === roomId)?.name ?? roomId}` : t.hotelChange}</b></span>
+    <span className={styles.hotelChevron}><Symbol name="chevronRight" size={17} /></span>
+  </button>;
+}
+
+function ServiceRow({ icon, title, subtitle, checked = false, expanded = false, onClick }: { icon: "shield" | "car" | "heart" | "person" | "location" | "map" | "message"; title: string; subtitle: string; checked?: boolean; expanded?: boolean; onClick?: () => void }) {
+  const content = <><span className={styles.serviceIcon}><Symbol name={icon} size={17} /></span><span className={styles.serviceCopy}><strong>{title}</strong><small>{subtitle}</small></span><span className={checked ? styles.serviceCheck : styles.serviceChevron}>{checked ? <Symbol name="check" size={13} /> : <Symbol name={expanded ? "chevronDown" : "chevronRight"} size={15} />}</span></>;
+  if (!onClick) return <div className={styles.serviceRow}>{content}</div>;
+  return <button type="button" className={styles.serviceRow} onClick={onClick}>{content}</button>;
+}
+
+function MealConfigurator({ meals, setMeals, supportsOptional, t, includeMadinah }: { meals: MealSelection; setMeals: Dispatch<SetStateAction<MealSelection>>; supportsOptional: boolean; t: Copy; includeMadinah: boolean }) {
+  return <div className={styles.mealConfigurator}>
+    <MealCity title="Makkah" t={t} supportsOptional={supportsOptional} lunch={meals.makkahLunch} dinner={meals.makkahDinner} onLunch={(value) => setMeals((current) => ({ ...current, makkahLunch: value }))} onDinner={(value) => setMeals((current) => ({ ...current, makkahDinner: value }))} />
+    {includeMadinah ? <MealCity title="Madinah" t={t} supportsOptional={supportsOptional} dinner={meals.madinahDinner} onDinner={(value) => setMeals((current) => ({ ...current, madinahDinner: value }))} /> : null}
+  </div>;
+}
+
+function MealCity({ title, t, supportsOptional, lunch, dinner, onLunch, onDinner }: { title: string; t: Copy; supportsOptional: boolean; lunch?: boolean; dinner: boolean; onLunch?: (value: boolean) => void; onDinner: (value: boolean) => void }) {
+  return <div className={styles.mealCity}><b>{title}</b><div className={styles.mealLine}><span><Symbol name="check" size={12} /></span><p><strong>{t.breakfast}</strong><small>{t.includedNoExtra}</small></p></div>{onLunch ? <ToggleLine title={t.lunch} body={supportsOptional ? t.optionalMeal : t.includedNoExtra} value={supportsOptional ? Boolean(lunch) : true} disabled={!supportsOptional} onChange={onLunch} /> : null}<ToggleLine title={t.dinner} body={supportsOptional ? t.optionalMeal : t.includedNoExtra} value={supportsOptional ? dinner : true} disabled={!supportsOptional} onChange={onDinner} /></div>;
+}
+
+function ToggleLine({ title, body, value, disabled, onChange }: { title: string; body: string; value: boolean; disabled?: boolean; onChange: (value: boolean) => void }) {
+  return <div className={styles.toggleLine}><p><strong>{title}</strong><small>{body}</small></p><button type="button" className={styles.toggle} data-on={value ? "true" : "false"} disabled={disabled} onClick={() => onChange(!value)} aria-pressed={value}><span /></button></div>;
+}
+
+function CounterRow({ title, subtitle, value, minimum, maximum, onChange }: { title: string; subtitle?: string; value: number; minimum: number; maximum: number; onChange: (delta: number) => void }) {
+  return <div className={styles.counterRow}><span><strong>{title}</strong>{subtitle ? <small>{subtitle}</small> : null}</span><span className={styles.counterControls}><button type="button" disabled={value <= minimum} onClick={() => onChange(-1)}><Symbol name="minus" size={16} /></button><b>{value}</b><button type="button" disabled={value >= maximum} onClick={() => onChange(1)}><Symbol name="plus" size={16} /></button></span></div>;
 }
 
 function FlightPickerSheet({ direction, title, choices, originOptions, pickerOrigin, currentOrigin, expectedSaudi, loading, repricing, error, t, locale, onClose, onOriginChange, onSelect }: {
-  direction: Direction;
-  title: string;
-  choices: FlightChoice[];
-  originOptions: string[];
-  pickerOrigin: string;
-  currentOrigin: string;
-  expectedSaudi: string;
-  loading: boolean;
-  repricing: boolean;
-  error: string | null;
-  t: { matching: string; other: string; repricing: string; noFlights: string; direct: string; selected: string; choose: string; departureAirport: string; airportHint: string };
-  locale: string;
-  onClose: () => void;
-  onOriginChange: (origin: string) => void;
-  onSelect: (choice: FlightChoice) => void;
+  direction: Direction; title: string; choices: FlightChoice[]; originOptions: string[]; pickerOrigin: string; currentOrigin: string; expectedSaudi: string; loading: boolean; repricing: boolean; error: string | null; t: Copy; locale: string; onClose: () => void; onOriginChange: (origin: string) => void; onSelect: (choice: FlightChoice) => void;
 }) {
   const normalizedOrigin = (pickerOrigin || currentOrigin).toUpperCase();
-  const availableOrigins = useMemo(() => {
-    const source = new Set<string>([currentOrigin.toUpperCase(), ...STORE_ORIGINS, ...originOptions]);
-    return [...source].filter((code) => code.length === 3);
-  }, [currentOrigin, originOptions]);
-
-  const visibleChoices = useMemo(() => {
-    if (direction !== "outbound") return choices;
-    return choices.filter((choice) => choice.leg.origin.toUpperCase() === normalizedOrigin);
-  }, [choices, direction, normalizedOrigin]);
-
-  const primaryChoices = useMemo(() => visibleChoices.filter((choice) => {
-    if (direction === "outbound") {
-      return choice.leg.origin.toUpperCase() === normalizedOrigin && choice.leg.destination.toUpperCase() === expectedSaudi.toUpperCase();
-    }
-    return choice.isPrimary;
-  }), [direction, expectedSaudi, normalizedOrigin, visibleChoices]);
-
+  const availableOrigins = useMemo(() => [...new Set([currentOrigin.toUpperCase(), ...STORE_ORIGINS, ...originOptions])].filter((code) => code.length === 3), [currentOrigin, originOptions]);
+  const visibleChoices = useMemo(() => direction !== "outbound" ? choices : choices.filter((choice) => choice.leg.origin.toUpperCase() === normalizedOrigin), [choices, direction, normalizedOrigin]);
+  const primaryChoices = useMemo(() => visibleChoices.filter((choice) => direction === "outbound" ? choice.leg.origin.toUpperCase() === normalizedOrigin && choice.leg.destination.toUpperCase() === expectedSaudi.toUpperCase() : choice.isPrimary), [direction, expectedSaudi, normalizedOrigin, visibleChoices]);
   const primaryIds = useMemo(() => new Set(primaryChoices.map((choice) => choice.id)), [primaryChoices]);
   const otherChoices = useMemo(() => visibleChoices.filter((choice) => !primaryIds.has(choice.id)), [primaryIds, visibleChoices]);
-
-  return (
-    <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}>
-      <section className={styles.flightSheet} role="dialog" aria-modal="true" aria-label={title}>
-        <span className={styles.sheetHandle} />
-        <div className={styles.sheetHeader}>
-          <h2>{title}</h2>
-          <button type="button" onClick={onClose} aria-label={t.repricing}><Symbol name="close" size={18} /></button>
-        </div>
-        <div className={styles.sheetScroll}>
-          {direction === "outbound" ? (
-            <div className={styles.airportPickerBlock}>
-              <label htmlFor="package-flight-origin">{t.departureAirport}</label>
-              <div className={styles.airportPickerControl}>
-                <span className={styles.airportPickerIcon}><Symbol name="airplane" size={20} /></span>
-                <select id="package-flight-origin" value={normalizedOrigin} onChange={(event) => onOriginChange(event.target.value)}>
-                  {availableOrigins.map((code) => <option value={code} key={code}>{code} · {storefrontOriginCity(code)}</option>)}
-                </select>
-                <Symbol name="chevronDown" size={16} />
-              </div>
-              <p>{t.airportHint}</p>
-            </div>
-          ) : null}
-
-          {loading ? <div className={styles.sheetLoading}><span className={styles.spinner} /> {t.repricing}</div> : null}
-          {!loading && !primaryChoices.length && !otherChoices.length ? <p className={styles.noChoices}>{t.noFlights}</p> : null}
-          {primaryChoices.length ? <ChoiceSection title={t.matching} choices={primaryChoices} t={t} locale={locale} disabled={repricing} onSelect={onSelect} /> : null}
-          {otherChoices.length ? <ChoiceSection title={t.other} choices={otherChoices} t={t} locale={locale} disabled={repricing} onSelect={onSelect} /> : null}
-          {error ? <p className={styles.errorText}>{error}</p> : null}
-        </div>
-        {repricing ? <div className={styles.repricingOverlay}><span className={styles.spinner} /><strong>{t.repricing}</strong></div> : null}
-      </section>
-    </div>
-  );
+  return <Sheet onClose={onClose} title={title}><div className={styles.sheetScroll}>
+    {direction === "outbound" ? <div className={styles.airportPickerBlock}><label htmlFor="package-flight-origin">{t.departureAirport}</label><div className={styles.airportPickerControl}><Symbol name="airplane" size={19} /><select id="package-flight-origin" value={normalizedOrigin} onChange={(event) => onOriginChange(event.target.value)}>{availableOrigins.map((code) => <option value={code} key={code}>{code} · {storefrontOriginCity(code)}</option>)}</select><Symbol name="chevronDown" size={15} /></div><p>{t.airportHint}</p></div> : null}
+    {loading ? <div className={styles.sheetLoading}><span className={styles.spinner} /> {t.repricing}</div> : null}
+    {!loading && !primaryChoices.length && !otherChoices.length ? <p className={styles.noChoices}>{t.noFlights}</p> : null}
+    {primaryChoices.length ? <ChoiceSection title={t.matching} choices={primaryChoices} t={t} locale={locale} disabled={repricing} onSelect={onSelect} /> : null}
+    {otherChoices.length ? <ChoiceSection title={t.other} choices={otherChoices} t={t} locale={locale} disabled={repricing} onSelect={onSelect} /> : null}
+    {error ? <p className={styles.errorText}>{error}</p> : null}
+  </div>{repricing ? <div className={styles.repricingOverlay}><span className={styles.spinner} /><strong>{t.repricing}</strong></div> : null}</Sheet>;
 }
 
-function ChoiceSection({ title, choices, t, locale, disabled, onSelect }: { title: string; choices: FlightChoice[]; t: { matching: string; other: string; repricing: string; noFlights: string; direct: string; selected: string; choose: string }; locale: string; disabled: boolean; onSelect: (choice: FlightChoice) => void }) {
-  return (
-    <div className={styles.choiceSection}>
-      <h3>{title}</h3>
-      <div className={styles.choiceList}>
-        {choices.map((choice) => {
-          const logo = airlineLogoSource(choice.leg.airline_code);
-          return (
-            <button type="button" className={styles.choiceCard} data-selected={choice.isSelected ? "true" : "false"} key={choice.id} disabled={disabled || choice.isSelected} onClick={() => onSelect(choice)}>
-              <span className={styles.choiceLogo}>{logo ? <span style={{ backgroundImage: `url("${logo}")` }} /> : <Symbol name="airplane" size={19} />}</span>
-              <span className={styles.choiceCopy}>
-                <strong>{choice.leg.origin} → {choice.leg.destination}</strong>
-                <span>{choice.leg.airline} {choice.leg.flight_number}</span>
-                <small>{dateTime(choice.leg.departure_at, locale)} · {t.direct}</small>
-              </span>
-              <span className={styles.choiceAction}>{choice.isSelected ? t.selected : t.choose}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
+function ChoiceSection({ title, choices, t, locale, disabled, onSelect }: { title: string; choices: FlightChoice[]; t: Copy; locale: string; disabled: boolean; onSelect: (choice: FlightChoice) => void }) {
+  return <div className={styles.choiceSection}><h3>{title}</h3><div className={styles.choiceList}>{choices.map((choice) => { const logo = airlineLogoSource(choice.leg.airline_code); return <button type="button" className={styles.choiceCard} data-selected={choice.isSelected ? "true" : "false"} key={choice.id} disabled={disabled || choice.isSelected} onClick={() => onSelect(choice)}><span className={styles.choiceLogo}>{logo ? <span style={{ backgroundImage: `url("${logo}")` }} /> : <Symbol name="airplane" size={19} />}</span><span className={styles.choiceCopy}><strong>{choice.leg.origin} → {choice.leg.destination}</strong><span>{choice.leg.airline} {choice.leg.flight_number}</span><small>{dateTime(choice.leg.departure_at, locale)} · {t.direct}</small></span><span className={styles.choiceAction}>{choice.isSelected ? t.selected : t.choose}</span></button>; })}</div></div>;
 }
+
+function HotelPickerSheet({ city, selectedHotel, selectedRoomId, travelers, t, onClose, onSelect }: { city: HotelCity; selectedHotel: HotelSummary | null; selectedRoomId: string | null; travelers: TravelerSelection; t: Copy; onClose: () => void; onSelect: (hotel: HotelSummary, roomId: string | null) => void }) {
+  const [hotels, setHotels] = useState<HotelSummary[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [expanded, setExpanded] = useState<string | null>(selectedHotel?.id ?? null);
+  const [rooms, setRooms] = useState<Record<string, RoomCategory[]>>({});
+  useEffect(() => { let cancelled = false; fetchHotelsByCity(city).then((values) => { if (!cancelled) setHotels(values.filter((hotel) => cityMatches(hotel, city))); }).finally(() => { if (!cancelled) setLoading(false); }); return () => { cancelled = true; }; }, [city]);
+  async function toggleHotel(hotel: HotelSummary) { setExpanded((value) => value === hotel.id ? null : hotel.id); if (!rooms[hotel.id]) { try { const categories = await fetchRoomCategories(hotel.id); setRooms((current) => ({ ...current, [hotel.id]: categories })); } catch { setRooms((current) => ({ ...current, [hotel.id]: [] })); } } }
+  const perRoom = Math.ceil((travelers.adults + travelers.children) / Math.max(1, travelers.rooms));
+  return <Sheet onClose={onClose} title={`${t.chooseHotel} · ${city}`}><div className={styles.sheetScroll}>{loading ? <div className={styles.sheetLoading}><span className={styles.spinner} /> {t.repricing}</div> : null}<div className={styles.hotelPickerList}>{hotels.map((hotel) => { const active = selectedHotel?.id === hotel.id; const categories = rooms[hotel.id] ?? []; return <article className={styles.hotelPickerCard} key={hotel.id} data-active={active ? "true" : "false"}><button type="button" className={styles.hotelPickerMain} onClick={() => void toggleHotel(hotel)}><span className={styles.hotelPickerImage} style={{ backgroundImage: `url("${hotelCover(hotel).replace(/"/g, "%22")}")` }} /><span><small>{hotelStars(hotel)} · {hotel.city}</small><strong>{hotel.name}</strong><em>{hotel.rating ? `${hotel.rating.toFixed(1)} · ${hotel.reviewCount ?? 0}` : t.details}</em></span><Symbol name="chevronDown" size={15} /></button>{expanded === hotel.id ? <div className={styles.roomList}>{categories.length ? categories.map((room) => <button type="button" key={room.id} data-selected={active && selectedRoomId === room.id ? "true" : "false"} disabled={room.maxGuests < perRoom} onClick={() => onSelect(hotel, room.id)}><span><strong>{room.displayName}</strong><small>{t.room} · max {room.maxGuests}</small></span>{active && selectedRoomId === room.id ? <Symbol name="check" size={14} /> : <Symbol name="chevronRight" size={14} />}</button>) : <button type="button" onClick={() => onSelect(hotel, null)}><span><strong>{t.choose}</strong><small>{t.hotelChange}</small></span><Symbol name="chevronRight" size={14} /></button>}</div> : null}</article>; })}</div></div></Sheet>;
+}
+
+function TransferPickerSheet({ selected, t, onClose, onSelect }: { selected: TransferVehicle; t: Copy; onClose: () => void; onSelect: (vehicle: TransferVehicle) => void }) {
+  return <Sheet onClose={onClose} title={t.transferSheetTitle}><div className={styles.transferSheetIntro}><p>{t.transferSheetBody}</p></div><div className={styles.transferGrid}>{(Object.keys(TRANSFERS) as TransferVehicle[]).map((id) => { const vehicle = TRANSFERS[id]; const active = id === selected; return <button type="button" key={id} className={styles.transferCard} data-active={active ? "true" : "false"} onClick={() => onSelect(id)}><span className={styles.transferVisual} style={{ backgroundImage: `url("${vehicle.asset}")` }} /><span className={styles.transferCopy}><small>{vehicle.subtitle}</small><strong>{vehicle.title}</strong><span><Symbol name="people" size={14} /> {vehicle.people} · {vehicle.luggage} bags</span></span><em>{active ? t.selectedVehicle : t.choose}</em></button>; })}</div></Sheet>;
+}
+
+const INFO_COPY: Record<InfoKind, Record<"ru" | "en" | "uz" | "uz-Cyrl", { title: string; body: string; bullets?: string[] }>> = {
+  visa: {
+    ru: { title: "Saudi eVisa для Умры", body: "Официальная туристическая eVisa подходит для Умры. Для Хаджа она не используется.", bullets: ["Паспорт должен соответствовать требованиям Saudi Visa и иметь достаточный срок действия.", "Окончательное решение о визе и въезде принимает компетентный орган Саудовской Аравии."] },
+    en: { title: "Saudi eVisa for Umrah", body: "The official tourist eVisa can be used for Umrah. It is not a Hajj visa.", bullets: ["The passport must meet Saudi Visa requirements and have sufficient validity.", "The competent Saudi authority makes the final visa and admission decision."] },
+    uz: { title: "Umra uchun Saudi eVisa", body: "Rasmiy turistik eVisa Umra uchun ishlatiladi. U Haj vizasi emas.", bullets: ["Pasport Saudi Visa talablariga mos bo‘lishi kerak.", "Viza va kirish bo‘yicha yakuniy qarorni Saudiya vakolatli organi qabul qiladi."] },
+    "uz-Cyrl": { title: "Умра учун Saudi eVisa", body: "Расмий туристик eVisa Умра учун ишлатилади. У Ҳаж визаси эмас.", bullets: ["Паспорт Saudi Visa талабларига мос бўлиши керак.", "Виза ва кириш бўйича якуний қарорни Саудия ваколатли органи қабул қилади."] },
+  },
+  guide: {
+    ru: { title: "iumrah Guide", body: "К Вашей семье или группе привязывается персональное сопровождение на месте — от аэропорта до обратного вылета.", bullets: ["Встреча после прилёта и первые организационные шаги", "Помощь с заселением и общением на арабском", "Контроль трансферов и межгородского маршрута", "Сопровождение программы Умры и зияратов"] },
+    en: { title: "iumrah Guide", body: "Your family or group gets personal on-the-ground assistance from arrival through return departure.", bullets: ["Arrival welcome and first operational steps", "Hotel check-in and Arabic communication", "Transfer and intercity coordination", "Umrah and ziyarat program support"] },
+    uz: { title: "iumrah Guide", body: "Oilangiz yoki guruhingizga kelishdan qaytishgacha joydagi shaxsiy hamrohlik biriktiriladi.", bullets: ["Aeroportda kutib olish", "Mehmonxonaga joylashishda yordam", "Transfer va yo‘nalishni nazorat qilish", "Umra va ziyorat dasturida hamrohlik"] },
+    "uz-Cyrl": { title: "iumrah Guide", body: "Оилангиз ёки гуруҳингизга келишдан қайтишгача жойдаги шахсий ҳамроҳлик бириктирилади.", bullets: ["Аэропортда кутиб олиш", "Меҳмонхонага жойлашишда ёрдам", "Трансфер ва йўналишни назорат қилиш", "Умра ва зиёрат дастурида ҳамроҳлик"] },
+  },
+  care: {
+    ru: { title: "iumrah Care", body: "До бронирования и во время поездки можно напрямую обсудить пакет, отель, сезон, оплату, изменения и вопросы по Умре.", bullets: ["Поддержка привязана к конкретной поездке", "Маршрут, даты и отели уже видны команде", "Чат остаётся доступным до, во время и после Умры"] },
+    en: { title: "iumrah Care", body: "Before booking and during the trip you can discuss the package, hotel, season, payment and changes directly.", bullets: ["Support is linked to the exact trip", "Route, dates and hotels are already visible to the team", "Chat stays available before, during and after Umrah"] },
+    uz: { title: "iumrah Care", body: "Bron qilishdan oldin va safar davomida paket, mehmonxona, to‘lov va o‘zgarishlarni bevosita muhokama qilishingiz mumkin.", bullets: ["Yordam aniq safarga bog‘langan", "Yo‘nalish, sanalar va mehmonxonalar jamoaga ko‘rinadi", "Chat Umradan oldin, davomida va keyin qoladi"] },
+    "uz-Cyrl": { title: "iumrah Care", body: "Брон қилишдан олдин ва сафар давомида пакет, меҳмонхона, тўлов ва ўзгаришларни бевосита муҳокама қилишингиз мумкин.", bullets: ["Ёрдам аниқ сафарга боғланган", "Йўналиш, саналар ва меҳмонхоналар жамоага кўринади", "Чат Умрадан олдин, давомида ва кейин қолади"] },
+  },
+  refund: {
+    ru: { title: "Политика возврата", body: "Возврат рассчитывается отдельно по каждому компоненту.", bullets: ["Авиабилеты — по правилам выбранного тарифа авиакомпании.", "Отели — по условиям выбранного тарифа номера.", "Трансфер — полный возврат до 120 часов до подачи; далее действует сбор.", "Неиспользованные iumrah Services возвращаются до начала соответствующей услуги."] },
+    en: { title: "Refund policy", body: "Refunds are calculated separately for each component.", bullets: ["Flights follow the selected airline fare rules.", "Hotels follow the selected room-rate terms.", "Transfer is fully refundable until 120 hours before pickup; a fee applies later.", "Unused iumrah Services are refundable before that service starts."] },
+    uz: { title: "Qaytarish siyosati", body: "Qaytarish har bir komponent bo‘yicha alohida hisoblanadi.", bullets: ["Reyslar aviakompaniya tarifi qoidalariga bog‘liq.", "Mehmonxona tanlangan xona tarifi shartlariga bog‘liq.", "Transfer 120 soatgacha to‘liq qaytariladi.", "Boshlanmagan iumrah Services qaytariladi."] },
+    "uz-Cyrl": { title: "Қайтариш сиёсати", body: "Қайтариш ҳар бир компонент бўйича алоҳида ҳисобланади.", bullets: ["Рейслар авиакомпания тарифи қоидаларига боғлиқ.", "Меҳмонхона танланган хона тарифи шартларига боғлиқ.", "Трансфер 120 соатгача тўлиқ қайтарилади.", "Бошланмаган iumrah Services қайтарилади."] },
+  },
+  trust: {
+    ru: { title: "Доверие и подтверждение бронирования", body: "Прямой контакт с iumrah Care · инвойс и чек · ответственность iumrah за отель и iumrah Services.", bullets: ["Состав и сумма фиксируются внутри бронирования", "Отель и iumrah Services контролируются iumrah", "Выполнение и задержка рейса остаются ответственностью авиакомпании"] },
+    en: { title: "Booking trust and confirmation", body: "Direct iumrah Care contact · invoice and receipt · iumrah responsibility for the hotel and iumrah Services.", bullets: ["Package contents and amount are recorded in the booking", "Hotel and iumrah Services are controlled by iumrah", "Flight operation and delay remain the airline’s responsibility"] },
+    uz: { title: "Bron ishonchi va tasdig‘i", body: "iumrah Care bilan bevosita aloqa · invoice va chek · mehmonxona hamda iumrah Services uchun iumrah javobgarligi.", bullets: ["Paket tarkibi va summa bron ichida qayd etiladi", "Mehmonxona va iumrah Services iumrah nazoratida", "Reys bajarilishi aviakompaniya javobgarligida"] },
+    "uz-Cyrl": { title: "Брон ишончи ва тасдиғи", body: "iumrah Care билан бевосита алоқа · invoice ва чек · меҳмонхона ҳамда iumrah Services учун iumrah жавобгарлиги.", bullets: ["Пакет таркиби ва сумма брон ичида қайд этилади", "Меҳмонхона ва iumrah Services iumrah назоратида", "Рейс бажарилиши авиакомпания жавобгарлигида"] },
+  },
+};
 
 function InfoSheet({ kind, locale, done, onClose }: { kind: InfoKind; locale: "ru" | "en" | "uz" | "uz-Cyrl"; done: string; onClose: () => void }) {
   const content = INFO_COPY[kind][locale];
-  return (
-    <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}>
-      <section className={styles.infoSheet} role="dialog" aria-modal="true" aria-label={content.title}>
-        <span className={styles.sheetHandle} />
-        <div className={styles.sheetHeader}><h2>{content.title}</h2><button type="button" onClick={onClose}><Symbol name="close" size={18} /></button></div>
-        <div className={styles.infoBody}>
-          <p>{content.body}</p>
-          {content.bullets?.map((bullet) => <div className={styles.policyRow} key={bullet}><span><Symbol name="check" size={16} /></span><p>{bullet}</p></div>)}
-        </div>
-        <button type="button" className={styles.doneButton} onClick={onClose}>{done}</button>
-      </section>
-    </div>
-  );
+  return <Sheet onClose={onClose} title={content.title}><div className={styles.infoBody}>{kind === "visa" ? <div className={styles.infoHero} style={{ backgroundImage: "linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.58)),url('/iumrah/mobile-reference/saudi-visa-riyadh-hero.jpeg')" }}><strong>{content.title}</strong></div> : null}{kind === "care" ? <div className={styles.careIdentity}><span style={{ backgroundImage: "url('/iumrah/mobile-reference/care-chat-avatar.png')" }} /><div><strong>Абдулазиз</strong><small>Founder · iumrah Care</small></div></div> : null}<p>{content.body}</p>{content.bullets?.map((bullet) => <div className={styles.policyRow} key={bullet}><span><Symbol name="check" size={14} /></span><p>{bullet}</p></div>)}</div><button type="button" className={styles.doneButton} onClick={onClose}>{done}</button></Sheet>;
+}
+
+function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  return <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={title}><span className={styles.sheetHandle} /><div className={styles.sheetHeader}><h2>{title}</h2><button type="button" onClick={onClose} aria-label="Close"><Symbol name="close" size={18} /></button></div>{children}</section></div>;
 }

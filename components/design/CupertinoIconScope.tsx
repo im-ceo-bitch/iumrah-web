@@ -5,12 +5,14 @@ import { usePathname } from "next/navigation";
 
 const CupertinoIconScopeContext = createContext(false);
 
-const CUPERTINO_ONLY_ROUTES = new Set(["/", "/flights", "/hotels", "/generator", "/support", "/support/chat"]);
+const CUPERTINO_ONLY_ROUTES = new Set(["/", "/flights", "/hotels", "/generator", "/booking", "/support", "/support/chat"]);
+const CUPERTINO_ROUTE_PREFIXES = ["/flights/", "/hotels/"];
 
 export function CupertinoIconScope({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const isCupertinoOnly = CUPERTINO_ONLY_ROUTES.has(pathname) || CUPERTINO_ROUTE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   return (
-    <CupertinoIconScopeContext.Provider value={CUPERTINO_ONLY_ROUTES.has(pathname)}>
+    <CupertinoIconScopeContext.Provider value={isCupertinoOnly}>
       {children}
     </CupertinoIconScopeContext.Provider>
   );
