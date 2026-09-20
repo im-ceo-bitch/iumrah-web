@@ -11,6 +11,12 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  "services": [
+    {
+      "binding": "IUMRAH_TELEGRAM_BOT",
+      "service": "anonymous-chat-bot"
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB"
