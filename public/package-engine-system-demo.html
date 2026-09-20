@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#030504">
+<title>Iumrah AI Package Engine — System Demo</title>
+<style>
+:root{
+  --bg:#020403;
+  --panel:#070a08;
+  --panel2:#0a0e0b;
+  --line:#162019;
+  --line2:#26382b;
+  --green:#7cff8d;
+  --green2:#35d76f;
+  --cyan:#5cecff;
+  --gold:#f7d36c;
+  --red:#ff625a;
+  --white:#f5f7f5;
+  --muted:#7b877f;
+  --dim:#465049;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",Inter,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--white);scroll-behavior:smooth}
+body{margin:0;min-height:100vh;font-family:var(--mono);background:
+  radial-gradient(circle at 50% -10%,rgba(65,255,104,.12),transparent 34%),
+  radial-gradient(circle at 82% 38%,rgba(92,236,255,.035),transparent 25%),
+  var(--bg)}
+button{font:inherit}
+.scanlines{position:fixed;inset:0;pointer-events:none;z-index:20;opacity:.08;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.035) 0,rgba(255,255,255,.035) 1px,transparent 1px,transparent 5px)}
+.noise{position:fixed;inset:0;pointer-events:none;z-index:19;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E")}
+.shell{width:min(1480px,100%);margin:auto;min-height:100vh;border-inline:1px solid #0c110e}
+.topbar{height:62px;position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #101713;background:rgba(2,4,3,.88);backdrop-filter:blur(22px) saturate(130%)}
+.brand{display:flex;align-items:center;gap:11px;font-size:11px;font-weight:900;letter-spacing:.12em}
+.brandmark{position:relative;width:22px;height:22px;border:1px solid #294a32;border-radius:7px;display:grid;place-items:center;box-shadow:inset 0 0 18px rgba(124,255,141,.06)}
+.brandmark:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 18px var(--green)}
+.brandmark:after{content:"";position:absolute;inset:3px;border:1px solid rgba(124,255,141,.12);border-radius:4px}
+.system-state{display:flex;align-items:center;gap:9px;padding:7px 10px;border:1px solid #1a2a1f;border-radius:999px;color:#9affaa;font:750 9px var(--sans);letter-spacing:.08em;background:#071009}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+.hero{padding:54px 24px 34px;text-align:center;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--green);font-size:10px;font-weight:900;letter-spacing:.18em;margin-bottom:15px}
+.eyebrow:before,.eyebrow:after{content:"";width:30px;height:1px;background:#294f32}
+h1{font-family:var(--sans);font-size:clamp(38px,5.5vw,76px);line-height:.94;letter-spacing:-.065em;margin:0 auto;max-width:920px;font-weight:850}
+h1 span{display:block;color:#6f7a72}
+.hero p{font-family:var(--sans);font-size:14px;line-height:1.6;color:#7d8780;max-width:620px;margin:19px auto 0}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:900px;margin:28px auto 0}
+.metric{padding:13px 14px;border:1px solid #141c17;background:rgba(7,10,8,.75);border-radius:13px;text-align:left}
+.metric strong{display:block;font-size:17px;color:#fff;letter-spacing:-.04em;white-space:nowrap}
+.metric span{display:block;margin-top:4px;font:700 9px var(--sans);color:#56615a;letter-spacing:.08em}
+.layout{display:grid;grid-template-columns:280px minmax(450px,1fr) 330px;gap:12px;padding:0 14px 26px;align-items:start}
+.panel{border:1px solid #151d18;background:linear-gradient(180deg,rgba(9,13,10,.96),rgba(3,6,4,.96));border-radius:20px;overflow:hidden;box-shadow:0 22px 80px rgba(0,0,0,.32)}
+.panel-head{height:46px;padding:0 15px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #121a15;color:#68736b;font-size:9px;font-weight:800;letter-spacing:.11em}
+.lights{display:flex;gap:6px}.light{width:7px;height:7px;border-radius:50%;background:#2b2d2c}.light:nth-child(1){background:#ff5f57}.light:nth-child(2){background:#febc2e}.light:nth-child(3){background:#28c840}
+.booking{padding:16px}
+.booking-empty{min-height:226px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:1px dashed #1c2920;border-radius:15px;background:#050806;padding:18px}
+.crosshair{width:48px;height:48px;position:relative;border:1px solid #23422b;border-radius:50%;margin-bottom:14px}
+.crosshair:before,.crosshair:after{content:"";position:absolute;background:#315739}.crosshair:before{height:1px;width:62px;left:-8px;top:23px}.crosshair:after{width:1px;height:62px;top:-8px;left:23px}
+.crosshair i{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--green);left:20px;top:20px;box-shadow:0 0 18px var(--green)}
+.booking-empty strong{font:800 14px var(--sans);margin-bottom:6px}.booking-empty small{font:500 11px/1.5 var(--sans);color:#69736c}
+.btn{width:100%;border:0;border-radius:13px;padding:13px 14px;cursor:pointer;font-weight:900;font-size:10px;letter-spacing:.08em;transition:.2s ease}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--white);color:#050505;margin-top:12px;box-shadow:0 10px 35px rgba(255,255,255,.06)}
+.btn-green{color:#061007;background:var(--green);box-shadow:0 0 35px rgba(124,255,141,.10)}
+.btn-ghost{color:#829087;background:#0a0e0b;border:1px solid #1a241d;margin-top:8px}
+.btn[disabled]{opacity:.35;cursor:default;transform:none}
+.booking-card{display:none}
+.booking-card.visible{display:block;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.booking-id{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid #151e18}
+.booking-id small{display:block;color:#576259;font-size:8px;letter-spacing:.12em;margin-bottom:5px}.booking-id strong{font-size:17px;color:#fff}.chip{padding:5px 7px;border-radius:7px;background:#0d1710;color:var(--green);border:1px solid #1f3525;font-size:8px;font-weight:900}
+.price{font-family:var(--sans);font-size:42px;font-weight:850;letter-spacing:-.055em;margin:18px 0 3px}.price-note{font:500 11px var(--sans);color:#66716a;margin-bottom:17px}
+.info-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #111713;font-size:10px}.info-row span{color:#5c665f}.info-row b{color:#dce1dd;text-align:right}
+.secure-note{display:flex;gap:9px;padding:10px;border:1px solid #17241a;border-radius:11px;background:#071009;color:#6e7d72;font-size:8px;line-height:1.45;margin:13px 0}
+.lock{color:var(--green)}
+.flow-panel{position:relative}
+.flow-headline{padding:19px 20px 16px;border-bottom:1px solid #121a15;display:flex;justify-content:space-between;align-items:flex-end;gap:15px}
+.flow-headline h2{font:800 20px var(--sans);letter-spacing:-.035em;margin:0}.flow-headline p{font:600 9px var(--sans);color:#59655d;margin:5px 0 0}
+.counter{font-size:10px;color:#708077}.counter b{color:var(--green)}
+.progress-track{height:2px;background:#0a100c}.progress-fill{width:0;height:100%;background:linear-gradient(90deg,var(--green2),var(--green));box-shadow:0 0 14px var(--green);transition:width .5s ease}
+.flow{position:relative;padding:22px 18px 28px}
+.flow:before{content:"";position:absolute;top:22px;bottom:28px;left:50%;width:1px;background:linear-gradient(#19241c,#314f36,#19241c);opacity:.85}
+.step{position:relative;width:min(390px,calc(100% - 30px));margin:0 auto 16px;z-index:1;border:1px solid #18221b;border-radius:15px;background:#080c09;transition:.45s ease;overflow:hidden}
+.step:before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:#1d2920;transition:.4s}
+.step-main{padding:13px 14px;display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:11px}
+.step-icon{width:34px;height:34px;border:1px solid #1d2c21;border-radius:10px;display:grid;place-items:center;color:#657069;background:#090f0b;font-size:14px}
+.step-copy strong{display:block;font:800 12px var(--sans);letter-spacing:-.01em}.step-copy span{display:block;font-size:8px;color:#566159;margin-top:4px;letter-spacing:.04em;line-height:1.35}
+.badge{font-size:7px;font-weight:900;letter-spacing:.08em;padding:5px 6px;border:1px solid #1c261f;border-radius:6px;color:#58635b;background:#090c0a;white-space:nowrap}
+.detail{display:none;padding:0 14px 12px 59px;color:#738077;font-size:8px;line-height:1.55;animation:rise .3s ease both}.detail b{color:#d5dad6;font-weight:800}
+.step.active{border-color:#2e5337;background:#09120b;box-shadow:0 0 35px rgba(124,255,141,.06)}
+.step.active:before{background:var(--green);box-shadow:0 0 12px var(--green)}
+.step.active .step-icon{color:var(--green);border-color:#31583a;background:#0c170f;animation:iconpulse 1s ease-in-out infinite}
+.step.active .badge{color:#041005;background:var(--green);border-color:var(--green)}
+.step.done{border-color:#203025;background:#080d09}.step.done:before{background:#3cb45a}.step.done .step-icon{color:var(--green);border-color:#295132}.step.done .badge{color:var(--green);border-color:#285132;background:#0b180e}.step.done .detail{display:block}
+.step.failed{border-color:#583027}.step.failed:before{background:var(--red)}.step.failed .badge{color:var(--red);border-color:#6c342d}
+@keyframes iconpulse{50%{box-shadow:0 0 25px rgba(124,255,141,.18)}}
+.core{border-color:#28472f;background:radial-gradient(circle at 50% 0,rgba(124,255,141,.11),transparent 65%),#081009;margin-block:21px}
+.core .step-main{padding-block:18px}.core .step-icon{border-radius:50%;width:42px;height:42px;margin-left:-4px;position:relative}.core .step-icon:after{content:"";position:absolute;inset:-5px;border:1px dashed #31583a;border-radius:50%;animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.parallel-wrap{position:relative;width:100%;padding:15px 0 3px;margin:0 auto 16px;z-index:1}
+.parallel-label{width:max-content;margin:0 auto 11px;padding:5px 9px;background:#101a12;border:1px solid #29452e;border-radius:999px;color:#77a981;font-size:7px;font-weight:900;letter-spacing:.12em}
+.parallel{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative}
+.parallel:before{content:"";position:absolute;left:25%;right:25%;top:-15px;height:15px;border:1px solid #2a4930;border-bottom:0;border-radius:7px 7px 0 0}
+.parallel .step{width:100%;margin:0;min-height:92px}
+.parallel .step-main{grid-template-columns:30px 1fr;gap:8px;padding:12px}.parallel .step-icon{width:30px;height:30px}.parallel .badge{grid-column:2;width:max-content;margin-top:-4px}.parallel .detail{padding:0 10px 11px 50px}
+.telemetry{position:sticky;top:75px}
+.terminal{height:326px;overflow:auto;padding:13px 14px;font-size:9px;line-height:1.65;scrollbar-width:none}.terminal::-webkit-scrollbar{display:none}
+.log{opacity:0;transform:translateY(2px);animation:log .18s ease forwards;word-break:break-word}.log .time{color:#3e4942}.log.ok{color:var(--green)}.log.cyan{color:var(--cyan)}.log.gold{color:var(--gold)}.log.dim{color:#58635b}.log.red{color:var(--red)}
+@keyframes log{to{opacity:1;transform:none}}
+.telemetry-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #121a15}.telemetry-item{padding:12px 13px;border-right:1px solid #121a15;border-bottom:1px solid #121a15}.telemetry-item:nth-child(2n){border-right:0}.telemetry-item small{display:block;font-size:7px;color:#4e5952;letter-spacing:.09em;margin-bottom:5px}.telemetry-item strong{font-size:12px;color:#e4e8e4}
+.ledger{padding:14px}.ledger-title{font:800 10px var(--sans);margin-bottom:10px}.ledger-row{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #121914;font-size:8px;color:#667169}.ledger-row b{color:#d5dad6}.ledger-row .held{color:var(--gold)}
+.final-overlay{position:fixed;z-index:40;inset:0;background:rgba(0,0,0,.86);backdrop-filter:blur(16px);display:none;align-items:center;justify-content:center;padding:20px}.final-overlay.show{display:flex;animation:fade .35s ease both}@keyframes fade{from{opacity:0}to{opacity:1}}
+.final-box{width:min(520px,100%);max-height:90vh;overflow:auto;border:1px solid #2c5635;border-radius:28px;background:radial-gradient(circle at 50% 0,rgba(124,255,141,.12),transparent 45%),#050906;padding:27px;box-shadow:0 0 100px rgba(124,255,141,.08)}
+.final-check{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;margin:0 auto 17px;border:1px solid #377042;color:var(--green);font:900 26px var(--sans);box-shadow:0 0 28px rgba(124,255,141,.12)}
+.final-box h3{margin:0;text-align:center;font:850 28px var(--sans);letter-spacing:-.045em}.final-box>.final-sub{text-align:center;color:#718078;font:500 11px/1.5 var(--sans);margin:7px 0 19px}
+.manifest{border:1px solid #17231a;background:#050805;border-radius:14px;overflow:hidden}.manifest-row{display:grid;grid-template-columns:92px 1fr;padding:9px 11px;border-bottom:1px solid #121914;font-size:9px}.manifest-row:last-child{border:0}.manifest-row span{color:#58645c}.manifest-row b{color:#e4e8e5;font-weight:750}
+.final-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.final-actions .btn{margin:0}
+.footer{padding:20px 24px 35px;display:flex;justify-content:space-between;color:#39423c;font:700 8px var(--sans);letter-spacing:.11em}
+.blink{display:inline-block;width:5px;height:10px;background:var(--green);vertical-align:-1px;animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+@media(max-width:1100px){.layout{grid-template-columns:250px minmax(420px,1fr)}.telemetry{grid-column:1/-1;position:static;display:grid;grid-template-columns:1.2fr .8fr}.terminal{height:240px}.telemetry .panel-head{grid-column:1/-1}.telemetry-grid{border-top:0;border-left:1px solid #121a15}.ledger{grid-column:2}}
+@media(max-width:760px){.topbar{height:56px;padding:0 15px}.brand{font-size:9px}.system-state{font-size:7px}.hero{padding:38px 16px 24px}.hero p{font-size:12px}.metrics{grid-template-columns:1fr 1fr}.layout{display:flex;flex-direction:column;padding:0 9px 18px}.layout>.panel{width:100%}.flow-panel{order:2}.telemetry{order:3;display:block}.booking-panel{order:1}.booking-empty{min-height:150px}.booking{padding:13px}.flow{padding-inline:10px}.flow-headline{padding-inline:14px}.flow:before{left:50%}.step{width:calc(100% - 10px)}.parallel{grid-template-columns:1fr 1fr}.parallel .step-copy strong{font-size:10px}.parallel .step-copy span{font-size:7px}.parallel .detail{padding-left:12px}.telemetry-grid{border-left:0;border-top:1px solid #121a15}.footer{padding-inline:16px}.final-box{padding:22px 17px}.final-actions{grid-template-columns:1fr}}
+@media(max-width:390px){h1{font-size:36px}.metrics{gap:6px}.metric{padding:11px}.metric strong{font-size:15px}.parallel .step-main{grid-template-columns:1fr}.parallel .step-icon{display:none}.parallel .badge{grid-column:1}.step-copy span{letter-spacing:0}.brandmark{width:19px;height:19px}}
+</style>
+</head>
+<body>
+<div class="scanlines"></div><div class="noise"></div>
+<main class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="brandmark"></span> IUMRAH CORE / AI PACKAGE ENGINE</div>
+    <div class="system-state"><span class="pulse"></span><span id="globalState">SYSTEM READY</span></div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">AUTONOMOUS ORCHESTRATION</div>
+    <h1>One intent. <span>One complete Umrah.</span></h1>
+    <p>Watch a single booking become a synchronized journey — payment, flights, hotels, transfer, guide, escrow and documents coordinated by one engine.</p>
+    <div class="metrics">
+      <div class="metric"><strong id="runtime">00.0s</strong><span>ORCHESTRATION TIME</span></div>
+      <div class="metric"><strong id="tasks">0 / 8</strong><span>COMPLETED TASKS</span></div>
+      <div class="metric"><strong id="providers">0</strong><span>PROVIDERS LOCKED</span></div>
+      <div class="metric"><strong id="integrity">READY</strong><span>PACKAGE INTEGRITY</span></div>
+    </div>
+  </section>
+
+  <section class="layout">
+    <aside class="panel booking-panel">
+      <div class="panel-head"><span>BOOKING INPUT</span><span>01</span></div>
+      <div class="booking">
+        <div id="bookingEmpty" class="booking-empty">
+          <div class="crosshair"><i></i></div>
+          <strong>No booking loaded</strong>
+          <small>Create a synthetic customer order to start the system demonstration.</small>
+          <button class="btn btn-primary" id="generateBtn">GENERATE RANDOM BOOKING</button>
+        </div>
+        <div id="bookingCard" class="booking-card">
+          <div class="booking-id">
+            <div><small>BOOKING ID</small><strong id="bookingId">IUM-000000</strong></div>
+            <span class="chip" id="orderChip">CREATED</span>
+          </div>
+          <div class="price" id="amount">$3,500</div>
+          <div class="price-note">Total for 2 pilgrims · taxes included</div>
+          <div class="info-row"><span>Route</span><b id="route">TAS → MED / JED → TAS</b></div>
+          <div class="info-row"><span>Dates</span><b id="dates">12–20 OCT 2026</b></div>
+          <div class="info-row"><span>Package</span><b id="tier">COMFORT · PRIVATE</b></div>
+          <div class="info-row"><span>Travelers</span><b>2 ADULTS</b></div>
+          <div class="secure-note"><span class="lock">◆</span><span>Payment is tokenized. Every provider action is idempotent and written to the audit ledger.</span></div>
+          <button class="btn btn-green" id="payBtn">AUTHORIZE PAYMENT</button>
+          <button class="btn btn-ghost" id="newBtn">NEW RANDOM BOOKING</button>
+        </div>
+      </div>
+    </aside>
+
+    <section class="panel flow-panel">
+      <div class="flow-headline">
+        <div><h2>Package execution chain</h2><p>REAL-TIME STATE MACHINE / SAFE DEMO MODE</p></div>
+        <div class="counter"><b id="percent">0%</b> COMPLETE</div>
+      </div>
+      <div class="progress-track"><div id="progress" class="progress-fill"></div></div>
+      <div class="flow">
+        <article class="step" id="step-order">
+          <div class="step-main"><div class="step-icon">#</div><div class="step-copy"><strong>Booking request</strong><span>Intent, travelers, dates and preferences</span></div><span class="badge">WAITING</span></div>
+          <div class="detail">Schema validated · request <b id="detailOrder">—</b></div>
+        </article>
+        <article class="step" id="step-payment">
+          <div class="step-main"><div class="step-icon">$</div><div class="step-copy"><strong>Payment authorization</strong><span>Tokenize · verify · lock total amount</span></div><span class="badge">WAITING</span></div>
+          <div class="detail">Transaction <b id="paymentId">—</b> · captured <b id="paidAmount">—</b></div>
+        </article>
+        <article class="step core" id="step-core">
+          <div class="step-main"><div class="step-icon">AI</div><div class="step-copy"><strong>AI Umrah Package Engine</strong><span>Dependency graph · price locks · provider routing</span></div><span class="badge">STANDBY</span></div>
+          <div class="detail">Execution plan signed · checksum <b id="checksum">—</b></div>
+        </article>
+
+        <div class="parallel-wrap">
+          <div class="parallel-label">PARALLEL EXECUTION</div>
+          <div class="parallel">
+            <article class="step" id="step-flight">
+              <div class="step-main"><div class="step-icon">✈</div><div class="step-copy"><strong>Flight ticket</strong><span>Inventory → PNR → e-ticket</span></div><span class="badge">WAITING</span></div>
+              <div class="detail">PNR <b id="flightPnr">—</b><br>HY 761 · HY 762</div>
+            </article>
+            <article class="step" id="step-hotel">
+              <div class="step-main"><div class="step-icon">▦</div><div class="step-copy"><strong>Hotel booking</strong><span>Rate lock → rooms → voucher</span></div><span class="badge">WAITING</span></div>
+              <div class="detail">Confirmation <b id="hotelConf">—</b><br>2 cities · breakfast</div>
+            </article>
+          </div>
+        </div>
+
+        <article class="step" id="step-transfer">
+          <div class="step-main"><div class="step-icon">⇢</div><div class="step-copy"><strong>Transfer dispatch</strong><span>Route optimizer · vehicle · driver matching</span></div><span class="badge">WAITING</span></div>
+          <div class="detail">Driver <b id="driverId">—</b> · <b id="carType">GMC Yukon</b> · Family VIP</div>
+        </article>
+        <article class="step" id="step-guide">
+          <div class="step-main"><div class="step-icon">◎</div><div class="step-copy"><strong>Guide & service escrow</strong><span>Assign guide · freeze payout until delivery</span></div><span class="badge">WAITING</span></div>
+          <div class="detail">Guide <b id="guideId">—</b> · <b>$300 held in escrow</b></div>
+        </article>
+        <article class="step" id="step-docs">
+          <div class="step-main"><div class="step-icon">✓</div><div class="step-copy"><strong>Journey manifest</strong><span>Tickets · vouchers · IDs · live timeline</span></div><span class="badge">WAITING</span></div>
+          <div class="detail">Encrypted travel pack generated · 7 documents</div>
+        </article>
+      </div>
+    </section>
+
+    <aside class="panel telemetry">
+      <div class="panel-head"><span>ENGINE TELEMETRY</span><div class="lights"><i class="light"></i><i class="light"></i><i class="light"></i></div></div>
+      <div class="terminal" id="terminal"><div class="log dim"><span class="time">00:00:00.000</span> $ engine --await-booking</div><div class="log"><span class="time">00:00:00.024</span> listening on orchestration bus...</div><div class="log ok"><span class="time">00:00:00.031</span> system ready <span class="blink"></span></div></div>
+      <div class="telemetry-grid">
+        <div class="telemetry-item"><small>ACTIVE JOBS</small><strong id="activeJobs">0</strong></div>
+        <div class="telemetry-item"><small>RETRY COUNT</small><strong id="retryCount">0</strong></div>
+        <div class="telemetry-item"><small>PARALLEL SAVED</small><strong id="timeSaved">—</strong></div>
+        <div class="telemetry-item"><small>AUDIT EVENTS</small><strong id="events">3</strong></div>
+      </div>
+      <div class="ledger">
+        <div class="ledger-title">Financial ledger</div>
+        <div class="ledger-row"><span>Customer payment</span><b id="ledgerPayment">—</b></div>
+        <div class="ledger-row"><span>Provider commitments</span><b id="ledgerProviders">—</b></div>
+        <div class="ledger-row"><span>Guide payout</span><b class="held" id="ledgerGuide">PENDING</b></div>
+        <div class="ledger-row"><span>Balance status</span><b id="ledgerBalance">OPEN</b></div>
+      </div>
+    </aside>
+  </section>
+
+  <footer class="footer"><span>IUMRAH SYSTEMS / PRODUCT DEMO</span><span>NO REAL TRANSACTIONS · BUILD 26.09</span></footer>
+</main>
+
+<div class="final-overlay" id="finalOverlay">
+  <div class="final-box">
+    <div class="final-check">✓</div>
+    <h3>Umrah package ready.</h3>
+    <div class="final-sub">One payment became one synchronized journey.<br>Every service is confirmed and connected to a single booking.</div>
+    <div class="manifest">
+      <div class="manifest-row"><span>Booking</span><b id="finalBooking">—</b></div>
+      <div class="manifest-row"><span>Total</span><b id="finalAmount">—</b></div>
+      <div class="manifest-row"><span>Flight</span><b id="finalFlight">—</b></div>
+      <div class="manifest-row"><span>Hotels</span><b id="finalHotel">—</b></div>
+      <div class="manifest-row"><span>Transfer</span><b id="finalTransfer">—</b></div>
+      <div class="manifest-row"><span>Guide escrow</span><b>$300 secured until service completion</b></div>
+      <div class="manifest-row"><span>Engine result</span><b id="finalRuntime">8/8 tasks · integrity verified</b></div>
+    </div>
+    <div class="final-actions"><button class="btn btn-green" id="closeSummary">VIEW EXECUTION</button><button class="btn btn-ghost" id="replayBtn">RUN ANOTHER BOOKING</button></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const money = n => '$' + n.toLocaleString('en-US');
+const steps = ['order','payment','core','flight','hotel','transfer','guide','docs'];
+const state = { running:false, booking:null, started:0, timer:null, completed:0, providers:0, events:3 };
+const packages = [
+  {amount:3500,tier:'COMFORT · PRIVATE',dates:'12–20 OCT 2026',route:'TAS → MED / JED → TAS',car:'GMC Yukon',hotel:'Address Jabal Omar + Pullman Zamzam'},
+  {amount:3280,tier:'STANDARD · PRIVATE',dates:'03–11 NOV 2026',route:'TAS → JED / MED → TAS',car:'Kia Carnival',hotel:'Makkah Hotel + Saja Al Madinah'},
+  {amount:4250,tier:'LUXURY · PRIVATE',dates:'18–27 DEC 2026',route:'TAS → MED / JED → TAS',car:'GMC Yukon XL',hotel:'Jumeirah Jabal Omar + Pullman Zamzam'},
+  {amount:3840,tier:'COMFORT · FAMILY',dates:'08–16 JAN 2027',route:'TAS → JED / MED → TAS',car:'Kia Carnival',hotel:'Hilton Suites + Anwar Al Madinah'}
+];
+function randomCode(prefix,len=6){const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let value='';for(let i=0;i<len;i++) value+=chars[Math.floor(Math.random()*chars.length)];return prefix+value}
+function stamp(){const d=new Date();return [d.getHours(),d.getMinutes(),d.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':')+'.'+String(d.getMilliseconds()).padStart(3,'0')}
+function log(text,cls=''){const row=document.createElement('div');row.className='log '+cls;row.innerHTML='<span class="time">'+stamp()+'</span> '+text;$('terminal').appendChild(row);$('terminal').scrollTop=$('terminal').scrollHeight;state.events++;$('events').textContent=state.events}
+function badge(id,text){$(id).querySelector('.badge').textContent=text}
+function setStep(id,mode,label){const el=$('step-'+id);el.classList.remove('active','done','failed');if(mode)el.classList.add(mode);badge('step-'+id,label)}
+function progress(){const pct=Math.round(state.completed/8*100);$('progress').style.width=pct+'%';$('percent').textContent=pct+'%';$('tasks').textContent=state.completed+' / 8'}
+function complete(id,label='CONFIRMED'){setStep(id,'done',label);state.completed++;progress()}
+function activate(id,label){setStep(id,'active',label);const el=$('step-'+id);if(innerWidth<761) el.scrollIntoView({behavior:'smooth',block:'center'})}
+function startClock(){state.started=performance.now();clearInterval(state.timer);state.timer=setInterval(()=>{$('runtime').textContent=((performance.now()-state.started)/1000).toFixed(1)+'s'},100)}
+function stopClock(){clearInterval(state.timer)}
+function resetUI(){
+  state.running=false;state.completed=0;state.providers=0;state.events=3;clearInterval(state.timer);
+  $('payBtn').disabled=false;$('newBtn').disabled=false;
+  steps.forEach(id=>setStep(id,'','WAITING'));
+  badge('step-core','STANDBY');$('progress').style.width='0%';$('percent').textContent='0%';$('runtime').textContent='00.0s';$('tasks').textContent='0 / 8';$('providers').textContent='0';$('integrity').textContent='READY';$('activeJobs').textContent='0';$('retryCount').textContent='0';$('timeSaved').textContent='—';$('events').textContent='3';$('ledgerPayment').textContent='—';$('ledgerProviders').textContent='—';$('ledgerGuide').textContent='PENDING';$('ledgerBalance').textContent='OPEN';$('globalState').textContent='SYSTEM READY';$('terminal').innerHTML='<div class="log dim"><span class="time">00:00:00.000</span> $ engine --await-booking</div><div class="log"><span class="time">00:00:00.024</span> listening on orchestration bus...</div><div class="log ok"><span class="time">00:00:00.031</span> system ready <span class="blink"></span></div>';
+}
+function generateBooking(){
+  if(state.running)return;
+  resetUI();
+  const pick=packages[Math.floor(Math.random()*packages.length)];
+  state.booking={...pick,id:'IUM-'+Math.floor(100000+Math.random()*900000),payment:randomCode('PAY-',8),pnr:randomCode('',6),hotelId:randomCode('HTL-',7),driver:'DRV-'+Math.floor(1000+Math.random()*8000),guide:'GDE-'+Math.floor(100+Math.random()*800),checksum:randomCode('0x',8)};
+  const generatedId=state.booking.id;
+  $('bookingEmpty').style.display='none';$('bookingCard').classList.add('visible');
+  $('bookingId').textContent=state.booking.id;$('amount').textContent=money(state.booking.amount);$('route').textContent=state.booking.route;$('dates').textContent=state.booking.dates;$('tier').textContent=state.booking.tier;$('orderChip').textContent='CREATED';
+  $('detailOrder').textContent=state.booking.id;$('paymentId').textContent=state.booking.payment;$('paidAmount').textContent=money(state.booking.amount);$('checksum').textContent=state.booking.checksum;$('flightPnr').textContent=state.booking.pnr;$('hotelConf').textContent=state.booking.hotelId;$('driverId').textContent=state.booking.driver;$('carType').textContent=state.booking.car;$('guideId').textContent=state.booking.guide;
+  $('payBtn').disabled=true;activate('order','VALIDATING');$('globalState').textContent='BOOKING RECEIVED';log('booking.received  '+state.booking.id,'cyan');log('schema.validate  travelers=2  status=valid','ok');
+  setTimeout(()=>{if(!state.booking||state.booking.id!==generatedId)return;complete('order','VALID');$('payBtn').disabled=false;log('booking.locked  total='+money(state.booking.amount),'ok')},650);
+}
+async function payAndRun(){
+  if(!state.booking||state.running)return;state.running=true;$('payBtn').disabled=true;$('newBtn').disabled=true;startClock();
+  $('globalState').textContent='PAYMENT PROCESSING';activate('payment','TOKENIZING');log('$ payment.authorize --tokenized --3ds','dim');await wait(500);log('gateway.challenge  verified=true','ok');badge('step-payment','CAPTURING');await wait(650);complete('payment','SUCCESS');$('orderChip').textContent='PAID';$('ledgerPayment').textContent=money(state.booking.amount);log('payment.captured  tx='+state.booking.payment,'ok');if(navigator.vibrate)navigator.vibrate(50);
+  await runEngine();
+}
+async function runEngine(){
+  $('globalState').textContent='ENGINE ORCHESTRATING';activate('core','PLANNING');$('activeJobs').textContent='1';log('ai.engine  building dependency graph','cyan');await wait(450);log('pricing.lock  7 services · ttl=15m','gold');await wait(380);log('idempotency.keys  issued=8','ok');await wait(330);complete('core','PLAN SIGNED');log('execution.plan  checksum='+state.booking.checksum,'ok');
+  $('activeJobs').textContent='2';activate('flight','SEARCHING');activate('hotel','SEARCHING');log('parallel.start  [flight, hotel]','cyan');
+  const flight=async()=>{await wait(650);badge('step-flight','LOCKING');log('flight.inventory  HY direct seats=2','');await wait(620);badge('step-flight','TICKETING');log('flight.pnr  created='+state.booking.pnr,'gold');await wait(720);complete('flight','TICKETED');state.providers++;$('providers').textContent=state.providers;log('flight.ticket  status=confirmed','ok')};
+  const hotel=async()=>{await wait(420);badge('step-hotel','RATE LOCK');log('hotel.rate  cached quote verified','');await wait(580);badge('step-hotel','BOOKING');log('hotel.rooms  makkah=1 medinah=1','gold');await wait(760);complete('hotel','CONFIRMED');state.providers++;$('providers').textContent=state.providers;log('hotel.voucher  id='+state.booking.hotelId,'ok')};
+  await Promise.all([flight(),hotel()]);$('activeJobs').textContent='0';$('timeSaved').textContent='2.8s';log('parallel.complete  saved=2.8s','cyan');
+  activate('transfer','MATCHING');$('activeJobs').textContent='1';log('mobility.route  MED → MAKKAH → JED','dim');await wait(520);badge('step-transfer','DRIVER FOUND');log('driver.match  '+state.booking.driver+' score=4.96','gold');await wait(610);complete('transfer','DISPATCHED');state.providers++;$('providers').textContent=state.providers;log('transfer.confirmed  vehicle="'+state.booking.car+'"','ok');
+  activate('guide','ASSIGNING');log('guide.search  language=RU/UZ  family=true','dim');await wait(560);badge('step-guide','ESCROW');log('guide.assigned  '+state.booking.guide,'gold');await wait(480);complete('guide','$300 HELD');state.providers++;$('providers').textContent=state.providers;$('ledgerGuide').textContent='$300 HELD';log('escrow.hold  amount=$300 release=service.complete','ok');
+  activate('docs','COMPILING');log('manifest.compile  tickets + vouchers + ids','cyan');await wait(500);badge('step-docs','ENCRYPTING');log('documents.encrypt  aes256=true','dim');await wait(550);complete('docs','READY');$('activeJobs').textContent='0';$('ledgerProviders').textContent=money(state.booking.amount-430);$('ledgerBalance').textContent='RECONCILED';$('integrity').textContent='VERIFIED';$('globalState').textContent='PACKAGE READY';log('package.integrity  8/8 verified','ok');log('journey.status  READY_TO_TRAVEL','ok');stopClock();state.running=false;$('newBtn').disabled=false;
+  $('finalBooking').textContent=state.booking.id;$('finalAmount').textContent=money(state.booking.amount)+' · paid';$('finalFlight').textContent='PNR '+state.booking.pnr+' · 2 e-tickets';$('finalHotel').textContent=state.booking.hotel;$('finalTransfer').textContent=state.booking.driver+' · '+state.booking.car+' · Family VIP';$('finalRuntime').textContent='8/8 tasks · '+$('runtime').textContent+' · integrity verified';
+  await wait(700);$('finalOverlay').classList.add('show');if(navigator.vibrate)navigator.vibrate([60,45,90]);
+}
+$('generateBtn').addEventListener('click',generateBooking);$('newBtn').addEventListener('click',generateBooking);$('payBtn').addEventListener('click',payAndRun);$('closeSummary').addEventListener('click',()=>$('finalOverlay').classList.remove('show'));$('replayBtn').addEventListener('click',()=>{$('finalOverlay').classList.remove('show');generateBooking();scrollTo({top:0,behavior:'smooth'})});
+</script>
+</body>
+</html>

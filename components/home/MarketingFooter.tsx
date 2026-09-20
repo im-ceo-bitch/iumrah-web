@@ -26,6 +26,7 @@ type FooterCopy = {
   care: string;
   advisor: string;
   bookingStatusBot: string;
+  packageEngineSystem: string;
   about: string;
   support: string;
   privacy: string;
@@ -38,7 +39,7 @@ const COPY: Record<SiteLocale, FooterCopy> = {
     download: "Загрузить в", appStore: "App Store", legal: "iumrah · Born in Makkah · Since 2026",
     platform: "Платформа", services: "Сервисы", company: "Информация",
     home: "Главная", flights: "Авиабилеты", hotels: "Отели", configurator: "Собрать Умру", id: "Iumrah ID", bookings: "Бронирования", journey: "Моя поездка",
-    care: "Iumrah Care", advisor: "Advisor", bookingStatusBot: "iUmrah Booking Status · Telegram-бот", about: "О проекте", support: "Поддержка",
+    care: "Iumrah Care", advisor: "Advisor", bookingStatusBot: "iUmrah Booking Status · Telegram-бот", packageEngineSystem: "Package Engine System", about: "О проекте", support: "Поддержка",
     privacy: "Конфиденциальность", refund: "Возвраты",
   },
   en: {
@@ -46,7 +47,7 @@ const COPY: Record<SiteLocale, FooterCopy> = {
     download: "Download on the", appStore: "App Store", legal: "iumrah · Born in Makkah · Since 2026",
     platform: "Platform", services: "Services", company: "Company",
     home: "Home", flights: "Flights", hotels: "Hotels", configurator: "Build Umrah", id: "Iumrah ID", bookings: "Bookings", journey: "My trip",
-    care: "Iumrah Care", advisor: "Advisor", bookingStatusBot: "iUmrah Booking Status · Telegram bot", about: "About", support: "Support",
+    care: "Iumrah Care", advisor: "Advisor", bookingStatusBot: "iUmrah Booking Status · Telegram bot", packageEngineSystem: "Package Engine System", about: "About", support: "Support",
     privacy: "Privacy", refund: "Refunds",
   },
   uz: {
@@ -54,7 +55,7 @@ const COPY: Record<SiteLocale, FooterCopy> = {
     download: "Yuklab oling", appStore: "App Store", legal: "iumrah · Born in Makkah · Since 2026",
     platform: "Platforma", services: "Xizmatlar", company: "Ma’lumot",
     home: "Bosh sahifa", flights: "Aviabiletlar", hotels: "Mehmonxonalar", configurator: "Umra yaratish", id: "Iumrah ID", bookings: "Bronlar", journey: "Safarim",
-    care: "Iumrah Care", advisor: "Advisor", bookingStatusBot: "iUmrah Booking Status · Telegram bot", about: "Loyiha haqida", support: "Yordam",
+    care: "Iumrah Care", advisor: "Advisor", bookingStatusBot: "iUmrah Booking Status · Telegram bot", packageEngineSystem: "Package Engine System", about: "Loyiha haqida", support: "Yordam",
     privacy: "Maxfiylik", refund: "Qaytarish",
   },
   "uz-Cyrl": {
@@ -62,7 +63,7 @@ const COPY: Record<SiteLocale, FooterCopy> = {
     download: "Юклаб олинг", appStore: "App Store", legal: "iumrah · Born in Makkah · Since 2026",
     platform: "Платформа", services: "Хизматлар", company: "Маълумот",
     home: "Бош саҳифа", flights: "Авиабилетлар", hotels: "Меҳмонхоналар", configurator: "Умра яратиш", id: "Iumrah ID", bookings: "Бронлар", journey: "Сафарим",
-    care: "Iumrah Care", advisor: "Advisor", bookingStatusBot: "iUmrah Booking Status · Telegram бот", about: "Лойиҳа ҳақида", support: "Ёрдам",
+    care: "Iumrah Care", advisor: "Advisor", bookingStatusBot: "iUmrah Booking Status · Telegram бот", packageEngineSystem: "Package Engine System", about: "Лойиҳа ҳақида", support: "Ёрдам",
     privacy: "Махфийлик", refund: "Қайтариш",
   },
 };
@@ -105,6 +106,7 @@ export function MarketingFooter() {
             <strong>{copy.services}</strong>
             <Link href="/care">{copy.care}</Link>
             <Link href="/products/advisor">{copy.advisor}</Link>
+            <Link href="/package-engine-system">{copy.packageEngineSystem}</Link>
             <Link href="/telegram">{copy.bookingStatusBot}</Link>
             <Link href="/journey">{copy.journey}</Link>
             <Link href="/support">{copy.support}</Link>
