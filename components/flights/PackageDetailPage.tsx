@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import {
-  loadStorefrontPackages,
+  loadStorefrontPackageById,
   STORE_ORIGINS,
   storefrontOriginCity,
   storefrontStayForPackage,
@@ -221,12 +221,28 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    const mode = packageId.startsWith("hotel-first:") ? "hotel-first" : "flight-first";
-    const hotelOrigin = mode === "hotel-first" ? packageId.split(":")[1]?.toUpperCase() : undefined;
-    const origins = hotelOrigin && /^[A-Z]{3}$/.test(hotelOrigin) ? [hotelOrigin] : undefined;
-    loadStorefrontPackages({ maxPackages: 500, mode, origins })
-      .then((items) => {
-        if (!cancelled) setItem(items.find((candidate) => candidate.id === packageId) ?? null);
+    loadStorefrontPackageById(packageId)
+      .then((packageItem) => {
+        if (cancelled) return;
+        if (!packageItem) return;
+        setItem(packageItem);
+        const configuration = packageItem.configuration;
+        if (configuration) {
+          setTravelers({
+            adults: configuration.adults,
+            children: configuration.children,
+            infants: configuration.infants,
+            rooms: configuration.rooms,
+          });
+          setMeals({
+            makkahLunch: configuration.makkahLunch,
+            makkahDinner: configuration.makkahDinner,
+            madinahDinner: configuration.madinahDinner,
+          });
+          setTransferVehicle(configuration.transferVehicle ?? "carnival");
+          setMakkahRoomId(configuration.makkahRoomId);
+          setMadinahRoomId(configuration.madinahRoomId);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -243,8 +259,8 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
     ]).then(async ([makkah, madinah]) => {
       if (cancelled) return;
       const [makkahRoom, madinahRoom] = await Promise.all([
-        resolveHotelRoom(makkah.id, travelers),
-        madinah ? resolveHotelRoom(madinah.id, travelers) : Promise.resolve(null),
+        item.configuration?.makkahRoomId ? Promise.resolve(item.configuration.makkahRoomId) : resolveHotelRoom(makkah.id, item.configuration ? { adults: item.configuration.adults, children: item.configuration.children, infants: item.configuration.infants, rooms: item.configuration.rooms } : travelers),
+        madinah ? (item.configuration?.madinahRoomId ? Promise.resolve(item.configuration.madinahRoomId) : resolveHotelRoom(madinah.id, item.configuration ? { adults: item.configuration.adults, children: item.configuration.children, infants: item.configuration.infants, rooms: item.configuration.rooms } : travelers)) : Promise.resolve(null),
       ]);
       if (cancelled) return;
       setMakkahHotel(makkah);
@@ -417,14 +433,85 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
   }
 
   async function sharePackage(invitation = false) {
-    if (!item || typeof window === "undefined") return;
+    if (!item || typeof window === "undefined" || !currentQuote) return;
     const title = locale === "ru" ? "Пакет Умры iumrah" : locale === "en" ? "iumrah Umrah package" : locale === "uz" ? "iumrah Umra paketi" : "iumrah Умра пакети";
     const invite = locale === "ru" ? "Присоединяйтесь к моей поездке в iumrah" : locale === "en" ? "Join my Umrah trip in iumrah" : locale === "uz" ? "iumrah safarimga qo‘shiling" : "iumrah сафаримга қўшилинг";
-    const text = invitation ? `${invite} · ${item.originCode} · ${shortDate(item.outbound.departureAt, intl)}–${shortDate(item.inbound.departureAt, intl)}` : `${title} · ${item.originCode} · ${shortDate(item.outbound.departureAt, intl)}–${shortDate(item.inbound.departureAt, intl)}`;
-    const payload = { title, text, url: window.location.href };
+
+    const currentConfig: NonNullable<StorefrontPackage["configuration"]> = {
+      adults: travelers.adults,
+      children: travelers.children,
+      infants: travelers.infants,
+      rooms: travelers.rooms,
+      makkahLunch: meals.makkahLunch,
+      makkahDinner: meals.makkahDinner,
+      madinahDinner: meals.madinahDinner,
+      transferVehicle,
+      haramainEnabled: false,
+      haramainFareClass: "economy",
+      haramainTicketCount: 0,
+      makkahRoomId,
+      madinahRoomId,
+    };
+    const baseConfigChanged = item.configuration
+      ? JSON.stringify(currentConfig) !== JSON.stringify(item.configuration)
+      : travelers.adults !== 2
+        || travelers.children !== 0
+        || travelers.infants !== 0
+        || travelers.rooms !== 1
+        || meals.makkahLunch
+        || meals.makkahDinner
+        || meals.madinahDinner
+        || transferVehicle !== "carnival";
+    const priceChanged = item.totalPackagePrice === null
+      || item.pricePerPerson === null
+      || Math.abs(currentQuote.totalPackagePrice - item.totalPackagePrice) > 0.005
+      || Math.abs(currentQuote.pricePerPerson - item.pricePerPerson) > 0.005;
+    const packageChanged = baseConfigChanged
+      || (makkahHotel?.id ?? item.makkahHotelId) !== item.makkahHotelId
+      || (item.kind === "makkah-madinah" ? (madinahHotel?.id ?? item.madinahHotelId) : null) !== item.madinahHotelId
+      || priceChanged;
+
+    let sharedItem = item;
+    if (packageChanged) {
+      try {
+        const snapshotCandidate: StorefrontPackage = {
+          ...item,
+          id: "",
+          hotelName: makkahHotel?.name ?? item.hotelName,
+          hotelSecondaryName: item.kind === "makkah-madinah" ? (madinahHotel?.name ?? item.hotelSecondaryName) : null,
+          makkahHotelId: makkahHotel?.id ?? item.makkahHotelId,
+          madinahHotelId: item.kind === "makkah-madinah" ? (madinahHotel?.id ?? item.madinahHotelId) : null,
+          imageUrl: makkahHotel?.images?.[0]?.url ?? item.imageUrl,
+          hotelImages: makkahHotel?.images?.map((image) => image.url).filter(Boolean).slice(0, 6) ?? item.hotelImages,
+          pricePerPerson: currentQuote.pricePerPerson,
+          totalPackagePrice: currentQuote.totalPackagePrice,
+          currency: currentQuote.currency,
+          isEstimated: currentQuote.isEstimated,
+          configuration: currentConfig,
+        };
+        const response = await fetch("/api/storefront/packages/snapshot", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ package: snapshotCandidate, parentPackageId: /^\d{10}$/.test(item.id) ? item.id : null }),
+        });
+        const body = await response.json() as { ok?: boolean; package?: StorefrontPackage };
+        if (!response.ok || !body.ok || !body.package) throw new Error("PACKAGE_SNAPSHOT_UNAVAILABLE");
+        sharedItem = body.package;
+        setItem(body.package);
+        router.replace(`/flights/package/${body.package.id}`, { scroll: false });
+      } catch {
+        // Do not share a mutable URL when the immutable server snapshot could not be persisted.
+        setQuoteError(t.quoteError);
+        return;
+      }
+    }
+
+    const text = invitation ? `${invite} · ${sharedItem.originCode} · ${shortDate(sharedItem.outbound.departureAt, intl)}–${shortDate(sharedItem.inbound.departureAt, intl)}` : `${title} · ${sharedItem.originCode} · ${shortDate(sharedItem.outbound.departureAt, intl)}–${shortDate(sharedItem.inbound.departureAt, intl)}`;
+    const url = `${window.location.origin}/flights/package/${encodeURIComponent(sharedItem.id)}`;
+    const payload = { title, text, url };
     try {
       if (navigator.share) await navigator.share(payload);
-      else await navigator.clipboard.writeText(`${text} ${window.location.href}`);
+      else await navigator.clipboard.writeText(`${text} ${url}`);
     } catch {
       // Native share cancellation does not change the package state.
     }
@@ -582,7 +669,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
         {bookingError ? <p className={styles.errorText}>{bookingError}</p> : null}
         <button type="button" className={styles.bookButton} onClick={bookPackage} disabled={!canBook}><span><strong>{bookingLoading ? t.preparing : t.book}</strong>{!bookingLoading ? <small>{money(displayQuote?.totalPackagePrice, displayQuote?.currency ?? item.currency, intl)} · {t.packageFor} {totalPeople}</small> : null}</span><Symbol name="arrowRight" size={19} /></button>
         <p className={styles.bookingHint}>{t.shareHint}</p>
-        <span className={styles.generatedStamp}><Symbol name="sparkles" size={15} /> {t.generated}</span>
+        <span className={styles.generatedStamp}><Symbol name="sparkles" size={15} /> {t.generated} · Package ID {item.id}</span>
       </div>
 
       {flightSheet ? <FlightPickerSheet direction={flightSheet} title={flightSheet === "outbound" ? t.flightPickerOut : t.flightPickerIn} choices={choices} originOptions={choiceOrigins} pickerOrigin={pickerOrigin} currentOrigin={item.originCode} expectedSaudi={flightSheet === "outbound" ? item.outbound.destination : item.inbound.origin} loading={choicesLoading} repricing={repricing} error={flightError} t={t} locale={intl} onClose={() => setFlightSheet(null)} onOriginChange={setPickerOrigin} onSelect={selectFlight} /> : null}

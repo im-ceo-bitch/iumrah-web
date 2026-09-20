@@ -75,6 +75,21 @@ export type StorefrontPackage = {
   totalPackagePrice: number | null;
   currency: string;
   isEstimated: boolean;
+  configuration?: {
+    adults: number;
+    children: number;
+    infants: number;
+    rooms: number;
+    makkahLunch: boolean;
+    makkahDinner: boolean;
+    madinahDinner: boolean;
+    transferVehicle: "malibu" | "carnival" | "yukon" | null;
+    haramainEnabled: boolean;
+    haramainFareClass: "economy" | "business";
+    haramainTicketCount: number;
+    makkahRoomId: string | null;
+    madinahRoomId: string | null;
+  } | null;
 };
 
 type Candidate = {
@@ -897,6 +912,19 @@ export async function loadStorefrontPackages(options?: {
   }
 
   return [];
+}
+
+
+export async function loadStorefrontPackageById(packageId: string): Promise<StorefrontPackage | null> {
+  if (!/^\d{10}$/.test(packageId.trim())) return null;
+  try {
+    const response = await fetch(`/api/storefront/packages/${encodeURIComponent(packageId)}`, { cache: "no-store" });
+    if (!response.ok) return null;
+    const body = await response.json() as { ok?: boolean; package?: StorefrontPackage };
+    return body.ok && body.package ? body.package : null;
+  } catch {
+    return null;
+  }
 }
 
 export function storefrontPublicFlight(leg: StorefrontLeg): StorefrontPackage["outbound"] {

@@ -1,4 +1,4 @@
-import { readStorefrontCache } from "@/lib/storefront-cache";
+import { readStorefrontCache, readStorefrontPackageSnapshot } from "@/lib/storefront-cache";
 import {
   STORE_ORIGINS,
   storefrontOriginCity,
@@ -351,21 +351,17 @@ async function getPackage(args: PackageArgs): Promise<ToolResult> {
   const packageId = string(args.package_id, 600);
   if (!packageId) return toolError("package_id is required.");
 
-  const mode: StorefrontPackageEntryMode = packageId.startsWith("hotel-first:") ? "hotel-first" : "flight-first";
-  const origin = mode === "hotel-first" ? packageId.split(":")[1]?.toUpperCase() : undefined;
-  if (mode === "hotel-first" && (!origin || !STORE_ORIGINS.includes(origin as (typeof STORE_ORIGINS)[number]))) {
-    return toolError("The hotel-first package_id does not contain a supported Iumrah departure airport.");
+  const snapshot = await readStorefrontPackageSnapshot(packageId);
+  if (!snapshot || snapshot.isExpired) {
+    return toolError("This Iumrah Package ID is unavailable or its 24-hour price snapshot has expired. Search again for a current package.");
   }
-
-  const cache = await readStorefrontCache(mode, mode === "hotel-first" ? origin : undefined);
-  const item = cache?.items.find((candidate) => candidate.id === packageId);
-  if (!item) return toolError("This Iumrah package is no longer present in the current ready-package cache. Search again for current packages.");
+  const item = snapshot.item;
 
   const payload = {
     ok: true,
     priceAuthority: "Iumrah server-side Package Engine",
-    generatedAt: cache?.generatedAt ?? null,
-    expiresAt: cache?.expiresAt ?? null,
+    generatedAt: snapshot.generatedAt,
+    expiresAt: snapshot.expiresAt,
     package: publicPackage(item, true),
   };
   return {

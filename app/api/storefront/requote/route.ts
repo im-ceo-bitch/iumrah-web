@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readStorefrontCache } from "@/lib/storefront-cache";
+import { createStorefrontPackageSnapshot, readStorefrontCache, readStorefrontPackageSnapshot } from "@/lib/storefront-cache";
 import {
   STORE_ORIGINS,
   storefrontOriginCity,
@@ -114,8 +114,12 @@ export async function POST(request: NextRequest) {
   const direction: Direction = body?.direction === "inbound" ? "inbound" : "outbound";
   const choiceId = body?.choiceId ?? "";
 
-  const cache = await readStorefrontCache("flight-first");
-  const current = cache?.items.find((item) => item.id === packageId);
+  const snapshot = await readStorefrontPackageSnapshot(packageId);
+  if (snapshot?.isExpired) {
+    return NextResponse.json({ ok: false, error: "PACKAGE_EXPIRED" }, { status: 410 });
+  }
+  const cache = snapshot ? null : await readStorefrontCache("flight-first");
+  const current = snapshot?.item ?? cache?.items.find((item) => item.id === packageId);
   if (!current || !current.makkahHotelId) {
     return NextResponse.json({ ok: false, error: "PACKAGE_NOT_FOUND" }, { status: 404 });
   }
@@ -165,9 +169,15 @@ export async function POST(request: NextRequest) {
     const endDate = inbound.departure_at.slice(0, 10);
     const stay = storefrontStayForPackage(current.kind, startDate, endDate);
     const providerItineraryId = `curated:${outboundOption.id}+${inboundOption.id}`;
+    const config = current.configuration;
     const quote = await requestPackageQuote({
       tier: current.tier,
-      travelers: { adults: 2, children: 0, infants: 0, rooms: 1 },
+      travelers: config ? {
+        adults: config.adults,
+        children: config.children,
+        infants: config.infants,
+        rooms: config.rooms,
+      } : { adults: 2, children: 0, infants: 0, rooms: 1 },
       journey: {
         id: providerItineraryId,
         providerItineraryId,
@@ -179,20 +189,24 @@ export async function POST(request: NextRequest) {
         observedAt: new Date().toISOString(),
       },
       stay,
-      meals: { makkahLunch: false, makkahDinner: false, madinahDinner: false },
-      transferVehicle: null,
-      haramainEnabled: false,
-      haramainFareClass: "economy",
-      haramainTicketCount: 0,
+      meals: config ? {
+        makkahLunch: config.makkahLunch,
+        makkahDinner: config.makkahDinner,
+        madinahDinner: config.madinahDinner,
+      } : { makkahLunch: false, makkahDinner: false, madinahDinner: false },
+      transferVehicle: config?.transferVehicle ?? null,
+      haramainEnabled: config?.haramainEnabled ?? false,
+      haramainFareClass: config?.haramainFareClass ?? "economy",
+      haramainTicketCount: config?.haramainTicketCount ?? 0,
       makkahHotelId: current.makkahHotelId,
-      makkahRoomId: null,
+      makkahRoomId: config?.makkahRoomId ?? null,
       madinahHotelId: current.kind === "makkah-madinah" ? current.madinahHotelId : null,
-      madinahRoomId: null,
+      madinahRoomId: config?.madinahRoomId ?? null,
     }, baseUrl);
 
     const updated: StorefrontPackage = {
       ...current,
-      id: current.id,
+      id: "",
       originCode: outbound.origin.toUpperCase(),
       originCity: storefrontOriginCity(outbound.origin),
       destinationCode: outbound.destination.toUpperCase(),
@@ -212,7 +226,11 @@ export async function POST(request: NextRequest) {
       isEstimated: quote.isEstimated,
     };
 
-    return NextResponse.json({ ok: true, package: updated }, { headers: { "Cache-Control": "no-store" } });
+    const persisted = await createStorefrontPackageSnapshot(updated, { parentPackageId: current.id });
+    if (!persisted) {
+      return NextResponse.json({ ok: false, error: "PACKAGE_SNAPSHOT_UNAVAILABLE" }, { status: 503 });
+    }
+    return NextResponse.json({ ok: true, package: persisted.item, expiresAt: persisted.expiresAt }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[storefront-requote] failed", error);
     return NextResponse.json({ ok: false, error: "PACKAGE_REQUOTE_UNAVAILABLE" }, { status: 503 });

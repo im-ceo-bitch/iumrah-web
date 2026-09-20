@@ -155,6 +155,20 @@ export async function GET(request: NextRequest) {
   const baseUrl = packageApiBase(request);
 
   let cached = await readStorefrontCache(mode, cacheScope);
+
+  // A 24h package snapshot is immutable while valid. Once it expires we do not
+  // return it as a current customer package: rebuild synchronously so the next
+  // response receives fresh prices and fresh 10-digit package IDs.
+  if (cached?.items.length && cached.isExpired) {
+    try {
+      await refreshModeOnce(mode, baseUrl, cacheScope);
+      cached = await readStorefrontCache(mode, cacheScope);
+    } catch (error) {
+      console.error(`[storefront-cache] ${mode} expired snapshot refresh failed`, error);
+      cached = null;
+    }
+  }
+
   if (cached?.items.length && mode === "flight-first" && cached.items.length <= LEGACY_BOOTSTRAP_LIMIT) {
     // v3/v4 could persist the initial 16-card bootstrap as a complete daily row.
     // Upgrade that row synchronously once so users never remain stuck on 16 cards.
@@ -178,7 +192,7 @@ export async function GET(request: NextRequest) {
     const items = filteredItems(cached.items, origins, limit);
     return NextResponse.json({
       ok: true,
-      cacheState: cached.isExpired ? "stale-ready" : "ready",
+      cacheState: "ready",
       refreshRecommended,
       generatedAt: cached.generatedAt,
       expiresAt: cached.expiresAt,

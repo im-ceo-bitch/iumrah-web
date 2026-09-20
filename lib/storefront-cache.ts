@@ -27,6 +27,15 @@ type CacheRow = {
   is_complete: number;
 };
 
+type SnapshotRow = {
+  package_id: string;
+  entry_mode: StorefrontPackageEntryMode;
+  payload_json: string;
+  generated_at: string;
+  expires_at: string;
+  parent_package_id: string | null;
+};
+
 export type StorefrontCacheRecord = {
   items: StorefrontPackage[];
   generatedAt: string;
@@ -36,9 +45,18 @@ export type StorefrontCacheRecord = {
   refreshRecommended: boolean;
 };
 
+export type StorefrontPackageSnapshot = {
+  item: StorefrontPackage;
+  generatedAt: string;
+  expiresAt: string;
+  isExpired: boolean;
+  parentPackageId: string | null;
+};
+
 export const STOREFRONT_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const FLIGHT_KEY = "storefront:flight-first:daily";
 const HOTEL_KEY = "storefront:hotel-first:daily";
+const PACKAGE_ID_PATTERN = /^\d{10}$/;
 
 let schemaPromise: Promise<void> | null = null;
 
@@ -76,6 +94,10 @@ function isReadyPackage(item: StorefrontPackage) {
     && Boolean(item.inbound?.arrivalAt);
 }
 
+export function isPublicPackageId(value: string) {
+  return PACKAGE_ID_PATTERN.test(value.trim());
+}
+
 export function getStorefrontDb(): D1Database | null {
   try {
     const env = getCloudflareContext().env as unknown as CloudflareStorefrontEnv;
@@ -97,6 +119,16 @@ export async function ensureStorefrontCacheSchema(db: D1Database) {
         is_complete INTEGER NOT NULL DEFAULT 0
       )`),
       db.prepare("CREATE INDEX IF NOT EXISTS idx_storefront_package_cache_expiry ON storefront_package_cache(expires_at)"),
+      db.prepare(`CREATE TABLE IF NOT EXISTS storefront_package_snapshots (
+        package_id TEXT PRIMARY KEY,
+        entry_mode TEXT NOT NULL,
+        payload_json TEXT NOT NULL,
+        generated_at TEXT NOT NULL,
+        expires_at TEXT NOT NULL,
+        parent_package_id TEXT
+      )`),
+      db.prepare("CREATE INDEX IF NOT EXISTS idx_storefront_package_snapshots_expiry ON storefront_package_snapshots(expires_at)"),
+      db.prepare("CREATE INDEX IF NOT EXISTS idx_storefront_package_snapshots_mode ON storefront_package_snapshots(entry_mode, generated_at)"),
     ]).then(() => undefined).catch((error) => {
       schemaPromise = null;
       throw error;
@@ -113,9 +145,6 @@ async function rowForMode(db: D1Database, mode: StorefrontPackageEntryMode, scop
     .first<CacheRow>();
   if (stable) return stable;
 
-  // TAS was the original unscoped hotel snapshot. Reuse it as a migration
-  // fallback until the first origin-scoped row is written. Other airports must
-  // never inherit TAS pricing.
   if (mode === "hotel-first" && normalizedScope(scope) === "TAS") {
     const legacyDaily = await db.prepare(`SELECT cache_key, payload_json, generated_at, expires_at, item_count, is_complete
       FROM storefront_package_cache WHERE cache_key = ? LIMIT 1`)
@@ -124,8 +153,6 @@ async function rowForMode(db: D1Database, mode: StorefrontPackageEntryMode, scop
     if (legacyDaily) return legacyDaily;
   }
 
-  // Upgrade path from earlier versioned cache keys. Never delete the last
-  // usable snapshot before the stable daily snapshot has been written.
   return db.prepare(`SELECT cache_key, payload_json, generated_at, expires_at, item_count, is_complete
     FROM storefront_package_cache
     WHERE cache_key LIKE ? AND is_complete = 1
@@ -147,6 +174,10 @@ export async function readStorefrontCache(mode: StorefrontPackageEntryMode, scop
     if (!Array.isArray(parsed)) return null;
     const items = parsed.filter(isReadyPackage);
     if (!items.length) return null;
+    // Pre-unified caches used technical IDs such as `hotel-first:...`. Never
+    // expose those rows after the Package Registry migration: force one rebuild
+    // so every package returned to Web/iOS/Android has a canonical 10-digit ID.
+    if (items.some((item) => !isPublicPackageId(item.id))) return null;
 
     const now = Date.now();
     const expiresAtMs = Date.parse(row.expires_at);
@@ -166,6 +197,100 @@ export async function readStorefrontCache(mode: StorefrontPackageEntryMode, scop
   }
 }
 
+function randomTenDigitId() {
+  const words = new Uint32Array(2);
+  crypto.getRandomValues(words);
+  // Build an exact 53-bit integer without BigInt so the code remains compatible
+  // with the repository's ES2017 TypeScript target.
+  const random53 = (words[0] & 0x001fffff) * 0x100000000 + words[1];
+  return String(1_000_000_000 + (random53 % 9_000_000_000));
+}
+
+async function allocatePackageId(db: D1Database) {
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const candidate = randomTenDigitId();
+    const exists = await db.prepare("SELECT package_id FROM storefront_package_snapshots WHERE package_id = ? LIMIT 1")
+      .bind(candidate)
+      .first<{ package_id: string }>();
+    if (!exists) return candidate;
+  }
+  throw new Error("PACKAGE_ID_ALLOCATION_FAILED");
+}
+
+async function insertSnapshot(
+  db: D1Database,
+  item: StorefrontPackage,
+  options?: { parentPackageId?: string | null; generatedAt?: string; expiresAt?: string },
+) {
+  const packageId = isPublicPackageId(item.id) ? item.id : await allocatePackageId(db);
+  const generatedAt = options?.generatedAt ?? new Date().toISOString();
+  const expiresAt = options?.expiresAt ?? new Date(Date.now() + STOREFRONT_CACHE_TTL_MS).toISOString();
+  const snapshot = { ...item, id: packageId };
+
+  await db.prepare(`INSERT INTO storefront_package_snapshots (
+      package_id, entry_mode, payload_json, generated_at, expires_at, parent_package_id
+    ) VALUES (?, ?, ?, ?, ?, ?)`)
+    .bind(
+      packageId,
+      snapshot.entryMode,
+      JSON.stringify(snapshot),
+      generatedAt,
+      expiresAt,
+      options?.parentPackageId ?? null,
+    )
+    .run();
+
+  return snapshot;
+}
+
+export async function createStorefrontPackageSnapshot(
+  item: StorefrontPackage,
+  options?: { parentPackageId?: string | null },
+): Promise<StorefrontPackageSnapshot | null> {
+  if (!isReadyPackage(item)) return null;
+  const db = getStorefrontDb();
+  if (!db) return null;
+  await ensureStorefrontCacheSchema(db);
+
+  const generatedAt = new Date().toISOString();
+  const expiresAt = new Date(Date.now() + STOREFRONT_CACHE_TTL_MS).toISOString();
+  const snapshot = await insertSnapshot(db, { ...item, id: "" }, {
+    parentPackageId: options?.parentPackageId ?? null,
+    generatedAt,
+    expiresAt,
+  });
+  return { item: snapshot, generatedAt, expiresAt, isExpired: false, parentPackageId: options?.parentPackageId ?? null };
+}
+
+export async function readStorefrontPackageSnapshot(packageId: string): Promise<StorefrontPackageSnapshot | null> {
+  const normalized = packageId.trim();
+  if (!isPublicPackageId(normalized)) return null;
+  const db = getStorefrontDb();
+  if (!db) return null;
+  await ensureStorefrontCacheSchema(db);
+
+  const row = await db.prepare(`SELECT package_id, entry_mode, payload_json, generated_at, expires_at, parent_package_id
+    FROM storefront_package_snapshots WHERE package_id = ? LIMIT 1`)
+    .bind(normalized)
+    .first<SnapshotRow>();
+  if (!row) return null;
+
+  try {
+    const item = JSON.parse(row.payload_json) as StorefrontPackage;
+    if (!isReadyPackage(item) || item.id !== normalized) return null;
+    const expiresAtMs = Date.parse(row.expires_at);
+    return {
+      item,
+      generatedAt: row.generated_at,
+      expiresAt: row.expires_at,
+      isExpired: !Number.isFinite(expiresAtMs) || expiresAtMs <= Date.now(),
+      parentPackageId: row.parent_package_id,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function writeStorefrontCache(input: {
   mode: StorefrontPackageEntryMode;
   items: StorefrontPackage[];
@@ -175,11 +300,16 @@ export async function writeStorefrontCache(input: {
   if (!db) return false;
   await ensureStorefrontCacheSchema(db);
 
-  const items = input.items.filter(isReadyPackage);
-  if (!items.length || items.length !== input.items.length) return false;
+  const sourceItems = input.items.filter(isReadyPackage);
+  if (!sourceItems.length || sourceItems.length !== input.items.length) return false;
 
   const generatedAt = new Date().toISOString();
   const expiresAt = new Date(Date.now() + STOREFRONT_CACHE_TTL_MS).toISOString();
+  const items: StorefrontPackage[] = [];
+  for (const item of sourceItems) {
+    items.push(await insertSnapshot(db, { ...item, id: "" }, { generatedAt, expiresAt }));
+  }
+
   await db.prepare(`INSERT INTO storefront_package_cache (
       cache_key, payload_json, generated_at, expires_at, item_count, is_complete
     ) VALUES (?, ?, ?, ?, ?, 1)
@@ -198,14 +328,19 @@ export async function writeStorefrontCache(input: {
     )
     .run();
 
-  // Keep obsolete versioned rows finite while preserving the per-origin Hotel
-  // First daily snapshots. The web app can therefore price TAS/SKD/FEG/etc.
-  // independently without mixing one airport's package quote into another.
   await db.prepare(`DELETE FROM storefront_package_cache
     WHERE cache_key LIKE 'storefront:%'
       AND cache_key NOT IN (?, ?)
       AND cache_key NOT LIKE 'storefront:hotel-first:___:daily'`)
     .bind(FLIGHT_KEY, HOTEL_KEY)
+    .run()
+    .catch(() => undefined);
+
+  // Keep snapshots for audit/control longer than their customer-facing 24h validity,
+  // but bound storage growth. Business can later move this retention to a dedicated archive.
+  const retentionCutoff = new Date(Date.now() - 30 * STOREFRONT_CACHE_TTL_MS).toISOString();
+  await db.prepare("DELETE FROM storefront_package_snapshots WHERE expires_at < ?")
+    .bind(retentionCutoff)
     .run()
     .catch(() => undefined);
 

@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { readStorefrontCache } from "@/lib/storefront-cache";
+import { readStorefrontPackageSnapshot } from "@/lib/storefront-cache";
 import { STORE_ORIGINS } from "@/lib/storefront-packages";
 import { fetchStorefrontFlightBoard, type StorefrontFlightOption, type StorefrontLeg } from "@/lib/web-package";
 
@@ -68,10 +68,10 @@ export async function GET(request: NextRequest) {
   const direction: Direction = request.nextUrl.searchParams.get("direction") === "inbound" ? "inbound" : "outbound";
   const currentOutboundOfferId = request.nextUrl.searchParams.get("outboundOfferId") ?? "";
   const currentInboundOfferId = request.nextUrl.searchParams.get("inboundOfferId") ?? "";
-  const cache = await readStorefrontCache("flight-first");
-  const current = cache?.items.find((item) => item.id === packageId);
+  const snapshot = await readStorefrontPackageSnapshot(packageId);
+  const current = snapshot?.isExpired ? null : snapshot?.item;
   if (!current) {
-    return NextResponse.json({ ok: false, error: "PACKAGE_NOT_FOUND", choices: [] }, { status: 404 });
+    return NextResponse.json({ ok: false, error: snapshot?.isExpired ? "PACKAGE_EXPIRED" : "PACKAGE_NOT_FOUND", choices: [] }, { status: snapshot?.isExpired ? 410 : 404 });
   }
 
   try {
