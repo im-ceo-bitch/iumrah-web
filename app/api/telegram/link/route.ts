@@ -3,103 +3,141 @@ import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-type WorkerFetcher = {
-  fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
+type FetcherLike = {
+  fetch(input: Request | string | URL, init?: RequestInit): Promise<Response>;
 };
 
 type TelegramBridgeEnv = {
-  IUMRAH_TELEGRAM_BOT?: WorkerFetcher;
+  IUMRAH_TELEGRAM_BOT?: FetcherLike;
   IUMRAH_TELEGRAM_BOT_WORKER_URL?: string;
   IUMRAH_TELEGRAM_BRIDGE_SECRET?: string;
 };
+
+type UpstreamPayload = {
+  ok?: boolean;
+  linkUrl?: string | null;
+  error?: string;
+  [key: string]: unknown;
+};
+
+const NO_STORE = { "Cache-Control": "no-store" };
 
 function clean(value: unknown, max = 512) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
-function config() {
-  let cloudflare: TelegramBridgeEnv = {};
+function cloudflareEnv(): TelegramBridgeEnv {
   try {
-    cloudflare = getCloudflareContext().env as unknown as TelegramBridgeEnv;
+    return getCloudflareContext().env as unknown as TelegramBridgeEnv;
   } catch {
-    // Local Next.js development can rely on process.env and the public URL fallback.
+    return {};
   }
+}
 
-  const workerURL = clean(
-    process.env.IUMRAH_TELEGRAM_BOT_WORKER_URL ?? cloudflare.IUMRAH_TELEGRAM_BOT_WORKER_URL,
-  ).replace(/\/+$/, "");
-  const secret = clean(
-    process.env.IUMRAH_TELEGRAM_BRIDGE_SECRET ?? cloudflare.IUMRAH_TELEGRAM_BRIDGE_SECRET,
-    1024,
-  );
+async function callBotViaService(binding: FetcherLike, body: string): Promise<Response> {
+  // Service bindings require a fully-qualified URL, but route traffic directly
+  // to the bound Worker without using the public Internet.
+  const request = new Request("https://iumrah-telegram.internal/internal/link-token", {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "accept": "application/json",
+      "x-iumrah-source": "iumrah-web",
+    },
+    body,
+  });
+  return binding.fetch(request);
+}
 
-  return {
-    service: cloudflare.IUMRAH_TELEGRAM_BOT,
-    workerURL,
-    secret,
-  };
+async function callBotViaLegacyUrl(env: TelegramBridgeEnv, body: string): Promise<Response | null> {
+  const workerURL = clean(process.env.IUMRAH_TELEGRAM_BOT_WORKER_URL ?? env.IUMRAH_TELEGRAM_BOT_WORKER_URL).replace(/\/+$/, "");
+  if (!workerURL) return null;
+
+  const secret = clean(process.env.IUMRAH_TELEGRAM_BRIDGE_SECRET ?? env.IUMRAH_TELEGRAM_BRIDGE_SECRET, 1024);
+  return fetch(`${workerURL}/internal/link-token`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "accept": "application/json",
+      ...(secret ? { "authorization": `Bearer ${secret}` } : {}),
+    },
+    body,
+    cache: "no-store",
+  });
 }
 
 export async function POST(request: Request) {
   const bookingToken = clean(request.headers.get("x-booking-token"), 256);
   if (bookingToken.length < 24) {
-    return NextResponse.json(
-      { error: "BOOKING_NOT_FOUND" },
-      { status: 404, headers: { "Cache-Control": "no-store" } },
-    );
+    return NextResponse.json({ error: "BOOKING_TOKEN_MISSING" }, { status: 400, headers: NO_STORE });
   }
 
-  let body: Record<string, unknown>;
+  let input: Record<string, unknown>;
   try {
-    body = await request.json() as Record<string, unknown>;
+    input = await request.json() as Record<string, unknown>;
   } catch {
-    return NextResponse.json(
-      { error: "INVALID_REQUEST" },
-      { status: 400, headers: { "Cache-Control": "no-store" } },
-    );
+    return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400, headers: NO_STORE });
   }
 
-  const bookingId = clean(body.bookingId ?? body.bookingID, 64);
-  const language = clean(body.language, 16) || "ru";
+  const bookingId = clean(input.bookingId ?? input.bookingID, 64);
+  const language = clean(input.language, 16) || "ru";
   if (!/^IUM-\d{4}-[A-Z2-9]{7}$/.test(bookingId)) {
-    return NextResponse.json(
-      { error: "INVALID_BOOKING" },
-      { status: 400, headers: { "Cache-Control": "no-store" } },
-    );
+    return NextResponse.json({ error: "INVALID_BOOKING_ID" }, { status: 400, headers: NO_STORE });
   }
 
-  const { service, workerURL, secret } = config();
-  if (!service && !workerURL) {
-    return NextResponse.json(
-      { error: "TELEGRAM_BRIDGE_NOT_CONFIGURED" },
-      { status: 503, headers: { "Cache-Control": "no-store" } },
-    );
-  }
-
-  const headers: Record<string, string> = { "content-type": "application/json" };
-  if (secret) headers.authorization = `Bearer ${secret}`;
-  const init: RequestInit = {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ bookingId, bookingToken, language }),
-    cache: "no-store",
-  };
+  const body = JSON.stringify({ bookingId, bookingToken, language });
+  const env = cloudflareEnv();
 
   try {
-    const upstream = service
-      ? await service.fetch("https://iumrah-telegram.internal/internal/link-token", init)
-      : await fetch(`${workerURL}/internal/link-token`, init);
+    let upstream: Response | null = null;
+    let transport = "service-binding";
 
-    const payload = await upstream.json().catch(() => ({ error: "INVALID_TELEGRAM_BRIDGE_RESPONSE" }));
-    return NextResponse.json(payload, {
-      status: upstream.status,
-      headers: { "Cache-Control": "no-store" },
-    });
+    if (env.IUMRAH_TELEGRAM_BOT && typeof env.IUMRAH_TELEGRAM_BOT.fetch === "function") {
+      upstream = await callBotViaService(env.IUMRAH_TELEGRAM_BOT, body);
+    } else {
+      transport = "legacy-url";
+      upstream = await callBotViaLegacyUrl(env, body);
+    }
+
+    if (!upstream) {
+      return NextResponse.json(
+        { error: "TELEGRAM_SERVICE_BINDING_MISSING" },
+        { status: 503, headers: NO_STORE },
+      );
+    }
+
+    const payload = await upstream.json().catch(() => null) as UpstreamPayload | null;
+    if (!payload) {
+      console.error("telegram-link-invalid-upstream-response", { status: upstream.status, transport });
+      return NextResponse.json(
+        { error: "TELEGRAM_BOT_INVALID_RESPONSE" },
+        { status: 502, headers: NO_STORE },
+      );
+    }
+
+    if (!upstream.ok) {
+      console.error("telegram-link-upstream-error", { status: upstream.status, transport, error: payload.error });
+      return NextResponse.json(
+        { ...payload, error: clean(payload.error, 96) || `TELEGRAM_BOT_HTTP_${upstream.status}` },
+        { status: upstream.status, headers: NO_STORE },
+      );
+    }
+
+    const linkUrl = clean(payload.linkUrl, 2048);
+    if (!/^https:\/\/t\.me\//i.test(linkUrl)) {
+      console.error("telegram-link-url-missing", { transport, hasLink: Boolean(linkUrl) });
+      return NextResponse.json(
+        { error: "TELEGRAM_LINK_URL_MISSING" },
+        { status: 502, headers: NO_STORE },
+      );
+    }
+
+    return NextResponse.json({ ...payload, linkUrl }, { status: 200, headers: NO_STORE });
   } catch (error) {
     console.error("telegram-link-create-failed", error);
     return NextResponse.json(
       { error: "TELEGRAM_BRIDGE_UNAVAILABLE" },
-      { status: 502, headers: { "Cache-Control": "no-store" } },
+      { status: 502, headers: NO_STORE },
     );
   }
 }

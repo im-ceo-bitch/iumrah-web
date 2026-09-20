@@ -30,6 +30,7 @@ type Copy = {
   error: string;
   note: string;
   details: string;
+  codeLabel: string;
 };
 
 const COPY: Record<SiteLocale, Copy> = {
@@ -47,6 +48,7 @@ const COPY: Record<SiteLocale, Copy> = {
     error: "Не удалось создать ссылку. Попробуйте ещё раз через несколько секунд.",
     note: "Одноразовая ссылка действует 10 минут. Telegram получает доступ только к этой брони.",
     details: "Как работает iUmrah Booking Status",
+    codeLabel: "Код",
   },
   en: {
     eyebrow: "IUMRAH BOOKING STATUS · TELEGRAM",
@@ -62,6 +64,7 @@ const COPY: Record<SiteLocale, Copy> = {
     error: "We could not create the link. Try again in a few seconds.",
     note: "The one-time link is valid for 10 minutes. Telegram only receives access to this booking.",
     details: "How iUmrah Booking Status works",
+    codeLabel: "Code",
   },
   uz: {
     eyebrow: "IUMRAH BOOKING STATUS · TELEGRAM",
@@ -77,6 +80,7 @@ const COPY: Record<SiteLocale, Copy> = {
     error: "Havola yaratilmadi. Bir necha soniyadan keyin yana urinib ko‘ring.",
     note: "Bir martalik havola 10 daqiqa amal qiladi. Telegram faqat shu bronga kirish oladi.",
     details: "iUmrah Booking Status qanday ishlaydi",
+    codeLabel: "Kod",
   },
   "uz-Cyrl": {
     eyebrow: "IUMRAH BOOKING STATUS · TELEGRAM",
@@ -92,6 +96,7 @@ const COPY: Record<SiteLocale, Copy> = {
     error: "Ҳавола яратилмади. Бир неча сониядан кейин яна уриниб кўринг.",
     note: "Бир марталик ҳавола 10 дақиқа амал қилади. Telegram фақат шу бронга кириш олади.",
     details: "iUmrah Booking Status қандай ишлайди",
+    codeLabel: "Код",
   },
 };
 
@@ -99,21 +104,34 @@ export function TelegramConnectCard({ bookingId, bookingToken, locale, bookingLa
   const copy = COPY[locale];
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [errorCode, setErrorCode] = useState("");
 
   async function connect() {
     if (loading || disabled) return;
     setLoading(true);
     setError("");
+    setErrorCode("");
+    let diagnosticCode = "";
     try {
       const response = await fetch("/api/telegram/link", {
         method: "POST",
         headers: { "content-type": "application/json", "x-booking-token": bookingToken },
         body: JSON.stringify({ bookingId, language: locale }),
+        cache: "no-store",
       });
-      const payload = await response.json() as { linkUrl?: string | null; error?: string };
-      if (!response.ok || !payload.linkUrl) throw new Error(payload.error || "TELEGRAM_LINK_FAILED");
+      const payload = await response.json().catch(() => ({ error: "INVALID_SITE_RESPONSE" })) as { linkUrl?: string | null; error?: string };
+      if (!response.ok || !payload.linkUrl) {
+        diagnosticCode = payload.error || `HTTP_${response.status}`;
+        throw new Error(diagnosticCode);
+      }
       window.location.assign(payload.linkUrl);
-    } catch {
+    } catch (caught) {
+      if (!diagnosticCode) {
+        diagnosticCode = caught instanceof Error && caught.message
+          ? caught.message.slice(0, 96)
+          : "TELEGRAM_LINK_REQUEST_FAILED";
+      }
+      setErrorCode(diagnosticCode);
       setError(copy.error);
       setLoading(false);
     }
@@ -147,7 +165,7 @@ export function TelegramConnectCard({ bookingId, bookingToken, locale, bookingLa
         </button>
         <div className={styles.actionMeta}><small>{copy.note}</small>{showDetailsLink ? <Link href="/telegram">{copy.details}<Symbol name="chevronRight" size={14} /></Link> : null}</div>
       </div>
-      {error ? <div className={styles.error} role="status">{error}</div> : null}
+      {error ? <div className={styles.error} role="status">{error}{errorCode ? <><br /><small>{copy.codeLabel}: {errorCode}</small></> : null}</div> : null}
     </section>
   );
 }
