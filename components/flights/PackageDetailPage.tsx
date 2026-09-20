@@ -301,7 +301,11 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
     };
   }, [item]);
 
-  const stay = useMemo(() => item ? storefrontStayForPackage(item.kind, item.startDate, item.endDate) : null, [item]);
+  const stay = useMemo(() => item ? storefrontStayForPackage(item.kind, item.startDate, item.endDate, {
+    makkahNights: item.makkahNights,
+    madinahNights: item.madinahNights,
+    anchorCity: item.hotelFirstAnchorCity,
+  }) : null, [item]);
 
   useEffect(() => {
     if (!prepared || !item || !journey || !stay || !makkahHotel) return;

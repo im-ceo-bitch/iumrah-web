@@ -79,7 +79,11 @@ export async function POST(request: NextRequest) {
   try {
     // Never trust a client-supplied total. The immutable snapshot is persisted only
     // after the same server Package Engine re-prices the exact selected package.
-    const stay = storefrontStayForPackage(input.kind, input.startDate, input.endDate);
+    const stay = storefrontStayForPackage(input.kind, input.startDate, input.endDate, {
+      makkahNights: input.makkahNights,
+      madinahNights: input.madinahNights,
+      anchorCity: input.hotelFirstAnchorCity,
+    });
     const quote = await requestPackageQuote({
       tier: input.tier,
       travelers: {
@@ -121,6 +125,8 @@ export async function POST(request: NextRequest) {
       endDate: stay.endDate,
       totalDays: stay.totalDays,
       totalNights: stay.totalNights,
+      makkahNights: stay.makkahNights,
+      madinahNights: stay.madinahNights,
       pricePerPerson: quote.pricePerPerson,
       totalPackagePrice: quote.totalPackagePrice,
       currency: quote.currency,

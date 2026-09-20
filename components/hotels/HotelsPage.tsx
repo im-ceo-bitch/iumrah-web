@@ -162,10 +162,13 @@ function HotelPackageCard({ item, copy, locale }: { item: StorefrontPackage; cop
   const [favorite, setFavorite] = useState(false);
   const href = `/flights/package/${encodeURIComponent(item.id)}`;
   const stars = Math.max(0, Math.min(5, item.hotelStars ?? 0));
+  const displayHotelName = item.hotelFirstAnchorCity === "Madinah"
+    ? (item.hotelSecondaryName ?? item.hotelName)
+    : item.hotelName;
 
   async function sharePackage() {
     const url = `${window.location.origin}${href}`;
-    const data = { title: item.hotelName, text: `${copy.includes} · ${money(item.totalPackagePrice, item.currency, locale)}`, url };
+    const data = { title: displayHotelName, text: `${copy.includes} · ${money(item.totalPackagePrice, item.currency, locale)}`, url };
     if (navigator.share) {
       try { await navigator.share(data); } catch { /* User cancelled. */ }
       return;
@@ -175,10 +178,10 @@ function HotelPackageCard({ item, copy, locale }: { item: StorefrontPackage; cop
 
   return (
     <article className={styles.hotelCard}>
-      <Link href={href} className={styles.cardLink} aria-label={`${item.hotelName} — ${money(item.pricePerPerson, item.currency, locale)}`}>
+      <Link href={href} className={styles.cardLink} aria-label={`${displayHotelName} — ${money(item.pricePerPerson, item.currency, locale)}`}>
         <div className={styles.mediaColumn}><HotelCollage item={item} /></div>
         <div className={styles.hotelBody}>
-          <div className={styles.hotelTitleRow}><span className={styles.hotelTitleIcon}><Symbol name="bed" size={15} /></span><h3>{item.hotelName}</h3></div>
+          <div className={styles.hotelTitleRow}><span className={styles.hotelTitleIcon}><Symbol name="bed" size={15} /></span><h3>{displayHotelName}</h3></div>
           <div className={styles.ratingLine}>
             {stars > 0 ? <span className={styles.stars}>{Array.from({ length: stars }, (_, index) => <Symbol name="star" size={14} key={index} />)}</span> : null}
             {item.hotelRating !== null && item.hotelRating !== undefined ? <strong>{item.hotelRating.toFixed(1)}</strong> : null}
@@ -215,9 +218,17 @@ export function HotelsPage() {
 
   useEffect(() => {
     let cancelled = false;
-    loadStorefrontPackages({ mode: "hotel-first", maxPackages: 120, origins: [origin] })
+    loadStorefrontPackages({ mode: "hotel-first", maxPackages: 300, origins: [origin] })
       .then((packages) => {
-        if (!cancelled) setItems(packages.filter((item) => item.entryMode === "hotel-first" && item.pricePerPerson !== null && item.totalPackagePrice !== null));
+        if (cancelled) return;
+        const ready = packages.filter((item) => item.entryMode === "hotel-first" && item.pricePerPerson !== null && item.totalPackagePrice !== null);
+        const byHotel = new Map<string, StorefrontPackage>();
+        for (const item of ready) {
+          const key = item.hotelFirstAnchorHotelId || item.makkahHotelId || item.hotelName;
+          const current = byHotel.get(key);
+          if (!current || (item.hotelFirstVariantIndex ?? 99) < (current.hotelFirstVariantIndex ?? 99)) byHotel.set(key, item);
+        }
+        setItems([...byHotel.values()]);
       })
       .finally(() => {
         if (!cancelled) setLoading(false);

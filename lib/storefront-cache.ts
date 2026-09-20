@@ -179,6 +179,19 @@ export async function readStorefrontCache(mode: StorefrontPackageEntryMode, scop
     // so every package returned to Web/iOS/Android has a canonical 10-digit ID.
     if (items.some((item) => !isPublicPackageId(item.id))) return null;
 
+    // Hotel First v2 is a multi-variant cache. A valid hotel row must carry the
+    // anchor hotel and duration-choice metadata introduced with the carousel.
+    // This deliberately invalidates yesterday's single-card 10-digit cache on
+    // deployment instead of making clients wait up to 24h for the new variants.
+    if (mode === "hotel-first" && items.some((item) =>
+      !item.hotelFirstAnchorHotelId
+      || item.hotelFirstVariantIndex === null
+      || item.hotelFirstVariantIndex === undefined
+      || !item.hotelFirstVariant
+      || typeof item.makkahNights !== "number"
+      || typeof item.madinahNights !== "number"
+    )) return null;
+
     const now = Date.now();
     const expiresAtMs = Date.parse(row.expires_at);
     const isExpired = !Number.isFinite(expiresAtMs) || expiresAtMs <= now;
