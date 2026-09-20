@@ -1,4 +1,4 @@
-import { readStorefrontCache, readStorefrontPackageSnapshot } from "@/lib/storefront-cache";
+import { readStorefrontCache } from "@/lib/storefront-cache";
 import {
   STORE_ORIGINS,
   storefrontOriginCity,
@@ -9,7 +9,7 @@ import {
 import type { PackageTier } from "@/lib/web-package";
 
 export const IUMRAH_MCP_SERVER_NAME = "iumrah";
-export const IUMRAH_MCP_SERVER_VERSION = "1.0.0";
+export const IUMRAH_MCP_SERVER_VERSION = "1.1.0";
 export const IUMRAH_MCP_SUPPORTED_PROTOCOLS = [
   "2025-11-25",
   "2025-06-18",
@@ -53,6 +53,127 @@ const PACKAGE_PRICE_BASIS = {
   children: 0,
   infants: 0,
   rooms: 1,
+} as const;
+
+const NOAUTH_SECURITY = [{ type: "noauth" }] as const;
+
+const PRICE_BASIS_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["adults", "children", "infants", "rooms"],
+  properties: {
+    adults: { type: "integer" },
+    children: { type: "integer" },
+    infants: { type: "integer" },
+    rooms: { type: "integer" },
+  },
+} as const;
+
+const NULLABLE_STRING_SCHEMA = { anyOf: [{ type: "string" }, { type: "null" }] } as const;
+const NULLABLE_NUMBER_SCHEMA = { anyOf: [{ type: "number" }, { type: "null" }] } as const;
+const NULLABLE_INTEGER_SCHEMA = { anyOf: [{ type: "integer" }, { type: "null" }] } as const;
+
+const PACKAGE_SUMMARY_PROPERTIES = {
+  packageId: { type: "string" },
+  entryMode: { type: "string", enum: ["flight-first", "hotel-first"] },
+  originCode: { type: "string" },
+  originCity: { type: "string" },
+  destinationCode: { type: "string" },
+  tier: { type: "string", enum: ["economy", "standard", "comfort", "luxury"] },
+  kind: { type: "string", enum: ["makkah-only", "makkah-madinah"] },
+  startDate: { type: "string" },
+  endDate: { type: "string" },
+  totalDays: { type: "integer" },
+  totalNights: { type: "integer" },
+  hotelName: { type: "string" },
+  hotelSecondaryName: NULLABLE_STRING_SCHEMA,
+  hotelCity: NULLABLE_STRING_SCHEMA,
+  hotelStars: NULLABLE_NUMBER_SCHEMA,
+  hotelRating: NULLABLE_NUMBER_SCHEMA,
+  hotelReviewCount: NULLABLE_INTEGER_SCHEMA,
+  routeSummary: { type: "string" },
+  pricePerPersonUsd: NULLABLE_NUMBER_SCHEMA,
+  totalPackagePriceUsd: NULLABLE_NUMBER_SCHEMA,
+  currency: { type: "string" },
+  isEstimated: { type: "boolean" },
+  pricingBasis: PRICE_BASIS_SCHEMA,
+  continueUrl: { type: "string" },
+} as const;
+
+const PACKAGE_SUMMARY_REQUIRED = [
+  "packageId",
+  "entryMode",
+  "originCode",
+  "originCity",
+  "destinationCode",
+  "tier",
+  "kind",
+  "startDate",
+  "endDate",
+  "totalDays",
+  "totalNights",
+  "hotelName",
+  "hotelSecondaryName",
+  "hotelCity",
+  "hotelStars",
+  "hotelRating",
+  "hotelReviewCount",
+  "routeSummary",
+  "pricePerPersonUsd",
+  "totalPackagePriceUsd",
+  "currency",
+  "isEstimated",
+  "pricingBasis",
+  "continueUrl",
+] as const;
+
+const PACKAGE_SUMMARY_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: PACKAGE_SUMMARY_REQUIRED,
+  properties: PACKAGE_SUMMARY_PROPERTIES,
+} as const;
+
+const FLIGHT_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "airline",
+    "airlineCode",
+    "flightNumber",
+    "origin",
+    "destination",
+    "departureAt",
+    "arrivalAt",
+    "durationMinutes",
+    "stops",
+    "cabinClass",
+  ],
+  properties: {
+    airline: { type: "string" },
+    airlineCode: { type: "string" },
+    flightNumber: { type: "string" },
+    origin: { type: "string" },
+    destination: { type: "string" },
+    departureAt: { type: "string" },
+    arrivalAt: { type: "string" },
+    durationMinutes: { type: "number" },
+    stops: { type: "integer" },
+    cabinClass: { type: "string" },
+  },
+} as const;
+
+const PACKAGE_DETAIL_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: [...PACKAGE_SUMMARY_REQUIRED, "imageUrl", "hotelImages", "outbound", "inbound"],
+  properties: {
+    ...PACKAGE_SUMMARY_PROPERTIES,
+    imageUrl: { type: "string" },
+    hotelImages: { type: "array", items: { type: "string" } },
+    outbound: FLIGHT_SCHEMA,
+    inbound: FLIGHT_SCHEMA,
+  },
 } as const;
 
 const TOOLS = [
@@ -120,6 +241,27 @@ const TOOLS = [
         },
       },
     },
+    outputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["ok", "priceAuthority", "priceBasis", "generatedAt", "expiresAt", "cacheState", "resultCount", "items"],
+      properties: {
+        ok: { type: "boolean" },
+        priceAuthority: { type: "string" },
+        priceBasis: PRICE_BASIS_SCHEMA,
+        generatedAt: { type: "string" },
+        expiresAt: { type: "string" },
+        cacheState: { type: "string", enum: ["ready", "stale-ready"] },
+        resultCount: { type: "integer" },
+        items: { type: "array", items: PACKAGE_SUMMARY_SCHEMA },
+      },
+    },
+    securitySchemes: NOAUTH_SECURITY,
+    _meta: {
+      securitySchemes: NOAUTH_SECURITY,
+      "openai/toolInvocation/invoking": "Searching Iumrah packages…",
+      "openai/toolInvocation/invoked": "Iumrah packages ready",
+    },
     annotations: {
       readOnlyHint: true,
       destructiveHint: false,
@@ -145,6 +287,24 @@ const TOOLS = [
         },
       },
     },
+    outputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["ok", "priceAuthority", "generatedAt", "expiresAt", "package"],
+      properties: {
+        ok: { type: "boolean" },
+        priceAuthority: { type: "string" },
+        generatedAt: NULLABLE_STRING_SCHEMA,
+        expiresAt: NULLABLE_STRING_SCHEMA,
+        package: PACKAGE_DETAIL_SCHEMA,
+      },
+    },
+    securitySchemes: NOAUTH_SECURITY,
+    _meta: {
+      securitySchemes: NOAUTH_SECURITY,
+      "openai/toolInvocation/invoking": "Loading Iumrah package…",
+      "openai/toolInvocation/invoked": "Iumrah package ready",
+    },
     annotations: {
       readOnlyHint: true,
       destructiveHint: false,
@@ -161,6 +321,33 @@ const TOOLS = [
       type: "object",
       additionalProperties: false,
       properties: {},
+    },
+    outputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["ok", "airports"],
+      properties: {
+        ok: { type: "boolean" },
+        airports: {
+          type: "array",
+          items: {
+            type: "object",
+            additionalProperties: false,
+            required: ["code", "city", "country"],
+            properties: {
+              code: { type: "string" },
+              city: { type: "string" },
+              country: { type: "string" },
+            },
+          },
+        },
+      },
+    },
+    securitySchemes: NOAUTH_SECURITY,
+    _meta: {
+      securitySchemes: NOAUTH_SECURITY,
+      "openai/toolInvocation/invoking": "Loading Iumrah airports…",
+      "openai/toolInvocation/invoked": "Iumrah airports ready",
     },
     annotations: {
       readOnlyHint: true,
@@ -351,17 +538,21 @@ async function getPackage(args: PackageArgs): Promise<ToolResult> {
   const packageId = string(args.package_id, 600);
   if (!packageId) return toolError("package_id is required.");
 
-  const snapshot = await readStorefrontPackageSnapshot(packageId);
-  if (!snapshot || snapshot.isExpired) {
-    return toolError("This Iumrah Package ID is unavailable or its 24-hour price snapshot has expired. Search again for a current package.");
+  const mode: StorefrontPackageEntryMode = packageId.startsWith("hotel-first:") ? "hotel-first" : "flight-first";
+  const origin = mode === "hotel-first" ? packageId.split(":")[1]?.toUpperCase() : undefined;
+  if (mode === "hotel-first" && (!origin || !STORE_ORIGINS.includes(origin as (typeof STORE_ORIGINS)[number]))) {
+    return toolError("The hotel-first package_id does not contain a supported Iumrah departure airport.");
   }
-  const item = snapshot.item;
+
+  const cache = await readStorefrontCache(mode, mode === "hotel-first" ? origin : undefined);
+  const item = cache?.items.find((candidate) => candidate.id === packageId);
+  if (!item) return toolError("This Iumrah package is no longer present in the current ready-package cache. Search again for current packages.");
 
   const payload = {
     ok: true,
     priceAuthority: "Iumrah server-side Package Engine",
-    generatedAt: snapshot.generatedAt,
-    expiresAt: snapshot.expiresAt,
+    generatedAt: cache?.generatedAt ?? null,
+    expiresAt: cache?.expiresAt ?? null,
     package: publicPackage(item, true),
   };
   return {
@@ -382,7 +573,6 @@ function toolError(message: string): ToolResult {
   return {
     isError: true,
     content: [{ type: "text", text: message }],
-    structuredContent: { ok: false, error: message },
   };
 }
 

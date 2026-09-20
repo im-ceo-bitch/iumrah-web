@@ -6,7 +6,7 @@ import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { SiteLocale } from "@/lib/site-i18n";
 import styles from "./LegalPolicyPage.module.css";
 
-type PolicyKind = "privacy" | "refund";
+type PolicyKind = "privacy" | "refund" | "terms";
 type Language = SiteLocale;
 
 type Section = {
@@ -55,6 +55,11 @@ const privacy: Record<Language, PolicyCopy> = {
         body: "Данные хранятся столько, сколько необходимо для поездки, поддержки, безопасности и обязательного учёта. Запрос на доступ, исправление или удаление можно направить через iumrah Care. Часть данных может сохраняться дольше, если этого требуют расчёты, споры, безопасность или применимые правила.",
       },
       {
+        icon: "sparkles",
+        title: "ChatGPT и внешние AI-интеграции",
+        body: "Публичная интеграция iumrah с ChatGPT получает только параметры поискового запроса, необходимые для поиска пакетов, и возвращает публичные данные каталога. Текущая read-only версия не передаёт в ChatGPT паспортные данные, платежные реквизиты, приватные данные аккаунта или записи бронирований. Обработка Вашего диалога самим ChatGPT регулируется условиями и политикой конфиденциальности OpenAI.",
+      },
+      {
         icon: "message",
         title: "Контакт по конфиденциальности",
         body: "По вопросам конфиденциальности, доступа к данным, исправления или удаления используйте iumrah Care внутри приложения. Запрос будет привязан к Вашему аккаунту или бронированию для безопасной проверки.",
@@ -89,6 +94,11 @@ const privacy: Record<Language, PolicyCopy> = {
         icon: "archive",
         title: "Retention and deletion",
         body: "Data is retained for as long as needed for the trip, support, security and required records. You can request access, correction or deletion through iumrah Care. Some records may need to be retained longer for accounting, disputes, security or applicable requirements.",
+      },
+      {
+        icon: "sparkles",
+        title: "ChatGPT and external AI integrations",
+        body: "The public iumrah integration with ChatGPT receives only search parameters needed to find packages and returns public catalog data. The current read-only version does not expose passport data, payment details, private account data or booking records to ChatGPT. Processing of your conversation by ChatGPT itself is governed by OpenAI's terms and privacy policy.",
       },
       {
         icon: "message",
@@ -127,6 +137,11 @@ const privacy: Record<Language, PolicyCopy> = {
         body: "Ma’lumotlar safar, yordam, xavfsizlik va zarur hisob uchun kerak bo‘lgan muddatgacha saqlanadi. Kirish, tuzatish yoki o‘chirish so‘rovini iumrah Care orqali yuborishingiz mumkin. Hisob-kitob, nizolar, xavfsizlik yoki amaldagi talablar sabab ayrim ma’lumotlar uzoqroq saqlanishi mumkin.",
       },
       {
+        icon: "sparkles",
+        title: "ChatGPT va tashqi AI integratsiyalari",
+        body: "iumrahning ChatGPT bilan ochiq integratsiyasi faqat paketlarni topish uchun zarur qidiruv parametrlarini qabul qiladi va ochiq katalog ma’lumotlarini qaytaradi. Hozirgi read-only versiya ChatGPTga pasport ma’lumotlari, to‘lov rekvizitlari, yopiq akkaunt ma’lumotlari yoki bron yozuvlarini bermaydi. ChatGPTning o‘zi suhbatni qayta ishlashi OpenAI shartlari va maxfiylik siyosati bilan tartibga solinadi.",
+      },
+      {
         icon: "message",
         title: "Maxfiylik bo‘yicha aloqa",
         body: "Maxfiylik, ma’lumotlarga kirish, tuzatish yoki o‘chirish bo‘yicha savollar uchun ilova ichidagi iumrah Care’dan foydalaning. Xavfsiz tekshiruv uchun so‘rov akkauntingiz yoki broningiz bilan bog‘lanadi.",
@@ -161,6 +176,11 @@ const privacy: Record<Language, PolicyCopy> = {
         icon: "archive",
         title: "Сақлаш ва ўчириш",
         body: "Маълумотлар сафар, ёрдам, хавфсизлик ва зарур ҳисоб учун керак бўлган муддатгача сақланади. Кириш, тузатиш ёки ўчириш сўровини iumrah Care орқали юборишингиз мумкин. Ҳисоб-китоб, низолар, хавфсизлик ёки амалдаги талаблар сабаб айрим маълумотлар узоқроқ сақланиши мумкин.",
+      },
+      {
+        icon: "sparkles",
+        title: "ChatGPT ва ташқи AI интеграциялари",
+        body: "iumrahнинг ChatGPT билан очиқ интеграцияси фақат пакетларни топиш учун зарур қидирув параметрларини қабул қилади ва очиқ каталог маълумотларини қайтаради. Ҳозирги read-only версия ChatGPTга паспорт маълумотлари, тўлов реквизитлари, ёпиқ аккаунт маълумотлари ёки брон ёзувларини бермайди. ChatGPTнинг ўзи суҳбатни қайта ишлаши OpenAI шартлари ва махфийлик сиёсати билан тартибга солинади.",
       },
       {
         icon: "message",
@@ -316,16 +336,204 @@ const refund: Record<Language, PolicyCopy> = {
 
 
 
+
+const terms: Record<Language, PolicyCopy> = {
+  ru: {
+    title: "Условия использования",
+    subtitle: "Правила использования iumrah для поиска, конфигурации и оформления индивидуальной Умры.",
+    sections: [
+      {
+        icon: "globe",
+        title: "Что предоставляет iumrah",
+        body: "iumrah помогает находить и собирать компоненты поездки на Умру — перелёты, отели, трансферы и дополнительные сервисы. Наличие, цена и конкретные условия фиксируются только в момент подтверждения соответствующего предложения или бронирования.",
+      },
+      {
+        icon: "creditCard",
+        title: "Цены и оплата",
+        body: "Показываемая пакетная цена рассчитывается системой iumrah на основании доступных данных и выбранной конфигурации. До оплаты пользователь должен проверить итоговую сумму, состав пакета, валюту и условия. Цена может измениться до подтверждения, если изменились тарифы или доступность поставщика.",
+      },
+      {
+        icon: "person",
+        title: "Данные путешественников",
+        body: "Для оформления бронирования пользователь обязан предоставить точные данные путешественников и проверить их перед отправкой. Ошибки в имени, документе, датах или иных обязательных данных могут привести к дополнительным расходам, отказу поставщика или невозможности оказать услугу.",
+      },
+      {
+        icon: "branch",
+        title: "Сторонние поставщики",
+        body: "Авиакомпании, отели, перевозчики и другие партнёры оказывают соответствующие услуги по своим тарифам и правилам. Если конкретный тариф или поставщик устанавливает отдельные условия, они имеют приоритет для этой части бронирования и показываются до оплаты, когда доступны iumrah.",
+      },
+      {
+        icon: "sparkles",
+        title: "ChatGPT и AI-интеграции",
+        body: "Интеграция iumrah с ChatGPT предназначена для поиска и просмотра публичных пакетов. Текущая read-only версия не создаёт бронирования, не принимает платежи и не передаёт в ChatGPT паспортные, платёжные или приватные данные аккаунта. Ответ AI может сокращать или переформулировать данные; перед покупкой ориентируйтесь на итоговые сведения внутри iumrah.",
+      },
+      {
+        icon: "arrowLeft",
+        title: "Отмена и возврат",
+        body: "Условия отмены и возврата зависят от каждого компонента и конкретного тарифа. Применяются условия, показанные до оплаты и подтверждённые для бронирования. Сводные правила доступны на странице Политики возврата iumrah.",
+      },
+      {
+        icon: "shield",
+        title: "Допустимое использование",
+        body: "Нельзя использовать iumrah для мошенничества, обхода ограничений поставщиков, вмешательства в работу сервиса, автоматизированного извлечения закрытых данных или действий, нарушающих применимые правила и права других лиц. iumrah может ограничить доступ при злоупотреблении или угрозе безопасности.",
+      },
+      {
+        icon: "message",
+        title: "Изменения и поддержка",
+        body: "iumrah может обновлять эти условия вместе с развитием продукта. Для уже подтверждённого бронирования применяются условия, принятые при его оформлении, если обязательные правила не требуют иного. По вопросам использования сервиса обращайтесь через iumrah Care.",
+      },
+    ],
+  },
+  en: {
+    title: "Terms of Use",
+    subtitle: "Rules for using iumrah to discover, configure and arrange an independent Umrah journey.",
+    sections: [
+      {
+        icon: "globe",
+        title: "What iumrah provides",
+        body: "iumrah helps users discover and assemble Umrah travel components, including flights, hotels, transfers and additional services. Availability, price and specific terms are final only when the relevant offer or booking is confirmed.",
+      },
+      {
+        icon: "creditCard",
+        title: "Prices and payment",
+        body: "Displayed package prices are calculated by iumrah using available data and the selected configuration. Before payment, the user must review the final total, package contents, currency and applicable terms. A price may change before confirmation if supplier fares or availability change.",
+      },
+      {
+        icon: "person",
+        title: "Traveler information",
+        body: "To complete a booking, users must provide accurate traveler details and verify them before submission. Errors in names, documents, dates or other required information may cause additional charges, supplier rejection or inability to deliver a service.",
+      },
+      {
+        icon: "branch",
+        title: "Third-party providers",
+        body: "Airlines, hotels, transport providers and other partners deliver their respective services under their own fares and rules. Where a specific fare or supplier has separate terms, those terms govern that booking component and are shown before payment when available to iumrah.",
+      },
+      {
+        icon: "sparkles",
+        title: "ChatGPT and AI integrations",
+        body: "The iumrah integration with ChatGPT is for discovering and viewing public package information. The current read-only version does not create bookings, accept payments, or expose passport, payment or private account data to ChatGPT. AI responses may summarize or rephrase information; users should rely on the final details shown in iumrah before purchase.",
+      },
+      {
+        icon: "arrowLeft",
+        title: "Cancellation and refunds",
+        body: "Cancellation and refund terms depend on each component and the selected fare. The terms shown before payment and confirmed for the booking apply. A summary is available in the iumrah Refund Policy.",
+      },
+      {
+        icon: "shield",
+        title: "Acceptable use",
+        body: "iumrah may not be used for fraud, bypassing supplier restrictions, interfering with the service, automated extraction of restricted data, or activity that violates applicable rules or the rights of others. Access may be limited where abuse or a security risk is detected.",
+      },
+      {
+        icon: "message",
+        title: "Changes and support",
+        body: "iumrah may update these terms as the product evolves. A confirmed booking remains subject to the terms accepted when it was made unless mandatory rules require otherwise. For service questions, contact iumrah Care.",
+      },
+    ],
+  },
+  uz: {
+    title: "Foydalanish shartlari",
+    subtitle: "iumrah orqali mustaqil Umra safarini izlash, sozlash va rasmiylashtirish qoidalari.",
+    sections: [
+      {
+        icon: "globe",
+        title: "iumrah nimani taqdim etadi",
+        body: "iumrah Umra safari komponentlarini — parvozlar, mehmonxonalar, transferlar va qo‘shimcha xizmatlarni topish va birlashtirishga yordam beradi. Mavjudlik, narx va aniq shartlar faqat tegishli taklif yoki bron tasdiqlanganda yakuniy hisoblanadi.",
+      },
+      {
+        icon: "creditCard",
+        title: "Narx va to‘lov",
+        body: "Ko‘rsatilgan paket narxi iumrah tomonidan mavjud ma’lumotlar va tanlangan konfiguratsiya asosida hisoblanadi. To‘lovdan oldin foydalanuvchi yakuniy summa, paket tarkibi, valyuta va shartlarni tekshirishi kerak. Hamkor tarifi yoki mavjudligi o‘zgarsa, tasdiqlashgacha narx ham o‘zgarishi mumkin.",
+      },
+      {
+        icon: "person",
+        title: "Sayohatchi ma’lumotlari",
+        body: "Bronni rasmiylashtirish uchun foydalanuvchi sayohatchilarning aniq ma’lumotlarini kiritishi va yuborishdan oldin tekshirishi shart. Ism, hujjat, sana yoki boshqa majburiy ma’lumotlardagi xato qo‘shimcha xarajat, hamkor rad etishi yoki xizmatni ko‘rsatib bo‘lmasligiga olib kelishi mumkin.",
+      },
+      {
+        icon: "branch",
+        title: "Uchinchi tomon hamkorlari",
+        body: "Aviakompaniyalar, mehmonxonalar, transport va boshqa hamkorlar o‘z xizmatlarini o‘z tarif va qoidalari bo‘yicha taqdim etadi. Aniq tarif yoki hamkor alohida shartlar belgilasa, ular bronning shu qismi uchun ustuvor bo‘ladi va iumrahga mavjud bo‘lsa to‘lovdan oldin ko‘rsatiladi.",
+      },
+      {
+        icon: "sparkles",
+        title: "ChatGPT va AI integratsiyalari",
+        body: "iumrahning ChatGPT bilan integratsiyasi ochiq paketlarni qidirish va ko‘rish uchun mo‘ljallangan. Hozirgi read-only versiya bron yaratmaydi, to‘lov qabul qilmaydi va ChatGPTga pasport, to‘lov yoki yopiq akkaunt ma’lumotlarini bermaydi. AI javobi ma’lumotni qisqartirishi yoki qayta ifodalashi mumkin; xarid oldidan iumrah ichidagi yakuniy ma’lumotlarga tayaning.",
+      },
+      {
+        icon: "arrowLeft",
+        title: "Bekor qilish va qaytarish",
+        body: "Bekor qilish va qaytarish shartlari har bir komponent va tanlangan tarifga bog‘liq. To‘lovdan oldin ko‘rsatilgan va bron uchun tasdiqlangan shartlar qo‘llanadi. Umumiy qoidalar iumrah Qaytarish siyosatida berilgan.",
+      },
+      {
+        icon: "shield",
+        title: "Ruxsat etilgan foydalanish",
+        body: "iumrahdan firibgarlik, hamkor cheklovlarini chetlab o‘tish, servis ishiga xalaqit berish, yopiq ma’lumotlarni avtomatik olish yoki amaldagi qoidalar va boshqalarning huquqlarini buzuvchi faoliyat uchun foydalanish mumkin emas. Suiiste’mol yoki xavfsizlik xavfi aniqlansa, kirish cheklanishi mumkin.",
+      },
+      {
+        icon: "message",
+        title: "O‘zgarishlar va yordam",
+        body: "Mahsulot rivojlanishi bilan iumrah ushbu shartlarni yangilashi mumkin. Tasdiqlangan bron, majburiy qoidalar boshqacha talab qilmasa, rasmiylashtirish vaqtida qabul qilingan shartlarga bo‘ysunadi. Savollar uchun iumrah Care’dan foydalaning.",
+      },
+    ],
+  },
+  "uz-Cyrl": {
+    title: "Фойдаланиш шартлари",
+    subtitle: "iumrah орқали мустақил Умра сафарини излаш, созлаш ва расмийлаштириш қоидалари.",
+    sections: [
+      {
+        icon: "globe",
+        title: "iumrah нимани тақдим этади",
+        body: "iumrah Умра сафари компонентларини — парвозлар, меҳмонхоналар, трансферлар ва қўшимча хизматларни топиш ва бирлаштиришга ёрдам беради. Мавжудлик, нарх ва аниқ шартлар фақат тегишли таклиф ёки брон тасдиқланганда якуний ҳисобланади.",
+      },
+      {
+        icon: "creditCard",
+        title: "Нарх ва тўлов",
+        body: "Кўрсатилган пакет нархи iumrah томонидан мавжуд маълумотлар ва танланган конфигурация асосида ҳисобланади. Тўловдан олдин фойдаланувчи якуний сумма, пакет таркиби, валюта ва шартларни текшириши керак. Ҳамкор тарифи ёки мавжудлиги ўзгарса, тасдиқлашгача нарх ҳам ўзгариши мумкин.",
+      },
+      {
+        icon: "person",
+        title: "Саёҳатчи маълумотлари",
+        body: "Бронни расмийлаштириш учун фойдаланувчи саёҳатчиларнинг аниқ маълумотларини киритиши ва юборишдан олдин текшириши шарт. Исм, ҳужжат, сана ёки бошқа мажбурий маълумотлардаги хато қўшимча харажат, ҳамкор рад этиши ёки хизматни кўрсатиб бўлмаслигига олиб келиши мумкин.",
+      },
+      {
+        icon: "branch",
+        title: "Учинчи томон ҳамкорлари",
+        body: "Авиакомпаниялар, меҳмонхоналар, транспорт ва бошқа ҳамкорлар ўз хизматларини ўз тариф ва қоидалари бўйича тақдим этади. Аниқ тариф ёки ҳамкор алоҳида шартлар белгиласа, улар броннинг шу қисми учун устувор бўлади ва iumrahга мавжуд бўлса тўловдан олдин кўрсатилади.",
+      },
+      {
+        icon: "sparkles",
+        title: "ChatGPT ва AI интеграциялари",
+        body: "iumrahнинг ChatGPT билан интеграцияси очиқ пакетларни қидириш ва кўриш учун мўлжалланган. Ҳозирги read-only версия брон яратмайди, тўлов қабул қилмайди ва ChatGPTга паспорт, тўлов ёки ёпиқ аккаунт маълумотларини бермайди. AI жавоби маълумотни қисқартириши ёки қайта ифодалаши мумкин; харид олдидан iumrah ичидаги якуний маълумотларга таянинг.",
+      },
+      {
+        icon: "arrowLeft",
+        title: "Бекор қилиш ва қайтариш",
+        body: "Бекор қилиш ва қайтариш шартлари ҳар бир компонент ва танланган тарифга боғлиқ. Тўловдан олдин кўрсатилган ва брон учун тасдиқланган шартлар қўлланади. Умумий қоидалар iumrah Қайтариш сиёсатида берилган.",
+      },
+      {
+        icon: "shield",
+        title: "Рухсат этилган фойдаланиш",
+        body: "iumrahдан фирибгарлик, ҳамкор чекловларини четлаб ўтиш, сервис ишига халақит бериш, ёпиқ маълумотларни автоматик олиш ёки амалдаги қоидалар ва бошқаларнинг ҳуқуқларини бузувчи фаолият учун фойдаланиш мумкин эмас. Суиистеъмол ёки хавфсизлик хавфи аниқланса, кириш чекланиши мумкин.",
+      },
+      {
+        icon: "message",
+        title: "Ўзгаришлар ва ёрдам",
+        body: "Маҳсулот ривожланиши билан iumrah ушбу шартларни янгилаши мумкин. Тасдиқланган брон, мажбурий қоидалар бошқача талаб қилмаса, расмийлаштириш вақтида қабул қилинган шартларга бўйсунади. Саволлар учун iumrah Care’дан фойдаланинг.",
+      },
+    ],
+  },
+};
+
 export function LegalPolicyPage({ kind }: { kind: PolicyKind }) {
   const { locale } = useSiteLocale();
-  const copy = (kind === "privacy" ? privacy : refund)[locale];
+  const copy = ({ privacy, refund, terms } as const)[kind][locale];
 
   return (
     <main className={styles.page}>
 
       <section className={styles.hero}>
         <div className={styles.heroIcon} aria-hidden="true">
-          <Symbol name={kind === "privacy" ? "lock" : "arrowLeft"} size={25} />
+          <Symbol name={kind === "privacy" ? "lock" : kind === "refund" ? "arrowLeft" : "shield"} size={25} />
         </div>
         <div>
           <p className={styles.kicker}>iumrah</p>
@@ -353,6 +561,8 @@ export function LegalPolicyPage({ kind }: { kind: PolicyKind }) {
         <Link href="/privacy">Privacy Policy</Link>
         <span aria-hidden="true">·</span>
         <Link href="/refund">Refund Policy</Link>
+        <span aria-hidden="true">·</span>
+        <Link href="/terms">Terms of Use</Link>
         <span aria-hidden="true">·</span>
         <Link href="/">iumrah.app</Link>
       </footer>

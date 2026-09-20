@@ -83,3 +83,18 @@ curl -i http://localhost:3000/api/mcp \
 4. Keep v1 read-only for review. Add authenticated account/booking actions only as a separate version with explicit user authorization and action confirmations.
 
 No iOS deployment is required for this MCP v1 because the iOS client already uses `https://iumrah.app` as its production API base and this change does not modify its API contract.
+
+
+## Review metadata
+
+For OpenAI public plugin review, every tool explicitly declares `securitySchemes: [{ type: "noauth" }]` and mirrors the scheme in `_meta.securitySchemes` for compatibility. Every tool also declares `readOnlyHint`, `destructiveHint`, `openWorldHint`, and an `outputSchema` matching its successful `structuredContent` payload.
+
+Public review support files:
+
+- Terms: `https://iumrah.app/terms`
+- Privacy: `https://iumrah.app/privacy`
+- Support: `https://iumrah.app/support`
+- Domain challenge: `https://iumrah.app/.well-known/openai-apps-challenge`
+- Submission copy/test cases: `OPENAI_PLUGIN_REVIEW.md`
+
+When the OpenAI submission portal gives a domain-verification token, set it as the production Cloudflare environment variable `OPENAI_APPS_CHALLENGE`. The challenge route returns only that exact token with `text/plain`.
