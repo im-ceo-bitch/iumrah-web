@@ -905,14 +905,3 @@
 .successState {
   border-color: rgba(35,137,107,.14);
 }
-
-.successStack {
-  width: min(var(--public-max, 1120px), calc(100vw - 28px));
-  margin: 0 auto;
-  padding-bottom: 20px;
-}
-.successStack .stateCard { width: min(680px, 100%); }
-
-@media (max-width: 700px) {
-  .successStack { width: calc(100vw - 28px); }
-}
