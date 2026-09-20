@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
+import { TelegramConnectCard } from "@/components/telegram/TelegramConnectCard";
 import type { SiteLocale } from "@/lib/site-i18n";
 import {
   buildGeneratorTrace,
@@ -238,7 +239,7 @@ export function BookingClient() {
 
   if (stored && !draft) {
     const medinahIncluded = stored.draft.stay.madinahNights > 0;
-    return <main className={styles.page}><section className={`${styles.stateCard} ${styles.successState}`}><span className={`${styles.stateIcon} ${styles.successIcon}`}><Symbol name="check" size={26} /></span><span className={styles.eyebrow}>{t.successKicker}</span><h1>{t.successTitle}</h1><p>{t.successBody}</p><div className={styles.bookingNumber}><small>{t.bookingId}</small><strong>{stored.bookingDisplayNumber ?? stored.id}</strong></div><div className={styles.successRoute}><span>{formatTripDate(stored.draft.journey.outbound.departure_at)} — {formatTripDate(stored.draft.journey.inbound.departure_at)}</span><strong>{stored.draft.originCode} → {stored.draft.journey.outbound.destination}{medinahIncluded ? " · MED" : ""} → {stored.draft.originCode}</strong></div><div className={styles.successPrice}>{formatMoney(stored.draft.quote.totalPackagePrice, stored.draft.quote.currency)}</div>{(stored.pendingQuoteProof || commitWarning) ? <div className={styles.warning}>{commitWarning || t.syncing}</div> : null}<div className={styles.stateActions}><Link href="/support" className={styles.primaryLink}>iumrah Care <Symbol name="message" size={16} /></Link><Link href="/generator" className={styles.secondaryLink}>{t.newPackage}</Link></div></section></main>;
+    return <main className={styles.page}><div className={styles.successStack}><section className={`${styles.stateCard} ${styles.successState}`}><span className={`${styles.stateIcon} ${styles.successIcon}`}><Symbol name="check" size={26} /></span><span className={styles.eyebrow}>{t.successKicker}</span><h1>{t.successTitle}</h1><p>{t.successBody}</p><div className={styles.bookingNumber}><small>{t.bookingId}</small><strong>{stored.bookingDisplayNumber ?? stored.id}</strong></div><div className={styles.successRoute}><span>{formatTripDate(stored.draft.journey.outbound.departure_at)} — {formatTripDate(stored.draft.journey.inbound.departure_at)}</span><strong>{stored.draft.originCode} → {stored.draft.journey.outbound.destination}{medinahIncluded ? " · MED" : ""} → {stored.draft.originCode}</strong></div><div className={styles.successPrice}>{formatMoney(stored.draft.quote.totalPackagePrice, stored.draft.quote.currency)}</div>{(stored.pendingQuoteProof || commitWarning) ? <div className={styles.warning}>{commitWarning || t.syncing}</div> : null}<div className={styles.stateActions}><Link href="/support" className={styles.primaryLink}>iumrah Care <Symbol name="message" size={16} /></Link><Link href="/generator" className={styles.secondaryLink}>{t.newPackage}</Link></div></section><TelegramConnectCard bookingId={stored.id} bookingToken={stored.accessToken} bookingLabel={stored.bookingDisplayNumber ?? stored.id} locale={locale} compact /></div></main>;
   }
 
   if (!draft) return null;
