@@ -1,4 +1,4 @@
-import { readStorefrontCache } from "@/lib/storefront-cache";
+import { readStorefrontCache, readStorefrontPackageSnapshot } from "@/lib/storefront-cache";
 import {
   STORE_ORIGINS,
   storefrontOriginCity,
@@ -9,7 +9,7 @@ import {
 import type { PackageTier } from "@/lib/web-package";
 
 export const IUMRAH_MCP_SERVER_NAME = "iumrah";
-export const IUMRAH_MCP_SERVER_VERSION = "1.1.0";
+export const IUMRAH_MCP_SERVER_VERSION = "1.2.0";
 export const IUMRAH_MCP_SUPPORTED_PROTOCOLS = [
   "2025-11-25",
   "2025-06-18",
@@ -74,7 +74,7 @@ const NULLABLE_NUMBER_SCHEMA = { anyOf: [{ type: "number" }, { type: "null" }] }
 const NULLABLE_INTEGER_SCHEMA = { anyOf: [{ type: "integer" }, { type: "null" }] } as const;
 
 const PACKAGE_SUMMARY_PROPERTIES = {
-  packageId: { type: "string" },
+  packageId: { type: "string", pattern: "^\\d{10}$" },
   entryMode: { type: "string", enum: ["flight-first", "hotel-first"] },
   originCode: { type: "string" },
   originCity: { type: "string" },
@@ -194,7 +194,7 @@ const TOOLS = [
         entry_mode: {
           type: "string",
           enum: ["flight-first", "hotel-first"],
-          description: "Catalog surface. Defaults to flight-first. Hotel-first requires an origin_code and currently prices one selected Makkah hotel against Iumrah's published flight baseline.",
+          description: "Catalog surface. Defaults to flight-first. Hotel-first requires an origin_code and returns server-priced duration variants around one selected Makkah or Madinah hotel using Iumrah published flights.",
         },
         kind: {
           type: "string",
@@ -535,24 +535,23 @@ async function searchPackages(args: SearchArgs): Promise<ToolResult> {
 }
 
 async function getPackage(args: PackageArgs): Promise<ToolResult> {
-  const packageId = string(args.package_id, 600);
+  const packageId = string(args.package_id, 32);
   if (!packageId) return toolError("package_id is required.");
+  if (!/^\d{10}$/.test(packageId)) return toolError("Iumrah package_id must be the 10-digit Package ID shown by Iumrah.");
 
-  const mode: StorefrontPackageEntryMode = packageId.startsWith("hotel-first:") ? "hotel-first" : "flight-first";
-  const origin = mode === "hotel-first" ? packageId.split(":")[1]?.toUpperCase() : undefined;
-  if (mode === "hotel-first" && (!origin || !STORE_ORIGINS.includes(origin as (typeof STORE_ORIGINS)[number]))) {
-    return toolError("The hotel-first package_id does not contain a supported Iumrah departure airport.");
+  const snapshot = await readStorefrontPackageSnapshot(packageId);
+  if (!snapshot) return toolError("This Iumrah Package ID was not found. Search current Iumrah packages and use the returned 10-digit Package ID.");
+  if (snapshot.isExpired) {
+    return toolError(`Iumrah package ${packageId} has expired. Package snapshots are valid for 24 hours; search again for a freshly priced package.`);
   }
 
-  const cache = await readStorefrontCache(mode, mode === "hotel-first" ? origin : undefined);
-  const item = cache?.items.find((candidate) => candidate.id === packageId);
-  if (!item) return toolError("This Iumrah package is no longer present in the current ready-package cache. Search again for current packages.");
-
+  const item = snapshot.item;
   const payload = {
     ok: true,
     priceAuthority: "Iumrah server-side Package Engine",
-    generatedAt: cache?.generatedAt ?? null,
-    expiresAt: cache?.expiresAt ?? null,
+    generatedAt: snapshot.generatedAt,
+    expiresAt: snapshot.expiresAt,
+    parentPackageId: snapshot.parentPackageId,
     package: publicPackage(item, true),
   };
   return {

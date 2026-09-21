@@ -7,6 +7,7 @@ import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import {
   loadStorefrontPackageById,
+  loadStorefrontPackages,
   STORE_ORIGINS,
   storefrontOriginCity,
   storefrontStayForPackage,
@@ -179,6 +180,20 @@ function hotelStars(hotel: HotelSummary | null) {
   return "★".repeat(Math.max(1, Math.min(5, hotel.stars)));
 }
 
+function hotelFirstPageCopy(locale: "ru" | "en" | "uz" | "uz-Cyrl") {
+  if (locale === "ru") return { back: "Отели", kicker: "HOTEL FIRST · IUMRAH CONFIGURATOR", a: "Ваша Умра.", b: "Собрана вокруг отеля.", sub: "Выберите длительность поездки. Отель остаётся основой пакета, а сервер подбирает подходящий обратный рейс и пересчитывает всю поездку.", title: "Варианты поездки", hint: "Один отель · разные даты возвращения · отдельный Package ID для каждого варианта", current: "Выбран", short: "Короткая", balanced: "Сбалансированная", extended: "Дольше" };
+  if (locale === "en") return { back: "Hotels", kicker: "HOTEL FIRST · IUMRAH CONFIGURATOR", a: "Your Umrah.", b: "Built around this hotel.", sub: "Choose the trip length. The hotel remains the package anchor while the server selects a matching return flight and recalculates the whole journey.", title: "Trip options", hint: "One hotel · different return dates · a separate Package ID for every option", current: "Selected", short: "Short", balanced: "Balanced", extended: "Extended" };
+  if (locale === "uz") return { back: "Mehmonxonalar", kicker: "HOTEL FIRST · IUMRAH CONFIGURATOR", a: "Umrangiz.", b: "Shu mehmonxona atrofida yig‘ilgan.", sub: "Safar davomiyligini tanlang. Mehmonxona paketning asosi bo‘lib qoladi, server esa mos qaytish reysini topib, butun safarni qayta hisoblaydi.", title: "Safar variantlari", hint: "Bitta mehmonxona · turli qaytish sanalari · har bir variant uchun alohida Package ID", current: "Tanlangan", short: "Qisqa", balanced: "Muvozanatli", extended: "Uzunroq" };
+  return { back: "Меҳмонхоналар", kicker: "HOTEL FIRST · IUMRAH CONFIGURATOR", a: "Умрангиз.", b: "Шу меҳмонхона атрофида йиғилган.", sub: "Сафар давомийлигини танланг. Меҳмонхона пакетнинг асоси бўлиб қолади, сервер эса мос қайтиш рейсини топиб, бутун сафарни қайта ҳисоблайди.", title: "Сафар вариантлари", hint: "Битта меҳмонхона · турли қайтиш саналари · ҳар бир вариант учун алоҳида Package ID", current: "Танланган", short: "Қисқа", balanced: "Мувозанатли", extended: "Узунроқ" };
+}
+
+function hotelVariantTitle(item: StorefrontPackage, locale: "ru" | "en" | "uz" | "uz-Cyrl") {
+  const copy = hotelFirstPageCopy(locale);
+  if (item.hotelFirstVariant === "short") return copy.short;
+  if (item.hotelFirstVariant === "extended") return copy.extended;
+  return copy.balanced;
+}
+
 function cityMatches(hotel: HotelSummary, city: HotelCity) {
   const value = hotel.city.toLowerCase();
   return city === "Makkah" ? value.includes("makk") : (value.includes("mad") || value.includes("med"));
@@ -216,6 +231,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
   const [makkahRoomId, setMakkahRoomId] = useState<string | null>(null);
   const [madinahRoomId, setMadinahRoomId] = useState<string | null>(null);
   const [currentQuote, setCurrentQuote] = useState<PackageQuote | null>(null);
+  const [hotelVariants, setHotelVariants] = useState<StorefrontPackage[]>([]);
   const [preparedForId, setPreparedForId] = useState<string | null>(null);
   const quoteRunRef = useRef(0);
 
@@ -249,6 +265,27 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
       });
     return () => { cancelled = true; };
   }, [packageId]);
+
+  useEffect(() => {
+    if (!item || item.entryMode !== "hotel-first" || !item.hotelFirstAnchorHotelId) return;
+    let cancelled = false;
+    loadStorefrontPackages({ mode: "hotel-first", maxPackages: 300, origins: [item.originCode] })
+      .then((packages) => {
+        if (cancelled) return;
+        const siblings = packages
+          .filter((candidate) => candidate.entryMode === "hotel-first")
+          .filter((candidate) => candidate.originCode === item.originCode)
+          .filter((candidate) => candidate.hotelFirstAnchorHotelId === item.hotelFirstAnchorHotelId)
+          .filter((candidate) => candidate.tier === item.tier)
+          .sort((a, b) => (a.hotelFirstVariantIndex ?? 99) - (b.hotelFirstVariantIndex ?? 99));
+        const withCurrent = siblings.some((candidate) => candidate.id === item.id) ? siblings : [item, ...siblings];
+        const unique = Array.from(new Map(withCurrent.map((candidate) => [candidate.id, candidate])).values())
+          .sort((a, b) => (a.hotelFirstVariantIndex ?? 99) - (b.hotelFirstVariantIndex ?? 99));
+        setHotelVariants(unique);
+      })
+      .catch(() => { if (!cancelled) setHotelVariants([item]); });
+    return () => { cancelled = true; };
+  }, [item]);
 
   useEffect(() => {
     if (!item?.makkahHotelId) return;
@@ -485,8 +522,11 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
           hotelSecondaryName: item.kind === "makkah-madinah" ? (madinahHotel?.name ?? item.hotelSecondaryName) : null,
           makkahHotelId: makkahHotel?.id ?? item.makkahHotelId,
           madinahHotelId: item.kind === "makkah-madinah" ? (madinahHotel?.id ?? item.madinahHotelId) : null,
-          imageUrl: makkahHotel?.images?.[0]?.url ?? item.imageUrl,
-          hotelImages: makkahHotel?.images?.map((image) => image.url).filter(Boolean).slice(0, 6) ?? item.hotelImages,
+          hotelFirstAnchorHotelId: item.entryMode === "hotel-first"
+            ? (item.hotelFirstAnchorCity === "Madinah" ? (madinahHotel?.id ?? item.madinahHotelId) : (makkahHotel?.id ?? item.makkahHotelId))
+            : item.hotelFirstAnchorHotelId,
+          imageUrl: (item.hotelFirstAnchorCity === "Madinah" ? madinahHotel : makkahHotel)?.images?.[0]?.url ?? item.imageUrl,
+          hotelImages: (item.hotelFirstAnchorCity === "Madinah" ? madinahHotel : makkahHotel)?.images?.map((image) => image.url).filter(Boolean).slice(0, 6) ?? item.hotelImages,
           pricePerPerson: currentQuote.pricePerPerson,
           totalPackagePrice: currentQuote.totalPackagePrice,
           currency: currentQuote.currency,
@@ -573,11 +613,22 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
   if (!item) return <main className={styles.page}><div className={styles.notFound}><Symbol name="airplane" size={30} /><h1>{t.noFlights}</h1><Link href="/flights" className={styles.neutralButton}>{t.back}</Link></div></main>;
 
   const scope = item.kind === "makkah-only" ? t.makkahOnly : t.makkahMadinah;
+  const hotelFirstCopy = hotelFirstPageCopy(locale);
+  const isHotelFirst = item.entryMode === "hotel-first";
   const displayQuote = currentQuote ?? (item.totalPackagePrice !== null && item.pricePerPerson !== null ? {
     totalPackagePrice: item.totalPackagePrice, pricePerPerson: item.pricePerPerson, currency: item.currency,
   } : null);
-  const heroImages = makkahHotel?.images.length ? makkahHotel.images.map((image) => image.url) : (item.hotelImages?.length ? item.hotelImages : [item.imageUrl]);
+  const anchorHotel = isHotelFirst && item.hotelFirstAnchorCity === "Madinah" ? madinahHotel : makkahHotel;
+  const heroImages = anchorHotel?.images.length ? anchorHotel.images.map((image) => image.url) : (item.hotelImages?.length ? item.hotelImages : [item.imageUrl]);
   const heroImage = heroImages[Math.min(heroImageIndex, Math.max(0, heroImages.length - 1))] ?? "/iumrah/mobile-reference/flights-showcase.jpeg";
+  const visibleHotelVariants = isHotelFirst
+    ? hotelVariants.filter((variant) =>
+        variant.hotelFirstAnchorHotelId === item.hotelFirstAnchorHotelId
+        && variant.originCode === item.originCode
+        && variant.tier === item.tier
+      )
+    : [];
+  const renderedHotelVariants = isHotelFirst && visibleHotelVariants.length === 0 ? [item] : visibleHotelVariants;
   const totalPeople = travelers.adults + travelers.children + travelers.infants;
   const canBook = Boolean(makkahHotel && (item.kind === "makkah-only" || madinahHotel) && displayQuote && !quoteUpdating && !bookingLoading);
 
@@ -585,15 +636,15 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
     <main className={styles.page}>
       <div className={styles.container}>
         <div className={styles.pageTop}>
-          <Link href="/flights" className={styles.backButton}><Symbol name="chevron" size={18} /><span>{t.back}</span></Link>
+          <Link href={isHotelFirst ? "/hotels" : "/flights"} className={styles.backButton}><Symbol name="chevron" size={18} /><span>{isHotelFirst ? hotelFirstCopy.back : t.back}</span></Link>
           <span className={styles.pageTitle}>{t.packageTitle}</span>
           <button type="button" className={styles.shareButton} onClick={() => void sharePackage(false)} aria-label="Share"><Symbol name="share" size={17} /></button>
         </div>
 
         <header className={styles.editorialHeader}>
-          <span>{t.kicker}</span>
-          <h1><em>{t.pageTitleA}</em> <strong>{t.pageTitleB}</strong></h1>
-          <p>{t.pageSubtitle}</p>
+          <span>{isHotelFirst ? hotelFirstCopy.kicker : t.kicker}</span>
+          <h1><em>{isHotelFirst ? hotelFirstCopy.a : t.pageTitleA}</em> <strong>{isHotelFirst ? hotelFirstCopy.b : t.pageTitleB}</strong></h1>
+          <p>{isHotelFirst ? hotelFirstCopy.sub : t.pageSubtitle}</p>
         </header>
 
         <section className={styles.hero} style={{ backgroundImage: `linear-gradient(180deg, rgba(8,8,10,.04), rgba(8,8,10,.74)), url("${heroImage.replace(/"/g, "%22")}")` }}>
@@ -622,6 +673,38 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
           <div><strong>{item.totalDays} {t.days} · {scope}</strong><span>{item.tier.charAt(0).toUpperCase() + item.tier.slice(1)} · {item.totalNights} {t.nights}</span></div>
           <span className={styles.overviewDates}>{shortDate(item.outbound.departureAt, intl)} — {shortDate(item.inbound.departureAt, intl)}</span>
         </section>
+
+        {isHotelFirst && renderedHotelVariants.length ? (
+          <section className={styles.hotelVariantSection} aria-label={hotelFirstCopy.title}>
+            <div className={styles.hotelVariantHeading}>
+              <div><span>HOTEL FIRST</span><h2>{hotelFirstCopy.title}</h2></div>
+              <p>{hotelFirstCopy.hint}</p>
+            </div>
+            <div className={styles.hotelVariantRail}>
+              {renderedHotelVariants.map((variant) => {
+                const active = variant.id === item.id;
+                const variantScope = variant.kind === "makkah-only" ? t.makkahOnly : t.makkahMadinah;
+                return (
+                  <Link href={`/flights/package/${encodeURIComponent(variant.id)}`} className={styles.hotelVariantCard} data-active={active ? "true" : "false"} key={variant.id} scroll={false}>
+                    <span className={styles.hotelVariantTop}>
+                      <small>{hotelVariantTitle(variant, locale)}</small>
+                      {active ? <em><Symbol name="check" size={12} /> {hotelFirstCopy.current}</em> : <Symbol name="chevronRight" size={15} />}
+                    </span>
+                    <strong>{variant.totalDays} {t.days}</strong>
+                    <span className={styles.hotelVariantRoute}>{variantScope}</span>
+                    <span className={styles.hotelVariantStay}>
+                      <b><Symbol name="bed" size={13} /> Makkah · {variant.makkahNights ?? 0} {t.nights}</b>
+                      {(variant.madinahNights ?? 0) > 0 ? <b><Symbol name="location" size={13} /> Madinah · {variant.madinahNights ?? 0} {t.nights}</b> : null}
+                    </span>
+                    <span className={styles.hotelVariantDates}><Symbol name="calendar" size={13} /> {shortDate(variant.outbound.departureAt, intl)} — {shortDate(variant.inbound.departureAt, intl)}</span>
+                    <span className={styles.hotelVariantPrice}><strong>{money(variant.pricePerPerson, variant.currency, intl)}</strong><small>{t.perPerson}</small></span>
+                    <span className={styles.hotelVariantPackageId}>Package ID {variant.id}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        ) : null}
 
         <SectionTitle eyebrow="IUMRAH FLIGHTS SCANNER" title={t.flights} subtitle={t.flightsSub} tone="blue" />
         <FlightLegCard title={t.outbound} leg={item.outbound} expanded={expanded === "outbound"} onToggle={() => setExpanded(expanded === "outbound" ? null : "outbound")} onChange={() => openFlightSheet("outbound")} changeText={t.change} directText={t.direct} labels={t} locale={intl} />
