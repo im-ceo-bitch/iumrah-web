@@ -14,8 +14,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const MAX_STORE_PACKAGES = 500;
-const MAX_HOTEL_PACKAGES = 80;
+const MAX_STORE_PACKAGES = 1500;
 const LEGACY_BOOTSTRAP_LIMIT = 16;
 let flightRefreshInFlight: Promise<ModeRefreshResult> | null = null;
 const hotelRefreshInFlight = new Map<string, Promise<ModeRefreshResult>>();
@@ -90,11 +89,9 @@ async function rebuildFlightCache(baseUrl: string, maxPackages = MAX_STORE_PACKA
 async function rebuildHotelCache(
   baseUrl: string,
   origin = "TAS",
-  maxHotels = MAX_HOTEL_PACKAGES,
 ): Promise<ModeRefreshResult> {
   const scopedOrigin = hotelOrigin(origin);
   const items = await buildHotelFirstStorefrontPackages({
-    maxHotels,
     origins: [scopedOrigin],
     baseUrl,
   });

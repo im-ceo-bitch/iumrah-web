@@ -369,3 +369,43 @@
 /* v5 title system */
 .pageTitle,.showcaseBody h2{font-family:var(--public-font)!important;color:#343055!important;font-weight:760!important;text-align:center!important;text-wrap:balance}
 .showcaseBody p{margin-left:auto!important;margin-right:auto!important;text-align:center!important;text-wrap:balance}
+
+.cardStatic {
+  cursor: default;
+}
+
+.hotelCard[data-package-ready="false"] {
+  background: #fbfbfc;
+}
+
+.pendingArea {
+  display: grid;
+  gap: 6px;
+}
+
+.pendingTitle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #575a60;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.pendingDot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 999px;
+  background: #f0b429;
+}
+
+.priceArea > .pendingBody {
+  margin-top: 0;
+  color: #999ba1;
+  font-size: 10.5px;
+  line-height: 1.28;
+  font-weight: 500;
+  white-space: normal;
+}

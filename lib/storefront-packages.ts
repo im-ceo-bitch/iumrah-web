@@ -976,7 +976,7 @@ export async function buildHotelFirstStorefrontPackages(options?: {
   const origins = (options?.origins?.length ? options.origins : ["TAS"])
     .map((value) => value.trim().toUpperCase())
     .filter((value, index, list) => value && list.indexOf(value) === index);
-  const maxHotels = Math.max(1, options?.maxHotels ?? 80);
+  const maxHotels = options?.maxHotels ? Math.max(1, options.maxHotels) : null;
   const travelers = { adults: 2, children: 0, infants: 0, rooms: 1 };
 
   const [makkahResult, madinahResult, boardRows] = await Promise.all([
@@ -987,9 +987,12 @@ export async function buildHotelFirstStorefrontPackages(options?: {
       catch { return null; }
     }),
   ]);
-  const hotels = [...makkahResult, ...madinahResult]
-    .filter((hotel, index, list) => hotel.id && hotel.name && list.findIndex((item) => item.id === hotel.id) === index)
-    .slice(0, maxHotels);
+  const allCatalogHotels = [...makkahResult, ...madinahResult]
+    .filter((hotel, index, list) => hotel.id && hotel.name && list.findIndex((item) => item.id === hotel.id) === index);
+  // Hotel First must never hide a database hotel because of a package-engine cap.
+  // `maxHotels` remains available only for explicit diagnostics/tests; production
+  // passes no limit and therefore processes the complete catalogue.
+  const hotels = maxHotels ? allCatalogHotels.slice(0, maxHotels) : allCatalogHotels;
   if (!hotels.length || !boardRows.length) return [];
 
   const enriched = await mapWithConcurrency(hotels, 8, async (hotel) => enrichHotelMedia(hotel, baseUrl));
@@ -1008,11 +1011,23 @@ export async function buildHotelFirstStorefrontPackages(options?: {
   const companions = new Map<string, StorefrontHotelChoice | null>(companionEntries);
   const work = boardRows.flatMap(({ origin, board }) => enriched.map((hotel) => ({ origin, board, hotel })));
 
+  // Flights are reusable components, not inventory "owned" by one hotel package.
+  // Hotels with the same origin / city / duration policy intentionally read from
+  // the same outbound candidate pool. A TAS → JED flight may therefore appear in
+  // every Hotel First package whose dates fit it. Package IDs remain unique;
+  // flight IDs do not need to be unique across hotels.
+  const reusableOutboundPools = new Map<string, StorefrontFlightOption[]>();
+
   const quoted = await mapWithConcurrency(work, 6, async ({ origin, board, hotel }): Promise<StorefrontPackage[] | null> => {
     const anchorCity = hotelFirstAnchorCity(hotel);
     const tier = automaticTierForHotel(hotel);
     const specs = hotelFirstVariantSpecs(hotel, anchorCity);
-    const outboundCandidates = hotelFirstOutboundCandidates(board.options, origin, anchorCity, specs, 3);
+    const poolKey = `${origin}:${anchorCity}:${specs.map((spec) => `${spec.minDays}-${spec.maxDays}-${spec.targetDays}`).join("|")}`;
+    let outboundCandidates = reusableOutboundPools.get(poolKey);
+    if (!outboundCandidates) {
+      outboundCandidates = hotelFirstOutboundCandidates(board.options, origin, anchorCity, specs, 6);
+      reusableOutboundPools.set(poolKey, outboundCandidates);
+    }
     if (!outboundCandidates.length) return null;
 
     const companionMakkah = anchorCity === "Madinah" ? (companions.get(`${tier}:Makkah`) ?? null) : null;
@@ -1021,6 +1036,9 @@ export async function buildHotelFirstStorefrontPackages(options?: {
     let bestVariants: StorefrontPackage[] = [];
 
     for (const outboundOption of outboundCandidates) {
+      // These sets are local to this one hotel only. They prevent duplicate
+      // duration cards inside the same carousel, but never reserve a flight
+      // against another hotel. The next hotel starts with fresh sets.
       const usedReturnIDs = new Set<string>();
       const usedDurations = new Set<number>();
       const variants: StorefrontPackage[] = [];
@@ -1034,7 +1052,7 @@ export async function buildHotelFirstStorefrontPackages(options?: {
           spec,
           usedReturnIDs,
           usedDurations,
-          3,
+          6,
         );
         if (!inboundCandidates.length) continue;
 
@@ -1098,7 +1116,7 @@ export async function buildHotelFirstStorefrontPackages(options?: {
               hotelFirstVariantMaxDays: spec.maxDays,
               hotelFirstAnchorCity: anchorCity,
               hotelFirstAnchorHotelId: hotel.id,
-              hotelFirstEngineVersion: 3,
+              hotelFirstEngineVersion: 4,
               outbound: publicFlight(outboundOption.outbound),
               inbound: publicFlight(inboundOption.outbound),
               providerItineraryId,

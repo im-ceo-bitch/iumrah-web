@@ -8,6 +8,7 @@ import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { SiteLocale } from "@/lib/site-i18n";
 import { STORE_ORIGINS, loadStorefrontPackages, storefrontOriginCity, type StorefrontPackage } from "@/lib/storefront-packages";
+import { fetchHotelsByCity, type HotelSummary } from "@/lib/web-package";
 import styles from "./HotelsPage.module.css";
 
 type Copy = {
@@ -29,6 +30,8 @@ type Copy = {
   loading: string;
   emptyTitle: string;
   emptyBody: string;
+  packagePending: string;
+  packagePendingBody: string;
   share: string;
   favorite: string;
 };
@@ -40,19 +43,21 @@ const COPY: Record<SiteLocale, Copy> = {
     hotels: "Отели",
     flights: "Flights",
     originLabel: "Город вылета",
-    originHint: "Цена пакета автоматически пересчитывается сервером для выбранного аэропорта.",
+    originHint: "Каталог отелей не зависит от наличия конкретного рейса: все отели из базы остаются видимыми.",
     heroTitle: "iumrah Hotels",
-    heroBody: "Выберите отель как основу поездки. Iumrah автоматически добавит опубликованный перелёт и сервисы и покажет одну итоговую цену пакета.",
+    heroBody: "Выберите отель как основу поездки. Один и тот же опубликованный рейс может использоваться в пакетах разных отелей — Iumrah подбирает комбинацию отдельно для каждого отеля.",
     heroNote: "Отдельная закупочная цена отеля на клиенте не отображается.",
-    eyebrow: "ПОДОБРАНО IUMRAH",
-    title: "Подборка для Мекки",
-    subtitle: "На карточке показана стоимость всей поездки, а не отдельная цена отеля. Перелёт, отель и Iumrah Services рассчитываются сервером как один пакет.",
+    eyebrow: "КАТАЛОГ IUMRAH",
+    title: "Все отели",
+    subtitle: "Отели берутся напрямую из каталога Iumrah. Готовый пакет привязывается к отелю отдельно, поэтому отсутствие одной комбинации рейсов больше не скрывает отель из списка.",
     perPilgrim: "на паломника",
     packageForTwo: "пакет для двоих",
     includes: "Перелёт + отель + Iumrah Services",
-    loading: "Iumrah рассчитывает пакеты на сервере…",
-    emptyTitle: "Пакеты отелей пересчитываются.",
-    emptyBody: "Отдельная стоимость отеля не публикуется. Как только сервер завершит расчёт полного пакета, карточки появятся здесь.",
+    loading: "Iumrah загружает каталог и серверные пакеты…",
+    emptyTitle: "Каталог отелей временно недоступен.",
+    emptyBody: "Список отелей загружается напрямую из базы Iumrah и не должен зависеть от Package Engine.",
+    packagePending: "Пакет формируется",
+    packagePendingBody: "Отель уже доступен в каталоге. Сервер подбирает подходящую комбинацию рейсов.",
     share: "Поделиться пакетом",
     favorite: "Добавить в избранное",
   },
@@ -62,19 +67,21 @@ const COPY: Record<SiteLocale, Copy> = {
     hotels: "Hotels",
     flights: "Flights",
     originLabel: "Departure city",
-    originHint: "The package is recalculated server-side for the selected airport.",
+    originHint: "The hotel catalogue is independent from flight availability, so every database hotel stays visible.",
     heroTitle: "iumrah Hotels",
-    heroBody: "Choose a hotel as the starting point. Iumrah adds the published flight and services and returns one final package price.",
+    heroBody: "Choose a hotel as the trip anchor. The same published flight may be reused across many hotel packages while Iumrah builds a separate combination for each hotel.",
     heroNote: "Standalone supplier hotel rates are never exposed to the client.",
-    eyebrow: "SELECTED BY IUMRAH",
-    title: "Makkah selection",
-    subtitle: "Every card shows the whole journey price, never a standalone hotel rate. Flight, hotel and Iumrah Services are calculated server-side as one package.",
+    eyebrow: "IUMRAH CATALOGUE",
+    title: "All hotels",
+    subtitle: "Hotels come directly from the Iumrah catalogue. Packages are attached separately, so one missing flight combination can no longer remove a hotel from this page.",
     perPilgrim: "per pilgrim",
     packageForTwo: "package for two",
     includes: "Flight + hotel + Iumrah Services",
-    loading: "Iumrah is calculating packages on the server…",
-    emptyTitle: "Hotel packages are being recalculated.",
-    emptyBody: "Standalone hotel prices are not published. Cards appear here once the server finishes the full package quote.",
+    loading: "Iumrah is loading the hotel catalogue and server packages…",
+    emptyTitle: "The hotel catalogue is temporarily unavailable.",
+    emptyBody: "The hotel list is loaded directly from the Iumrah database and does not depend on Package Engine availability.",
+    packagePending: "Package is being prepared",
+    packagePendingBody: "The hotel is already in the catalogue. The server is matching a suitable flight combination.",
     share: "Share package",
     favorite: "Add to favourites",
   },
@@ -84,19 +91,21 @@ const COPY: Record<SiteLocale, Copy> = {
     hotels: "Mehmonxonalar",
     flights: "Flights",
     originLabel: "Uchish shahri",
-    originHint: "Paket narxi tanlangan aeroport uchun serverda qayta hisoblanadi.",
+    originHint: "Mehmonxonalar katalogi reys mavjudligiga bog‘liq emas — bazadagi barcha mehmonxonalar ko‘rinadi.",
     heroTitle: "iumrah Hotels",
-    heroBody: "Mehmonxonani safarning asosi sifatida tanlang. Iumrah e’lon qilingan parvoz va servislarni qo‘shib, bitta yakuniy paket narxini qaytaradi.",
+    heroBody: "Mehmonxonani safarning asosi sifatida tanlang. Bir xil e’lon qilingan reys turli mehmonxona paketlarida qayta ishlatilishi mumkin.",
     heroNote: "Mehmonxonaning alohida yetkazib beruvchi narxi mijozga ko‘rsatilmaydi.",
-    eyebrow: "IUMRAH TANLOVI",
-    title: "Makka uchun tanlov",
-    subtitle: "Kartada alohida mehmonxona narxi emas, butun safar narxi ko‘rsatiladi. Parvoz, mehmonxona va Iumrah Services serverda bitta paket sifatida hisoblanadi.",
+    eyebrow: "IUMRAH KATALOGI",
+    title: "Barcha mehmonxonalar",
+    subtitle: "Mehmonxonalar to‘g‘ridan-to‘g‘ri Iumrah katalogidan olinadi. Paket alohida bog‘lanadi, shuning uchun bitta reys kombinatsiyasi topilmasa mehmonxona ro‘yxatdan yo‘qolmaydi.",
     perPilgrim: "ziyoratchi uchun",
     packageForTwo: "ikki kishilik paket",
     includes: "Parvoz + mehmonxona + Iumrah Services",
-    loading: "Iumrah paketlarni serverda hisoblamoqda…",
-    emptyTitle: "Mehmonxona paketlari qayta hisoblanmoqda.",
-    emptyBody: "Alohida mehmonxona narxi ko‘rsatilmaydi. Server to‘liq paketni hisoblagach, kartalar shu yerda paydo bo‘ladi.",
+    loading: "Iumrah katalog va server paketlarini yuklamoqda…",
+    emptyTitle: "Mehmonxonalar katalogi vaqtincha mavjud emas.",
+    emptyBody: "Ro‘yxat Iumrah bazasidan to‘g‘ridan-to‘g‘ri yuklanadi va Package Engine holatiga bog‘liq emas.",
+    packagePending: "Paket shakllanmoqda",
+    packagePendingBody: "Mehmonxona katalogda mavjud. Server mos reys kombinatsiyasini tanlamoqda.",
     share: "Paketni ulashish",
     favorite: "Sevimlilarga qo‘shish",
   },
@@ -106,19 +115,21 @@ const COPY: Record<SiteLocale, Copy> = {
     hotels: "Меҳмонхоналар",
     flights: "Flights",
     originLabel: "Учиш шаҳри",
-    originHint: "Пакет нархи танланган аэропорт учун серверда қайта ҳисобланади.",
+    originHint: "Меҳмонхоналар каталоги рейс мавжудлигига боғлиқ эмас — базадаги барча меҳмонхоналар кўринади.",
     heroTitle: "iumrah Hotels",
-    heroBody: "Меҳмонхонани сафарнинг асоси сифатида танланг. Iumrah эълон қилинган парвоз ва сервисларни қўшиб, битта якуний пакет нархини қайтаради.",
+    heroBody: "Меҳмонхонани сафарнинг асоси сифатида танланг. Бир хил эълон қилинган рейс турли меҳмонхона пакетларида қайта ишлатилиши мумкин.",
     heroNote: "Меҳмонхонанинг алоҳида етказиб берувчи нархи мижозга кўрсатилмайди.",
-    eyebrow: "IUMRAH ТАНЛОВИ",
-    title: "Макка учун танлов",
-    subtitle: "Картада алоҳида меҳмонхона нархи эмас, бутун сафар нархи кўрсатилади. Парвоз, меҳмонхона ва Iumrah Services серверда битта пакет сифатида ҳисобланади.",
+    eyebrow: "IUMRAH КАТАЛОГИ",
+    title: "Барча меҳмонхоналар",
+    subtitle: "Меҳмонхоналар тўғридан-тўғри Iumrah каталогидан олинади. Пакет алоҳида боғланади, шунинг учун битта рейс комбинацияси топилмаса меҳмонхона рўйхатдан йўқолмайди.",
     perPilgrim: "зиёратчи учун",
     packageForTwo: "икки кишилик пакет",
     includes: "Парвоз + меҳмонхона + Iumrah Services",
-    loading: "Iumrah пакетларни серверда ҳисобламоқда…",
-    emptyTitle: "Меҳмонхона пакетлари қайта ҳисобланмоқда.",
-    emptyBody: "Алоҳида меҳмонхона нархи кўрсатилмайди. Сервер тўлиқ пакетни ҳисоблагач, карталар шу ерда пайдо бўлади.",
+    loading: "Iumrah каталог ва сервер пакетларини юкламоқда…",
+    emptyTitle: "Меҳмонхоналар каталоги вақтинча мавжуд эмас.",
+    emptyBody: "Рўйхат Iumrah базасидан тўғридан-тўғри юкланади ва Package Engine ҳолатига боғлиқ эмас.",
+    packagePending: "Пакет шаклланмоқда",
+    packagePendingBody: "Меҳмонхона каталогдан жой олган. Сервер мос рейс комбинациясини танламоқда.",
     share: "Пакетни улашиш",
     favorite: "Севимлиларга қўшиш",
   },
@@ -141,13 +152,37 @@ function safeImage(value: string) {
   return value.replace(/["'()]/g, (character) => encodeURIComponent(character));
 }
 
-function HotelCollage({ item }: { item: StorefrontPackage }) {
+function hotelFromPackage(item: StorefrontPackage): HotelSummary {
+  const anchorIsMadinah = item.hotelFirstAnchorCity === "Madinah";
+  const id = item.hotelFirstAnchorHotelId || (anchorIsMadinah ? item.madinahHotelId : item.makkahHotelId) || item.makkahHotelId || item.madinahHotelId || item.id;
+  const name = anchorIsMadinah ? (item.hotelSecondaryName ?? item.hotelName) : item.hotelName;
+  return {
+    id,
+    name,
+    city: item.hotelCity || item.hotelFirstAnchorCity || "Makkah",
+    country: "Saudi Arabia",
+    stars: item.hotelStars ?? null,
+    rating: item.hotelRating ?? null,
+    reviewCount: item.hotelReviewCount ?? null,
+    address: "",
+    description: "",
+    checkIn: null,
+    checkOut: null,
+    status: "active",
+    amenities: [],
+    images: item.hotelImages.map((url, index) => ({ id: `${id}:${index}`, url, isCover: index === 0, position: index })),
+    rooms: [],
+  };
+}
+
+function HotelCollage({ hotel, item }: { hotel: HotelSummary; item?: StorefrontPackage }) {
   const images = useMemo(() => {
-    const all = [item.imageUrl, ...item.hotelImages].filter(Boolean);
+    const hotelImages = hotel.images.map((image) => image.url);
+    const all = [item?.imageUrl ?? "", ...(item?.hotelImages ?? []), ...hotelImages].filter(Boolean);
     const unique = Array.from(new Set(all));
     while (unique.length < 3) unique.push(unique[0] || "/iumrah/hotels-showcase.jpeg");
     return unique.slice(0, 3);
-  }, [item]);
+  }, [hotel, item]);
 
   return (
     <div className={styles.collage} aria-hidden="true">
@@ -158,17 +193,15 @@ function HotelCollage({ item }: { item: StorefrontPackage }) {
   );
 }
 
-function HotelPackageCard({ item, copy, locale }: { item: StorefrontPackage; copy: Copy; locale: SiteLocale }) {
+function HotelPackageCard({ hotel, item, copy, locale }: { hotel: HotelSummary; item?: StorefrontPackage; copy: Copy; locale: SiteLocale }) {
   const [favorite, setFavorite] = useState(false);
-  const href = `/flights/package/${encodeURIComponent(item.id)}`;
-  const stars = Math.max(0, Math.min(5, item.hotelStars ?? 0));
-  const displayHotelName = item.hotelFirstAnchorCity === "Madinah"
-    ? (item.hotelSecondaryName ?? item.hotelName)
-    : item.hotelName;
+  const href = item ? `/flights/package/${encodeURIComponent(item.id)}` : null;
+  const stars = Math.max(0, Math.min(5, hotel.stars ?? 0));
 
   async function sharePackage() {
+    if (!href || !item) return;
     const url = `${window.location.origin}${href}`;
-    const data = { title: displayHotelName, text: `${copy.includes} · ${money(item.totalPackagePrice, item.currency, locale)}`, url };
+    const data = { title: hotel.name, text: `${copy.includes} · ${money(item.totalPackagePrice, item.currency, locale)}`, url };
     if (navigator.share) {
       try { await navigator.share(data); } catch { /* User cancelled. */ }
       return;
@@ -176,17 +209,17 @@ function HotelPackageCard({ item, copy, locale }: { item: StorefrontPackage; cop
     try { await navigator.clipboard.writeText(url); } catch { /* Clipboard may be unavailable. */ }
   }
 
-  return (
-    <article className={styles.hotelCard}>
-      <Link href={href} className={styles.cardLink} aria-label={`${displayHotelName} — ${money(item.pricePerPerson, item.currency, locale)}`}>
-        <div className={styles.mediaColumn}><HotelCollage item={item} /></div>
-        <div className={styles.hotelBody}>
-          <div className={styles.hotelTitleRow}><span className={styles.hotelTitleIcon}><Symbol name="bed" size={15} /></span><h3>{displayHotelName}</h3></div>
-          <div className={styles.ratingLine}>
-            {stars > 0 ? <span className={styles.stars}>{Array.from({ length: stars }, (_, index) => <Symbol name="star" size={14} key={index} />)}</span> : null}
-            {item.hotelRating !== null && item.hotelRating !== undefined ? <strong>{item.hotelRating.toFixed(1)}</strong> : null}
-          </div>
-          <div className={styles.cityLine}><Symbol name="location" size={16} /><span>{item.hotelCity || "Makkah"}</span></div>
+  const content = (
+    <>
+      <div className={styles.mediaColumn}><HotelCollage hotel={hotel} item={item} /></div>
+      <div className={styles.hotelBody}>
+        <div className={styles.hotelTitleRow}><span className={styles.hotelTitleIcon}><Symbol name="bed" size={15} /></span><h3>{hotel.name}</h3></div>
+        <div className={styles.ratingLine}>
+          {stars > 0 ? <span className={styles.stars}>{Array.from({ length: stars }, (_, index) => <Symbol name="star" size={14} key={index} />)}</span> : null}
+          {hotel.rating !== null && hotel.rating !== undefined ? <strong>{hotel.rating.toFixed(1)}</strong> : null}
+        </div>
+        <div className={styles.cityLine}><Symbol name="location" size={16} /><span>{hotel.city || "Makkah"}</span></div>
+        {item ? (
           <div className={styles.priceArea}>
             <div className={styles.priceLine}>
               <strong>{money(item.pricePerPerson, item.currency, locale)}</strong>
@@ -195,46 +228,105 @@ function HotelPackageCard({ item, copy, locale }: { item: StorefrontPackage; cop
             <p>{money(item.totalPackagePrice, item.currency, locale)} · {copy.packageForTwo}</p>
             <div className={styles.includesLine}><span>{copy.includes}</span><Symbol name="chevronRight" size={16} /></div>
           </div>
+        ) : (
+          <div className={`${styles.priceArea} ${styles.pendingArea}`}>
+            <div className={styles.pendingTitle}><span className={styles.pendingDot} />{copy.packagePending}</div>
+            <p className={styles.pendingBody}>{copy.packagePendingBody}</p>
+          </div>
+        )}
+      </div>
+    </>
+  );
+
+  return (
+    <article className={styles.hotelCard} data-package-ready={item ? "true" : "false"}>
+      {href ? (
+        <Link href={href} className={styles.cardLink} aria-label={`${hotel.name} — ${money(item?.pricePerPerson ?? null, item?.currency ?? "USD", locale)}`}>
+          {content}
+        </Link>
+      ) : (
+        <div className={`${styles.cardLink} ${styles.cardStatic}`} aria-label={`${hotel.name} — ${copy.packagePending}`}>
+          {content}
         </div>
-      </Link>
+      )}
       <div className={styles.mediaActions}>
         <button type="button" aria-label={copy.favorite} data-active={favorite ? "true" : "false"} onClick={() => setFavorite((value) => !value)}>
           <Symbol name="heart" size={15} />
         </button>
-        <button type="button" aria-label={copy.share} onClick={sharePackage}>
-          <Symbol name="share" size={15} />
-        </button>
+        {item ? (
+          <button type="button" aria-label={copy.share} onClick={sharePackage}>
+            <Symbol name="share" size={15} />
+          </button>
+        ) : null}
       </div>
     </article>
   );
 }
 
+function sortHotels(values: HotelSummary[]) {
+  return [...values].sort((a, b) => {
+    const aMakkah = /makk|mecc/i.test(a.city) ? 0 : 1;
+    const bMakkah = /makk|mecc/i.test(b.city) ? 0 : 1;
+    if (aMakkah !== bMakkah) return aMakkah - bMakkah;
+    const stars = (b.stars ?? 0) - (a.stars ?? 0);
+    if (stars !== 0) return stars;
+    return a.name.localeCompare(b.name);
+  });
+}
+
 export function HotelsPage() {
   const { locale } = useSiteLocale();
   const copy = COPY[locale];
-  const [items, setItems] = useState<StorefrontPackage[]>([]);
+  const [packages, setPackages] = useState<StorefrontPackage[]>([]);
+  const [catalogHotels, setCatalogHotels] = useState<HotelSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [origin, setOrigin] = useState("TAS");
 
   useEffect(() => {
     let cancelled = false;
-    loadStorefrontPackages({ mode: "hotel-first", maxPackages: 300, origins: [origin] })
-      .then((packages) => {
-        if (cancelled) return;
-        const ready = packages.filter((item) => item.entryMode === "hotel-first" && item.pricePerPerson !== null && item.totalPackagePrice !== null);
-        const byHotel = new Map<string, StorefrontPackage>();
-        for (const item of ready) {
-          const key = item.hotelFirstAnchorHotelId || item.makkahHotelId || item.hotelName;
-          const current = byHotel.get(key);
-          if (!current || (item.hotelFirstVariantIndex ?? 99) < (current.hotelFirstVariantIndex ?? 99)) byHotel.set(key, item);
+
+    Promise.allSettled([
+      Promise.all([
+        fetchHotelsByCity("Makkah"),
+        fetchHotelsByCity("Madinah"),
+      ]),
+      loadStorefrontPackages({ mode: "hotel-first", maxPackages: 1200, origins: [origin] }),
+    ]).then(([hotelResult, packageResult]) => {
+      if (cancelled) return;
+
+      const nextPackages = packageResult.status === "fulfilled"
+        ? packageResult.value.filter((item) => item.entryMode === "hotel-first" && item.pricePerPerson !== null && item.totalPackagePrice !== null)
+        : [];
+      setPackages(nextPackages);
+
+      if (hotelResult.status === "fulfilled") {
+        const merged = new Map<string, HotelSummary>();
+        for (const hotel of [...hotelResult.value[0], ...hotelResult.value[1]]) merged.set(hotel.id, hotel);
+        setCatalogHotels(sortHotels([...merged.values()]));
+      } else {
+        const fallback = new Map<string, HotelSummary>();
+        for (const item of nextPackages) {
+          const hotel = hotelFromPackage(item);
+          fallback.set(hotel.id, hotel);
         }
-        setItems([...byHotel.values()]);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+        setCatalogHotels(sortHotels([...fallback.values()]));
+      }
+    }).finally(() => {
+      if (!cancelled) setLoading(false);
+    });
+
     return () => { cancelled = true; };
   }, [origin]);
+
+  const packageByHotel = useMemo(() => {
+    const byHotel = new Map<string, StorefrontPackage>();
+    for (const item of packages) {
+      const key = item.hotelFirstAnchorHotelId || item.makkahHotelId || item.madinahHotelId || item.hotelName;
+      const current = byHotel.get(key);
+      if (!current || (item.hotelFirstVariantIndex ?? 99) < (current.hotelFirstVariantIndex ?? 99)) byHotel.set(key, item);
+    }
+    return byHotel;
+  }, [packages]);
 
   return (
     <main className={styles.page}>
@@ -271,11 +363,19 @@ export function HotelsPage() {
           <span>{copy.subtitle}</span>
         </section>
 
-        {loading ? <div className={styles.status}><span className={styles.loader} /><Symbol name="sparkles" size={17} /><p>{copy.loading}</p></div> : null}
-        {!loading && !items.length ? <div className={styles.empty}><Symbol name="bed" size={25} /><h3>{copy.emptyTitle}</h3><p>{copy.emptyBody}</p></div> : null}
+        {loading && !catalogHotels.length ? <div className={styles.status}><span className={styles.loader} /><Symbol name="sparkles" size={17} /><p>{copy.loading}</p></div> : null}
+        {!loading && !catalogHotels.length ? <div className={styles.empty}><Symbol name="bed" size={25} /><h3>{copy.emptyTitle}</h3><p>{copy.emptyBody}</p></div> : null}
 
         <section className={styles.hotelList} aria-live="polite">
-          {items.map((item) => <HotelPackageCard item={item} copy={copy} locale={locale} key={item.id} />)}
+          {catalogHotels.map((hotel) => (
+            <HotelPackageCard
+              hotel={hotel}
+              item={packageByHotel.get(hotel.id)}
+              copy={copy}
+              locale={locale}
+              key={hotel.id}
+            />
+          ))}
         </section>
       </div>
     </main>
