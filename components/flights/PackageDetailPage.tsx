@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { useRouter } from "next/navigation";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
@@ -199,6 +199,57 @@ function cityMatches(hotel: HotelSummary, city: HotelCity) {
   return city === "Makkah" ? value.includes("makk") : (value.includes("mad") || value.includes("med"));
 }
 
+const hotelDetailClientCache = new Map<string, Promise<HotelSummary>>();
+const hotelRoomClientCache = new Map<string, Promise<string | null>>();
+const hotelFirstPackageListClientCache = new Map<string, Promise<StorefrontPackage[]>>();
+
+function cachedHotelDetail(hotelId: string) {
+  const existing = hotelDetailClientCache.get(hotelId);
+  if (existing) return existing;
+  const request = fetchHotelDetail(hotelId).catch((error) => {
+    hotelDetailClientCache.delete(hotelId);
+    throw error;
+  });
+  hotelDetailClientCache.set(hotelId, request);
+  return request;
+}
+
+function cachedHotelRoom(hotelId: string, travelers: TravelerSelection) {
+  const key = `${hotelId}:${travelers.adults}:${travelers.children}:${travelers.infants}:${travelers.rooms}`;
+  const existing = hotelRoomClientCache.get(key);
+  if (existing) return existing;
+  const request = resolveHotelRoom(hotelId, travelers).catch((error) => {
+    hotelRoomClientCache.delete(key);
+    throw error;
+  });
+  hotelRoomClientCache.set(key, request);
+  return request;
+}
+
+function cachedHotelFirstPackages(origin: string) {
+  const key = origin.trim().toUpperCase();
+  const existing = hotelFirstPackageListClientCache.get(key);
+  if (existing) return existing;
+  const request = loadStorefrontPackages({ mode: "hotel-first", maxPackages: 300, origins: [key] }).catch((error) => {
+    hotelFirstPackageListClientCache.delete(key);
+    throw error;
+  });
+  hotelFirstPackageListClientCache.set(key, request);
+  return request;
+}
+
+function quoteFromPackage(packageItem: StorefrontPackage): PackageQuote | null {
+  if (packageItem.totalPackagePrice === null || packageItem.pricePerPerson === null) return null;
+  return {
+    totalPackagePrice: packageItem.totalPackagePrice,
+    pricePerPerson: packageItem.pricePerPerson,
+    currency: packageItem.currency,
+    isEstimated: packageItem.isEstimated,
+    quoteId: `storefront:${packageItem.id}`,
+    quoteProof: "",
+  };
+}
+
 export function PackageDetailPage({ packageId }: { packageId: string }) {
   const router = useRouter();
   const { locale } = useSiteLocale();
@@ -233,7 +284,56 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
   const [currentQuote, setCurrentQuote] = useState<PackageQuote | null>(null);
   const [hotelVariants, setHotelVariants] = useState<StorefrontPackage[]>([]);
   const [preparedForId, setPreparedForId] = useState<string | null>(null);
+  const [quoteRevision, setQuoteRevision] = useState(0);
   const quoteRunRef = useRef(0);
+  const quoteDirtyRef = useRef(false);
+
+  function markQuoteDirty() {
+    quoteDirtyRef.current = true;
+    setQuoteRevision((value) => value + 1);
+  }
+
+  const applySnapshotConfiguration = useCallback((packageItem: StorefrontPackage) => {
+    quoteDirtyRef.current = false;
+    const configuration = packageItem.configuration;
+    if (!configuration) {
+      setTravelers({ adults: 2, children: 0, infants: 0, rooms: 1 });
+      setMeals({ makkahLunch: false, makkahDinner: false, madinahDinner: false });
+      setTransferVehicle("carnival");
+      setMakkahRoomId(null);
+      setMadinahRoomId(null);
+      return;
+    }
+    setTravelers({
+      adults: configuration.adults,
+      children: configuration.children,
+      infants: configuration.infants,
+      rooms: configuration.rooms,
+    });
+    setMeals({
+      makkahLunch: configuration.makkahLunch,
+      makkahDinner: configuration.makkahDinner,
+      madinahDinner: configuration.madinahDinner,
+    });
+    setTransferVehicle(configuration.transferVehicle ?? "carnival");
+    setMakkahRoomId(configuration.makkahRoomId);
+    setMadinahRoomId(configuration.madinahRoomId);
+  }, []);
+
+  function selectHotelFirstVariant(variant: StorefrontPackage) {
+    if (variant.id === item?.id) return;
+    quoteRunRef.current += 1;
+    setQuoteUpdating(false);
+    setQuoteError(null);
+    setPreparedForId(null);
+    setHeroImageIndex(0);
+    applySnapshotConfiguration(variant);
+    setCurrentQuote(quoteFromPackage(variant));
+    setItem(variant);
+    if (typeof window !== "undefined") {
+      window.history.replaceState(window.history.state, "", `/flights/package/${variant.id}`);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -241,35 +341,21 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
       .then((packageItem) => {
         if (cancelled) return;
         if (!packageItem) return;
+        quoteRunRef.current += 1;
         setItem(packageItem);
-        const configuration = packageItem.configuration;
-        if (configuration) {
-          setTravelers({
-            adults: configuration.adults,
-            children: configuration.children,
-            infants: configuration.infants,
-            rooms: configuration.rooms,
-          });
-          setMeals({
-            makkahLunch: configuration.makkahLunch,
-            makkahDinner: configuration.makkahDinner,
-            madinahDinner: configuration.madinahDinner,
-          });
-          setTransferVehicle(configuration.transferVehicle ?? "carnival");
-          setMakkahRoomId(configuration.makkahRoomId);
-          setMadinahRoomId(configuration.madinahRoomId);
-        }
+        applySnapshotConfiguration(packageItem);
+        setCurrentQuote(quoteFromPackage(packageItem));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
     return () => { cancelled = true; };
-  }, [packageId]);
+  }, [packageId, applySnapshotConfiguration]);
 
   useEffect(() => {
     if (!item || item.entryMode !== "hotel-first" || !item.hotelFirstAnchorHotelId) return;
     let cancelled = false;
-    loadStorefrontPackages({ mode: "hotel-first", maxPackages: 300, origins: [item.originCode] })
+    cachedHotelFirstPackages(item.originCode)
       .then((packages) => {
         if (cancelled) return;
         const siblings = packages
@@ -282,6 +368,19 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
         const unique = Array.from(new Map(withCurrent.map((candidate) => [candidate.id, candidate])).values())
           .sort((a, b) => (a.hotelFirstVariantIndex ?? 99) - (b.hotelFirstVariantIndex ?? 99));
         setHotelVariants(unique);
+        for (const candidate of unique) {
+          const snapshotTravelers: TravelerSelection = candidate.configuration
+            ? { adults: candidate.configuration.adults, children: candidate.configuration.children, infants: candidate.configuration.infants, rooms: candidate.configuration.rooms }
+            : { adults: 2, children: 0, infants: 0, rooms: 1 };
+          if (candidate.makkahHotelId) {
+            void cachedHotelDetail(candidate.makkahHotelId).catch(() => undefined);
+            if (!candidate.configuration?.makkahRoomId) void cachedHotelRoom(candidate.makkahHotelId, snapshotTravelers).catch(() => undefined);
+          }
+          if (candidate.madinahHotelId) {
+            void cachedHotelDetail(candidate.madinahHotelId).catch(() => undefined);
+            if (!candidate.configuration?.madinahRoomId) void cachedHotelRoom(candidate.madinahHotelId, snapshotTravelers).catch(() => undefined);
+          }
+        }
       })
       .catch(() => { if (!cancelled) setHotelVariants([item]); });
     return () => { cancelled = true; };
@@ -290,30 +389,23 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
   useEffect(() => {
     if (!item?.makkahHotelId) return;
     let cancelled = false;
+    const snapshotTravelers: TravelerSelection = item.configuration
+      ? { adults: item.configuration.adults, children: item.configuration.children, infants: item.configuration.infants, rooms: item.configuration.rooms }
+      : { adults: 2, children: 0, infants: 0, rooms: 1 };
     Promise.all([
-      fetchHotelDetail(item.makkahHotelId),
-      item.kind === "makkah-madinah" && item.madinahHotelId ? fetchHotelDetail(item.madinahHotelId) : Promise.resolve(null),
+      cachedHotelDetail(item.makkahHotelId),
+      item.kind === "makkah-madinah" && item.madinahHotelId ? cachedHotelDetail(item.madinahHotelId) : Promise.resolve(null),
     ]).then(async ([makkah, madinah]) => {
       if (cancelled) return;
       const [makkahRoom, madinahRoom] = await Promise.all([
-        item.configuration?.makkahRoomId ? Promise.resolve(item.configuration.makkahRoomId) : resolveHotelRoom(makkah.id, item.configuration ? { adults: item.configuration.adults, children: item.configuration.children, infants: item.configuration.infants, rooms: item.configuration.rooms } : travelers),
-        madinah ? (item.configuration?.madinahRoomId ? Promise.resolve(item.configuration.madinahRoomId) : resolveHotelRoom(madinah.id, item.configuration ? { adults: item.configuration.adults, children: item.configuration.children, infants: item.configuration.infants, rooms: item.configuration.rooms } : travelers)) : Promise.resolve(null),
+        item.configuration?.makkahRoomId ? Promise.resolve(item.configuration.makkahRoomId) : cachedHotelRoom(makkah.id, snapshotTravelers),
+        madinah ? (item.configuration?.madinahRoomId ? Promise.resolve(item.configuration.madinahRoomId) : cachedHotelRoom(madinah.id, snapshotTravelers)) : Promise.resolve(null),
       ]);
       if (cancelled) return;
       setMakkahHotel(makkah);
       setMadinahHotel(madinah);
       setMakkahRoomId(makkahRoom);
       setMadinahRoomId(madinahRoom);
-      if (item.totalPackagePrice !== null && item.pricePerPerson !== null) {
-        setCurrentQuote({
-          totalPackagePrice: item.totalPackagePrice,
-          pricePerPerson: item.pricePerPerson,
-          currency: item.currency,
-          isEstimated: item.isEstimated,
-          quoteId: `storefront:${item.id}`,
-          quoteProof: "",
-        });
-      }
       setPreparedForId(item.id);
     }).catch(() => {
       if (!cancelled) setPreparedForId(item.id);
@@ -345,6 +437,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
   }) : null, [item]);
 
   useEffect(() => {
+    if (!quoteDirtyRef.current) return;
     if (!prepared || !item || !journey || !stay || !makkahHotel) return;
     if (item.kind === "makkah-madinah" && !madinahHotel) return;
     const run = ++quoteRunRef.current;
@@ -366,7 +459,10 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
         madinahHotelId: item.kind === "makkah-madinah" ? madinahHotel?.id ?? null : null,
         madinahRoomId: item.kind === "makkah-madinah" ? madinahRoomId : null,
       }).then((quote) => {
-        if (run === quoteRunRef.current) setCurrentQuote(quote);
+        if (run === quoteRunRef.current) {
+          setCurrentQuote(quote);
+          quoteDirtyRef.current = false;
+        }
       }).catch(() => {
         if (run === quoteRunRef.current) setQuoteError(t.quoteError);
       }).finally(() => {
@@ -374,7 +470,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
       });
     }, 320);
     return () => window.clearTimeout(timer);
-  }, [prepared, item, journey, stay, travelers, meals, transferVehicle, makkahHotel, madinahHotel, makkahRoomId, madinahRoomId, t.quoteError]);
+  }, [prepared, item, journey, stay, travelers, meals, transferVehicle, makkahHotel, madinahHotel, makkahRoomId, madinahRoomId, quoteRevision, t.quoteError]);
 
   useEffect(() => {
     if (!flightSheet || !item) return;
@@ -425,6 +521,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
       });
       const body = await response.json() as { ok?: boolean; package?: StorefrontPackage };
       if (!response.ok || !body.ok || !body.package) throw new Error("REQUOTE_FAILED");
+      quoteDirtyRef.current = false;
       setItem(body.package);
       setCurrentQuote(body.package.totalPackagePrice !== null && body.package.pricePerPerson !== null ? {
         totalPackagePrice: body.package.totalPackagePrice,
@@ -443,6 +540,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
   }
 
   function updateTraveler(key: keyof TravelerSelection, delta: number) {
+    markQuoteDirty();
     setTravelers((current) => {
       const next = { ...current };
       if (key === "adults") next.adults = Math.min(9 - current.children - current.infants, Math.max(1, current.adults + delta));
@@ -458,8 +556,8 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
 
   async function chooseHotel(city: HotelCity, hotel: HotelSummary, roomId?: string | null) {
     try {
-      const detail = hotel.rooms.length || hotel.images.length > 1 ? hotel : await fetchHotelDetail(hotel.id);
-      const resolvedRoom = roomId ?? await resolveHotelRoom(detail.id, travelers);
+      const detail = hotel.rooms.length || hotel.images.length > 1 ? hotel : await cachedHotelDetail(hotel.id);
+      const resolvedRoom = roomId ?? await cachedHotelRoom(detail.id, travelers);
       if (city === "Makkah") {
         setMakkahHotel(detail);
         setMakkahRoomId(resolvedRoom);
@@ -467,6 +565,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
         setMadinahHotel(detail);
         setMadinahRoomId(resolvedRoom);
       }
+      markQuoteDirty();
       setHotelSheet(null);
     } catch {
       setQuoteError(t.quoteError);
@@ -685,7 +784,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
                 const active = variant.id === item.id;
                 const variantScope = variant.kind === "makkah-only" ? t.makkahOnly : t.makkahMadinah;
                 return (
-                  <Link href={`/flights/package/${encodeURIComponent(variant.id)}`} className={styles.hotelVariantCard} data-active={active ? "true" : "false"} key={variant.id} scroll={false}>
+                  <button type="button" className={styles.hotelVariantCard} data-active={active ? "true" : "false"} key={variant.id} onClick={() => selectHotelFirstVariant(variant)} aria-pressed={active}>
                     <span className={styles.hotelVariantTop}>
                       <small>{hotelVariantTitle(variant, locale)}</small>
                       {active ? <em><Symbol name="check" size={12} /> {hotelFirstCopy.current}</em> : <Symbol name="chevronRight" size={15} />}
@@ -699,7 +798,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
                     <span className={styles.hotelVariantDates}><Symbol name="calendar" size={13} /> {shortDate(variant.outbound.departureAt, intl)} — {shortDate(variant.inbound.departureAt, intl)}</span>
                     <span className={styles.hotelVariantPrice}><strong>{money(variant.pricePerPerson, variant.currency, intl)}</strong><small>{t.perPerson}</small></span>
                     <span className={styles.hotelVariantPackageId}>Package ID {variant.id}</span>
-                  </Link>
+                  </button>
                 );
               })}
             </div>
@@ -719,7 +818,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
           <ServiceRow icon="shield" title={t.visa} subtitle="Saudi tourist eVisa" onClick={() => setInfoSheet("visa")} />
           <ServiceRow icon="car" title={t.transfer} subtitle={TRANSFERS[transferVehicle].title} onClick={() => setTransferSheet(true)} />
           <ServiceRow icon="heart" title={t.meals} subtitle={t.includedNoExtra} onClick={() => setMealsExpanded((value) => !value)} expanded={mealsExpanded} />
-          {mealsExpanded ? <MealConfigurator meals={meals} setMeals={setMeals} supportsOptional={item.tier === "comfort" || item.tier === "luxury"} t={t} includeMadinah={item.kind === "makkah-madinah"} /> : null}
+          {mealsExpanded ? <MealConfigurator meals={meals} setMeals={(update) => { markQuoteDirty(); setMeals(update); }} supportsOptional={item.tier === "comfort" || item.tier === "luxury"} t={t} includeMadinah={item.kind === "makkah-madinah"} /> : null}
           <ServiceRow icon="person" title={t.guide} subtitle={t.includedLabel} onClick={() => setInfoSheet("guide")} />
           <ServiceRow icon="location" title={t.makkahZiyarat} subtitle={t.includedLabel} checked />
           {item.kind === "makkah-madinah" ? <ServiceRow icon="map" title={t.madinahZiyarat} subtitle={t.includedLabel} checked /> : null}
@@ -761,7 +860,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
 
       {flightSheet ? <FlightPickerSheet direction={flightSheet} title={flightSheet === "outbound" ? t.flightPickerOut : t.flightPickerIn} choices={choices} originOptions={choiceOrigins} pickerOrigin={pickerOrigin} currentOrigin={item.originCode} expectedSaudi={flightSheet === "outbound" ? item.outbound.destination : item.inbound.origin} loading={choicesLoading} repricing={repricing} error={flightError} t={t} locale={intl} onClose={() => setFlightSheet(null)} onOriginChange={setPickerOrigin} onSelect={selectFlight} /> : null}
       {hotelSheet ? <HotelPickerSheet city={hotelSheet} selectedHotel={hotelSheet === "Makkah" ? makkahHotel : madinahHotel} selectedRoomId={hotelSheet === "Makkah" ? makkahRoomId : madinahRoomId} travelers={travelers} t={t} onClose={() => setHotelSheet(null)} onSelect={(hotel, roomId) => void chooseHotel(hotelSheet, hotel, roomId)} /> : null}
-      {transferSheet ? <TransferPickerSheet selected={transferVehicle} t={t} onClose={() => setTransferSheet(false)} onSelect={(vehicle) => { setTransferVehicle(vehicle); setTransferSheet(false); }} /> : null}
+      {transferSheet ? <TransferPickerSheet selected={transferVehicle} t={t} onClose={() => setTransferSheet(false)} onSelect={(vehicle) => { markQuoteDirty(); setTransferVehicle(vehicle); setTransferSheet(false); }} /> : null}
       {infoSheet ? <InfoSheet kind={infoSheet} locale={locale} done={t.done} onClose={() => setInfoSheet(null)} onNavigate={(next) => setInfoSheet(next)} /> : null}
     </main>
   );

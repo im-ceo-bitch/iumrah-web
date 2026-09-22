@@ -40,6 +40,7 @@ export type StorefrontPackage = {
   hotelFirstVariantMaxDays?: number | null;
   hotelFirstAnchorCity?: "Makkah" | "Madinah" | null;
   hotelFirstAnchorHotelId?: string | null;
+  hotelFirstEngineVersion?: number | null;
   outbound: {
     airline: string;
     airlineCode: string;
@@ -848,24 +849,60 @@ function usableHotelFirstOneWay(option: StorefrontFlightOption) {
     && option.perTravelerFare > 0;
 }
 
-function hotelFirstOutbound(options: StorefrontFlightOption[], origin: string, anchorCity: "Makkah" | "Madinah") {
+function hotelFirstReturnPool(
+  options: StorefrontFlightOption[],
+  origin: string,
+  outbound: StorefrontFlightOption,
+  spec: HotelFirstVariantSpec,
+) {
+  return options.filter((option) => {
+    if (!usableHotelFirstOneWay(option)) return false;
+    if (!isSaudiAirport(option.outbound.origin)) return false;
+    if (!allowedReturnDestination(option.outbound.destination, origin)) return false;
+    const gap = dayDistance(outbound.outbound.departure_at, option.outbound.departure_at);
+    return gap >= spec.minDays && gap <= spec.maxDays;
+  });
+}
+
+function hotelFirstOutboundCandidates(
+  options: StorefrontFlightOption[],
+  origin: string,
+  anchorCity: "Makkah" | "Madinah",
+  specs: HotelFirstVariantSpec[],
+  limit = 3,
+) {
   const preferredSaudi = anchorCity === "Madinah" ? "MED" : "JED";
-  const outbound = options
+  return options
     .filter((option) => usableHotelFirstOneWay(option)
       && option.outbound.origin.toUpperCase() === origin.toUpperCase()
       && isSaudiAirport(option.outbound.destination))
+    .map((option) => {
+      const pools = specs.map((spec) => hotelFirstReturnPool(options, origin, option, spec));
+      const coverage = pools.reduce((count, pool) => count + Number(pool.length > 0), 0);
+      const distancePenalty = pools.reduce((sum, pool, index) => {
+        if (!pool.length) return sum + 99;
+        const target = specs[index].targetDays;
+        const best = Math.min(...pool.map((candidate) => Math.abs(dayDistance(option.outbound.departure_at, candidate.outbound.departure_at) - target)));
+        return sum + best;
+      }, 0);
+      return { option, coverage, distancePenalty };
+    })
+    .filter((row) => row.coverage > 0)
     .sort((a, b) => {
-      const aPreferred = a.outbound.destination.toUpperCase() === preferredSaudi ? 0 : 1;
-      const bPreferred = b.outbound.destination.toUpperCase() === preferredSaudi ? 0 : 1;
+      if (a.coverage !== b.coverage) return b.coverage - a.coverage;
+      const aPreferred = a.option.outbound.destination.toUpperCase() === preferredSaudi ? 0 : 1;
+      const bPreferred = b.option.outbound.destination.toUpperCase() === preferredSaudi ? 0 : 1;
       if (aPreferred !== bPreferred) return aPreferred - bPreferred;
-      if (a.outbound.departure_at !== b.outbound.departure_at) return a.outbound.departure_at.localeCompare(b.outbound.departure_at);
-      if (a.priority !== b.priority) return a.priority - b.priority;
-      return a.perTravelerFare - b.perTravelerFare;
-    });
-  return outbound[0] ?? null;
+      if (a.option.outbound.departure_at !== b.option.outbound.departure_at) return a.option.outbound.departure_at.localeCompare(b.option.outbound.departure_at);
+      if (a.distancePenalty !== b.distancePenalty) return a.distancePenalty - b.distancePenalty;
+      if (a.option.priority !== b.option.priority) return a.option.priority - b.option.priority;
+      return a.option.perTravelerFare - b.option.perTravelerFare;
+    })
+    .slice(0, Math.max(1, limit))
+    .map((row) => row.option);
 }
 
-function hotelFirstReturn(
+function hotelFirstReturnCandidates(
   options: StorefrontFlightOption[],
   origin: string,
   outbound: StorefrontFlightOption,
@@ -873,15 +910,14 @@ function hotelFirstReturn(
   spec: HotelFirstVariantSpec,
   usedReturnIDs: Set<string>,
   usedDurations: Set<number>,
+  limit = 3,
 ) {
   const preferredSaudiOrigin = anchorCity === "Madinah" ? "JED" : (spec.key === "short" ? "JED" : "MED");
-  const alternatives = options
+  return hotelFirstReturnPool(options, origin, outbound, spec)
     .filter((option) => {
-      if (!usableHotelFirstOneWay(option) || usedReturnIDs.has(option.id)) return false;
-      if (!isSaudiAirport(option.outbound.origin)) return false;
-      if (!allowedReturnDestination(option.outbound.destination, origin)) return false;
+      if (usedReturnIDs.has(option.id)) return false;
       const gap = dayDistance(outbound.outbound.departure_at, option.outbound.departure_at);
-      return gap >= spec.minDays && gap <= spec.maxDays && !usedDurations.has(gap);
+      return !usedDurations.has(gap);
     })
     .sort((a, b) => {
       const aGap = dayDistance(outbound.outbound.departure_at, a.outbound.departure_at);
@@ -896,8 +932,22 @@ function hotelFirstReturn(
       if (target !== 0) return target;
       if (a.perTravelerFare !== b.perTravelerFare) return a.perTravelerFare - b.perTravelerFare;
       return a.outbound.departure_at.localeCompare(b.outbound.departure_at);
-    });
-  return alternatives[0] ?? null;
+    })
+    .slice(0, Math.max(1, limit));
+}
+
+function fallbackCompanionHotel(hotels: HotelSummary[], tier: PackageTier): StorefrontHotelChoice | null {
+  const targetStars = tier === "luxury" ? 5 : tier === "comfort" ? 4 : 3;
+  const hotel = [...hotels]
+    .filter((candidate) => Boolean(candidate.id) && Boolean(candidate.name))
+    .sort((a, b) => {
+      const starGap = Math.abs((a.stars ?? 3) - targetStars) - Math.abs((b.stars ?? 3) - targetStars);
+      if (starGap !== 0) return starGap;
+      const ratingGap = (b.rating ?? 0) - (a.rating ?? 0);
+      if (ratingGap !== 0) return ratingGap;
+      return a.name.localeCompare(b.name);
+    })[0];
+  return hotel ? { hotel, roomId: null } : null;
 }
 
 async function companionHotel(
@@ -945,10 +995,14 @@ export async function buildHotelFirstStorefrontPackages(options?: {
   const enriched = await mapWithConcurrency(hotels, 8, async (hotel) => enrichHotelMedia(hotel, baseUrl));
   const companionEntries = await Promise.all(
     (["standard", "comfort", "luxury"] as PackageTier[]).flatMap((tier) =>
-      (["Makkah", "Madinah"] as const).map(async (city) => ([
-        `${tier}:${city}`,
-        await companionHotel(tier, city, travelers, baseUrl),
-      ] as const)),
+      (["Makkah", "Madinah"] as const).map(async (city) => {
+        const resolved = await companionHotel(tier, city, travelers, baseUrl);
+        const fallbackPool = city === "Makkah" ? makkahResult : madinahResult;
+        return [
+          `${tier}:${city}`,
+          resolved ?? fallbackCompanionHotel(fallbackPool, tier),
+        ] as const;
+      }),
     ),
   );
   const companions = new Map<string, StorefrontHotelChoice | null>(companionEntries);
@@ -957,124 +1011,162 @@ export async function buildHotelFirstStorefrontPackages(options?: {
   const quoted = await mapWithConcurrency(work, 6, async ({ origin, board, hotel }): Promise<StorefrontPackage[] | null> => {
     const anchorCity = hotelFirstAnchorCity(hotel);
     const tier = automaticTierForHotel(hotel);
-    const outboundOption = hotelFirstOutbound(board.options, origin, anchorCity);
-    if (!outboundOption) return null;
-
     const specs = hotelFirstVariantSpecs(hotel, anchorCity);
-    const usedReturnIDs = new Set<string>();
-    const usedDurations = new Set<number>();
+    const outboundCandidates = hotelFirstOutboundCandidates(board.options, origin, anchorCity, specs, 3);
+    if (!outboundCandidates.length) return null;
+
     const companionMakkah = anchorCity === "Madinah" ? (companions.get(`${tier}:Makkah`) ?? null) : null;
     const companionMadinah = anchorCity === "Makkah" ? (companions.get(`${tier}:Madinah`) ?? null) : null;
-    const variants: StorefrontPackage[] = [];
+    const fallbackBySpec = new Map<HotelFirstVariantSpec["key"], StorefrontPackage>();
+    let bestVariants: StorefrontPackage[] = [];
 
-    for (const spec of specs) {
-      const inboundOption = hotelFirstReturn(board.options, origin, outboundOption, anchorCity, spec, usedReturnIDs, usedDurations);
-      if (!inboundOption) continue;
-      usedReturnIDs.add(inboundOption.id);
-      usedDurations.add(dayDistance(outboundOption.outbound.departure_at, inboundOption.outbound.departure_at));
+    for (const outboundOption of outboundCandidates) {
+      const usedReturnIDs = new Set<string>();
+      const usedDurations = new Set<number>();
+      const variants: StorefrontPackage[] = [];
 
-      const stay = hotelFirstStay(anchorCity, outboundOption.outbound, inboundOption.outbound);
-      const requiresMadinah = stay.madinahNights > 0;
-      const makkahChoice: StorefrontHotelChoice | null = anchorCity === "Makkah"
-        ? { hotel, roomId: null }
-        : companionMakkah;
-      const madinahChoice: StorefrontHotelChoice | null = anchorCity === "Madinah"
-        ? { hotel, roomId: null }
-        : (requiresMadinah ? companionMadinah : null);
-      if (!makkahChoice || (requiresMadinah && !madinahChoice)) continue;
+      for (const spec of specs) {
+        const inboundCandidates = hotelFirstReturnCandidates(
+          board.options,
+          origin,
+          outboundOption,
+          anchorCity,
+          spec,
+          usedReturnIDs,
+          usedDurations,
+          3,
+        );
+        if (!inboundCandidates.length) continue;
 
-      const providerItineraryId = `curated:${outboundOption.id}+${inboundOption.id}`;
-      try {
-        const quote = await requestPackageQuote({
-          tier,
-          travelers,
-          journey: {
-            id: providerItineraryId,
-            providerItineraryId,
-            outboundOfferId: outboundOption.id,
-            inboundOfferId: inboundOption.id,
-            outbound: outboundOption.outbound,
-            inbound: inboundOption.outbound,
-            currency: "USD",
-            observedAt: [outboundOption.observedAt, inboundOption.observedAt].sort().slice(-1)[0] ?? new Date().toISOString(),
-          },
-          stay,
-          meals: { makkahLunch: false, makkahDinner: false, madinahDinner: false },
-          transferVehicle: null,
-          haramainEnabled: false,
-          haramainFareClass: "economy",
-          haramainTicketCount: 0,
-          makkahHotelId: makkahChoice.hotel.id,
-          makkahRoomId: makkahChoice.roomId,
-          madinahHotelId: madinahChoice?.hotel.id ?? null,
-          madinahRoomId: madinahChoice?.roomId ?? null,
-        }, baseUrl);
-        if (!(quote.pricePerPerson > 0) || !(quote.totalPackagePrice > 0)) continue;
+        for (const inboundOption of inboundCandidates) {
+          const stay = hotelFirstStay(anchorCity, outboundOption.outbound, inboundOption.outbound);
+          const requiresMadinah = stay.madinahNights > 0;
+          const makkahChoice: StorefrontHotelChoice | null = anchorCity === "Makkah"
+            ? { hotel, roomId: null }
+            : companionMakkah;
+          const madinahChoice: StorefrontHotelChoice | null = anchorCity === "Madinah"
+            ? { hotel, roomId: null }
+            : (requiresMadinah ? companionMadinah : null);
+          if (!makkahChoice || (requiresMadinah && !madinahChoice)) continue;
 
-        const imageHotel = hotel;
-        variants.push({
-          id: `hotel-first:${origin}:${hotel.id}:${spec.key}:${outboundOption.id}:${inboundOption.id}:${quote.quoteId}`,
-          entryMode: "hotel-first",
-          status: "ready",
-          originCode: origin,
-          originCity: ORIGIN_CITY_MAP[origin] ?? origin,
-          destinationCode: outboundOption.outbound.destination.toUpperCase(),
-          tier,
-          kind: requiresMadinah ? "makkah-madinah" : "makkah-only",
-          startDate: stay.startDate,
-          endDate: stay.endDate,
-          totalDays: stay.totalDays,
-          totalNights: stay.totalNights,
-          makkahNights: stay.makkahNights,
-          madinahNights: stay.madinahNights,
-          hotelFirstVariant: spec.key,
-          hotelFirstVariantIndex: spec.index,
-          hotelFirstVariantMinDays: spec.minDays,
-          hotelFirstVariantMaxDays: spec.maxDays,
-          hotelFirstAnchorCity: anchorCity,
-          hotelFirstAnchorHotelId: hotel.id,
-          outbound: publicFlight(outboundOption.outbound),
-          inbound: publicFlight(inboundOption.outbound),
-          providerItineraryId,
-          outboundOfferId: outboundOption.id,
-          inboundOfferId: inboundOption.id,
-          imageUrl: coverImage(imageHotel.images),
-          hotelImages: hotelImageUrls(imageHotel.images),
-          hotelName: makkahChoice.hotel.name,
-          hotelSecondaryName: madinahChoice?.hotel.name ?? null,
-          hotelCity: hotel.city,
-          hotelStars: hotel.stars,
-          hotelRating: hotel.rating,
-          hotelReviewCount: hotel.reviewCount,
-          makkahHotelId: makkahChoice.hotel.id,
-          madinahHotelId: madinahChoice?.hotel.id ?? null,
-          routeSummary: `${outboundOption.outbound.origin} → ${outboundOption.outbound.destination} + ${inboundOption.outbound.origin} → ${inboundOption.outbound.destination} · ${stay.totalDays} d · Hotel First ${spec.key}`,
-          pricePerPerson: quote.pricePerPerson,
-          totalPackagePrice: quote.totalPackagePrice,
-          currency: quote.currency,
-          isEstimated: quote.isEstimated,
-          configuration: {
-            adults: 2,
-            children: 0,
-            infants: 0,
-            rooms: 1,
-            makkahLunch: false,
-            makkahDinner: false,
-            madinahDinner: false,
-            transferVehicle: null,
-            haramainEnabled: false,
-            haramainFareClass: "economy",
-            haramainTicketCount: 0,
-            makkahRoomId: makkahChoice.roomId,
-            madinahRoomId: madinahChoice?.roomId ?? null,
-          },
-        });
-      } catch {
-        // A missing quote removes only this duration choice. Other choices for the
-        // same hotel are still retained, and no estimated client-side price leaks out.
+          const providerItineraryId = `curated:${outboundOption.id}+${inboundOption.id}`;
+          try {
+            const quote = await requestPackageQuote({
+              tier,
+              travelers,
+              journey: {
+                id: providerItineraryId,
+                providerItineraryId,
+                outboundOfferId: outboundOption.id,
+                inboundOfferId: inboundOption.id,
+                outbound: outboundOption.outbound,
+                inbound: inboundOption.outbound,
+                currency: "USD",
+                observedAt: [outboundOption.observedAt, inboundOption.observedAt].sort().slice(-1)[0] ?? new Date().toISOString(),
+              },
+              stay,
+              meals: { makkahLunch: false, makkahDinner: false, madinahDinner: false },
+              transferVehicle: null,
+              haramainEnabled: false,
+              haramainFareClass: "economy",
+              haramainTicketCount: 0,
+              makkahHotelId: makkahChoice.hotel.id,
+              makkahRoomId: makkahChoice.roomId,
+              madinahHotelId: madinahChoice?.hotel.id ?? null,
+              madinahRoomId: madinahChoice?.roomId ?? null,
+            }, baseUrl);
+            if (!(quote.pricePerPerson > 0) || !(quote.totalPackagePrice > 0)) continue;
+
+            const builtVariant: StorefrontPackage = {
+              id: `hotel-first:${origin}:${hotel.id}:${spec.key}:${outboundOption.id}:${inboundOption.id}:${quote.quoteId}`,
+              entryMode: "hotel-first",
+              status: "ready",
+              originCode: origin,
+              originCity: ORIGIN_CITY_MAP[origin] ?? origin,
+              destinationCode: outboundOption.outbound.destination.toUpperCase(),
+              tier,
+              kind: requiresMadinah ? "makkah-madinah" : "makkah-only",
+              startDate: stay.startDate,
+              endDate: stay.endDate,
+              totalDays: stay.totalDays,
+              totalNights: stay.totalNights,
+              makkahNights: stay.makkahNights,
+              madinahNights: stay.madinahNights,
+              hotelFirstVariant: spec.key,
+              hotelFirstVariantIndex: spec.index,
+              hotelFirstVariantMinDays: spec.minDays,
+              hotelFirstVariantMaxDays: spec.maxDays,
+              hotelFirstAnchorCity: anchorCity,
+              hotelFirstAnchorHotelId: hotel.id,
+              hotelFirstEngineVersion: 3,
+              outbound: publicFlight(outboundOption.outbound),
+              inbound: publicFlight(inboundOption.outbound),
+              providerItineraryId,
+              outboundOfferId: outboundOption.id,
+              inboundOfferId: inboundOption.id,
+              imageUrl: coverImage(hotel.images),
+              hotelImages: hotelImageUrls(hotel.images),
+              hotelName: makkahChoice.hotel.name,
+              hotelSecondaryName: madinahChoice?.hotel.name ?? null,
+              hotelCity: hotel.city,
+              hotelStars: hotel.stars,
+              hotelRating: hotel.rating,
+              hotelReviewCount: hotel.reviewCount,
+              makkahHotelId: makkahChoice.hotel.id,
+              madinahHotelId: madinahChoice?.hotel.id ?? null,
+              routeSummary: `${outboundOption.outbound.origin} → ${outboundOption.outbound.destination} + ${inboundOption.outbound.origin} → ${inboundOption.outbound.destination} · ${stay.totalDays} d · Hotel First ${spec.key}`,
+              pricePerPerson: quote.pricePerPerson,
+              totalPackagePrice: quote.totalPackagePrice,
+              currency: quote.currency,
+              isEstimated: quote.isEstimated,
+              configuration: {
+                adults: 2,
+                children: 0,
+                infants: 0,
+                rooms: 1,
+                makkahLunch: false,
+                makkahDinner: false,
+                madinahDinner: false,
+                transferVehicle: null,
+                haramainEnabled: false,
+                haramainFareClass: "economy",
+                haramainTicketCount: 0,
+                makkahRoomId: makkahChoice.roomId,
+                madinahRoomId: madinahChoice?.roomId ?? null,
+              },
+            };
+            variants.push(builtVariant);
+            if (!fallbackBySpec.has(spec.key)) fallbackBySpec.set(spec.key, builtVariant);
+            usedReturnIDs.add(inboundOption.id);
+            usedDurations.add(dayDistance(outboundOption.outbound.departure_at, inboundOption.outbound.departure_at));
+            break;
+          } catch {
+            // Try the next return flight for the same duration before giving up.
+            // Hotel First must not disappear just because one flight/date pairing
+            // has no quotable room inventory.
+          }
+        }
       }
+
+      if (variants.length > bestVariants.length) bestVariants = variants;
+      if (bestVariants.length === specs.length) break;
     }
-    return variants.length ? variants : null;
+
+    if (bestVariants.length < specs.length) {
+      const presentKeys = new Set(bestVariants.map((variant) => variant.hotelFirstVariant));
+      const presentDurations = new Set(bestVariants.map((variant) => variant.totalDays));
+      for (const spec of specs) {
+        if (presentKeys.has(spec.key)) continue;
+        const fallback = fallbackBySpec.get(spec.key);
+        if (!fallback || presentDurations.has(fallback.totalDays)) continue;
+        bestVariants.push(fallback);
+        presentKeys.add(spec.key);
+        presentDurations.add(fallback.totalDays);
+      }
+      bestVariants.sort((a, b) => (a.hotelFirstVariantIndex ?? 99) - (b.hotelFirstVariantIndex ?? 99));
+    }
+
+    return bestVariants.length ? bestVariants : null;
   });
 
   return quoted.flat();

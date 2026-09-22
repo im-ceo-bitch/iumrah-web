@@ -2454,6 +2454,10 @@ button.serviceRow:active { background: #f7f7f9; }
 
 .hotelVariantCard {
   flex: 0 0 min(330px, calc(100vw - 54px));
+  appearance: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
   min-height: 270px;
   padding: 20px;
   scroll-snap-align: start;

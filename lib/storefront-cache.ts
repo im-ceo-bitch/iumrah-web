@@ -190,6 +190,7 @@ export async function readStorefrontCache(mode: StorefrontPackageEntryMode, scop
       || !item.hotelFirstVariant
       || typeof item.makkahNights !== "number"
       || typeof item.madinahNights !== "number"
+      || item.hotelFirstEngineVersion !== 3
     )) return null;
 
     const now = Date.now();
