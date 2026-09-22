@@ -19,6 +19,8 @@ export type StorefrontPackageKind = "makkah-only" | "makkah-madinah";
 export type StorefrontPackageEntryMode = "flight-first" | "hotel-first";
 export type StorefrontPackageStatus = "ready" | "calculating";
 
+export const HOTEL_FIRST_ENGINE_VERSION = 5;
+
 export type StorefrontPackage = {
   id: string;
   entryMode: StorefrontPackageEntryMode;
@@ -864,6 +866,33 @@ function hotelFirstReturnPool(
   });
 }
 
+function hasDistinctHotelFirstReturns(
+  outbound: StorefrontFlightOption,
+  specs: HotelFirstVariantSpec[],
+  pools: StorefrontFlightOption[][],
+) {
+  const order = specs.map((_, index) => index).sort((a, b) => pools[a].length - pools[b].length);
+  const usedIDs = new Set<string>();
+  const usedDurations = new Set<number>();
+
+  function search(position: number): boolean {
+    if (position >= order.length) return true;
+    const specIndex = order[position];
+    for (const candidate of pools[specIndex]) {
+      const duration = dayDistance(outbound.outbound.departure_at, candidate.outbound.departure_at);
+      if (usedIDs.has(candidate.id) || usedDurations.has(duration)) continue;
+      usedIDs.add(candidate.id);
+      usedDurations.add(duration);
+      if (search(position + 1)) return true;
+      usedIDs.delete(candidate.id);
+      usedDurations.delete(duration);
+    }
+    return false;
+  }
+
+  return search(0);
+}
+
 function hotelFirstOutboundCandidates(
   options: StorefrontFlightOption[],
   origin: string,
@@ -879,15 +908,16 @@ function hotelFirstOutboundCandidates(
     .map((option) => {
       const pools = specs.map((spec) => hotelFirstReturnPool(options, origin, option, spec));
       const coverage = pools.reduce((count, pool) => count + Number(pool.length > 0), 0);
+      const assignable = coverage === specs.length && hasDistinctHotelFirstReturns(option, specs, pools);
       const distancePenalty = pools.reduce((sum, pool, index) => {
         if (!pool.length) return sum + 99;
         const target = specs[index].targetDays;
         const best = Math.min(...pool.map((candidate) => Math.abs(dayDistance(option.outbound.departure_at, candidate.outbound.departure_at) - target)));
         return sum + best;
       }, 0);
-      return { option, coverage, distancePenalty };
+      return { option, coverage, assignable, distancePenalty };
     })
-    .filter((row) => row.coverage > 0)
+    .filter((row) => row.assignable)
     .sort((a, b) => {
       if (a.coverage !== b.coverage) return b.coverage - a.coverage;
       const aPreferred = a.option.outbound.destination.toUpperCase() === preferredSaudi ? 0 : 1;
@@ -936,9 +966,9 @@ function hotelFirstReturnCandidates(
     .slice(0, Math.max(1, limit));
 }
 
-function fallbackCompanionHotel(hotels: HotelSummary[], tier: PackageTier): StorefrontHotelChoice | null {
+function fallbackCompanionHotels(hotels: HotelSummary[], tier: PackageTier, limit = 3): StorefrontHotelChoice[] {
   const targetStars = tier === "luxury" ? 5 : tier === "comfort" ? 4 : 3;
-  const hotel = [...hotels]
+  return [...hotels]
     .filter((candidate) => Boolean(candidate.id) && Boolean(candidate.name))
     .sort((a, b) => {
       const starGap = Math.abs((a.stars ?? 3) - targetStars) - Math.abs((b.stars ?? 3) - targetStars);
@@ -946,25 +976,368 @@ function fallbackCompanionHotel(hotels: HotelSummary[], tier: PackageTier): Stor
       const ratingGap = (b.rating ?? 0) - (a.rating ?? 0);
       if (ratingGap !== 0) return ratingGap;
       return a.name.localeCompare(b.name);
-    })[0];
-  return hotel ? { hotel, roomId: null } : null;
+    })
+    .slice(0, Math.max(1, limit))
+    .map((hotel) => ({ hotel, roomId: null }));
 }
 
-async function companionHotel(
-  tier: PackageTier,
-  city: "Makkah" | "Madinah",
-  travelers: { adults: number; children: number; infants: number; rooms: number },
-  baseUrl?: string,
+export type HotelFirstStorefrontBuildResult = {
+  items: StorefrontPackage[];
+  expectedPackageCount: number;
+  completedHotelCount: number;
+  expectedHotelKeys: string[];
+  attemptedHotelKeys: string[];
+  failedHotelKeys: string[];
+  nextHotelOffset: number;
+};
+
+function hotelFirstBuildError(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function selectHotelFirstBatch(
+  hotels: HotelSummary[],
+  origins: string[],
+  skippedKeys: Set<string>,
+  offset: number,
+  batchSize: number,
 ) {
-  try {
-    return await resolveHotelForTier(tier, city, travelers, baseUrl);
-  } catch {
-    if (tier !== "standard") {
-      try { return await resolveHotelForTier("standard", city, travelers, baseUrl); }
-      catch { return null; }
-    }
-    return null;
+  if (!hotels.length) return { hotels: [] as HotelSummary[], nextOffset: 0 };
+  const normalizedOffset = ((Math.trunc(offset) % hotels.length) + hotels.length) % hotels.length;
+  const selected: HotelSummary[] = [];
+  let scanned = 0;
+
+  while (scanned < hotels.length && selected.length < batchSize) {
+    const index = (normalizedOffset + scanned) % hotels.length;
+    const hotel = hotels[index];
+    const hasPendingOrigin = origins.some((origin) => !skippedKeys.has(`${origin}:${hotel.id}`));
+    if (hasPendingOrigin) selected.push(hotel);
+    scanned += 1;
   }
+
+  return {
+    hotels: selected,
+    nextOffset: (normalizedOffset + Math.max(1, scanned)) % hotels.length,
+  };
+}
+
+/**
+ * Builds Hotel First as an atomic 3-variant group per hotel.
+ *
+ * Contract:
+ * - one concrete anchor hotel;
+ * - one outbound flight shared by short / balanced / extended;
+ * - three different return flights create the duration difference;
+ * - the existing full PackageEngine quote path remains the pricing authority;
+ * - a hotel enters the public cache only when all three variants are ready;
+ * - work is intentionally batched so a Cloudflare request never has to quote the
+ *   complete hotel catalogue in one fan-out burst.
+ */
+export async function buildHotelFirstStorefrontPackagesDetailed(options?: {
+  maxHotels?: number;
+  origins?: string[];
+  baseUrl?: string;
+  skipHotelKeys?: string[];
+  hotelOffset?: number;
+  hotelBatchSize?: number;
+}): Promise<HotelFirstStorefrontBuildResult> {
+  const baseUrl = options?.baseUrl;
+  const origins = (options?.origins?.length ? options.origins : ["TAS"])
+    .map((value) => value.trim().toUpperCase())
+    .filter((value, index, list) => value && list.indexOf(value) === index);
+  const maxHotels = options?.maxHotels ? Math.max(1, options.maxHotels) : null;
+  const skippedKeys = new Set(options?.skipHotelKeys ?? []);
+  const requestedBatchSize = Math.max(1, Math.trunc(options?.hotelBatchSize ?? 3));
+  // Three hotels per request leaves enough Cloudflare subrequest budget to retry
+  // each hotel's full trio instead of abandoning lower catalogue rows early.
+  const batchSize = Math.min(3, requestedBatchSize);
+  const maxQuoteAttemptsPerHotel = 12;
+  const travelers = { adults: 2, children: 0, infants: 0, rooms: 1 };
+
+  const [makkahResult, madinahResult, boardRows] = await Promise.all([
+    fetchHotelsByCity("Makkah", baseUrl).catch((error) => {
+      console.error("[hotel-first] Makkah catalogue unavailable", error);
+      return [] as HotelSummary[];
+    }),
+    fetchHotelsByCity("Madinah", baseUrl).catch((error) => {
+      console.error("[hotel-first] Madinah catalogue unavailable", error);
+      return [] as HotelSummary[];
+    }),
+    mapWithConcurrency(origins, 4, async (origin) => {
+      try { return { origin, board: await fetchStorefrontFlightBoard(origin, baseUrl) }; }
+      catch (error) {
+        console.error(`[hotel-first] flight board unavailable for ${origin}`, error);
+        return null;
+      }
+    }),
+  ]);
+
+  const allCatalogHotels = [...makkahResult, ...madinahResult]
+    .filter((hotel, index, list) => hotel.id && hotel.name && list.findIndex((item) => item.id === hotel.id) === index);
+  const catalogHotels = maxHotels ? allCatalogHotels.slice(0, maxHotels) : allCatalogHotels;
+  const expectedHotelKeys = origins.flatMap((origin) => catalogHotels.map((hotel) => `${origin}:${hotel.id}`));
+  const expectedPackageCount = expectedHotelKeys.length * 3;
+  const availableBoardOrigins = new Set(boardRows.map((row) => row.origin));
+
+  if (!catalogHotels.length || !origins.length) {
+    return {
+      items: [],
+      expectedPackageCount,
+      completedHotelCount: 0,
+      expectedHotelKeys,
+      attemptedHotelKeys: [],
+      failedHotelKeys: expectedHotelKeys,
+      nextHotelOffset: 0,
+    };
+  }
+
+  const batch = selectHotelFirstBatch(
+    catalogHotels,
+    origins,
+    skippedKeys,
+    options?.hotelOffset ?? 0,
+    batchSize,
+  );
+  const attemptedHotelKeys = batch.hotels.flatMap((hotel) => origins
+    .filter((origin) => !skippedKeys.has(`${origin}:${hotel.id}`))
+    .map((origin) => `${origin}:${hotel.id}`));
+
+  if (!batch.hotels.length || !boardRows.length) {
+    return {
+      items: [],
+      expectedPackageCount,
+      completedHotelCount: 0,
+      expectedHotelKeys,
+      attemptedHotelKeys,
+      failedHotelKeys: expectedHotelKeys.filter((key) => !skippedKeys.has(key)),
+      nextHotelOffset: batch.nextOffset,
+    };
+  }
+
+  // Do not fetch every hotel detail from inside the same Cloudflare request.
+  // The catalogue already carries the canonical identity and cover image used by
+  // the card. Per-hotel detail fan-out was one of the reasons the old rebuild hit
+  // the subrequest ceiling before the lower catalogue hotels were reached.
+  const work = boardRows.flatMap(({ origin, board }) => batch.hotels
+    .filter((hotel) => !skippedKeys.has(`${origin}:${hotel.id}`))
+    .map((hotel) => ({ origin, board, hotel })));
+
+  const companionPools = new Map<string, StorefrontHotelChoice[]>();
+  for (const tier of ["standard", "comfort", "luxury"] as PackageTier[]) {
+    companionPools.set(`${tier}:Makkah`, fallbackCompanionHotels(makkahResult, tier, 3));
+    companionPools.set(`${tier}:Madinah`, fallbackCompanionHotels(madinahResult, tier, 3));
+  }
+
+  const reusableOutboundPools = new Map<string, StorefrontFlightOption[]>();
+  const failedHotelKeys: string[] = expectedHotelKeys.filter((key) => {
+    const origin = key.slice(0, 3);
+    return !availableBoardOrigins.has(origin) && !skippedKeys.has(key);
+  });
+
+  const quoted = await mapWithConcurrency(work, Math.min(3, work.length), async ({ origin, board, hotel }): Promise<StorefrontPackage[] | null> => {
+    const key = `${origin}:${hotel.id}`;
+    const anchorCity = hotelFirstAnchorCity(hotel);
+    const tier = automaticTierForHotel(hotel);
+    const specs = hotelFirstVariantSpecs(hotel, anchorCity);
+    const poolKey = `${origin}:${anchorCity}:${specs.map((spec) => `${spec.minDays}-${spec.maxDays}-${spec.targetDays}`).join("|")}`;
+    let outboundCandidates = reusableOutboundPools.get(poolKey);
+    if (!outboundCandidates) {
+      outboundCandidates = hotelFirstOutboundCandidates(board.options, origin, anchorCity, specs, 8);
+      reusableOutboundPools.set(poolKey, outboundCandidates);
+    }
+
+    if (!outboundCandidates.length) {
+      failedHotelKeys.push(key);
+      console.warn(`[hotel-first] ${key} has no outbound with complete short/balanced/extended return coverage`);
+      return null;
+    }
+
+    const companionChoices = anchorCity === "Makkah"
+      ? (companionPools.get(`${tier}:Madinah`) ?? [])
+      : (companionPools.get(`${tier}:Makkah`) ?? []);
+    if (anchorCity === "Madinah" && !companionChoices.length) {
+      failedHotelKeys.push(key);
+      console.warn(`[hotel-first] ${key} has no Makkah companion hotel for ${tier}`);
+      return null;
+    }
+
+    let quoteAttempts = 0;
+
+    for (const outboundOption of outboundCandidates) {
+      const companionRuns: Array<StorefrontHotelChoice | null> = companionChoices.length
+        ? companionChoices
+        : [null];
+
+      for (const companion of companionRuns) {
+        const usedReturnIDs = new Set<string>();
+        const usedDurations = new Set<number>();
+        const variants: StorefrontPackage[] = [];
+        let failedSpec: HotelFirstVariantSpec["key"] | null = null;
+
+        for (const spec of specs) {
+          const inboundCandidates = hotelFirstReturnCandidates(
+            board.options,
+            origin,
+            outboundOption,
+            anchorCity,
+            spec,
+            usedReturnIDs,
+            usedDurations,
+            3,
+          );
+
+          let builtVariant: StorefrontPackage | null = null;
+          for (const inboundOption of inboundCandidates) {
+            if (quoteAttempts >= maxQuoteAttemptsPerHotel) break;
+
+            const stay = hotelFirstStay(anchorCity, outboundOption.outbound, inboundOption.outbound);
+            const requiresMadinah = stay.madinahNights > 0;
+            const makkahChoice: StorefrontHotelChoice | null = anchorCity === "Makkah"
+              ? { hotel, roomId: null }
+              : companion;
+            const madinahChoice: StorefrontHotelChoice | null = anchorCity === "Madinah"
+              ? { hotel, roomId: null }
+              : (requiresMadinah ? companion : null);
+            if (!makkahChoice || (requiresMadinah && !madinahChoice)) continue;
+
+            const providerItineraryId = `curated:${outboundOption.id}+${inboundOption.id}`;
+            quoteAttempts += 1;
+
+            try {
+              const quote = await requestPackageQuote({
+                tier,
+                travelers,
+                journey: {
+                  id: providerItineraryId,
+                  providerItineraryId,
+                  outboundOfferId: outboundOption.id,
+                  inboundOfferId: inboundOption.id,
+                  outbound: outboundOption.outbound,
+                  inbound: inboundOption.outbound,
+                  currency: "USD",
+                  observedAt: outboundOption.observedAt > inboundOption.observedAt ? outboundOption.observedAt : inboundOption.observedAt,
+                },
+                stay,
+                meals: { makkahLunch: false, makkahDinner: false, madinahDinner: false },
+                transferVehicle: null,
+                haramainEnabled: false,
+                haramainFareClass: "economy",
+                haramainTicketCount: 0,
+                makkahHotelId: makkahChoice.hotel.id,
+                makkahRoomId: makkahChoice.roomId,
+                madinahHotelId: madinahChoice?.hotel.id ?? null,
+                madinahRoomId: madinahChoice?.roomId ?? null,
+              }, baseUrl);
+              if (!(quote.pricePerPerson > 0) || !(quote.totalPackagePrice > 0)) continue;
+
+              builtVariant = {
+                id: `hotel-first:${origin}:${hotel.id}:${spec.key}:${outboundOption.id}:${inboundOption.id}:${quote.quoteId}`,
+                entryMode: "hotel-first",
+                status: "ready",
+                originCode: origin,
+                originCity: ORIGIN_CITY_MAP[origin] ?? origin,
+                destinationCode: outboundOption.outbound.destination.toUpperCase(),
+                tier,
+                kind: requiresMadinah ? "makkah-madinah" : "makkah-only",
+                startDate: stay.startDate,
+                endDate: stay.endDate,
+                totalDays: stay.totalDays,
+                totalNights: stay.totalNights,
+                makkahNights: stay.makkahNights,
+                madinahNights: stay.madinahNights,
+                hotelFirstVariant: spec.key,
+                hotelFirstVariantIndex: spec.index,
+                hotelFirstVariantMinDays: spec.minDays,
+                hotelFirstVariantMaxDays: spec.maxDays,
+                hotelFirstAnchorCity: anchorCity,
+                hotelFirstAnchorHotelId: hotel.id,
+                hotelFirstEngineVersion: HOTEL_FIRST_ENGINE_VERSION,
+                outbound: publicFlight(outboundOption.outbound),
+                inbound: publicFlight(inboundOption.outbound),
+                providerItineraryId,
+                outboundOfferId: outboundOption.id,
+                inboundOfferId: inboundOption.id,
+                imageUrl: coverImage(hotel.images),
+                hotelImages: hotelImageUrls(hotel.images),
+                hotelName: anchorCity === "Makkah" ? hotel.name : makkahChoice.hotel.name,
+                hotelSecondaryName: anchorCity === "Madinah" ? hotel.name : (madinahChoice?.hotel.name ?? null),
+                hotelCity: hotel.city,
+                hotelStars: hotel.stars,
+                hotelRating: hotel.rating,
+                hotelReviewCount: hotel.reviewCount,
+                makkahHotelId: makkahChoice.hotel.id,
+                madinahHotelId: madinahChoice?.hotel.id ?? null,
+                routeSummary: `${outboundOption.outbound.origin} → ${outboundOption.outbound.destination} + ${inboundOption.outbound.origin} → ${inboundOption.outbound.destination} · ${stay.totalDays} d · Hotel First ${spec.key}`,
+                pricePerPerson: quote.pricePerPerson,
+                totalPackagePrice: quote.totalPackagePrice,
+                currency: quote.currency,
+                isEstimated: quote.isEstimated,
+                configuration: {
+                  adults: 2,
+                  children: 0,
+                  infants: 0,
+                  rooms: 1,
+                  makkahLunch: false,
+                  makkahDinner: false,
+                  madinahDinner: false,
+                  transferVehicle: null,
+                  haramainEnabled: false,
+                  haramainFareClass: "economy",
+                  haramainTicketCount: 0,
+                  makkahRoomId: makkahChoice.roomId,
+                  madinahRoomId: madinahChoice?.roomId ?? null,
+                },
+              };
+              usedReturnIDs.add(inboundOption.id);
+              usedDurations.add(dayDistance(outboundOption.outbound.departure_at, inboundOption.outbound.departure_at));
+              break;
+            } catch (error) {
+              console.warn(
+                `[hotel-first] quote rejected hotel=${hotel.id} origin=${origin} variant=${spec.key} outbound=${outboundOption.id} inbound=${inboundOption.id} companion=${companion?.hotel.id ?? "none"}: ${hotelFirstBuildError(error)}`,
+              );
+            }
+          }
+
+          if (!builtVariant) {
+            failedSpec = spec.key;
+            break;
+          }
+          variants.push(builtVariant);
+        }
+
+        if (variants.length === specs.length) {
+          variants.sort((a, b) => (a.hotelFirstVariantIndex ?? 99) - (b.hotelFirstVariantIndex ?? 99));
+          return variants;
+        }
+
+        console.warn(
+          `[hotel-first] incomplete trio hotel=${hotel.id} origin=${origin} outbound=${outboundOption.id} companion=${companion?.hotel.id ?? "none"} missing=${failedSpec ?? "unknown"} attempts=${quoteAttempts}/${maxQuoteAttemptsPerHotel}`,
+        );
+        if (quoteAttempts >= maxQuoteAttemptsPerHotel) break;
+      }
+
+      if (quoteAttempts >= maxQuoteAttemptsPerHotel) break;
+    }
+
+    failedHotelKeys.push(key);
+    console.error(`[hotel-first] failed to build atomic three-variant package group for ${key} after ${quoteAttempts} quote attempts`);
+    return null;
+  });
+
+  const items = quoted.flat();
+  const completedHotelKeys = new Set(items
+    .map((item) => item.hotelFirstAnchorHotelId ? `${item.originCode}:${item.hotelFirstAnchorHotelId}` : null)
+    .filter((value): value is string => Boolean(value)));
+
+  return {
+    items,
+    expectedPackageCount,
+    completedHotelCount: completedHotelKeys.size,
+    expectedHotelKeys,
+    attemptedHotelKeys,
+    failedHotelKeys: [...new Set(failedHotelKeys)],
+    nextHotelOffset: batch.nextOffset,
+  };
 }
 
 export async function buildHotelFirstStorefrontPackages(options?: {
@@ -972,222 +1345,7 @@ export async function buildHotelFirstStorefrontPackages(options?: {
   origins?: string[];
   baseUrl?: string;
 }) {
-  const baseUrl = options?.baseUrl;
-  const origins = (options?.origins?.length ? options.origins : ["TAS"])
-    .map((value) => value.trim().toUpperCase())
-    .filter((value, index, list) => value && list.indexOf(value) === index);
-  const maxHotels = options?.maxHotels ? Math.max(1, options.maxHotels) : null;
-  const travelers = { adults: 2, children: 0, infants: 0, rooms: 1 };
-
-  const [makkahResult, madinahResult, boardRows] = await Promise.all([
-    fetchHotelsByCity("Makkah", baseUrl).catch(() => [] as HotelSummary[]),
-    fetchHotelsByCity("Madinah", baseUrl).catch(() => [] as HotelSummary[]),
-    mapWithConcurrency(origins, 4, async (origin) => {
-      try { return { origin, board: await fetchStorefrontFlightBoard(origin, baseUrl) }; }
-      catch { return null; }
-    }),
-  ]);
-  const allCatalogHotels = [...makkahResult, ...madinahResult]
-    .filter((hotel, index, list) => hotel.id && hotel.name && list.findIndex((item) => item.id === hotel.id) === index);
-  // Hotel First must never hide a database hotel because of a package-engine cap.
-  // `maxHotels` remains available only for explicit diagnostics/tests; production
-  // passes no limit and therefore processes the complete catalogue.
-  const hotels = maxHotels ? allCatalogHotels.slice(0, maxHotels) : allCatalogHotels;
-  if (!hotels.length || !boardRows.length) return [];
-
-  const enriched = await mapWithConcurrency(hotels, 8, async (hotel) => enrichHotelMedia(hotel, baseUrl));
-  const companionEntries = await Promise.all(
-    (["standard", "comfort", "luxury"] as PackageTier[]).flatMap((tier) =>
-      (["Makkah", "Madinah"] as const).map(async (city) => {
-        const resolved = await companionHotel(tier, city, travelers, baseUrl);
-        const fallbackPool = city === "Makkah" ? makkahResult : madinahResult;
-        return [
-          `${tier}:${city}`,
-          resolved ?? fallbackCompanionHotel(fallbackPool, tier),
-        ] as const;
-      }),
-    ),
-  );
-  const companions = new Map<string, StorefrontHotelChoice | null>(companionEntries);
-  const work = boardRows.flatMap(({ origin, board }) => enriched.map((hotel) => ({ origin, board, hotel })));
-
-  // Flights are reusable components, not inventory "owned" by one hotel package.
-  // Hotels with the same origin / city / duration policy intentionally read from
-  // the same outbound candidate pool. A TAS → JED flight may therefore appear in
-  // every Hotel First package whose dates fit it. Package IDs remain unique;
-  // flight IDs do not need to be unique across hotels.
-  const reusableOutboundPools = new Map<string, StorefrontFlightOption[]>();
-
-  const quoted = await mapWithConcurrency(work, 6, async ({ origin, board, hotel }): Promise<StorefrontPackage[] | null> => {
-    const anchorCity = hotelFirstAnchorCity(hotel);
-    const tier = automaticTierForHotel(hotel);
-    const specs = hotelFirstVariantSpecs(hotel, anchorCity);
-    const poolKey = `${origin}:${anchorCity}:${specs.map((spec) => `${spec.minDays}-${spec.maxDays}-${spec.targetDays}`).join("|")}`;
-    let outboundCandidates = reusableOutboundPools.get(poolKey);
-    if (!outboundCandidates) {
-      outboundCandidates = hotelFirstOutboundCandidates(board.options, origin, anchorCity, specs, 6);
-      reusableOutboundPools.set(poolKey, outboundCandidates);
-    }
-    if (!outboundCandidates.length) return null;
-
-    const companionMakkah = anchorCity === "Madinah" ? (companions.get(`${tier}:Makkah`) ?? null) : null;
-    const companionMadinah = anchorCity === "Makkah" ? (companions.get(`${tier}:Madinah`) ?? null) : null;
-    const fallbackBySpec = new Map<HotelFirstVariantSpec["key"], StorefrontPackage>();
-    let bestVariants: StorefrontPackage[] = [];
-
-    for (const outboundOption of outboundCandidates) {
-      // These sets are local to this one hotel only. They prevent duplicate
-      // duration cards inside the same carousel, but never reserve a flight
-      // against another hotel. The next hotel starts with fresh sets.
-      const usedReturnIDs = new Set<string>();
-      const usedDurations = new Set<number>();
-      const variants: StorefrontPackage[] = [];
-
-      for (const spec of specs) {
-        const inboundCandidates = hotelFirstReturnCandidates(
-          board.options,
-          origin,
-          outboundOption,
-          anchorCity,
-          spec,
-          usedReturnIDs,
-          usedDurations,
-          6,
-        );
-        if (!inboundCandidates.length) continue;
-
-        for (const inboundOption of inboundCandidates) {
-          const stay = hotelFirstStay(anchorCity, outboundOption.outbound, inboundOption.outbound);
-          const requiresMadinah = stay.madinahNights > 0;
-          const makkahChoice: StorefrontHotelChoice | null = anchorCity === "Makkah"
-            ? { hotel, roomId: null }
-            : companionMakkah;
-          const madinahChoice: StorefrontHotelChoice | null = anchorCity === "Madinah"
-            ? { hotel, roomId: null }
-            : (requiresMadinah ? companionMadinah : null);
-          if (!makkahChoice || (requiresMadinah && !madinahChoice)) continue;
-
-          const providerItineraryId = `curated:${outboundOption.id}+${inboundOption.id}`;
-          try {
-            const quote = await requestPackageQuote({
-              tier,
-              travelers,
-              journey: {
-                id: providerItineraryId,
-                providerItineraryId,
-                outboundOfferId: outboundOption.id,
-                inboundOfferId: inboundOption.id,
-                outbound: outboundOption.outbound,
-                inbound: inboundOption.outbound,
-                currency: "USD",
-                observedAt: [outboundOption.observedAt, inboundOption.observedAt].sort().slice(-1)[0] ?? new Date().toISOString(),
-              },
-              stay,
-              meals: { makkahLunch: false, makkahDinner: false, madinahDinner: false },
-              transferVehicle: null,
-              haramainEnabled: false,
-              haramainFareClass: "economy",
-              haramainTicketCount: 0,
-              makkahHotelId: makkahChoice.hotel.id,
-              makkahRoomId: makkahChoice.roomId,
-              madinahHotelId: madinahChoice?.hotel.id ?? null,
-              madinahRoomId: madinahChoice?.roomId ?? null,
-            }, baseUrl);
-            if (!(quote.pricePerPerson > 0) || !(quote.totalPackagePrice > 0)) continue;
-
-            const builtVariant: StorefrontPackage = {
-              id: `hotel-first:${origin}:${hotel.id}:${spec.key}:${outboundOption.id}:${inboundOption.id}:${quote.quoteId}`,
-              entryMode: "hotel-first",
-              status: "ready",
-              originCode: origin,
-              originCity: ORIGIN_CITY_MAP[origin] ?? origin,
-              destinationCode: outboundOption.outbound.destination.toUpperCase(),
-              tier,
-              kind: requiresMadinah ? "makkah-madinah" : "makkah-only",
-              startDate: stay.startDate,
-              endDate: stay.endDate,
-              totalDays: stay.totalDays,
-              totalNights: stay.totalNights,
-              makkahNights: stay.makkahNights,
-              madinahNights: stay.madinahNights,
-              hotelFirstVariant: spec.key,
-              hotelFirstVariantIndex: spec.index,
-              hotelFirstVariantMinDays: spec.minDays,
-              hotelFirstVariantMaxDays: spec.maxDays,
-              hotelFirstAnchorCity: anchorCity,
-              hotelFirstAnchorHotelId: hotel.id,
-              hotelFirstEngineVersion: 4,
-              outbound: publicFlight(outboundOption.outbound),
-              inbound: publicFlight(inboundOption.outbound),
-              providerItineraryId,
-              outboundOfferId: outboundOption.id,
-              inboundOfferId: inboundOption.id,
-              imageUrl: coverImage(hotel.images),
-              hotelImages: hotelImageUrls(hotel.images),
-              hotelName: makkahChoice.hotel.name,
-              hotelSecondaryName: madinahChoice?.hotel.name ?? null,
-              hotelCity: hotel.city,
-              hotelStars: hotel.stars,
-              hotelRating: hotel.rating,
-              hotelReviewCount: hotel.reviewCount,
-              makkahHotelId: makkahChoice.hotel.id,
-              madinahHotelId: madinahChoice?.hotel.id ?? null,
-              routeSummary: `${outboundOption.outbound.origin} → ${outboundOption.outbound.destination} + ${inboundOption.outbound.origin} → ${inboundOption.outbound.destination} · ${stay.totalDays} d · Hotel First ${spec.key}`,
-              pricePerPerson: quote.pricePerPerson,
-              totalPackagePrice: quote.totalPackagePrice,
-              currency: quote.currency,
-              isEstimated: quote.isEstimated,
-              configuration: {
-                adults: 2,
-                children: 0,
-                infants: 0,
-                rooms: 1,
-                makkahLunch: false,
-                makkahDinner: false,
-                madinahDinner: false,
-                transferVehicle: null,
-                haramainEnabled: false,
-                haramainFareClass: "economy",
-                haramainTicketCount: 0,
-                makkahRoomId: makkahChoice.roomId,
-                madinahRoomId: madinahChoice?.roomId ?? null,
-              },
-            };
-            variants.push(builtVariant);
-            if (!fallbackBySpec.has(spec.key)) fallbackBySpec.set(spec.key, builtVariant);
-            usedReturnIDs.add(inboundOption.id);
-            usedDurations.add(dayDistance(outboundOption.outbound.departure_at, inboundOption.outbound.departure_at));
-            break;
-          } catch {
-            // Try the next return flight for the same duration before giving up.
-            // Hotel First must not disappear just because one flight/date pairing
-            // has no quotable room inventory.
-          }
-        }
-      }
-
-      if (variants.length > bestVariants.length) bestVariants = variants;
-      if (bestVariants.length === specs.length) break;
-    }
-
-    if (bestVariants.length < specs.length) {
-      const presentKeys = new Set(bestVariants.map((variant) => variant.hotelFirstVariant));
-      const presentDurations = new Set(bestVariants.map((variant) => variant.totalDays));
-      for (const spec of specs) {
-        if (presentKeys.has(spec.key)) continue;
-        const fallback = fallbackBySpec.get(spec.key);
-        if (!fallback || presentDurations.has(fallback.totalDays)) continue;
-        bestVariants.push(fallback);
-        presentKeys.add(spec.key);
-        presentDurations.add(fallback.totalDays);
-      }
-      bestVariants.sort((a, b) => (a.hotelFirstVariantIndex ?? 99) - (b.hotelFirstVariantIndex ?? 99));
-    }
-
-    return bestVariants.length ? bestVariants : null;
-  });
-
-  return quoted.flat();
+  return (await buildHotelFirstStorefrontPackagesDetailed(options)).items;
 }
 
 export function hotelFirstPackagesFromFlightFirst(items: StorefrontPackage[]) {
@@ -1201,27 +1359,86 @@ type StorefrontApiResponse = {
   items?: StorefrontPackage[];
   cacheState?: string;
   refreshRecommended?: boolean;
+  complete?: boolean;
+  expectedItemCount?: number | null;
+  itemCount?: number;
+  nextRefreshCursor?: number;
+};
+
+type StorefrontRefreshResponse = {
+  ok?: boolean;
+  complete?: boolean;
+  expectedItemCount?: number | null;
+  itemCount?: number;
+  nextRefreshCursor?: number;
 };
 
 export const STOREFRONT_CACHE_REFRESHED_EVENT = "iumrah:storefront-cache-refreshed";
 
-let clientRefreshPromise: Promise<void> | null = null;
+const CLIENT_HOTEL_REFRESH_BATCH_SIZE = 3;
+const CLIENT_HOTEL_MAX_REFRESH_PASSES = 24;
+const clientRefreshPromises = new Map<string, Promise<void>>();
 
-function triggerClientDailyRefresh() {
-  if (typeof window === "undefined" || clientRefreshPromise) return;
-  clientRefreshPromise = fetch("/api/storefront/packages", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ reason: "daily-prewarm" }),
-    cache: "no-store",
-  })
-    .then((response) => {
-      if (response.ok) window.dispatchEvent(new Event(STOREFRONT_CACHE_REFRESHED_EVENT));
-    })
-    .catch(() => undefined)
-    .finally(() => {
-      clientRefreshPromise = null;
-    });
+function refreshDelay(ms: number) {
+  return new Promise<void>((resolve) => setTimeout(resolve, ms));
+}
+
+function triggerClientDailyRefresh(
+  mode: StorefrontPackageEntryMode,
+  origin: string,
+  initialCursor = 0,
+) {
+  if (typeof window === "undefined") return;
+  const normalizedOrigin = origin.trim().toUpperCase() || "TAS";
+  const key = `${mode}:${normalizedOrigin}`;
+  if (clientRefreshPromises.has(key)) return;
+
+  const task = (async () => {
+    let cursor = Math.max(0, Math.trunc(initialCursor));
+    let maxPasses = mode === "hotel-first" ? CLIENT_HOTEL_MAX_REFRESH_PASSES : 1;
+
+    for (let pass = 0; pass < maxPasses; pass += 1) {
+      let response: Response;
+      try {
+        response = await fetch("/api/storefront/packages", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ mode, origin: normalizedOrigin, cursor, reason: "daily-prewarm" }),
+          cache: "no-store",
+        });
+      } catch {
+        break;
+      }
+      if (!response.ok) break;
+
+      let body: StorefrontRefreshResponse;
+      try { body = await response.json() as StorefrontRefreshResponse; }
+      catch { break; }
+      if (!body.ok) break;
+
+      window.dispatchEvent(new Event(STOREFRONT_CACHE_REFRESHED_EVENT));
+      if (body.complete === true || mode !== "hotel-first") break;
+
+      cursor = Math.max(0, Math.trunc(body.nextRefreshCursor ?? cursor));
+      const expected = Number(body.expectedItemCount ?? 0);
+      if (Number.isFinite(expected) && expected > 0) {
+        const expectedHotels = Math.ceil(expected / 3);
+        // Two catalogue passes are enough to give transient quote failures a
+        // second chance without turning a broken supplier price into an endless
+        // browser loop.
+        maxPasses = Math.min(
+          CLIENT_HOTEL_MAX_REFRESH_PASSES,
+          Math.max(2, Math.ceil(expectedHotels / CLIENT_HOTEL_REFRESH_BATCH_SIZE) * 2),
+        );
+      }
+
+      await refreshDelay(120);
+    }
+  })().finally(() => {
+    clientRefreshPromises.delete(key);
+  });
+
+  clientRefreshPromises.set(key, task);
 }
 
 export async function loadStorefrontPackages(options?: {
@@ -1237,7 +1454,10 @@ export async function loadStorefrontPackages(options?: {
   try {
     const response = await fetch(`/api/storefront/packages?${params.toString()}`, { cache: "no-store" });
     const body = await response.json() as StorefrontApiResponse;
-    if (body.refreshRecommended) triggerClientDailyRefresh();
+    const refreshOrigin = options?.origins?.[0]?.trim().toUpperCase() || "TAS";
+    if (body.refreshRecommended) {
+      triggerClientDailyRefresh(mode, refreshOrigin, body.nextRefreshCursor ?? 0);
+    }
     if (response.ok && body.ok && Array.isArray(body.items)) {
       return body.items
         .filter((item) => item.status === "ready" && item.pricePerPerson !== null && item.totalPackagePrice !== null)

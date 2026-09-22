@@ -1,5 +1,9 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import type { StorefrontPackage, StorefrontPackageEntryMode } from "@/lib/storefront-packages";
+import {
+  HOTEL_FIRST_ENGINE_VERSION,
+  type StorefrontPackage,
+  type StorefrontPackageEntryMode,
+} from "@/lib/storefront-packages";
 
 type D1Value = string | number | null;
 
@@ -94,6 +98,52 @@ function isReadyPackage(item: StorefrontPackage) {
     && Boolean(item.inbound?.arrivalAt);
 }
 
+const HOTEL_FIRST_VARIANTS = ["short", "balanced", "extended"] as const;
+
+function hotelFirstGroupsAreAtomic(items: StorefrontPackage[]) {
+  if (!items.length || items.length % HOTEL_FIRST_VARIANTS.length !== 0) return false;
+
+  const groups = new Map<string, StorefrontPackage[]>();
+  for (const item of items) {
+    if (item.entryMode !== "hotel-first"
+      || !item.hotelFirstAnchorHotelId
+      || item.hotelFirstEngineVersion !== HOTEL_FIRST_ENGINE_VERSION
+      || item.hotelFirstVariantIndex === null
+      || item.hotelFirstVariantIndex === undefined
+      || !item.hotelFirstVariant
+      || typeof item.makkahNights !== "number"
+      || typeof item.madinahNights !== "number") return false;
+
+    const key = `${item.originCode}:${item.hotelFirstAnchorHotelId}`;
+    const group = groups.get(key) ?? [];
+    group.push(item);
+    groups.set(key, group);
+  }
+
+  for (const group of groups.values()) {
+    if (group.length !== HOTEL_FIRST_VARIANTS.length) return false;
+
+    const byIndex = [...group].sort((a, b) => (a.hotelFirstVariantIndex ?? 99) - (b.hotelFirstVariantIndex ?? 99));
+    const outboundOfferId = byIndex[0].outboundOfferId;
+    const outboundDepartureAt = byIndex[0].outbound.departureAt;
+    const returnIDs = new Set<string>();
+    const durations = new Set<number>();
+
+    for (let index = 0; index < HOTEL_FIRST_VARIANTS.length; index += 1) {
+      const item = byIndex[index];
+      if (item.hotelFirstVariantIndex !== index || item.hotelFirstVariant !== HOTEL_FIRST_VARIANTS[index]) return false;
+      if (item.outboundOfferId !== outboundOfferId || item.outbound.departureAt !== outboundDepartureAt) return false;
+      if (returnIDs.has(item.inboundOfferId) || durations.has(item.totalDays)) return false;
+      if (typeof item.hotelFirstVariantMinDays === "number" && item.totalDays < item.hotelFirstVariantMinDays) return false;
+      if (typeof item.hotelFirstVariantMaxDays === "number" && item.totalDays > item.hotelFirstVariantMaxDays) return false;
+      returnIDs.add(item.inboundOfferId);
+      durations.add(item.totalDays);
+    }
+  }
+
+  return true;
+}
+
 export function isPublicPackageId(value: string) {
   return PACKAGE_ID_PATTERN.test(value.trim());
 }
@@ -179,24 +229,18 @@ export async function readStorefrontCache(mode: StorefrontPackageEntryMode, scop
     // so every package returned to Web/iOS/Android has a canonical 10-digit ID.
     if (items.some((item) => !isPublicPackageId(item.id))) return null;
 
-    // Hotel First v4 is a catalogue-safe multi-variant cache. A valid hotel row must carry the
-    // anchor hotel and duration-choice metadata introduced with the carousel.
-    // This deliberately invalidates yesterday's single-card 10-digit cache on
-    // deployment instead of making clients wait up to 24h for the new variants.
-    if (mode === "hotel-first" && items.some((item) =>
-      !item.hotelFirstAnchorHotelId
-      || item.hotelFirstVariantIndex === null
-      || item.hotelFirstVariantIndex === undefined
-      || !item.hotelFirstVariant
-      || typeof item.makkahNights !== "number"
-      || typeof item.madinahNights !== "number"
-      || item.hotelFirstEngineVersion !== 4
-    )) return null;
+    // Hotel First v5 is valid only as an atomic three-variant group per hotel.
+    // This invalidates older caches on deployment and prevents a partial rebuild
+    // from being mistaken for a complete catalogue for the next 24 hours.
+    const structurallyComplete = mode !== "hotel-first" || hotelFirstGroupsAreAtomic(items);
+    if (mode === "hotel-first" && !structurallyComplete) return null;
 
     const now = Date.now();
     const expiresAtMs = Date.parse(row.expires_at);
     const isExpired = !Number.isFinite(expiresAtMs) || expiresAtMs <= now;
-    const isComplete = row.is_complete === 1 && items.length === Number(row.item_count);
+    const isComplete = row.is_complete === 1
+      && items.length === Number(row.item_count)
+      && structurallyComplete;
 
     return {
       items,
@@ -305,10 +349,14 @@ export async function readStorefrontPackageSnapshot(packageId: string): Promise<
   }
 }
 
+
 export async function writeStorefrontCache(input: {
   mode: StorefrontPackageEntryMode;
   items: StorefrontPackage[];
   scope?: string;
+  expectedItemCount?: number;
+  isComplete?: boolean;
+  preservePackageIds?: boolean;
 }) {
   const db = getStorefrontDb();
   if (!db) return false;
@@ -317,28 +365,55 @@ export async function writeStorefrontCache(input: {
   const sourceItems = input.items.filter(isReadyPackage);
   if (!sourceItems.length || sourceItems.length !== input.items.length) return false;
 
+  const structurallyComplete = input.mode !== "hotel-first" || hotelFirstGroupsAreAtomic(sourceItems);
+  if (!structurallyComplete) return false;
+
+  const expectedItemCount = input.expectedItemCount === undefined
+    ? sourceItems.length
+    : Math.max(0, Math.trunc(input.expectedItemCount));
+  const calculatedComplete = sourceItems.length === expectedItemCount;
+  const isComplete = Boolean(input.isComplete ?? calculatedComplete) && calculatedComplete;
+
   const generatedAt = new Date().toISOString();
   const expiresAt = new Date(Date.now() + STOREFRONT_CACHE_TTL_MS).toISOString();
   const items: StorefrontPackage[] = [];
   for (const item of sourceItems) {
-    items.push(await insertSnapshot(db, { ...item, id: "" }, { generatedAt, expiresAt }));
+    if (input.preservePackageIds && isPublicPackageId(item.id)) {
+      items.push(item);
+    } else {
+      items.push({ ...item, id: await allocatePackageId(db) });
+    }
   }
+
+  // One D1 batch replaces dozens of per-package writes during incremental Hotel
+  // First assembly. Existing public IDs are upserted so their 24-hour expiry stays
+  // aligned with the progressively completed cache snapshot.
+  await db.batch(items.map((item) => db.prepare(`INSERT INTO storefront_package_snapshots (
+      package_id, entry_mode, payload_json, generated_at, expires_at, parent_package_id
+    ) VALUES (?, ?, ?, ?, ?, NULL)
+    ON CONFLICT(package_id) DO UPDATE SET
+      entry_mode = excluded.entry_mode,
+      payload_json = excluded.payload_json,
+      generated_at = excluded.generated_at,
+      expires_at = excluded.expires_at`)
+    .bind(item.id, item.entryMode, JSON.stringify(item), generatedAt, expiresAt)));
 
   await db.prepare(`INSERT INTO storefront_package_cache (
       cache_key, payload_json, generated_at, expires_at, item_count, is_complete
-    ) VALUES (?, ?, ?, ?, ?, 1)
+    ) VALUES (?, ?, ?, ?, ?, ?)
     ON CONFLICT(cache_key) DO UPDATE SET
       payload_json = excluded.payload_json,
       generated_at = excluded.generated_at,
       expires_at = excluded.expires_at,
       item_count = excluded.item_count,
-      is_complete = 1`)
+      is_complete = excluded.is_complete`)
     .bind(
       cacheKey(input.mode, input.scope),
       JSON.stringify(items),
       generatedAt,
       expiresAt,
       items.length,
+      isComplete ? 1 : 0,
     )
     .run();
 

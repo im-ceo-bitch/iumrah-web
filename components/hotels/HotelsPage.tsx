@@ -7,7 +7,13 @@ import { PublicFilterSelect } from "@/components/public-ui";
 import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { SiteLocale } from "@/lib/site-i18n";
-import { STORE_ORIGINS, loadStorefrontPackages, storefrontOriginCity, type StorefrontPackage } from "@/lib/storefront-packages";
+import {
+  STORE_ORIGINS,
+  STOREFRONT_CACHE_REFRESHED_EVENT,
+  loadStorefrontPackages,
+  storefrontOriginCity,
+  type StorefrontPackage,
+} from "@/lib/storefront-packages";
 import { fetchHotelsByCity, type HotelSummary } from "@/lib/web-package";
 import styles from "./HotelsPage.module.css";
 
@@ -316,6 +322,24 @@ export function HotelsPage() {
     });
 
     return () => { cancelled = true; };
+  }, [origin]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const refreshPackages = () => {
+      void loadStorefrontPackages({ mode: "hotel-first", maxPackages: 1200, origins: [origin] })
+        .then((items) => {
+          if (cancelled) return;
+          setPackages(items.filter((item) => item.entryMode === "hotel-first" && item.pricePerPerson !== null && item.totalPackagePrice !== null));
+        });
+    };
+
+    window.addEventListener(STOREFRONT_CACHE_REFRESHED_EVENT, refreshPackages);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(STOREFRONT_CACHE_REFRESHED_EVENT, refreshPackages);
+    };
   }, [origin]);
 
   const packageByHotel = useMemo(() => {
