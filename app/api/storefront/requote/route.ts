@@ -8,7 +8,7 @@ import {
   type StorefrontPackage,
 } from "@/lib/storefront-packages";
 import {
-  fetchStorefrontFlightBoard,
+  fetchPublishedOneWayFlightOptions,
   requestPackageQuote,
   type StorefrontFlightOption,
   type StorefrontLeg,
@@ -33,16 +33,12 @@ function sameFlight(leg: StorefrontLeg, publicLeg: StorefrontPackage["outbound"]
 
 async function allOneWayOptions(baseUrl: string) {
   const settled = await Promise.allSettled(
-    Array.from(STORE_ORIGINS).map((origin) => fetchStorefrontFlightBoard(origin, baseUrl)),
+    Array.from(STORE_ORIGINS).map((origin) => fetchPublishedOneWayFlightOptions(origin, baseUrl)),
   );
   const merged = new Map<string, StorefrontFlightOption>();
   for (const result of settled) {
     if (result.status !== "fulfilled") continue;
-    for (const option of result.value.options) {
-      if (option.inbound) continue;
-      if (option.currency.toUpperCase() !== "USD" || option.outbound.stops !== 0 || !(option.perTravelerFare > 0)) continue;
-      merged.set(option.id, option);
-    }
+    for (const option of result.value) merged.set(option.id, option);
   }
   return [...merged.values()];
 }
@@ -125,7 +121,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const baseUrl = request.nextUrl.origin;
+    const baseUrl = "https://iumrah.app";
     const options = await allOneWayOptions(baseUrl);
     const selected = options.find((option) => option.id === choiceId);
     if (!selected) {

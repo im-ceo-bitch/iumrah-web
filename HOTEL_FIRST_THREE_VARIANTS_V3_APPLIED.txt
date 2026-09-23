@@ -1,0 +1,10 @@
+iumrah Hotel First three-variant architecture V3 — 2026-09-22
+
+- Hotel First card previews now use /api/package/storefront/quote, the existing PackageEngine endpoint designed for independent one-way D1 fares + hotel D1 price.
+- Same outbound flight is held across short / balanced / extended; only return date changes.
+- Hotel First now reuses the exact curated published-flight inventory endpoint already used successfully by Flight First; the narrower storefront board is optional enrichment only.
+- A hotel is cached only as an atomic trio of 3 variants.
+- iumrah.uz hotel catalogue is proxied to the canonical iumrah.app Hotels Worker instead of calling a non-routed relative backend.
+- Package/flight server routes always use https://iumrah.app as canonical PackageEngine origin.
+- Hotel First engine version bumped to 6 to invalidate broken V5 cache.
+- Cross-domain client detail/rooms/full-quote requests are proxied same-origin, so iumrah.uz uses the canonical iumrah.app workers without CORS/routing breakage.

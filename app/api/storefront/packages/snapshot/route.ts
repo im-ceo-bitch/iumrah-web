@@ -116,7 +116,7 @@ export async function POST(request: NextRequest) {
       makkahRoomId: config.makkahRoomId,
       madinahHotelId: input.kind === "makkah-madinah" ? input.madinahHotelId : null,
       madinahRoomId: input.kind === "makkah-madinah" ? config.madinahRoomId : null,
-    }, request.nextUrl.origin);
+    }, "https://iumrah.app");
 
     const verified: StorefrontPackage = {
       ...input,

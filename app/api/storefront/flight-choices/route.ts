@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readStorefrontPackageSnapshot } from "@/lib/storefront-cache";
 import { STORE_ORIGINS } from "@/lib/storefront-packages";
-import { fetchStorefrontFlightBoard, type StorefrontFlightOption, type StorefrontLeg } from "@/lib/web-package";
+import { fetchPublishedOneWayFlightOptions, type StorefrontFlightOption, type StorefrontLeg } from "@/lib/web-package";
 
 export const dynamic = "force-dynamic";
 
@@ -47,16 +47,13 @@ function notDeparted(value: string) {
 
 async function allOneWayOptions(baseUrl: string) {
   const settled = await Promise.allSettled(
-    Array.from(STORE_ORIGINS).map((origin) => fetchStorefrontFlightBoard(origin, baseUrl)),
+    Array.from(STORE_ORIGINS).map((origin) => fetchPublishedOneWayFlightOptions(origin, baseUrl)),
   );
   const merged = new Map<string, StorefrontFlightOption>();
   for (const result of settled) {
     if (result.status !== "fulfilled") continue;
-    for (const option of result.value.options) {
-      if (option.inbound) continue;
-      if (option.currency.toUpperCase() !== "USD") continue;
-      if (!(option.perTravelerFare > 0)) continue;
-      if (option.outbound.stops !== 0 || !notDeparted(option.outbound.departure_at)) continue;
+    for (const option of result.value) {
+      if (!notDeparted(option.outbound.departure_at)) continue;
       merged.set(option.id, option);
     }
   }
@@ -75,7 +72,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const baseUrl = request.nextUrl.origin;
+    const baseUrl = "https://iumrah.app";
     const options = await allOneWayOptions(baseUrl);
     const effectiveOutbound = options.find((option) => option.id === currentOutboundOfferId);
     const effectiveInbound = options.find((option) => option.id === currentInboundOfferId);

@@ -229,7 +229,7 @@ export async function readStorefrontCache(mode: StorefrontPackageEntryMode, scop
     // so every package returned to Web/iOS/Android has a canonical 10-digit ID.
     if (items.some((item) => !isPublicPackageId(item.id))) return null;
 
-    // Hotel First v5 is valid only as an atomic three-variant group per hotel.
+    // Hotel First v6 is valid only as an atomic three-variant group per hotel.
     // This invalidates older caches on deployment and prevents a partial rebuild
     // from being mistaken for a complete catalogue for the next 24 hours.
     const structurallyComplete = mode !== "hotel-first" || hotelFirstGroupsAreAtomic(items);

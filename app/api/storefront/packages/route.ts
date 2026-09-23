@@ -74,11 +74,11 @@ function refreshCursor(value: unknown) {
   return Number.isFinite(parsed) ? Math.max(0, Math.trunc(parsed)) : 0;
 }
 
-function packageApiBase(request: NextRequest) {
-  const origin = request.nextUrl.origin;
-  const hostname = request.nextUrl.hostname;
-  if (hostname === "localhost" || hostname === "127.0.0.1") return "https://iumrah.app";
-  return origin;
+function packageApiBase() {
+  // Package Engine + Hotels Worker are canonically routed on iumrah.app. The
+  // storefront itself may be opened on iumrah.uz, so never derive backend origin
+  // from the public website host.
+  return "https://iumrah.app";
 }
 
 function waitUntil(promise: Promise<unknown>) {
@@ -254,7 +254,7 @@ export async function GET(request: NextRequest) {
   const parsedOrigins = parseOrigins(request.nextUrl.searchParams.get("origins"));
   const origins = mode === "hotel-first" ? [hotelOrigin(parsedOrigins[0])] : parsedOrigins;
   const cacheScope = mode === "hotel-first" ? origins[0] : undefined;
-  const baseUrl = packageApiBase(request);
+  const baseUrl = packageApiBase();
 
   let cached = await readStorefrontCache(mode, cacheScope);
 
@@ -378,7 +378,7 @@ async function refreshOneMode(
   origin: string,
   cursor: number,
 ) {
-  const baseUrl = packageApiBase(request);
+  const baseUrl = packageApiBase();
   const scope = mode === "hotel-first" ? origin : undefined;
   const current = await readStorefrontCache(mode, scope);
 
@@ -443,7 +443,7 @@ export async function POST(request: NextRequest) {
 
   // Backward-compatible prewarm used by older clients: refresh whichever daily
   // caches need attention, one Hotel First batch at a time.
-  const baseUrl = packageApiBase(request);
+  const baseUrl = packageApiBase();
   const [flightCache, hotelCache] = await Promise.all([
     readStorefrontCache("flight-first"),
     readStorefrontCache("hotel-first", "TAS"),

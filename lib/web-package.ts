@@ -51,6 +51,7 @@ export type StorefrontFlightBoardResponse = {
   options: StorefrontFlightOption[];
 };
 
+
 export type PublishedFlightSelection = {
   completeID: string | null;
   outboundID: string | null;
@@ -287,6 +288,42 @@ export async function fetchStorefrontFlightBoard(origin = "TAS", baseUrl?: strin
   };
 }
 
+function publicOneWayOption(item: CuratedFlightRecommendation): StorefrontFlightOption | null {
+  if (item.inbound || !item.nonstop) return null;
+  return {
+    id: item.id,
+    kind: "curated-one-way",
+    priority: 0,
+    currency: "USD",
+    travelerCount: 2,
+    // Recommendation feeds intentionally hide supplier fare. Callers must never
+    // price from these placeholders; PackageEngine resolves the real D1 fare.
+    totalFare: 2,
+    perTravelerFare: 1,
+    observedAt: item.observedAt,
+    outbound: item.outbound,
+    inbound: null,
+  };
+}
+
+export async function fetchPublishedOneWayFlightOptions(origin: string, baseUrl?: string): Promise<StorefrontFlightOption[]> {
+  const [recommendations, board] = await Promise.all([
+    fetchCuratedRecommendations(origin, baseUrl),
+    fetchStorefrontFlightBoard(origin, baseUrl).catch(() => null),
+  ]);
+  const merged = new Map<string, StorefrontFlightOption>();
+  for (const recommendation of recommendations) {
+    const option = publicOneWayOption(recommendation);
+    if (option) merged.set(option.id, option);
+  }
+  // Preserve richer metadata from the optional storefront board for the same
+  // offer ID, but never let board availability narrow the published inventory.
+  for (const option of board?.options ?? []) {
+    if (option.inbound || option.outbound?.stops !== 0 || option.currency.toUpperCase() !== "USD" || !(option.perTravelerFare > 0)) continue;
+    merged.set(option.id, option);
+  }
+  return [...merged.values()];
+}
 
 export function publishedFlightGroups(
   recommendations: CuratedFlightRecommendation[],
@@ -397,21 +434,29 @@ export async function resolvePublishedSelection(input: {
 
 export async function fetchPrimaryHotel(tier: PackageTier, city: "Makkah" | "Madinah", baseUrl?: string) {
   const stars = hotelStarsForTier(tier);
-  const response = await fetch(apiUrl(`/api/package/primary-hotel?tier=${tier}&stars=${stars}&city=${encodeURIComponent(city)}`, baseUrl), { cache: "no-store" });
+  const path = `/api/package/primary-hotel?tier=${tier}&stars=${stars}&city=${encodeURIComponent(city)}`;
+  const url = baseUrl ? apiUrl(path, baseUrl) : `/api/storefront/primary-hotel?tier=${tier}&stars=${stars}&city=${encodeURIComponent(city)}`;
+  const response = await fetch(url, { cache: "no-store" });
   const body = await response.json() as PrimaryHotelResolution & { error?: string };
   if (!response.ok || !body.ok) throw new Error(body.error || "HOTEL_UNAVAILABLE");
   return body;
 }
 
 export async function fetchHotelDetail(id: string, baseUrl?: string): Promise<HotelSummary> {
-  const response = await fetch(apiUrl(`/api/catalog/hotels/${encodeURIComponent(id)}`, baseUrl), { cache: "no-store" });
+  const url = baseUrl
+    ? apiUrl(`/api/catalog/hotels/${encodeURIComponent(id)}`, baseUrl)
+    : `/api/storefront/hotel-detail?id=${encodeURIComponent(id)}`;
+  const response = await fetch(url, { cache: "no-store" });
   const body = await response.json() as { ok?: boolean; hotel?: HotelSummary; error?: string };
   if (!response.ok || !body.hotel) throw new Error(body.error || "HOTEL_DETAIL_UNAVAILABLE");
   return body.hotel;
 }
 
 export async function fetchRoomCategories(hotelId: string, baseUrl?: string): Promise<RoomCategory[]> {
-  const response = await fetch(apiUrl(`/api/package/hotel/${encodeURIComponent(hotelId)}/room-categories`, baseUrl), { cache: "no-store" });
+  const url = baseUrl
+    ? apiUrl(`/api/package/hotel/${encodeURIComponent(hotelId)}/room-categories`, baseUrl)
+    : `/api/storefront/hotel-rooms?id=${encodeURIComponent(hotelId)}`;
+  const response = await fetch(url, { cache: "no-store" });
   const body = await response.json() as { ok?: boolean; categories?: RoomCategory[]; error?: string };
   if (!response.ok || !body.ok) throw new Error(body.error || "ROOMS_UNAVAILABLE");
   return body.categories ?? [];
@@ -498,7 +543,8 @@ export async function requestPackageQuote(input: {
         : {}),
     },
   };
-  const response = await fetch(apiUrl("/api/package/quote", baseUrl), {
+  const quoteUrl = baseUrl ? apiUrl("/api/package/quote", baseUrl) : "/api/storefront/package-quote";
+  const response = await fetch(quoteUrl, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
@@ -749,6 +795,20 @@ function normalizeHotelListItem(hotel: HotelListItem): HotelSummary {
 }
 
 export async function fetchHotelsByCity(city: "Makkah" | "Madinah", baseUrl?: string): Promise<HotelSummary[]> {
+  // Browser traffic may be served from iumrah.uz while the canonical Hotels Worker
+  // is routed on iumrah.app. Keep the browser same-origin and let our Next route
+  // proxy the canonical database API. Server builders receive baseUrl explicitly
+  // and continue talking to the canonical backend directly.
+  if (!baseUrl) {
+    const response = await fetch(`/api/storefront/hotels?city=${encodeURIComponent(city)}`, { cache: "no-store" });
+    const body = await response.json() as { hotels?: HotelListItem[]; error?: string };
+    if (!response.ok) throw new Error(body.error || "HOTELS_UNAVAILABLE");
+    return (body.hotels ?? []).map(normalizeHotelListItem).sort((a, b) => {
+      const starDelta = (b.stars ?? 0) - (a.stars ?? 0);
+      return starDelta || a.name.localeCompare(b.name);
+    });
+  }
+
   const aliases = city === "Makkah"
     ? ["Makkah"]
     : ["Madinah", "Medina", "Madina", "Medinah", "Al Madinah", "Al Medina", "Madinah Al Munawwarah", "Al Madinah Al Munawwarah"];
