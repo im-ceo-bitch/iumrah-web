@@ -892,7 +892,6 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
         <section className={styles.overview}>
           <span className={styles.overviewIcon}><Symbol name="airplane" size={22} /></span>
           <div><strong>{item.totalDays} {t.days} · {scope}</strong><span>{item.tier.charAt(0).toUpperCase() + item.tier.slice(1)} · {item.totalNights} {t.nights}</span></div>
-          <span className={styles.overviewDates}>{shortDate(item.outbound.departureAt, intl)} — {shortDate(item.inbound.departureAt, intl)}</span>
         </section>
 
         {isHotelFirst && renderedHotelVariants.length ? (
@@ -963,12 +962,12 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
             <CounterRow title={t.infants} subtitle={t.infantsAge} value={travelers.infants} minimum={0} maximum={Math.min(4, Math.max(0, 9 - travelers.adults - travelers.children))} onChange={(delta) => updateTraveler("infants", delta)} />
             <CounterRow title={t.rooms} subtitle={parity.roomCapacity(minimumRooms, roomCapacity)} value={travelers.rooms} minimum={minimumRooms} maximum={9} onChange={(delta) => updateTraveler("rooms", delta)} />
           </div>
-          <button type="button" className={styles.inviteButton} onClick={() => void sharePackage(true)}><Symbol name="plus" size={17} /><span>{parity.invite}</span><Symbol name="share" size={16} /></button>
+          <button type="button" className={styles.inviteButton} onClick={() => void sharePackage(true)}><Symbol name="personAdd" size={17} /><span>{parity.invite}</span><Symbol name="share" size={16} /></button>
         </section>
 
         <div className={styles.assuranceStack}>
-          <button type="button" className={styles.refundCard} onClick={() => setInfoSheet("refund")}><span className={`${styles.trustIcon} ${styles.refundIcon}`}><Symbol name="calendar" size={18} /></span><span><strong>{t.refund}</strong><small>{t.refundSummary}</small></span><Symbol name="chevronRight" size={17} /></button>
-          <button type="button" className={styles.trustCard} onClick={() => setInfoSheet("trust")}><span className={styles.trustIcon}><Symbol name="shield" size={18} /></span><span><strong>{t.trust}</strong><small>{t.trustSummary}</small></span><Symbol name="chevronRight" size={17} /></button>
+          <button type="button" className={styles.refundCard} onClick={() => setInfoSheet("refund")}><span className={`${styles.trustIcon} ${styles.refundIcon}`}><Symbol name="refund" size={18} /></span><span><strong>{t.refund}</strong><small>{t.refundSummary}</small></span><Symbol name="chevronRight" size={17} /></button>
+          <button type="button" className={styles.trustCard} onClick={() => setInfoSheet("trust")}><span className={styles.trustIcon}><Symbol name="shieldCheck" size={18} /></span><span><strong>{t.trust}</strong><small>{t.trustSummary}</small></span><Symbol name="chevronRight" size={17} /></button>
         </div>
 
         <section className={styles.priceCard}>
@@ -981,7 +980,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
 
         {bookingError ? <p className={styles.errorText}>{bookingError}</p> : null}
         <button type="button" className={styles.bookButton} onClick={bookPackage} disabled={!canBook}><span><strong>{bookingLoading ? t.preparing : t.book}</strong>{!bookingLoading ? <small>{money(displayQuote?.totalPackagePrice, displayQuote?.currency ?? item.currency, intl)} · {parity.totalFor(totalPeople)}</small> : null}</span><Symbol name="arrowRight" size={19} /></button>
-        <span className={styles.generatedStamp}><Symbol name="sparkles" size={15} /> {t.generated} · Package ID {item.id}</span>
+        <div className={styles.generatedStamp}><span><Symbol name="sparkles" size={15} /> {t.generated}</span><small>Package ID · {item.id}</small></div>
       </div>
 
       {flightSheet ? <FlightPickerSheet direction={flightSheet} title={flightSheet === "outbound" ? t.flightPickerOut : t.flightPickerIn} choices={choices} originOptions={choiceOrigins} pickerOrigin={pickerOrigin} currentOrigin={item.originCode} expectedSaudi={flightSheet === "outbound" ? item.outbound.destination : item.inbound.origin} loading={choicesLoading} repricing={repricing} error={flightError} t={t} locale={intl} onClose={() => setFlightSheet(null)} onOriginChange={setPickerOrigin} onSelect={selectFlight} /> : null}
@@ -1018,6 +1017,8 @@ function FlightLegCard({ leg, title, expanded, onToggle, onChange, changeText, d
       <button type="button" className={styles.changeButton} onClick={onChange}>{changeText}</button>
     </div>
     {expanded ? <div className={styles.flightFacts}>
+      <Fact label={flightAirportLabel(locale, true)} value={leg.origin.toUpperCase()} />
+      <Fact label={flightAirportLabel(locale, false)} value={leg.destination.toUpperCase()} />
       <Fact label={labels.departure} value={dateTime(leg.departureAt, locale)} />
       <Fact label={labels.arrival} value={dateTime(leg.arrivalAt, locale)} />
       <Fact label={labels.duration} value={duration(leg.durationMinutes)} />
@@ -1027,20 +1028,32 @@ function FlightLegCard({ leg, title, expanded, onToggle, onChange, changeText, d
   </article>;
 }
 
+function flightAirportLabel(locale: string, departure: boolean) {
+  const lang = locale.toLowerCase();
+  if (lang.startsWith("ru")) return departure ? "Аэропорт вылета" : "Аэропорт прилёта";
+  if (lang.startsWith("uz")) return departure ? "Jo‘nash aeroporti" : "Yetib borish aeroporti";
+  return departure ? "Departure airport" : "Arrival airport";
+}
+
 function Fact({ label, value }: { label: string; value: string }) { return <div className={styles.factLine}><span>{label}</span><strong>{value}</strong></div>; }
 
 function HotelCard({ hotel, fallbackName, fallbackImage, nights, roomId, city, t, onClick }: { hotel: HotelSummary | null; fallbackName: string; fallbackImage: string; nights: number; roomId: string | null; city: HotelCity; t: Copy; onClick: () => void }) {
+  const selectedRoom = roomId ? (hotel?.rooms.find((room) => room.id === roomId)?.name ?? roomId) : null;
   return <button type="button" className={styles.hotelCard} onClick={onClick}>
     <span className={styles.hotelImage} style={{ backgroundImage: `url("${(hotelCover(hotel) || fallbackImage).replace(/"/g, "%22")}")` }} />
-    <span className={styles.hotelCopy}><small>{city.toUpperCase()}</small><strong>{hotel?.name || fallbackName}</strong><span className={styles.hotelStars}>{hotelStars(hotel)}</span><span><Symbol name="calendar" size={13} /> {nights} {t.nights}</span><b><Symbol name="bed" size={13} /> {roomId ? `${t.room} · ${hotel?.rooms.find((room) => room.id === roomId)?.name ?? roomId}` : t.hotelChange}</b></span>
-    <span className={styles.hotelChevron}><Symbol name="chevronRight" size={17} /></span>
+    <span className={styles.hotelCopy}>
+      <strong>{hotel?.name || fallbackName}</strong>
+      <span className={styles.hotelMeta}><span className={styles.hotelStars}>{hotelStars(hotel)}</span><small>{city}</small></span>
+      <span className={styles.hotelNights}><Symbol name="calendar" size={13} /> {nights} {t.nights}</span>
+      <b className={styles.hotelRoom}><Symbol name="bed" size={13} /> {selectedRoom ?? t.hotelChange}<Symbol name="chevronRight" size={13} /></b>
+    </span>
   </button>;
 }
 
 function ServiceRow({ icon, title, subtitle, checked = false, expanded = false, onClick }: { icon: "shield" | "car" | "heart" | "person" | "location" | "map" | "message"; title: string; subtitle?: string; checked?: boolean; expanded?: boolean; onClick?: () => void }) {
   const content = <><span className={styles.serviceIcon}><Symbol name={icon} size={17} /></span><span className={styles.serviceCopy}><strong>{title}</strong>{subtitle ? <small>{subtitle}</small> : null}</span><span className={checked ? styles.serviceCheck : styles.serviceChevron}>{checked ? <Symbol name="check" size={13} /> : <Symbol name={expanded ? "chevronDown" : "chevronRight"} size={15} />}</span></>;
-  if (!onClick) return <div className={styles.serviceRow}>{content}</div>;
-  return <button type="button" className={styles.serviceRow} onClick={onClick}>{content}</button>;
+  if (!onClick) return <div className={styles.serviceRow} data-service={icon}>{content}</div>;
+  return <button type="button" className={styles.serviceRow} data-service={icon} onClick={onClick}>{content}</button>;
 }
 
 function MealConfigurator({ meals, setMeals, supportsOptional, t, includeMadinah }: { meals: MealSelection; setMeals: Dispatch<SetStateAction<MealSelection>>; supportsOptional: boolean; t: Copy; includeMadinah: boolean }) {
@@ -1221,50 +1234,50 @@ const TRUST_INFO: Record<SheetLocale, { title: string; subtitle: string; points:
 function InfoSheet({ kind, locale, done, onClose, onNavigate }: { kind: InfoKind; locale: SheetLocale; done: string; onClose: () => void; onNavigate?: (kind: InfoKind) => void }) {
   if (kind === "visa") {
     const content = VISA_INFO[locale];
-    return <Sheet onClose={onClose} title={content.title}><div className={styles.infoBody}>
+    return <Sheet onClose={onClose} title={content.title} confirmationLabel={done}><div className={styles.infoBody}>
       <div className={styles.infoHero} style={{ backgroundImage: "linear-gradient(180deg,rgba(0,0,0,.01),rgba(0,0,0,.7)),url('/iumrah/mobile-reference/saudi-visa-riyadh-hero.jpeg')" }}><div><strong>{content.title}</strong><p>{content.subtitle}</p></div></div>
       <div className={styles.visaOfficial}><span style={{ backgroundImage: "url('/iumrah/mobile-reference/saudi-evisa-logo.png')" }} /><strong>{content.official}</strong></div>
       <div className={styles.infoChips}>{content.chips.map((chip) => <span key={chip}>{chip}</span>)}</div>
       <div className={styles.infoPointCard}>{content.points.map((point) => <InfoPointRow key={point.title} point={point} />)}</div>
       <a className={styles.sheetAction} href="https://visa.visitsaudi.com/" target="_blank" rel="noreferrer"><Symbol name="globe" size={17} /><span>{content.action}</span><Symbol name="arrowRight" size={16} /></a>
-    </div><button type="button" className={styles.doneButton} onClick={onClose}>{done}</button></Sheet>;
+    </div></Sheet>;
   }
 
   if (kind === "guide") {
     const content = GUIDE_INFO[locale];
-    return <Sheet onClose={onClose} title={content.title}><div className={styles.infoBody}>
+    return <Sheet onClose={onClose} title={content.title} confirmationLabel={done}><div className={styles.infoBody}>
       <div className={styles.nativeSheetHero}><span className={styles.nativeSheetHeroIcon}><Symbol name="people" size={20} /></span><h3>{content.title}</h3><p>{content.subtitle}</p></div>
       <div className={styles.infoIntroCard}><div className={styles.guideIntroTitle}><Symbol name="people" size={17} /><strong>{content.introTitle}</strong></div><p>{content.introBody}</p></div>
       <div className={styles.infoPointCard}>{content.points.map((point) => <InfoPointRow key={point.title} point={point} tone="care" />)}</div>
-    </div><button type="button" className={styles.doneButton} onClick={onClose}>{done}</button></Sheet>;
+    </div></Sheet>;
   }
 
   if (kind === "care") {
     const content = CARE_INFO[locale];
-    return <Sheet onClose={onClose} title={content.title}><div className={styles.infoBody}>
+    return <Sheet onClose={onClose} title={content.title} confirmationLabel={done}><div className={styles.infoBody}>
       <div className={styles.nativeSheetHero}><span className={`${styles.nativeSheetHeroIcon} ${styles.nativeCareHeroIcon}`}><Symbol name="heart" size={20} /></span><h3>{content.title}</h3><p>{content.subtitle}</p></div>
       <div className={styles.careIdentity}><span style={{ backgroundImage: "url('/iumrah/mobile-reference/care-chat-avatar.png')" }} /><div><strong>{content.founder}</strong><small>{content.founderRole}</small></div></div>
       <p>{content.body}</p>
       <a className={styles.sheetAction} href="https://t.me/saudiclub966" target="_blank" rel="noreferrer"><Symbol name="message" size={17} /><span>{content.telegram}</span><small>Telegram</small></a>
       <a className={styles.sheetAction} href="tel:+998508898845"><Symbol name="phone" size={17} /><span>{content.call}</span><small>+998 50 889 88 45</small></a>
-    </div><button type="button" className={styles.doneButton} onClick={onClose}>{done}</button></Sheet>;
+    </div></Sheet>;
   }
 
   if (kind === "refund") {
     const content = REFUND_INFO[locale];
-    return <Sheet onClose={onClose} title={content.title}><div className={styles.infoBody}>
-      <div className={styles.policyHero}><span className={`${styles.infoLeadIcon} ${styles.refundLeadIcon}`}><Symbol name="shield" size={21} /></span><div><strong>{content.title}</strong><p>{content.subtitle}</p></div></div>
+    return <Sheet onClose={onClose} title={content.title} confirmationLabel={done}><div className={styles.infoBody}>
+      <div className={styles.policyHero}><span className={`${styles.infoLeadIcon} ${styles.refundLeadIcon}`}><Symbol name="refund" size={21} /></span><div><strong>{content.title}</strong><p>{content.subtitle}</p></div></div>
       <div className={styles.policyRuleGrid}>{content.rules.map((rule) => <PolicyRuleCard key={rule.title} rule={rule} />)}</div>
       <div className={styles.infoIntroCard}><strong>{content.termsTitle}</strong><p>{content.termsBody}</p></div>
-    </div><button type="button" className={styles.doneButton} onClick={onClose}>{done}</button></Sheet>;
+    </div></Sheet>;
   }
 
   const content = TRUST_INFO[locale];
-  return <Sheet onClose={onClose} title={content.title}><div className={styles.infoBody}>
-    <div className={styles.nativeSheetHero}><span className={styles.nativeSheetHeroIcon}><Symbol name="shield" size={20} /></span><h3>{content.title}</h3><p>{content.subtitle}</p></div>
+  return <Sheet onClose={onClose} title={content.title} confirmationLabel={done}><div className={styles.infoBody}>
+    <div className={styles.nativeSheetHero}><span className={styles.nativeSheetHeroIcon}><Symbol name="shieldCheck" size={20} /></span><h3>{content.title}</h3><p>{content.subtitle}</p></div>
     <div className={styles.infoPointCard}>{content.points.map((point) => <InfoPointRow key={point.title} point={point} />)}</div>
     <div className={styles.refundCallout}><strong>{content.refundTitle}</strong><p>{content.refundBody}</p><button type="button" onClick={() => onNavigate?.("refund")}><span>{content.refundAction}</span><Symbol name="chevronRight" size={15} /></button></div>
-  </div><button type="button" className={styles.doneButton} onClick={onClose}>{done}</button></Sheet>;
+  </div></Sheet>;
 }
 
 function InfoPointRow({ point, tone = "security" }: { point: InfoPointItem; tone?: "security" | "care" }) {
@@ -1275,6 +1288,6 @@ function PolicyRuleCard({ rule }: { rule: InfoPointItem }) {
   return <article className={styles.policyRuleCard}><div className={styles.policyRuleHead}><span className={styles.policyRuleIcon}><Symbol name={rule.icon} size={17} /></span><div><strong>{rule.title}</strong>{rule.badge ? <small>{rule.badge}</small> : null}</div></div><p>{rule.body}</p></article>;
 }
 
-function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  return <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={title}><span className={styles.sheetHandle} /><div className={styles.sheetHeader}><h2>{title}</h2><button type="button" onClick={onClose} aria-label="Close"><Symbol name="close" size={18} /></button></div>{children}</section></div>;
+function Sheet({ title, onClose, confirmationLabel, children }: { title: string; onClose: () => void; confirmationLabel?: string; children: ReactNode }) {
+  return <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={title}><span className={styles.sheetHandle} />{confirmationLabel ? <div className={`${styles.sheetHeader} ${styles.sheetConfirmationBar}`}><span /><button type="button" className={styles.sheetDoneAction} onClick={onClose}>{confirmationLabel}</button></div> : <div className={styles.sheetHeader}><h2>{title}</h2><button type="button" onClick={onClose} aria-label="Close"><Symbol name="close" size={18} /></button></div>}{children}</section></div>;
 }

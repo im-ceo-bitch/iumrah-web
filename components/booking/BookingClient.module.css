@@ -1071,3 +1071,677 @@
   .stepsCard { padding: 15px 12px 4px; }
   .profileFormBody { padding-inline: 12px; }
 }
+
+/* --------------------------------------------------------------------------
+   2026-09-23 — Tripsy readability pass + mobile viewport pinning.
+   Booking keeps the iOS information architecture while the web presentation
+   uses full-size body copy instead of caption-sized text.
+   -------------------------------------------------------------------------- */
+.page {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+}
+@supports (overflow: clip) {
+  .page { overflow-x: clip; }
+}
+.container {
+  width: min(760px, calc(100% - 24px));
+  max-width: 100%;
+  min-width: 0;
+}
+.container > * { min-width: 0; }
+
+.editorialHeader p {
+  max-width: 34ch;
+  font-size: clamp(19px, 2.7vw, 22px);
+  line-height: 1.46;
+  font-weight: 520;
+  letter-spacing: -.022em;
+}
+.editorialHeader > span,
+.eyebrow { font-size: 11.5px; }
+
+/* Final review summary. */
+.checkoutSummaryHead small { font-size: 12.5px; }
+.checkoutSummaryHead strong { font-size: 17px; }
+.nativeSummaryCard > strong { font-size: 19px; line-height: 1.25; }
+.nativeSummaryCard > span { font-size: 15px; line-height: 1.45; }
+.nativeSummaryCard > small { font-size: 13.5px; line-height: 1.38; }
+.nativePackagePrice strong { font-size: 36px; }
+.nativePackagePrice span { font-size: 13.5px; line-height: 1.35; }
+
+/* Manual payment and contextual cards. */
+.paymentNotice small { font-size: 11.5px; }
+.paymentNotice h2 { font-size: 20px; line-height: 1.25; }
+.paymentNotice p { font-size: 16px; line-height: 1.52; }
+.paymentChips span { min-height: 32px; font-size: 12.5px; }
+.paymentNotice button { min-height: 46px; font-size: 15px; }
+.policyCard { min-height: 88px; padding: 16px; }
+.policyCard strong { font-size: 17px; line-height: 1.28; }
+.policyCard small { font-size: 14px; line-height: 1.42; }
+
+.stepsCard { padding: 18px 16px 6px; }
+.stepsCard h2 { font-size: 19px; line-height: 1.25; }
+.stepsCard > div { min-height: 62px; grid-template-columns: 34px minmax(0,1fr); }
+.stepsCard p { font-size: 15.5px; line-height: 1.42; font-weight: 560; }
+.cta { min-height: 68px; font-size: 17px; }
+.legal { max-width: 38ch; font-size: 13px; line-height: 1.5; }
+.error,
+.warning { font-size: 14px; line-height: 1.45; }
+
+/* Bottom sheets. */
+.sheet,
+.policySheetBody,
+.profileFormBody { max-width: 100%; overflow-x: hidden; }
+.sheetTop strong { font-size: 24px; }
+.sheetIntro > span { font-size: 11.5px; }
+.sheetIntro h2 { font-size: 33px; }
+.sheetIntro p { font-size: 17px; line-height: 1.52; }
+.policyHero strong { font-size: 21px; line-height: 1.2; }
+.policyHero p { font-size: 16px; line-height: 1.5; }
+.paymentMiniHead strong { font-size: 18px; }
+.paymentMiniHead small { font-size: 11.5px; }
+.paymentMiniNotice > p,
+.paymentMiniNotice p { font-size: 15.5px; line-height: 1.5; }
+.paymentMiniNotice strong { font-size: 17px; }
+.paymentMiniNotice small { font-size: 11.5px; }
+.policyRuleHead strong { font-size: 16.5px; line-height: 1.3; }
+.policyRuleHead small { font-size: 13px; line-height: 1.38; }
+.policyRule > p { font-size: 15.5px; line-height: 1.52; }
+.policyTerms strong { font-size: 16.5px; }
+.policyTerms p { font-size: 15.5px; line-height: 1.5; }
+.profileInfoSection p { font-size: 15.5px; line-height: 1.5; }
+.profileSectionTitle { font-size: 12px; }
+.form label > span { font-size: 14px; }
+.form input,
+.form select,
+.profileFormBody .form input,
+.profileFormBody .form select { font-size: 16px; }
+.sheetCta { min-height: 60px; font-size: 16px; }
+
+@media (max-width: 700px) {
+  .container { width: calc(100% - 20px); }
+  .editorialHeader { padding-inline: 8px; margin-top: 34px; }
+  .editorialHeader p { font-size: 19px; line-height: 1.46; }
+  .checkoutSummary { padding: 16px; }
+  .nativeSummaryCard { padding: 16px; }
+  .nativePackagePrice strong { font-size: 34px; }
+  .paymentNotice { padding: 17px; }
+  .policyCard { padding: 16px; }
+  .sheetBackdrop { padding-inline: 0; }
+  .sheet { width: 100%; }
+}
+
+/* ==========================================================================
+   FINAL iOS PARITY — 2026-09-23
+   BookingCheckoutView geometry + Tripsy web heading + Safari viewport lock.
+   ========================================================================== */
+:global(html),
+:global(body) {
+  max-width: 100%;
+  overflow-x: hidden !important;
+  overscroll-behavior-x: none;
+}
+
+.page {
+  width: 100%;
+  max-width: 100vw;
+  min-width: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+  padding: 0 0 42px;
+  background: #f7f7f9;
+  color: #111113;
+}
+
+.container {
+  box-sizing: border-box;
+  width: min(760px, 100%);
+  max-width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+  padding: 8px 18px 42px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.container > * { box-sizing: border-box; min-width: 0; max-width: 100%; }
+
+/* Tripsy heading is the intentional web-only brand layer. */
+.editorialHeader {
+  max-width: 700px;
+  margin: 30px auto 10px;
+  padding-inline: 8px;
+  text-align: center;
+}
+.editorialHeader > span { min-height: 30px; padding-inline: 12px; font-size: 11px; }
+.editorialHeader h1 {
+  margin: 14px auto 14px;
+  font-size: clamp(46px, 8.3vw, 68px);
+  line-height: .94;
+  letter-spacing: -.062em;
+}
+.editorialHeader p {
+  max-width: 34ch;
+  margin-inline: auto;
+  font-size: clamp(18px, 2.8vw, 21px);
+  line-height: 1.48;
+  font-weight: 510;
+  letter-spacing: -.024em;
+}
+
+/* BookingCheckoutView.summaryHero -> marketing card + raised card. */
+.checkoutSummary {
+  margin: 0;
+  padding: 22px;
+  border: .7px solid rgba(17,17,20,.075);
+  border-radius: 34px;
+  background: #fff;
+  box-shadow: 0 9px 20px rgba(0,0,0,.045);
+}
+.nativeSummaryCard {
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: 22px;
+  background: #f2f2f7;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.nativeSummaryCard > strong {
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 720;
+  letter-spacing: -.018em;
+}
+.nativeSummaryCard > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #74777e;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.nativeSummaryCard > small {
+  color: #74777e;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.nativePackagePrice {
+  width: 100%;
+  margin-top: 2px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.nativePackagePrice strong {
+  color: #111113;
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 760;
+  letter-spacing: -.045em;
+}
+.nativePackagePrice span {
+  max-width: 46%;
+  color: #777a82;
+  font-size: 13px;
+  line-height: 1.35;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* IumrahManualPaymentNotice */
+.paymentNotice {
+  margin: 0;
+  padding: 16px;
+  border: .8px solid rgba(255,204,0,.38);
+  border-radius: 22px;
+  background: rgba(255,204,0,.14);
+  box-shadow: none;
+  display: grid;
+  grid-template-columns: 42px minmax(0,1fr);
+  align-items: start;
+  gap: 12px;
+}
+.paymentIcon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: #ffd60a;
+  color: rgba(0,0,0,.78);
+}
+.paymentNotice > div { min-width: 0; }
+.paymentNotice h2 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 720;
+  letter-spacing: -.018em;
+}
+.paymentNotice h2 + small,
+.paymentNotice > div > small {
+  display: block;
+  margin-top: 4px;
+  color: #777158;
+  font-size: 12px;
+  line-height: 1.25;
+  font-weight: 800;
+}
+.paymentNotice p {
+  margin: 12px 0 0;
+  color: #686457;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.paymentChips {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.paymentChips span {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #777158;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  line-height: 1.2;
+  font-weight: 650;
+}
+.paymentNotice button {
+  width: 100%;
+  min-height: 34px;
+  margin-top: 7px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #161719;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.25;
+  font-weight: 760;
+  text-align: left;
+}
+
+/* IumrahRefundPolicyCard(compact:false) */
+.policyCard {
+  width: 100%;
+  min-height: 80px;
+  margin: 0;
+  padding: 17px;
+  border: .7px solid rgba(17,17,20,.075);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: none;
+  display: grid;
+  grid-template-columns: 46px minmax(0,1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+.policyIcon {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  background: #ff9500;
+  color: #fff;
+}
+.policyCard > span:nth-child(2) { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.policyCard strong { font-size: 17px; line-height: 1.25; font-weight: 720; letter-spacing: -.015em; }
+.policyCard small { color: #74777e; font-size: 14px; line-height: 1.38; }
+.policyCard > :global(.ui-symbol) { color: #a0a3a9; }
+
+/* nextStepsCard */
+.stepsCard {
+  margin: 0;
+  padding: 18px;
+  border: .7px solid rgba(17,17,20,.075);
+  border-radius: 28px;
+  background: #fff;
+  box-shadow: 0 8px 18px rgba(0,0,0,.045);
+}
+.stepsCard h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  line-height: 1.25;
+  font-weight: 720;
+  letter-spacing: -.018em;
+}
+.stepsCard > div {
+  min-height: 54px;
+  padding: 7px 0;
+  display: grid;
+  grid-template-columns: 30px minmax(0,1fr);
+  align-items: center;
+  gap: 12px;
+  border: 0;
+}
+.stepsCard > div > span {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #f2f2f7;
+  color: #34353a;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.stepsCard p {
+  margin: 0;
+  color: #242529;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 510;
+}
+
+/* IumrahPrimaryButtonStyle */
+.cta {
+  width: 100%;
+  height: 56px;
+  min-height: 56px;
+  margin: 0;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 19px;
+  background: #000;
+  color: #fff;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1;
+  font-weight: 660;
+  letter-spacing: -.012em;
+}
+.cta:disabled { opacity: .45; }
+.legal { display: none !important; }
+.error,
+.warning { margin: 0; padding: 14px 16px; border-radius: 18px; font-size: 14px; line-height: 1.45; }
+
+/* Native sheet shell shared by refund, payment security and profile. */
+.sheetBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  max-width: 100vw;
+  overflow: hidden;
+  padding: max(32px, env(safe-area-inset-top)) 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0,0,0,.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.sheet {
+  width: min(660px, 100%);
+  max-width: 100%;
+  max-height: 92dvh;
+  overflow: hidden;
+  border-radius: 32px 32px 0 0;
+  background: #f2f2f7;
+  box-shadow: 0 -18px 60px rgba(0,0,0,.16);
+}
+.sheetHandle { width: 43px; height: 5px; margin: 10px auto 2px; border-radius: 999px; background: #c8c9cd; }
+.sheetTop {
+  min-height: 58px;
+  padding: 0 12px;
+  border-bottom: 1px solid rgba(17,17,20,.07);
+  display: grid;
+  grid-template-columns: minmax(82px,1fr) minmax(0,2fr) minmax(82px,1fr);
+  align-items: center;
+  gap: 8px;
+}
+.sheetTop strong {
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 1.2;
+  font-weight: 720;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sheetClose {
+  justify-self: start;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #e2e2e7;
+  color: #4a4b50;
+  display: grid;
+  place-items: center;
+}
+.sheetTopSpacer { min-width: 1px; justify-self: end; }
+.sheetNavAction {
+  justify-self: end;
+  max-width: 138px;
+  padding: 7px 4px;
+  border: 0;
+  background: transparent;
+  color: #007aff;
+  font-size: 13px;
+  line-height: 1.2;
+  font-weight: 700;
+  text-align: right;
+}
+.sheetNavAction:disabled { opacity: .34; }
+
+.policySheetBody,
+.profileFormBody {
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: calc(92dvh - 76px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 18px;
+}
+.policyHero {
+  padding: 18px;
+  border-radius: 28px;
+  background: #fff;
+  border: .7px solid rgba(17,17,20,.075);
+  display: grid;
+  grid-template-columns: 46px minmax(0,1fr);
+  align-items: start;
+  gap: 12px;
+}
+.policyHeroIcon {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  background: #ff9500;
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.policyHero strong { font-size: 19px; line-height: 1.25; font-weight: 730; }
+.policyHero p { margin: 5px 0 0; color: #74777e; font-size: 15px; line-height: 1.5; }
+.policyRules { margin-top: 14px; display: grid; gap: 14px; }
+.policyRule {
+  padding: 18px;
+  border-radius: 28px;
+  background: #fff;
+  border: .7px solid rgba(17,17,20,.075);
+  box-shadow: 0 8px 18px rgba(0,0,0,.035);
+}
+.policyRuleHead { display: grid; grid-template-columns: 40px minmax(0,1fr); gap: 12px; align-items: start; }
+.policyRuleHead > span {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  background: #34c759;
+  color: #fff;
+}
+.policyRuleHead strong { font-size: 16px; line-height: 1.3; font-weight: 690; }
+.policyRuleHead small { margin-top: 3px; color: #74777e; font-size: 12.5px; line-height: 1.35; }
+.policyRule > p { margin: 11px 0 0; color: #74777e; font-size: 14.5px; line-height: 1.5; }
+.policyTerms {
+  margin-top: 14px;
+  padding: 18px;
+  border-radius: 28px;
+  background: #fff;
+  border: .7px solid rgba(17,17,20,.075);
+}
+.policyTerms strong { font-size: 16px; line-height: 1.3; }
+.policyTerms p { margin: 6px 0 0; color: #74777e; font-size: 14.5px; line-height: 1.5; }
+.sheetCta {
+  width: calc(100% - 36px);
+  height: 56px;
+  min-height: 56px;
+  margin: 0 18px max(14px, env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 19px;
+  background: #000;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 660;
+}
+
+/* Payment security starts with the same notice, then iOS policy cards. */
+.paymentMiniNotice {
+  padding: 16px;
+  border: .8px solid rgba(255,204,0,.38);
+  border-radius: 22px;
+  background: rgba(255,204,0,.14);
+}
+.paymentMiniHead { gap: 12px; }
+.paymentMiniHead > span {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: #ffd60a;
+  color: rgba(0,0,0,.78);
+}
+.paymentMiniHead strong { font-size: 17px; line-height: 1.25; }
+.paymentMiniHead small { font-size: 12px; line-height: 1.25; }
+.paymentMiniNotice > p { margin-top: 12px; color: #686457; font-size: 15px; line-height: 1.5; }
+.paymentMiniNotice .paymentChips { margin-top: 12px; }
+
+/* BookingProfileCaptureSheet -> Form + confirmationAction. */
+.profileFormBody { padding-top: 16px; padding-bottom: max(22px, env(safe-area-inset-bottom)); }
+.profileInfoSection {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+}
+.profileInfoSection p { margin: 0; color: #74777e; font-size: 15px; line-height: 1.5; }
+.profileSectionTitle {
+  display: block;
+  margin: 0 16px 8px;
+  color: #7d8087;
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.profileFormBody .form {
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: #fff;
+}
+.profileFormBody .form label {
+  min-height: 52px;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 116px minmax(0,1fr);
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid rgba(17,17,20,.075);
+}
+.profileFormBody .form label:last-child { border-bottom: 0; }
+.profileFormBody .form label > span { color: #222327; font-size: 15px; font-weight: 500; }
+.profileFormBody .form input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #111113;
+  font: 500 16px/1.2 -apple-system, BlinkMacSystemFont, "SF Pro Text", Arial, sans-serif;
+  text-align: right;
+}
+.profileFormBody .form input::placeholder { color: #b0b2b8; }
+
+@media (max-width: 700px) {
+  .container { width: 100%; padding-inline: 18px; }
+  .editorialHeader { margin-top: 26px; }
+  .editorialHeader h1 { font-size: clamp(44px, 12.5vw, 58px); }
+  .editorialHeader p { font-size: 18px; }
+  .checkoutSummary { padding: 22px; }
+  .nativePackagePrice strong { font-size: 32px; }
+  .paymentNotice p { font-size: 14.5px; }
+  .stepsCard p { font-size: 14.5px; }
+  .sheetTop { grid-template-columns: 74px minmax(0,1fr) 120px; }
+  .sheetNavAction { max-width: 120px; font-size: 12.5px; }
+  .profileFormBody .form label { grid-template-columns: 100px minmax(0,1fr); }
+}
+
+/* Final mobile parity pass: fixed document axis + Tripsy-readable body copy over iOS component geometry. */
+.page { touch-action: pan-y pinch-zoom; }
+
+@media (max-width: 700px) {
+  .nativeSummaryCard > small,
+  .nativePackagePrice span { font-size: 15.5px; line-height: 1.45; }
+
+  .paymentNotice h2 { font-size: 18px; }
+  .paymentNotice h2 + small,
+  .paymentNotice > div > small { font-size: 13.5px; }
+  .paymentNotice p { font-size: 16.5px; line-height: 1.52; }
+  .paymentChips span { font-size: 14.5px; }
+  .paymentNotice button { font-size: 14.5px; }
+
+  .policyCard strong { font-size: 18px; }
+  .policyCard small { font-size: 15.5px; line-height: 1.48; }
+  .stepsCard h2 { font-size: 18px; }
+  .stepsCard p { font-size: 16.5px; line-height: 1.48; }
+  .stepsCard > div > span { font-size: 12.5px; }
+
+  .sheetTop strong { font-size: 17px; }
+  .sheetNavAction { max-width: 124px; font-size: 15.5px; }
+  .policyHero strong { font-size: 20px; }
+  .policyHero p { font-size: 16.5px; line-height: 1.52; }
+  .policyRuleHead strong { font-size: 17px; }
+  .policyRuleHead small { font-size: 14px; }
+  .policyRule > p,
+  .policyTerms p { font-size: 16px; line-height: 1.52; }
+  .policyTerms strong { font-size: 17px; }
+  .paymentMiniHead strong { font-size: 18px; }
+  .paymentMiniHead small { font-size: 13.5px; }
+  .paymentMiniNotice > p { font-size: 16.5px; line-height: 1.52; }
+
+  .profileInfoSection p { font-size: 16.5px; line-height: 1.52; }
+  .profileSectionTitle { font-size: 13.5px; }
+  .profileFormBody .form label > span { font-size: 16px; }
+  .profileFormBody .form input { font-size: 17px; }
+}

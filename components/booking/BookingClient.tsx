@@ -263,18 +263,18 @@ export function BookingClient() {
         </section>
 
         <section className={styles.paymentNotice}>
-          <span className={styles.paymentIcon}><Symbol name="function" size={18} /></span>
+          <span className={styles.paymentIcon}><Symbol name="tools" size={18} /></span>
           <div>
             <h2>{t.paymentTitle}</h2>
             <small>{t.paymentKicker}</small>
             <p>{t.paymentBody}</p>
-            <div className={styles.paymentChips}><span><Symbol name="creditCard" size={13} />{t.invoice}</span><span><Symbol name="check" size={13} />{t.receipt}</span></div>
+            <div className={styles.paymentChips}><span><Symbol name="documentText" size={13} />{t.invoice}</span><span><Symbol name="checkSeal" size={13} />{t.receipt}</span></div>
             <button type="button" onClick={() => setPaymentOpen(true)}><span>{t.paymentProtection}</span><Symbol name="chevronRight" size={14} /></button>
           </div>
         </section>
 
         <button type="button" className={styles.policyCard} onClick={() => setRefundOpen(true)}>
-          <span className={styles.policyIcon}><Symbol name="calendar" size={19} /></span>
+          <span className={styles.policyIcon}><Symbol name="refund" size={19} /></span>
           <span><strong>{t.refundTitle}</strong><small>{t.refundBody}</small></span>
           <Symbol name="chevronRight" size={16} />
         </button>
@@ -285,7 +285,6 @@ export function BookingClient() {
         {commitWarning ? <div className={styles.warning}>{commitWarning}</div> : null}
 
         <button type="button" className={styles.cta} disabled={submitting} onClick={() => setProfileOpen(true)}>{submitting ? <><span className={styles.spinner} />{t.ctaLoading}</> : <><span>{t.cta}</span><Symbol name="arrowRight" size={18} /></>}</button>
-        <p className={styles.legal}>{t.legal}</p>
       </div>
 
       {refundOpen ? <RefundPolicySheet locale={locale} done={t.close} onClose={() => setRefundOpen(false)} /> : null}
@@ -369,19 +368,21 @@ const CHECKOUT_POLICY_COPY: Record<SiteLocale, {
 
 function RefundPolicySheet({ locale, done, onClose }: { locale: SiteLocale; done: string; onClose: () => void }) {
   const copy = CHECKOUT_POLICY_COPY[locale];
-  return <BottomSheet title={copy.refundTitle} onClose={onClose}><div className={styles.policySheetBody}>
-    <div className={styles.policyHero}><span className={styles.policyHeroIcon}><Symbol name="shield" size={20} /></span><div><strong>{copy.refundTitle}</strong><p>{copy.refundSubtitle}</p></div></div>
+  const action = <button type="button" className={styles.sheetNavAction} onClick={onClose}>{done}</button>;
+  return <BottomSheet title={copy.refundTitle} onClose={onClose} action={action}><div className={styles.policySheetBody}>
+    <div className={styles.policyHero}><span className={styles.policyHeroIcon}><Symbol name="refund" size={20} /></span><div><strong>{copy.refundTitle}</strong><p>{copy.refundSubtitle}</p></div></div>
     <div className={styles.policyRules}>{copy.refundRules.map((rule) => <PolicyRule key={rule.title} rule={rule} />)}</div>
     <div className={styles.policyTerms}><strong>{copy.termsTitle}</strong><p>{copy.termsBody}</p></div>
-  </div><button type="button" className={styles.sheetCta} onClick={onClose}>{done}</button></BottomSheet>;
+  </div></BottomSheet>;
 }
 
 function PaymentSecuritySheet({ locale, t, onClose }: { locale: SiteLocale; t: Copy; onClose: () => void }) {
   const copy = CHECKOUT_POLICY_COPY[locale];
-  return <BottomSheet title={copy.paymentTitle} onClose={onClose}><div className={styles.policySheetBody}>
-    <div className={styles.paymentMiniNotice}><div className={styles.paymentMiniHead}><span><Symbol name="function" size={18} /></span><div><strong>{t.paymentTitle}</strong><small>{t.paymentKicker}</small></div></div><p>{t.paymentBody}</p><div className={styles.paymentChips}><span><Symbol name="creditCard" size={13} />{t.invoice}</span><span><Symbol name="check" size={13} />{t.receipt}</span></div></div>
+  const action = <button type="button" className={styles.sheetNavAction} onClick={onClose}>{t.close}</button>;
+  return <BottomSheet title={copy.paymentTitle} onClose={onClose} action={action}><div className={styles.policySheetBody}>
+    <div className={styles.paymentMiniNotice}><div className={styles.paymentMiniHead}><span><Symbol name="tools" size={18} /></span><div><strong>{t.paymentTitle}</strong><small>{t.paymentKicker}</small></div></div><p>{t.paymentBody}</p><div className={styles.paymentChips}><span><Symbol name="documentText" size={13} />{t.invoice}</span><span><Symbol name="checkSeal" size={13} />{t.receipt}</span></div></div>
     <div className={styles.policyRules}>{copy.paymentRules.map((rule) => <PolicyRule key={rule.title} rule={rule} />)}</div>
-  </div><button type="button" className={styles.sheetCta} onClick={onClose}>{t.close}</button></BottomSheet>;
+  </div></BottomSheet>;
 }
 
 function PolicyRule({ rule }: { rule: CheckoutPolicyPoint }) {
@@ -392,9 +393,10 @@ function ProfileCaptureSheet({ t, firstName, lastName, telegram, whatsapp, valid
   t: Copy; firstName: string; lastName: string; telegram: string; whatsapp: string; valid: boolean; submitting: boolean;
   setFirstName: (value: string) => void; setLastName: (value: string) => void; setTelegram: (value: string) => void; setWhatsapp: (value: string) => void; onClose: () => void; onSubmit: () => void;
 }) {
-  return <BottomSheet title={t.profileTitle} onClose={onClose}><div className={styles.profileFormBody}><section className={styles.profileInfoSection}><p>{t.profileBody}</p></section><small className={styles.profileSectionTitle}>{t.profileSection}</small><div className={styles.form}><label><span>{t.firstName}</span><input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" /></label><label><span>{t.lastName}</span><input value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" /></label><label><span>{t.telegram}</span><input value={telegram} onChange={(event) => setTelegram(event.target.value)} autoCapitalize="none" placeholder="@username" /></label><label><span>{t.whatsapp}</span><input value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label></div></div><button type="button" className={styles.sheetCta} disabled={!valid || submitting} onClick={onSubmit}>{submitting ? <><span className={styles.spinner} />{t.ctaLoading}</> : <>{t.save}<Symbol name="chevronRight" size={16} /></>}</button></BottomSheet>;
+  const action = <button type="button" className={styles.sheetNavAction} disabled={!valid || submitting} onClick={onSubmit}>{submitting ? <span className={styles.spinner} /> : t.save}</button>;
+  return <BottomSheet title={t.profileTitle} onClose={onClose} action={action}><div className={styles.profileFormBody}><section className={styles.profileInfoSection}><p>{t.profileBody}</p></section><small className={styles.profileSectionTitle}>{t.profileSection}</small><div className={styles.form}><label><span>{t.firstName}</span><input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" /></label><label><span>{t.lastName}</span><input value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" /></label><label><span>{t.telegram}</span><input value={telegram} onChange={(event) => setTelegram(event.target.value)} autoCapitalize="none" placeholder="@username" /></label><label><span>{t.whatsapp}</span><input value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label></div></div></BottomSheet>;
 }
 
-function BottomSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  return <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={title}><span className={styles.sheetHandle} /><div className={styles.sheetTop}><strong>{title}</strong><button type="button" onClick={onClose} aria-label="Close"><Symbol name="close" size={16} /></button></div>{children}</section></div>;
+function BottomSheet({ title, onClose, action, children }: { title: string; onClose: () => void; action?: ReactNode; children: ReactNode }) {
+  return <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={title}><span className={styles.sheetHandle} /><div className={styles.sheetTop}><button type="button" className={styles.sheetClose} onClick={onClose} aria-label="Close"><Symbol name="close" size={15} /></button><strong>{title}</strong>{action ?? <span className={styles.sheetTopSpacer} />}</div>{children}</section></div>;
 }

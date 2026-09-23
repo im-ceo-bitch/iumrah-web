@@ -53,7 +53,13 @@ export type SymbolName =
   | "creditCard"
   | "function"
   | "numberCircle"
-  | "exclamationCircle";
+  | "exclamationCircle"
+  | "refund"
+  | "tools"
+  | "personAdd"
+  | "shieldCheck"
+  | "documentText"
+  | "checkSeal";
 
 type IconDefinition = {
   body: ReactNode;
@@ -100,6 +106,19 @@ const CUPERTINO_CODEPOINTS: Partial<Record<SymbolName, number>> = {
   ellipsis: 0xf46a,
   share: 0xf4ca,
   star: 0xf81f,
+};
+
+const CUPERTINO_LIGATURES: Partial<Record<SymbolName, string>> = {
+  creditCard: "creditcard",
+  function: "function",
+  numberCircle: "number_circle",
+  exclamationCircle: "exclamationmark_circle",
+  refund: "arrow_uturn_left_circle_fill",
+  tools: "wrench_fill",
+  personAdd: "person_badge_plus",
+  shieldCheck: "checkmark_shield_fill",
+  documentText: "doc_text_fill",
+  checkSeal: "checkmark_seal_fill",
 };
 
 const CUPERTINO_FALLBACK = 0xf46a; // CupertinoIcons.ellipsis
@@ -372,6 +391,54 @@ const icons: Record<SymbolName, IconDefinition> = {
       </>
     ),
   },
+  refund: {
+    body: (
+      <>
+        <path d="M7.2 7.1H3.9v-3.3" />
+        <path d="M4.2 7.05A8.5 8.5 0 1 1 3.7 15" />
+      </>
+    ),
+  },
+  tools: {
+    body: (
+      <>
+        <path d="M14.25 4.3a4.25 4.25 0 0 0-5.5 5.5L3.7 14.85a2.55 2.55 0 1 0 3.6 3.6l5.05-5.05a4.25 4.25 0 0 0 5.5-5.5l-2.7 2.7-2.05-.55-.55-2.05 2.7-2.7Z" />
+      </>
+    ),
+  },
+  personAdd: {
+    body: (
+      <>
+        <circle cx="9" cy="7.4" r="2.8" />
+        <path d="M3.6 19.7c.45-3.7 2.25-5.6 5.4-5.6 2.15 0 3.7.88 4.6 2.62" />
+        <path d="M18.2 12.8v6.4M15 16h6.4" />
+      </>
+    ),
+  },
+  shieldCheck: {
+    body: (
+      <>
+        <path d="M12 2.75 19.1 5.5v5.35c0 4.6-2.8 7.82-7.1 10.4-4.3-2.58-7.1-5.8-7.1-10.4V5.5L12 2.75Z" />
+        <path d="m8.45 11.75 2.2 2.2 4.9-4.9" />
+      </>
+    ),
+  },
+  documentText: {
+    body: (
+      <>
+        <path d="M6 3.5h8.1L18 7.4v13.1H6z" />
+        <path d="M14 3.5v4h4M8.7 11h6.6M8.7 14h6.6M8.7 17h4.6" />
+      </>
+    ),
+  },
+  checkSeal: {
+    body: (
+      <>
+        <circle cx="12" cy="12" r="7.3" />
+        <path d="m8.6 12.2 2.2 2.2 4.6-4.8" />
+      </>
+    ),
+  },
 };
 
 export function Symbol({ name, size = 20, className }: { name: SymbolName; size?: number; className?: string }) {
@@ -379,7 +446,8 @@ export function Symbol({ name, size = 20, className }: { name: SymbolName; size?
   const classNames = className ? `ui-symbol ${className}` : "ui-symbol";
 
   if (cupertinoOnly) {
-    const codePoint = CUPERTINO_CODEPOINTS[name] ?? CUPERTINO_FALLBACK;
+    const codePoint = CUPERTINO_CODEPOINTS[name];
+    const ligature = CUPERTINO_LIGATURES[name];
     const style: CSSProperties = {
       width: size,
       height: size,
@@ -393,6 +461,7 @@ export function Symbol({ name, size = 20, className }: { name: SymbolName; size?
       fontStyle: "normal",
       fontWeight: 400,
       WebkitFontSmoothing: "antialiased",
+      fontFeatureSettings: '"liga"',
     };
     return (
       <span
@@ -402,7 +471,7 @@ export function Symbol({ name, size = 20, className }: { name: SymbolName; size?
         data-icon-system="flutter-cupertino-icons"
         style={style}
       >
-        {String.fromCodePoint(codePoint)}
+        {codePoint ? String.fromCodePoint(codePoint) : (ligature ?? String.fromCodePoint(CUPERTINO_FALLBACK))}
       </span>
     );
   }
