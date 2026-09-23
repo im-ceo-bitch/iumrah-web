@@ -37,7 +37,7 @@ const COPY: Record<SiteLocale, Copy> = {
     kicker: "FINAL REVIEW · IUMRAH BOOKING", titleA: "Проверим", titleB: "Вашу поездку.", subtitle: "Перед подтверждением iumrah ещё раз проверит доступность выбранного отеля и перелётов.", packageLabel: "ПАКЕТ УМРЫ", pilgrims: "паломников", pilgrim: "паломник",
     serverVerified: "Проверено сервером", total: "Итого за пакет", perPerson: "на человека", outbound: "Туда", inbound: "Обратно", makkah: "Мекка", madinah: "Медина", nights: "ноч.", room: "Номер",
     paymentTitle: "Временная ручная оплата", paymentKicker: "ПЕРВЫЕ 35 ДНЕЙ ЗАПУСКА", paymentBody: "Платёжный провайдер проходит серверное подключение и будет включён в следующем обновлении. Пока оплата выполняется вручную только по реквизитам внутри Вашего бронирования.", invoice: "Инвойс", receipt: "Чек", paymentProtection: "Как защищена ручная оплата", paymentProtectionBody: "Реквизиты и сумма отображаются только внутри созданного бронирования. Инвойс и подтверждение платежа сохраняются вместе с поездкой и доступны iumrah Care.",
-    refundTitle: "Возврат Umrah-пакета", refundBody: "Каждый компонент рассчитывается отдельно по своим условиям.", nextTitle: "Что произойдёт дальше", next: ["Поездка получит защищённый номер", "Начнётся проверка доступности", "Статус появится во вкладке «Бронирование»", "Чат iumrah Care будет связан с этой поездкой"], tripTitle: "Вся поездка перед Вами", tripSubtitle: "Это именно та конфигурация, которая будет записана в бронирование.",
+    refundTitle: "Возврат по Umrah-пакету", refundBody: "Условия по каждому компоненту", nextTitle: "Что произойдёт дальше", next: ["Поездка получит защищённый номер", "Начнётся проверка доступности", "Статус появится во вкладке «Бронирование»", "Чат iumrah Care будет связан с этой поездкой"], tripTitle: "Вся поездка перед Вами", tripSubtitle: "Это именно та конфигурация, которая будет записана в бронирование.",
     flights: "Прямые рейсы", hotels: "Отели", transfer: "Приватный трансфер", meals: "Питание", care: "iumrah Care", travelers: "Паломники", included: "Включено", notIncluded: "Не выбрано",
     cta: "Проверить и создать бронирование", ctaLoading: "Создаём бронирование…", legal: "Оплата и паспортные данные оформляются отдельным защищённым этапом после создания бронирования.", profileTitle: "Данные паломника", profileBody: "Перед бронированием добавьте имя, фамилию и хотя бы один контакт, чтобы поддержка видела, кто именно оформляет поездку.", profileSection: "Профиль", firstName: "Имя", lastName: "Фамилия", telegram: "Telegram", whatsapp: "WhatsApp", save: "Сохранить и продолжить", close: "Закрыть",
     emptyKicker: "IUMRAH BOOKING", emptyTitle: "Здесь появится Ваша поездка.", emptyBody: "Сначала соберите пакет с прямыми рейсами. Затем здесь можно проверить его и создать бронирование.", buildTrip: "Собрать Умру", successKicker: "ПОЕЗДКА СОЗДАНА", successTitle: "Бронь закреплена.", successBody: "iumrah проверяет доступность. Статус поездки и чат поддержки уже связаны с этим бронированием.", newPackage: "Новый пакет", booking: "Бронь", syncing: "Синхронизируем защищённый отчёт…",
@@ -47,7 +47,7 @@ const COPY: Record<SiteLocale, Copy> = {
     kicker: "FINAL REVIEW · IUMRAH BOOKING", titleA: "Let’s verify", titleB: "your trip.", subtitle: "Before confirmation, iumrah checks availability for your selected hotel and flights one more time.", packageLabel: "UMRAH PACKAGE", pilgrims: "pilgrims", pilgrim: "pilgrim",
     serverVerified: "Server verified", total: "Package total", perPerson: "per person", outbound: "Outbound", inbound: "Return", makkah: "Makkah", madinah: "Madinah", nights: "nights", room: "Room",
     paymentTitle: "Temporary manual payment", paymentKicker: "FIRST 35 DAYS AFTER LAUNCH", paymentBody: "The payment provider is undergoing server integration and will be enabled in the next update. Until then, payment is made manually only using the details inside your booking.", invoice: "Invoice", receipt: "Receipt", paymentProtection: "How manual payment is protected", paymentProtectionBody: "Payment details and the exact amount are shown only inside the created booking. The invoice and receipt stay attached to the trip and visible to iumrah Care.",
-    refundTitle: "Umrah package refund", refundBody: "Each component follows its own refund terms.", nextTitle: "What happens next", next: ["Your trip gets a protected booking ID", "Availability checking starts", "Status appears in Booking", "iumrah Care chat links to this trip"], tripTitle: "Your complete trip", tripSubtitle: "This exact configuration will be written into the booking.",
+    refundTitle: "Umrah package refunds", refundBody: "Terms vary by component", nextTitle: "What happens next", next: ["Your trip gets a protected booking ID", "Availability checking starts", "Status appears in Booking", "iumrah Care chat links to this trip"], tripTitle: "Your complete trip", tripSubtitle: "This exact configuration will be written into the booking.",
     flights: "Direct flights", hotels: "Hotels", transfer: "Private transfer", meals: "Meals", care: "iumrah Care", travelers: "Pilgrims", included: "Included", notIncluded: "Not selected",
     cta: "Review and create booking", ctaLoading: "Creating booking…", legal: "Payment and passport details are handled in a separate secure step after the booking is created.", profileTitle: "Pilgrim details", profileBody: "Before booking, please add your first name, last name and at least one contact so support can recognize the pilgrim.", profileSection: "Profile", firstName: "First name", lastName: "Last name", telegram: "Telegram", whatsapp: "WhatsApp", save: "Save and continue", close: "Close",
     emptyKicker: "IUMRAH BOOKING", emptyTitle: "Your trip will appear here.", emptyBody: "Build a package with direct flights first. Then you can review it here and create the booking.", buildTrip: "Build Umrah", successKicker: "TRIP CREATED", successTitle: "Booking secured.", successBody: "iumrah is checking availability. Your trip status and support chat are now linked to this booking.", newPackage: "New package", booking: "Booking", syncing: "Syncing protected booking report…",
@@ -57,7 +57,7 @@ const COPY: Record<SiteLocale, Copy> = {
     kicker: "FINAL REVIEW · IUMRAH BOOKING", titleA: "Safaringizni", titleB: "tekshiramiz.", subtitle: "Tasdiqlashdan oldin iumrah tanlangan mehmonxona va parvozlar mavjudligini yana bir bor tekshiradi.", packageLabel: "UMRA PAKETI", pilgrims: "ziyoratchi", pilgrim: "ziyoratchi",
     serverVerified: "Serverda tekshirildi", total: "Paket jami", perPerson: "bir kishiga", outbound: "Borish", inbound: "Qaytish", makkah: "Makka", madinah: "Madina", nights: "tun", room: "Xona",
     paymentTitle: "Vaqtinchalik qo‘lda to‘lov", paymentKicker: "ISHGA TUSHGANDAN KEYINGI DASTLABKI 35 KUN", paymentBody: "To‘lov provayderi serverga ulanmoqda va keyingi yangilanishda yoqiladi. Hozircha to‘lov faqat broningiz ichidagi rekvizitlar bo‘yicha qo‘lda amalga oshiriladi.", invoice: "Invoice", receipt: "Chek", paymentProtection: "Qo‘lda to‘lov qanday himoyalanadi", paymentProtectionBody: "Rekvizitlar va aniq summa faqat yaratilgan bron ichida ko‘rsatiladi. Invoice va chek safarga biriktiriladi va iumrah Care uchun ko‘rinadi.",
-    refundTitle: "Umra paketi qaytarilishi", refundBody: "Har bir komponent o‘z shartlari bo‘yicha hisoblanadi.", nextTitle: "Keyin nima bo‘ladi", next: ["Safarga himoyalangan bron raqami beriladi", "Mavjudlik tekshiruvi boshlanadi", "Holat Bron bo‘limida paydo bo‘ladi", "iumrah Care chati shu safarga ulanadi"], tripTitle: "Butun safaringiz", tripSubtitle: "Aynan shu konfiguratsiya bron ichiga yoziladi.",
+    refundTitle: "Umra paketi qaytarilishi", refundBody: "Har bir komponent uchun alohida", nextTitle: "Keyin nima bo‘ladi", next: ["Safarga himoyalangan bron raqami beriladi", "Mavjudlik tekshiruvi boshlanadi", "Holat Bron bo‘limida paydo bo‘ladi", "iumrah Care chati shu safarga ulanadi"], tripTitle: "Butun safaringiz", tripSubtitle: "Aynan shu konfiguratsiya bron ichiga yoziladi.",
     flights: "To‘g‘ridan-to‘g‘ri reyslar", hotels: "Mehmonxonalar", transfer: "Shaxsiy transfer", meals: "Ovqatlanish", care: "iumrah Care", travelers: "Ziyoratchilar", included: "Kiritilgan", notIncluded: "Tanlanmagan",
     cta: "Tekshirish va bron yaratish", ctaLoading: "Bron yaratilmoqda…", legal: "To‘lov va pasport ma’lumotlari bron yaratilgandan keyin alohida himoyalangan bosqichda rasmiylashtiriladi.", profileTitle: "Ziyoratchi ma’lumotlari", profileBody: "Bron qilishdan oldin ism, familiya va kamida bitta kontaktni kiriting, shunda yordam jamoasi ziyoratchini taniydi.", profileSection: "Profil", firstName: "Ism", lastName: "Familiya", telegram: "Telegram", whatsapp: "WhatsApp", save: "Saqlash va davom etish", close: "Yopish",
     emptyKicker: "IUMRAH BOOKING", emptyTitle: "Safaringiz shu yerda paydo bo‘ladi.", emptyBody: "Avval to‘g‘ridan-to‘g‘ri reyslar bilan paket tuzing. Keyin uni shu yerda tekshirib bron yaratasiz.", buildTrip: "Umra tuzish", successKicker: "SAFAR YARATILDI", successTitle: "Bron saqlandi.", successBody: "iumrah mavjudlikni tekshirmoqda. Safar holati va yordam chati shu bronga ulandi.", newPackage: "Yangi paket", booking: "Bron", syncing: "Himoyalangan hisobot sinxronlanmoqda…",
@@ -67,7 +67,7 @@ const COPY: Record<SiteLocale, Copy> = {
     kicker: "FINAL REVIEW · IUMRAH BOOKING", titleA: "Сафарингизни", titleB: "текширамиз.", subtitle: "Тасдиқлашдан олдин iumrah танланган отель ва парвозлар мавжудлигини яна бир бор текширади.", packageLabel: "УМРА ПАКЕТИ", pilgrims: "зиёратчи", pilgrim: "зиёратчи",
     serverVerified: "Серверда текширилди", total: "Пакет жами", perPerson: "бир кишига", outbound: "Бориш", inbound: "Қайтиш", makkah: "Макка", madinah: "Мадина", nights: "тун", room: "Хона",
     paymentTitle: "Вақтинчалик қўлда тўлов", paymentKicker: "ИШГА ТУШГАНДАН КЕЙИНГИ ДАСТЛАБКИ 35 КУН", paymentBody: "Тўлов провайдери серверга уланмоқда ва кейинги янгиланишда ёқилади. Ҳозирча тўлов фақат брон ичидаги реквизитлар бўйича қўлда амалга оширилади.", invoice: "Invoice", receipt: "Чек", paymentProtection: "Қўлда тўлов қандай ҳимояланади", paymentProtectionBody: "Реквизитлар ва аниқ сумма фақат яратилган брон ичида кўрсатилади. Invoice ва чек сафарга бириктирилади ва iumrah Care учун кўринади.",
-    refundTitle: "Умра пакети қайтарилиши", refundBody: "Ҳар бир компонент ўз шартлари бўйича ҳисобланади.", nextTitle: "Кейин нима бўлади", next: ["Сафарга ҳимояланган брон рақами берилади", "Мавжудлик текшируви бошланади", "Ҳолат Брон бўлимида пайдо бўлади", "iumrah Care чати шу сафарга уланади"], tripTitle: "Бутун сафарингиз", tripSubtitle: "Айнан шу конфигурация брон ичига ёзилади.",
+    refundTitle: "Умра пакети қайтарилиши", refundBody: "Ҳар бир компонент учун алоҳида", nextTitle: "Кейин нима бўлади", next: ["Сафарга ҳимояланган брон рақами берилади", "Мавжудлик текшируви бошланади", "Ҳолат Брон бўлимида пайдо бўлади", "iumrah Care чати шу сафарга уланади"], tripTitle: "Бутун сафарингиз", tripSubtitle: "Айнан шу конфигурация брон ичига ёзилади.",
     flights: "Тўғридан-тўғри рейслар", hotels: "Меҳмонхоналар", transfer: "Шахсий трансфер", meals: "Овқатланиш", care: "iumrah Care", travelers: "Зиёратчилар", included: "Киритилган", notIncluded: "Танланмаган",
     cta: "Текшириш ва брон яратиш", ctaLoading: "Брон яратилмоқда…", legal: "Тўлов ва паспорт маълумотлари брон яратилгандан кейин алоҳида ҳимояланган босқичда расмийлаштирилади.", profileTitle: "Зиёратчи маълумотлари", profileBody: "Брон қилишдан олдин исм, фамилия ва камида битта контактни киритинг, шунда ёрдам жамоаси зиёратчини танийди.", profileSection: "Профиль", firstName: "Исм", lastName: "Фамилия", telegram: "Telegram", whatsapp: "WhatsApp", save: "Сақлаш ва давом этиш", close: "Ёпиш",
     emptyKicker: "IUMRAH BOOKING", emptyTitle: "Сафарингиз шу ерда пайдо бўлади.", emptyBody: "Аввал тўғридан-тўғри рейслар билан пакет тузинг. Кейин уни шу ерда текшириб брон яратасиз.", buildTrip: "Умра тузиш", successKicker: "САФАР ЯРАТИЛДИ", successTitle: "Брон сақланди.", successBody: "iumrah мавжудликни текширмоқда. Сафар ҳолати ва ёрдам чати шу бронга уланди.", newPackage: "Янги пакет", booking: "Брон", syncing: "Ҳимояланган ҳисобот синхронланмоқда…",
@@ -142,13 +142,6 @@ function bookingPayload(draft: WebPackageDraft, profile: BookingContactProfile, 
   };
 }
 
-function tierTitle(value: WebPackageDraft["tier"]) {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
-function coverImage(draft: WebPackageDraft) {
-  return draft.makkahHotel.images.find((image) => image.isCover)?.url ?? draft.makkahHotel.images[0]?.url ?? "/iumrah/mobile-reference/flights-showcase.jpeg";
-}
 
 function roomName(hotel: WebPackageDraft["makkahHotel"], roomId: string | null) {
   if (!roomId) return null;
@@ -246,7 +239,6 @@ export function BookingClient() {
   const includesMadinah = draft.stay.madinahNights > 0;
   const makkahRoom = roomName(draft.makkahHotel, draft.makkahRoomId);
   const madinahRoom = includesMadinah ? roomName(draft.madinahHotel, draft.madinahRoomId) : null;
-  const hero = coverImage(draft);
 
   return (
     <main className={styles.page}>
@@ -258,42 +250,23 @@ export function BookingClient() {
         </header>
 
         <section className={styles.checkoutSummary}>
-          <div className={styles.checkoutSummaryHead}>
-            <div>
-              <small>{t.packageLabel}</small>
-              <strong>{tierTitle(draft.tier)}</strong>
+          <div className={styles.nativeSummaryCard}>
+            <strong>{draft.makkahHotel.name}</strong>
+            {makkahRoom ? <span><Symbol name="bed" size={15} /> {makkahRoom}</span> : null}
+            {includesMadinah ? <span><Symbol name="bed" size={15} /> {draft.madinahHotel.name}{madinahRoom ? ` · ${madinahRoom}` : ""}</span> : null}
+            <small>{draft.originCode} → {draft.journey.outbound.destination}</small>
+            <div className={styles.nativePackagePrice}>
+              <strong>{formatMoney(draft.quote.totalPackagePrice, draft.quote.currency)}</strong>
+              <span>{formatMoney(draft.quote.pricePerPerson, draft.quote.currency)} · {t.perPerson}</span>
             </div>
-            <span className={styles.verifiedBadge}><Symbol name="shield" size={13} />{t.serverVerified}</span>
-          </div>
-
-          <div className={styles.hotelSnapshot}>
-            <span className={styles.hotelSnapshotImage} style={{ backgroundImage: `url("${hero.replace(/"/g, "%22")}")` }} />
-            <div>
-              <small>{t.makkah} · {draft.stay.makkahNights} {t.nights}</small>
-              <strong>{draft.makkahHotel.name}</strong>
-              {makkahRoom ? <span><Symbol name="bed" size={13} /> {makkahRoom}</span> : null}
-            </div>
-          </div>
-
-          {includesMadinah ? <div className={styles.secondaryHotelSnapshot}><span className={styles.secondaryHotelIcon}><Symbol name="bed" size={17} /></span><div><small>{t.madinah} · {draft.stay.madinahNights} {t.nights}</small><strong>{draft.madinahHotel.name}</strong>{madinahRoom ? <span>{madinahRoom}</span> : null}</div></div> : null}
-
-          <div className={styles.checkoutRoute}>
-            <div><small>{t.outbound}</small><strong>{draft.originCode} → {draft.journey.outbound.destination}</strong><span>{formatTripDate(draft.journey.outbound.departure_at)} · {draft.journey.outbound.airline} {draft.journey.outbound.flight_number}</span></div>
-            <span className={styles.routeIcon}><Symbol name="airplane" size={16} /></span>
-            <div><small>{t.inbound}</small><strong>{draft.journey.inbound.origin} → {draft.originCode}</strong><span>{formatTripDate(draft.journey.inbound.departure_at)} · {draft.journey.inbound.airline} {draft.journey.inbound.flight_number}</span></div>
-          </div>
-
-          <div className={styles.checkoutTotal}>
-            <div><small>{t.total}</small><strong>{formatMoney(draft.quote.totalPackagePrice, draft.quote.currency)}</strong></div>
-            <span>{formatMoney(draft.quote.pricePerPerson, draft.quote.currency)} · {t.perPerson}</span>
           </div>
         </section>
 
         <section className={styles.paymentNotice}>
-          <span className={styles.paymentIcon}><Symbol name="shield" size={18} /></span>
+          <span className={styles.paymentIcon}><Symbol name="function" size={18} /></span>
           <div>
-            <small>{t.paymentKicker}</small>
             <h2>{t.paymentTitle}</h2>
+            <small>{t.paymentKicker}</small>
             <p>{t.paymentBody}</p>
             <div className={styles.paymentChips}><span><Symbol name="creditCard" size={13} />{t.invoice}</span><span><Symbol name="check" size={13} />{t.receipt}</span></div>
             <button type="button" onClick={() => setPaymentOpen(true)}><span>{t.paymentProtection}</span><Symbol name="chevronRight" size={14} /></button>
@@ -301,13 +274,12 @@ export function BookingClient() {
         </section>
 
         <button type="button" className={styles.policyCard} onClick={() => setRefundOpen(true)}>
-          <span className={styles.policyIcon}><Symbol name="shield" size={18} /></span>
+          <span className={styles.policyIcon}><Symbol name="calendar" size={19} /></span>
           <span><strong>{t.refundTitle}</strong><small>{t.refundBody}</small></span>
           <Symbol name="chevronRight" size={16} />
         </button>
 
-        <section className={styles.sectionHeader}><span>IUMRAH · NEXT</span><h2>{t.nextTitle}</h2></section>
-        <section className={styles.stepsCard}>{t.next.map((step, index) => <div key={step}><span>{String(index + 1).padStart(2, "0")}</span><p>{step}</p></div>)}</section>
+        <section className={styles.stepsCard}><h2>{t.nextTitle}</h2>{t.next.map((step, index) => <div key={step}><span>{String(index + 1).padStart(2, "0")}</span><p>{step}</p></div>)}</section>
 
         {error ? <div className={styles.error}>{error}</div> : null}
         {commitWarning ? <div className={styles.warning}>{commitWarning}</div> : null}
@@ -340,9 +312,9 @@ const CHECKOUT_POLICY_COPY: Record<SiteLocale, {
     termsTitle: "Условия фиксируются при бронировании", termsBody: "Если конкретный тариф, отель или поставщик показывает другие условия, именно они имеют приоритет и отображаются перед оплатой. После подтверждения условия конкретного бронирования не ухудшаются задним числом.",
     paymentTitle: "Безопасность ручной оплаты", paymentSubtitle: "Реквизиты, инвойс и подтверждение платежа привязаны к конкретному бронированию.",
     paymentRules: [
-      { icon: "numberCircle", title: "Реквизиты только внутри бронирования", body: "Оплачивайте только по реквизитам, которые показаны в защищённом экране вашего конкретного бронирования. Перед переводом проверьте номер брони, сумму и получателя." },
-      { icon: "creditCard", title: "Инвойс и чек", body: "Инвойс формируется из данных конкретного бронирования. После ручной оплаты банковский чек прикрепляется к поездке и используется для сверки платежа." },
-      { icon: "shield", title: "Никаких PIN и CVV", body: "iumrah не просит PIN, CVV/CVC или пароль от банковского приложения. Подтверждение оплаты хранится вместе с бронированием и доступно iumrah Care." },
+      { icon: "numberCircle", title: "Реквизиты только внутри бронирования", body: "Оплачивайте только по реквизитам, которые показаны в защищённом экране Вашего конкретного бронирования. Перед переводом проверьте номер брони, сумму и получателя. iumrah не просит PIN, CVV/CVC или пароль от банковского приложения." },
+      { icon: "creditCard", title: "Инвойс и чек", body: "Инвойс формируется из данных конкретного бронирования и доступен для сохранения в PDF. После ручной оплаты загрузите банковский чек: подтверждение прикрепляется к бронированию и используется для сверки платежа." },
+      { icon: "calendar", title: "Если поездка отменяется", body: "Сумма возврата рассчитывается отдельно для авиабилета, отеля, трансфера и сервисов iumrah. Перед оплатой Вы увидите условия каждого компонента." },
     ],
   },
   en: {
@@ -356,9 +328,9 @@ const CHECKOUT_POLICY_COPY: Record<SiteLocale, {
     termsTitle: "Terms are fixed at booking", termsBody: "If a specific fare, hotel or supplier shows different terms, those terms take priority and are displayed before payment. Confirmed booking terms are not made worse retroactively.",
     paymentTitle: "Manual payment security", paymentSubtitle: "Payment details, invoice and proof are tied to the specific booking.",
     paymentRules: [
-      { icon: "numberCircle", title: "Payment details stay inside the booking", body: "Pay only using details shown in the protected screen for your booking. Verify the booking reference, amount and recipient before transferring." },
-      { icon: "creditCard", title: "Invoice and receipt", body: "The invoice is generated from the booking. After manual payment, the bank receipt is attached to the trip and used to reconcile the payment." },
-      { icon: "shield", title: "No PIN or CVV requests", body: "iumrah never asks for your PIN, CVV/CVC or banking-app password. Payment proof remains attached to the booking and visible to iumrah Care." },
+      { icon: "numberCircle", title: "Payment details stay inside the booking", body: "Pay only using the details shown in the protected screen for your specific booking. Before transferring, verify the booking reference, amount and recipient. iumrah never asks for your PIN, CVV/CVC or banking-app password." },
+      { icon: "creditCard", title: "Invoice and receipt", body: "The invoice is generated from the specific booking and can be saved as a PDF. After manual payment, upload your bank receipt: the proof is attached to the booking and used to reconcile the payment." },
+      { icon: "calendar", title: "If the trip is cancelled", body: "Your refund is calculated separately for the flight, hotel, transfer and iumrah services. You see each component’s terms before payment." },
     ],
   },
   uz: {
@@ -372,9 +344,9 @@ const CHECKOUT_POLICY_COPY: Record<SiteLocale, {
     termsTitle: "Shartlar bron paytida belgilanadi", termsBody: "Agar aniq tarif, mehmonxona yoki hamkor boshqa shartlarni ko‘rsatsa, ular ustuvor bo‘ladi va to‘lovdan oldin ko‘rsatiladi. Tasdiqlangan bron shartlari keyinchalik yomonlashtirilmaydi.",
     paymentTitle: "Qo‘lda to‘lov xavfsizligi", paymentSubtitle: "Rekvizitlar, invoice va to‘lov tasdig‘i aniq bron bilan bog‘langan.",
     paymentRules: [
-      { icon: "numberCircle", title: "Rekvizitlar faqat bron ichida", body: "Faqat aniq broningizning himoyalangan sahifasida ko‘rsatilgan rekvizitlar bo‘yicha to‘lang. O‘tkazmadan oldin bron raqami, summa va qabul qiluvchini tekshiring." },
-      { icon: "creditCard", title: "Invoice va chek", body: "Invoice bron ma’lumotlaridan yaratiladi. Qo‘lda to‘lovdan keyin bank cheki safarga biriktiriladi va to‘lovni tekshirish uchun ishlatiladi." },
-      { icon: "shield", title: "PIN yoki CVV so‘ralmaydi", body: "iumrah PIN, CVV/CVC yoki bank ilovasi parolini so‘ramaydi. To‘lov tasdig‘i bron bilan saqlanadi va iumrah Care uchun ko‘rinadi." },
+      { icon: "numberCircle", title: "Rekvizitlar bron ichida", body: "Faqat aniq broningizning himoyalangan sahifasida ko‘rsatilgan rekvizitlar bo‘yicha to‘lang. O‘tkazmadan oldin bron raqami, summa va qabul qiluvchini tekshiring. iumrah PIN, CVV/CVC yoki bank ilovasi parolini so‘ramaydi." },
+      { icon: "creditCard", title: "Invoice va chek", body: "Invoice aniq bron ma’lumotlaridan yaratiladi va PDF sifatida saqlanishi mumkin. Qo‘lda to‘lovdan keyin bank chekini yuklang: tasdiq bronga biriktiriladi va to‘lovni tekshirish uchun ishlatiladi." },
+      { icon: "calendar", title: "Safar bekor qilinsa", body: "Qaytarish summasi aviachipta, mehmonxona, transfer va iumrah xizmatlari uchun alohida hisoblanadi. To‘lovdan oldin har bir shart ko‘rsatiladi." },
     ],
   },
   "uz-Cyrl": {
@@ -388,9 +360,9 @@ const CHECKOUT_POLICY_COPY: Record<SiteLocale, {
     termsTitle: "Шартлар брон пайтида белгиланади", termsBody: "Агар аниқ тариф, меҳмонхона ёки ҳамкор бошқа шартларни кўрсатса, улар устувор бўлади ва тўловдан олдин кўрсатилади. Тасдиқланган брон шартлари кейинчалик ёмонлаштирилмайди.",
     paymentTitle: "Қўлда тўлов хавфсизлиги", paymentSubtitle: "Реквизитлар, invoice ва тўлов тасдиғи аниқ брон билан боғланган.",
     paymentRules: [
-      { icon: "numberCircle", title: "Реквизитлар фақат брон ичида", body: "Фақат аниқ броннинг ҳимояланган саҳифасида кўрсатилган реквизитлар бўйича тўланг. Ўтказмадан олдин брон рақами, сумма ва қабул қилувчини текширинг." },
-      { icon: "creditCard", title: "Invoice ва чек", body: "Invoice брон маълумотларидан яратилади. Қўлда тўловдан кейин банк чеки сафарга бириктирилади ва тўловни текшириш учун ишлатилади." },
-      { icon: "shield", title: "PIN ёки CVV сўралмайди", body: "iumrah PIN, CVV/CVC ёки банк иловаси паролини сўрамайди. Тўлов тасдиғи брон билан сақланади ва iumrah Care учун кўринади." },
+      { icon: "numberCircle", title: "Реквизитлар брон ичида", body: "Фақат аниқ броннинг ҳимояланган саҳифасида кўрсатилган реквизитлар бўйича тўланг. Ўтказмадан олдин брон рақами, сумма ва қабул қилувчини текширинг. iumrah PIN, CVV/CVC ёки банк иловаси паролини сўрамайди." },
+      { icon: "creditCard", title: "Invoice ва чек", body: "Invoice аниқ брон маълумотларидан яратилади ва PDF сифатида сақланиши мумкин. Қўлда тўловдан кейин банк чекини юкланг: тасдиқ бронга бириктирилади ва тўловни текшириш учун ишлатилади." },
+      { icon: "calendar", title: "Сафар бекор қилинса", body: "Қайтариш суммаси авиачипта, меҳмонхона, трансфер ва iumrah хизматлари учун алоҳида ҳисобланади. Тўловдан олдин ҳар бир шарт кўрсатилади." },
     ],
   },
 };
@@ -407,8 +379,7 @@ function RefundPolicySheet({ locale, done, onClose }: { locale: SiteLocale; done
 function PaymentSecuritySheet({ locale, t, onClose }: { locale: SiteLocale; t: Copy; onClose: () => void }) {
   const copy = CHECKOUT_POLICY_COPY[locale];
   return <BottomSheet title={copy.paymentTitle} onClose={onClose}><div className={styles.policySheetBody}>
-    <div className={`${styles.policyHero} ${styles.paymentPolicyHero}`}><span className={`${styles.policyHeroIcon} ${styles.paymentPolicyIcon}`}><Symbol name="creditCard" size={20} /></span><div><strong>{copy.paymentTitle}</strong><p>{copy.paymentSubtitle}</p></div></div>
-    <div className={styles.paymentMiniNotice}><small>{t.paymentKicker}</small><strong>{t.paymentTitle}</strong><p>{t.paymentBody}</p></div>
+    <div className={styles.paymentMiniNotice}><div className={styles.paymentMiniHead}><span><Symbol name="function" size={18} /></span><div><strong>{t.paymentTitle}</strong><small>{t.paymentKicker}</small></div></div><p>{t.paymentBody}</p><div className={styles.paymentChips}><span><Symbol name="creditCard" size={13} />{t.invoice}</span><span><Symbol name="check" size={13} />{t.receipt}</span></div></div>
     <div className={styles.policyRules}>{copy.paymentRules.map((rule) => <PolicyRule key={rule.title} rule={rule} />)}</div>
   </div><button type="button" className={styles.sheetCta} onClick={onClose}>{t.close}</button></BottomSheet>;
 }
@@ -421,7 +392,7 @@ function ProfileCaptureSheet({ t, firstName, lastName, telegram, whatsapp, valid
   t: Copy; firstName: string; lastName: string; telegram: string; whatsapp: string; valid: boolean; submitting: boolean;
   setFirstName: (value: string) => void; setLastName: (value: string) => void; setTelegram: (value: string) => void; setWhatsapp: (value: string) => void; onClose: () => void; onSubmit: () => void;
 }) {
-  return <BottomSheet title={t.profileTitle} onClose={onClose}><div className={styles.sheetIntro}><span>{t.profileSection}</span><h2>{t.profileTitle}</h2><p>{t.profileBody}</p></div><div className={styles.form}><label><span>{t.firstName}</span><input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" /></label><label><span>{t.lastName}</span><input value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" /></label><label><span>{t.telegram}</span><input value={telegram} onChange={(event) => setTelegram(event.target.value)} autoCapitalize="none" placeholder="@username" /></label><label><span>{t.whatsapp}</span><input value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label></div><button type="button" className={styles.sheetCta} disabled={!valid || submitting} onClick={onSubmit}>{submitting ? <><span className={styles.spinner} />{t.ctaLoading}</> : <>{t.save}<Symbol name="chevronRight" size={16} /></>}</button></BottomSheet>;
+  return <BottomSheet title={t.profileTitle} onClose={onClose}><div className={styles.profileFormBody}><section className={styles.profileInfoSection}><p>{t.profileBody}</p></section><small className={styles.profileSectionTitle}>{t.profileSection}</small><div className={styles.form}><label><span>{t.firstName}</span><input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" /></label><label><span>{t.lastName}</span><input value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" /></label><label><span>{t.telegram}</span><input value={telegram} onChange={(event) => setTelegram(event.target.value)} autoCapitalize="none" placeholder="@username" /></label><label><span>{t.whatsapp}</span><input value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label></div></div><button type="button" className={styles.sheetCta} disabled={!valid || submitting} onClick={onSubmit}>{submitting ? <><span className={styles.spinner} />{t.ctaLoading}</> : <>{t.save}<Symbol name="chevronRight" size={16} /></>}</button></BottomSheet>;
 }
 
 function BottomSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {

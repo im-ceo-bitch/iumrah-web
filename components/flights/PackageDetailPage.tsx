@@ -62,52 +62,52 @@ const COPY: Record<"ru" | "en" | "uz" | "uz-Cyrl", Copy> = {
     back: "Авиабилеты", kicker: "FLIGHT FIRST · IUMRAH CONFIGURATOR", pageTitleA: "Ваша Умра.", pageTitleB: "Собрана вокруг рейса.", pageSubtitle: "Рейс, отель, трансфер и iumrah Services остаются одним пакетом. Меняйте детали — итоговая цена пересчитывается сервером.",
     packageTitle: "Пакет Умры", configurator: "iumrah Configurator", flights: "Перелёты", flightsSub: "Туда и обратно — с возможностью заменить опубликованный прямой рейс.", hotels: "Отели", hotelsSub: "Отели и номер можно заменить внутри этого же пакета.", included: "Всё для поездки", includedSub: "Сервисы уже связаны с Вашим маршрутом и бронированием.",
     outbound: "Туда", inbound: "Обратно", change: "Изменить", direct: "прямой", days: "дней", nights: "ночей", makkahOnly: "Только Мекка", makkahMadinah: "Мекка + Медина",
-    packagePrice: "Итоговая цена поездки", perPerson: "на паломника", book: "Забронировать поездку", preparing: "Подготавливаем бронирование…", generated: "Автоматически собрано в iumrah Configurator", flightPickerOut: "Изменить перелёт туда", flightPickerIn: "Изменить обратный рейс",
+    packagePrice: "Итоговая цена поездки", perPerson: "на 1 человека", book: "Забронировать поездку", preparing: "Создаём бронирование…", generated: "Сгенерировано iumrah Configurator", flightPickerOut: "Изменить перелёт туда", flightPickerIn: "Изменить обратный рейс",
     matching: "Подходящие рейсы", other: "Другие актуальные рейсы", choose: "Выбрать", selected: "Выбран", repricing: "Пересчитываем пакет", noFlights: "Подходящих рейсов сейчас нет.", flightError: "Не удалось пересчитать пакет для этого рейса.", departureAirport: "Аэропорт вылета", airportHint: "Выберите аэропорт — ниже показаны актуальные прямые рейсы. Цена отдельного билета скрыта: меняется только итоговая цена пакета.",
-    visa: "Туристическая eVisa", transfer: "Приватный трансфер", meals: "Питание", guide: "iumrah Guide", care: "iumrah Care", refund: "Возврат по Umrah-пакету", trust: "Доверие и подтверждение бронирования", details: "Подробнее", done: "Готово", refundSummary: "Условия отдельно для авиабилета, отеля, трансфера и сервисов iumrah", trustSummary: "Прямой контакт с основателем · инвойс и чек · ответственность iumrah",
+    visa: "Туристическая eVisa", transfer: "Приватный трансфер", meals: "Питание", guide: "iumrah Guide", care: "iumrah Care", refund: "Возврат по Umrah-пакету", trust: "Доверие и подтверждение бронирования", details: "Подробнее", done: "Готово", refundSummary: "Условия по каждому компоненту", trustSummary: "Прямой контакт с основателем · инвойс и чек · ответственность iumrah за отель и iumrah Services",
     departure: "Вылет", arrival: "Прилёт", duration: "В пути", cabin: "Класс", flight: "Рейс", bookingError: "Не удалось подготовить пакет к бронированию. Попробуйте ещё раз.", includedLabel: "Включено в пакет", travelers: "Паломники",
     makkahZiyarat: "Зияраты в Мекке", madinahZiyarat: "Зияраты в Медине", rooms: "Номера", adults: "Взрослые", children: "Дети", infants: "Младенцы", childrenAge: "2–11 лет", infantsAge: "до 2 лет",
     hotelChange: "Изменить отель или номер", chooseHotel: "Выберите отель", room: "Номер", transferChange: "Изменить автомобиль", transferSheetTitle: "iumrah Transfer", transferSheetBody: "Выберите автомобиль для встреч, трансферов и маршрута поездки.", selectedVehicle: "Выбрано",
-    breakfast: "Завтрак", lunch: "Обед", dinner: "Ужин", includedNoExtra: "Включено · без доплаты", optionalMeal: "Добавить к пакету", travelersBody: "Количество паломников и комнат участвует в серверном расчёте пакета.", packageFor: "Пакет на", people: "чел.",
+    breakfast: "Завтрак", lunch: "Обед", dinner: "Ужин", includedNoExtra: "Включено · без доплаты", optionalMeal: "Добавить к пакету", travelersBody: "Добавьте тех, кто едет с вами. Итоговая цена пакета пересчитается автоматически.", packageFor: "Пакет на", people: "чел.",
     quoteError: "Не удалось обновить цену. Текущая конфигурация сохранена — попробуйте ещё раз.", quoteUpdating: "Обновляем итоговую цену…", shareHint: "Перед бронированием Вы увидите финальную проверку всей поездки.", packageSummary: "Финальная конфигурация", packageSummarySub: "Все изменения ниже войдут в следующий экран проверки.",
   },
   en: {
     back: "Flights", kicker: "FLIGHT FIRST · IUMRAH CONFIGURATOR", pageTitleA: "Your Umrah.", pageTitleB: "Built around the flight.", pageSubtitle: "Flight, hotel, transfer and iumrah Services stay one package. Change the details and the server recalculates the final total.",
     packageTitle: "Umrah package", configurator: "iumrah Configurator", flights: "Flights", flightsSub: "Outbound and return, with published direct-flight replacement.", hotels: "Hotels", hotelsSub: "Change the hotel or room without leaving this package.", included: "Everything for the trip", includedSub: "Services stay connected to the same route and booking.",
     outbound: "Outbound", inbound: "Return", change: "Change", direct: "direct", days: "days", nights: "nights", makkahOnly: "Makkah only", makkahMadinah: "Makkah + Madinah",
-    packagePrice: "Final trip price", perPerson: "per pilgrim", book: "Book this trip", preparing: "Preparing booking…", generated: "Automatically built in iumrah Configurator", flightPickerOut: "Change outbound flight", flightPickerIn: "Change return flight",
+    packagePrice: "Final trip price", perPerson: "per person", book: "Book this trip", preparing: "Creating booking…", generated: "Generated by iumrah Configurator", flightPickerOut: "Change outbound flight", flightPickerIn: "Change return flight",
     matching: "Matching flights", other: "Other current flights", choose: "Choose", selected: "Selected", repricing: "Recalculating package", noFlights: "No matching flights are available right now.", flightError: "This flight could not be applied to the package.", departureAirport: "Departure airport", airportHint: "Choose an airport to see current direct flights. Individual supplier fares stay hidden; only the complete package total is recalculated.",
-    visa: "Tourist eVisa", transfer: "Private transfer", meals: "Meals", guide: "iumrah Guide", care: "iumrah Care", refund: "Umrah package refunds", trust: "Booking trust and confirmation", details: "Details", done: "Done", refundSummary: "Separate terms for flights, hotel, transfer and iumrah services", trustSummary: "Direct founder contact · invoice and receipt · iumrah responsibility",
+    visa: "Tourist eVisa", transfer: "Private transfer", meals: "Meals", guide: "iumrah Guide", care: "iumrah Care", refund: "Umrah package refunds", trust: "Booking trust and confirmation", details: "Details", done: "Done", refundSummary: "Terms vary by component", trustSummary: "Direct founder contact · invoice and receipt · iumrah responsibility for the hotel and iumrah Services",
     departure: "Departure", arrival: "Arrival", duration: "Duration", cabin: "Cabin", flight: "Flight", bookingError: "The package could not be prepared for booking. Please try again.", includedLabel: "Included", travelers: "Pilgrims",
     makkahZiyarat: "Makkah ziyarat", madinahZiyarat: "Madinah ziyarat", rooms: "Rooms", adults: "Adults", children: "Children", infants: "Infants", childrenAge: "2–11 years", infantsAge: "under 2",
     hotelChange: "Change hotel or room", chooseHotel: "Choose a hotel", room: "Room", transferChange: "Change vehicle", transferSheetTitle: "iumrah Transfer", transferSheetBody: "Choose the vehicle for airport welcome, transfers and your route.", selectedVehicle: "Selected",
-    breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", includedNoExtra: "Included · no extra charge", optionalMeal: "Add to package", travelersBody: "Pilgrims and rooms are included in the authoritative package calculation.", packageFor: "Package for", people: "people",
+    breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", includedNoExtra: "Included · no extra charge", optionalMeal: "Add to package", travelersBody: "Add the people traveling with you. The package total recalculates automatically.", packageFor: "Package for", people: "people",
     quoteError: "The price could not be updated. Your current configuration is kept — try again.", quoteUpdating: "Updating final price…", shareHint: "Before booking you will see a final review of the complete trip.", packageSummary: "Final configuration", packageSummarySub: "Everything below carries into the booking review.",
   },
   uz: {
     back: "Aviachiptalar", kicker: "FLIGHT FIRST · IUMRAH CONFIGURATOR", pageTitleA: "Umrangiz.", pageTitleB: "Reys atrofida yig‘ilgan.", pageSubtitle: "Parvoz, mehmonxona, transfer va iumrah Services bitta paket bo‘lib qoladi. Tafsilotlarni o‘zgartiring — yakuniy narx serverda qayta hisoblanadi.",
     packageTitle: "Umra paketi", configurator: "iumrah Configurator", flights: "Parvozlar", flightsSub: "Borish va qaytish reyslarini shu paket ichida almashtiring.", hotels: "Mehmonxonalar", hotelsSub: "Mehmonxona yoki xonani paketni tark etmasdan almashtiring.", included: "Safar uchun hammasi", includedSub: "Xizmatlar yo‘nalish va bron bilan birga qoladi.",
     outbound: "Borish", inbound: "Qaytish", change: "O‘zgartirish", direct: "to‘g‘ridan-to‘g‘ri", days: "kun", nights: "tun", makkahOnly: "Faqat Makka", makkahMadinah: "Makka + Madina",
-    packagePrice: "Safarning yakuniy narxi", perPerson: "ziyoratchiga", book: "Safarni bron qilish", preparing: "Bron tayyorlanmoqda…", generated: "iumrah Configurator avtomatik yig‘di", flightPickerOut: "Borish reysini o‘zgartirish", flightPickerIn: "Qaytish reysini o‘zgartirish",
+    packagePrice: "Safarning yakuniy narxi", perPerson: "1 kishi uchun", book: "Safarni bron qilish", preparing: "Bron yaratilmoqda…", generated: "iumrah Configurator yaratdi", flightPickerOut: "Borish reysini o‘zgartirish", flightPickerIn: "Qaytish reysini o‘zgartirish",
     matching: "Mos reyslar", other: "Boshqa dolzarb reyslar", choose: "Tanlash", selected: "Tanlangan", repricing: "Paket qayta hisoblanmoqda", noFlights: "Hozir mos reyslar yo‘q.", flightError: "Bu reys bilan paketni qayta hisoblab bo‘lmadi.", departureAirport: "Jo‘nash aeroporti", airportHint: "Aeroportni tanlang — dolzarb to‘g‘ridan-to‘g‘ri reyslar ko‘rsatiladi. Alohida chipta narxi yashirin; faqat paketning yakuniy narxi yangilanadi.",
-    visa: "Turistik eVisa", transfer: "Shaxsiy transfer", meals: "Ovqatlanish", guide: "iumrah Guide", care: "iumrah Care", refund: "Umra paketi qaytarilishi", trust: "Bron ishonchi va tasdig‘i", details: "Batafsil", done: "Tayyor", refundSummary: "Reys, mehmonxona, transfer va iumrah xizmatlari uchun alohida shartlar", trustSummary: "Asoschi bilan bevosita aloqa · invoice va chek · iumrah javobgarligi",
+    visa: "Turistik eVisa", transfer: "Shaxsiy transfer", meals: "Ovqatlanish", guide: "iumrah Guide", care: "iumrah Care", refund: "Umra paketi qaytarilishi", trust: "Bron ishonchi va tasdig‘i", details: "Batafsil", done: "Tayyor", refundSummary: "Har bir komponent uchun alohida", trustSummary: "Asoschi bilan bevosita aloqa · invoice va chek · mehmonxona hamda iumrah Services uchun iumrah javobgarligi",
     departure: "Jo‘nash", arrival: "Yetib kelish", duration: "Yo‘lda", cabin: "Klass", flight: "Reys", bookingError: "Paketni bron qilishga tayyorlab bo‘lmadi. Qayta urinib ko‘ring.", includedLabel: "Paketga kiradi", travelers: "Ziyoratchilar",
     makkahZiyarat: "Makka ziyoratlari", madinahZiyarat: "Madina ziyoratlari", rooms: "Xonalar", adults: "Kattalar", children: "Bolalar", infants: "Chaqaloqlar", childrenAge: "2–11 yosh", infantsAge: "2 yoshgacha",
     hotelChange: "Mehmonxona yoki xonani almashtirish", chooseHotel: "Mehmonxonani tanlang", room: "Xona", transferChange: "Avtomobilni almashtirish", transferSheetTitle: "iumrah Transfer", transferSheetBody: "Kutib olish, transferlar va yo‘nalish uchun avtomobilni tanlang.", selectedVehicle: "Tanlangan",
-    breakfast: "Nonushta", lunch: "Tushlik", dinner: "Kechki ovqat", includedNoExtra: "Kiritilgan · qo‘shimcha to‘lovsiz", optionalMeal: "Paketga qo‘shish", travelersBody: "Ziyoratchilar va xonalar serverdagi paket hisobiga kiradi.", packageFor: "Paket", people: "kishi uchun",
+    breakfast: "Nonushta", lunch: "Tushlik", dinner: "Kechki ovqat", includedNoExtra: "Kiritilgan · qo‘shimcha to‘lovsiz", optionalMeal: "Paketga qo‘shish", travelersBody: "Siz bilan safar qiladiganlarni qo‘shing. Paketning umumiy narxi avtomatik qayta hisoblanadi.", packageFor: "Paket", people: "kishi uchun",
     quoteError: "Narxni yangilab bo‘lmadi. Joriy konfiguratsiya saqlandi — qayta urinib ko‘ring.", quoteUpdating: "Yakuniy narx yangilanmoqda…", shareHint: "Bron oldidan butun safarning yakuniy tekshiruvini ko‘rasiz.", packageSummary: "Yakuniy konfiguratsiya", packageSummarySub: "Quyidagi barcha o‘zgarishlar bron tekshiruviga o‘tadi.",
   },
   "uz-Cyrl": {
     back: "Авиачипталар", kicker: "FLIGHT FIRST · IUMRAH CONFIGURATOR", pageTitleA: "Умрангиз.", pageTitleB: "Рейс атрофида йиғилган.", pageSubtitle: "Парвоз, меҳмонхона, трансфер ва iumrah Services битта пакет бўлиб қолади. Тафсилотларни ўзгартиринг — якуний нарх серверда қайта ҳисобланади.",
     packageTitle: "Умра пакети", configurator: "iumrah Configurator", flights: "Парвозлар", flightsSub: "Бориш ва қайтиш рейсларини шу пакет ичида алмаштиринг.", hotels: "Меҳмонхоналар", hotelsSub: "Меҳмонхона ёки хонани пакетни тарк этмасдан алмаштиринг.", included: "Сафар учун ҳаммаси", includedSub: "Хизматлар йўналиш ва брон билан бирга қолади.",
     outbound: "Бориш", inbound: "Қайтиш", change: "Ўзгартириш", direct: "тўғридан-тўғри", days: "кун", nights: "тун", makkahOnly: "Фақат Макка", makkahMadinah: "Макка + Мадина",
-    packagePrice: "Сафарнинг якуний нархи", perPerson: "зиёратчига", book: "Сафарни брон қилиш", preparing: "Брон тайёрланмоқда…", generated: "iumrah Configurator автоматик йиғди", flightPickerOut: "Бориш рейсини ўзгартириш", flightPickerIn: "Қайтиш рейсини ўзгартириш",
+    packagePrice: "Сафарнинг якуний нархи", perPerson: "1 киши учун", book: "Сафарни брон қилиш", preparing: "Брон яратилмоқда…", generated: "iumrah Configurator яратди", flightPickerOut: "Бориш рейсини ўзгартириш", flightPickerIn: "Қайтиш рейсини ўзгартириш",
     matching: "Мос рейслар", other: "Бошқа долзарб рейслар", choose: "Танлаш", selected: "Танланган", repricing: "Пакет қайта ҳисобланмоқда", noFlights: "Ҳозир мос рейслар йўқ.", flightError: "Бу рейс билан пакетни қайта ҳисоблаб бўлмади.", departureAirport: "Жўнаш аэропорти", airportHint: "Аэропортни танланг — долзарб тўғридан-тўғри рейслар кўрсатилади. Алоҳида чипта нархи яширин; фақат пакетнинг якуний нархи янгиланади.",
-    visa: "Туристик eVisa", transfer: "Шахсий трансфер", meals: "Овқатланиш", guide: "iumrah Guide", care: "iumrah Care", refund: "Умра пакети қайтарилиши", trust: "Брон ишончи ва тасдиғи", details: "Батафсил", done: "Тайёр", refundSummary: "Рейс, меҳмонхона, трансфер ва iumrah хизматлари учун алоҳида шартлар", trustSummary: "Асосчи билан бевосита алоқа · invoice ва чек · iumrah жавобгарлиги",
+    visa: "Туристик eVisa", transfer: "Шахсий трансфер", meals: "Овқатланиш", guide: "iumrah Guide", care: "iumrah Care", refund: "Умра пакети қайтарилиши", trust: "Брон ишончи ва тасдиғи", details: "Батафсил", done: "Тайёр", refundSummary: "Рейс, меҳмонхона, трансфер ва iumrah хизматлари учун алоҳида шартлар", trustSummary: "Асосчи билан бевосита алоқа · invoice ва чек · меҳмонхона ҳамда iumrah Services учун iumrah жавобгарлиги",
     departure: "Жўнаш", arrival: "Етиб келиш", duration: "Йўлда", cabin: "Класс", flight: "Рейс", bookingError: "Пакетни брон қилишга тайёрлаб бўлмади. Қайта уриниб кўринг.", includedLabel: "Пакетга киради", travelers: "Зиёратчилар",
     makkahZiyarat: "Макка зиёратлари", madinahZiyarat: "Мадина зиёратлари", rooms: "Хоналар", adults: "Катталар", children: "Болалар", infants: "Чақалоқлар", childrenAge: "2–11 ёш", infantsAge: "2 ёшгача",
     hotelChange: "Меҳмонхона ёки хонани алмаштириш", chooseHotel: "Меҳмонхонани танланг", room: "Хона", transferChange: "Автомобилни алмаштириш", transferSheetTitle: "iumrah Transfer", transferSheetBody: "Кутиб олиш, трансферлар ва йўналиш учун автомобилни танланг.", selectedVehicle: "Танланган",
-    breakfast: "Нонушта", lunch: "Тушлик", dinner: "Кечки овқат", includedNoExtra: "Киритилган · қўшимча тўловсиз", optionalMeal: "Пакетга қўшиш", travelersBody: "Зиёратчилар ва хоналар сервердаги пакет ҳисобига киради.", packageFor: "Пакет", people: "киши учун",
+    breakfast: "Нонушта", lunch: "Тушлик", dinner: "Кечки овқат", includedNoExtra: "Киритилган · қўшимча тўловсиз", optionalMeal: "Пакетга қўшиш", travelersBody: "Сиз билан сафар қиладиганларни қўшинг. Пакетнинг умумий нархи автоматик қайта ҳисобланади.", packageFor: "Пакет", people: "киши учун",
     quoteError: "Нархни янгилаб бўлмади. Жорий конфигурация сақланди — қайта уриниб кўринг.", quoteUpdating: "Якуний нарх янгиланмоқда…", shareHint: "Брон олдидан бутун сафарнинг якуний текширувини кўрасиз.", packageSummary: "Якуний конфигурация", packageSummarySub: "Қуйидаги барча ўзгаришлар брон текширувига ўтади.",
   },
 };
@@ -117,6 +117,70 @@ const TRANSFERS: Record<TransferVehicle, { title: string; subtitle: string; asse
   carnival: { title: "Kia Carnival", subtitle: "iumrah Transfer", asset: "/iumrah/mobile-reference/transfer-carnival.png", people: 7, luggage: 5 },
   yukon: { title: "GMC Yukon", subtitle: "VIP Transfer", asset: "/iumrah/mobile-reference/transfer-yukon.png", people: 6, luggage: 5 },
 };
+
+
+function packageParityCopy(locale: "ru" | "en" | "uz" | "uz-Cyrl") {
+  if (locale === "ru") return {
+    visaSummary: "eVisa · 1 год · многократный въезд · до 90 дней",
+    guideTitle: "iumrah Guide · сопровождение",
+    guideSummary: "Команда iumrah в Саудовской Аравии · от встречи до обратного вылета",
+    careSummary: "Абдулазиз · прямой контакт с основателем iumrah",
+    invite: "Пригласить паломника",
+    soloTitle: "Для одного человека пакет дороже",
+    soloFallback: "Совместная поездка обычно снижает цену на человека, потому что номер, трансфер, сопровождение и часть сервисов распределяются на группу.",
+    soloBody: (percent: number, savings: string) => `Если ехать вдвоём, цена на человека сейчас ниже примерно на ${percent}%. Вместе двое экономят ${savings} по сравнению с двумя отдельными такими поездками.`,
+    comparison: "Сравнение с таким же пакетом для 1 паломника",
+    groupSave: (value: string) => `Экономия группы ${value}`,
+    perPersonSave: (value: string) => `${value} на человека`,
+    roomCapacity: (minimum: number, capacity: number) => `Минимум ${minimum} · до ${capacity} гостей в выбранной комнате`,
+    totalFor: (count: number) => `за ${count} чел.`,
+  };
+  if (locale === "en") return {
+    visaSummary: "eVisa · 1 year · multiple entry · up to 90 days",
+    guideTitle: "iumrah Guide · personal assistance",
+    guideSummary: "iumrah team in Saudi Arabia · from arrival to departure",
+    careSummary: "Abdulaziz · direct contact with the iumrah founder",
+    invite: "Invite a pilgrim",
+    soloTitle: "Solo travel costs more",
+    soloFallback: "Travelling together usually lowers the per-person price because rooms, transfers, assistance and group services are shared.",
+    soloBody: (percent: number, savings: string) => `For two pilgrims, the current per-person price is about ${percent}% lower. Together, two save ${savings} versus two separate solo packages.`,
+    comparison: "Compared with the same package for 1 pilgrim",
+    groupSave: (value: string) => `Group saves ${value}`,
+    perPersonSave: (value: string) => `${value} per person`,
+    roomCapacity: (minimum: number, capacity: number) => `Minimum ${minimum} · up to ${capacity} guests in the selected room`,
+    totalFor: (count: number) => `for ${count} travelers`,
+  };
+  if (locale === "uz") return {
+    visaSummary: "eVisa · 1 yil · ko‘p martalik kirish · 90 kungacha",
+    guideTitle: "iumrah Guide · shaxsiy hamrohlik",
+    guideSummary: "Saudiya Arabistonidagi iumrah jamoasi · kutib olishdan qaytishgacha",
+    careSummary: "Abdulaziz · iumrah asoschisi bilan to‘g‘ridan-to‘g‘ri aloqa",
+    invite: "Ziyoratchini taklif qilish",
+    soloTitle: "Bir kishi uchun paket qimmatroq",
+    soloFallback: "Birga safar qilish odatda kishi boshiga narxni pasaytiradi: xona, transfer, hamrohlik va guruh xizmatlari bo‘linadi.",
+    soloBody: (percent: number, savings: string) => `Ikki kishi bo‘lib borsangiz, kishi boshiga narx hozir taxminan ${percent}% arzon. Ikki alohida yakka paketga nisbatan jami ${savings} tejaysiz.`,
+    comparison: "Xuddi shu 1 kishilik paket bilan solishtirganda",
+    groupSave: (value: string) => `Guruh tejaydi: ${value}`,
+    perPersonSave: (value: string) => `kishi boshiga ${value}`,
+    roomCapacity: (minimum: number, capacity: number) => `Kamida ${minimum} · tanlangan xonada ${capacity} kishigacha`,
+    totalFor: (count: number) => `${count} kishi uchun`,
+  };
+  return {
+    visaSummary: "eVisa · 1 йил · кўп марталик кириш · 90 кунгача",
+    guideTitle: "iumrah Guide · шахсий ҳамроҳлик",
+    guideSummary: "Саудия Арабистонидаги iumrah жамоаси · кутиб олишдан қайтишгача",
+    careSummary: "Абдулазиз · iumrah асосчиси билан тўғридан-тўғри алоқа",
+    invite: "Зиёратчини таклиф қилиш",
+    soloTitle: "Бир киши учун пакет қимматроқ",
+    soloFallback: "Бирга сафар қилиш одатда киши бошига нархни пасайтиради: хона, трансфер, ҳамроҳлик ва гуруҳ хизматлари бўлинади.",
+    soloBody: (percent: number, savings: string) => `Икки киши бўлиб борсангиз, киши бошига нарх ҳозир тахминан ${percent}% арзон. Икки алоҳида якка пакетга нисбатан жами ${savings} тежайсиз.`,
+    comparison: "Худди шу 1 кишилик пакет билан солиштирганда",
+    groupSave: (value: string) => `Гуруҳ тежайди: ${value}`,
+    perPersonSave: (value: string) => `киши бошига ${value}`,
+    roomCapacity: (minimum: number, capacity: number) => `Камида ${minimum} · танланган хонада ${capacity} кишигача`,
+    totalFor: (count: number) => `${count} киши учун`,
+  };
+}
 
 function localeCode(locale: string) {
   if (locale === "uz-Cyrl") return "uz-Cyrl-UZ";
@@ -282,6 +346,8 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
   const [makkahRoomId, setMakkahRoomId] = useState<string | null>(null);
   const [madinahRoomId, setMadinahRoomId] = useState<string | null>(null);
   const [currentQuote, setCurrentQuote] = useState<PackageQuote | null>(null);
+  const [soloComparisonQuote, setSoloComparisonQuote] = useState<PackageQuote | null>(null);
+  const [twoPersonComparisonQuote, setTwoPersonComparisonQuote] = useState<PackageQuote | null>(null);
   const [hotelVariants, setHotelVariants] = useState<StorefrontPackage[]>([]);
   const [preparedForId, setPreparedForId] = useState<string | null>(null);
   const [quoteRevision, setQuoteRevision] = useState(0);
@@ -472,6 +538,37 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
     return () => window.clearTimeout(timer);
   }, [prepared, item, journey, stay, travelers, meals, transferVehicle, makkahHotel, madinahHotel, makkahRoomId, madinahRoomId, quoteRevision, t.quoteError]);
 
+
+  useEffect(() => {
+    if (!prepared || !item || !journey || !stay || !makkahHotel) return;
+    if (item.kind === "makkah-madinah" && !madinahHotel) return;
+    let cancelled = false;
+    const quoteFor = (travelerSelection: TravelerSelection) => requestPackageQuote({
+      tier: item.tier,
+      travelers: travelerSelection,
+      journey,
+      stay,
+      meals,
+      transferVehicle,
+      haramainEnabled: false,
+      haramainFareClass: "economy",
+      haramainTicketCount: 0,
+      makkahHotelId: makkahHotel.id,
+      makkahRoomId,
+      madinahHotelId: item.kind === "makkah-madinah" ? madinahHotel?.id ?? null : null,
+      madinahRoomId: item.kind === "makkah-madinah" ? madinahRoomId : null,
+    });
+    void Promise.allSettled([
+      quoteFor({ adults: 1, children: 0, infants: 0, rooms: 1 }),
+      quoteFor({ adults: 2, children: 0, infants: 0, rooms: 1 }),
+    ]).then(([solo, pair]) => {
+      if (cancelled) return;
+      if (solo.status === "fulfilled") setSoloComparisonQuote(solo.value);
+      if (pair.status === "fulfilled") setTwoPersonComparisonQuote(pair.value);
+    });
+    return () => { cancelled = true; };
+  }, [prepared, item, journey, stay, meals, transferVehicle, makkahHotel, madinahHotel, makkahRoomId, madinahRoomId]);
+
   useEffect(() => {
     if (!flightSheet || !item) return;
     let cancelled = false;
@@ -539,6 +636,21 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
     }
   }
 
+  function selectedCapacity(hotel: HotelSummary | null, roomId: string | null) {
+    const room = hotel?.rooms.find((candidate) => candidate.id === roomId);
+    return Math.max(1, room?.maxGuests ?? 4);
+  }
+
+  function effectiveRoomCapacity() {
+    const makkahCapacity = selectedCapacity(makkahHotel, makkahRoomId);
+    if (item?.kind !== "makkah-madinah") return makkahCapacity;
+    return Math.max(1, Math.min(makkahCapacity, selectedCapacity(madinahHotel, madinahRoomId)));
+  }
+
+  function recommendedRooms(travelerCount: number) {
+    return Math.max(1, Math.ceil(Math.max(1, travelerCount) / effectiveRoomCapacity()));
+  }
+
   function updateTraveler(key: keyof TravelerSelection, delta: number) {
     markQuoteDirty();
     setTravelers((current) => {
@@ -547,8 +659,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
       if (key === "children") next.children = Math.min(9 - current.adults - current.infants, Math.max(0, current.children + delta));
       if (key === "infants") next.infants = Math.min(Math.min(4, 9 - current.adults - current.children), Math.max(0, current.infants + delta));
       if (key === "rooms") next.rooms = Math.min(9, Math.max(1, current.rooms + delta));
-      const paying = next.adults + next.children;
-      const minimumRooms = Math.max(1, Math.ceil(paying / 4));
+      const minimumRooms = recommendedRooms(next.adults + next.children + next.infants);
       if (next.rooms < minimumRooms) next.rooms = minimumRooms;
       return next;
     });
@@ -729,6 +840,17 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
     : [];
   const renderedHotelVariants = isHotelFirst && visibleHotelVariants.length === 0 ? [item] : visibleHotelVariants;
   const totalPeople = travelers.adults + travelers.children + travelers.infants;
+  const parity = packageParityCopy(locale);
+  const roomCapacity = effectiveRoomCapacity();
+  const minimumRooms = recommendedRooms(totalPeople);
+  const soloPrice = soloComparisonQuote?.pricePerPerson ?? null;
+  const pairPrice = twoPersonComparisonQuote?.pricePerPerson ?? null;
+  const pairSavings = soloPrice !== null && pairPrice !== null && soloPrice > pairPrice
+    ? { percent: Math.max(1, Math.round(((soloPrice - pairPrice) / soloPrice) * 100)), total: Math.max(0, soloPrice * 2 - (twoPersonComparisonQuote?.totalPackagePrice ?? pairPrice * 2)), perPerson: soloPrice - pairPrice }
+    : null;
+  const partySavings = totalPeople > 1 && soloPrice !== null && displayQuote && soloPrice > displayQuote.pricePerPerson
+    ? { percent: Math.max(1, Math.round(((soloPrice - displayQuote.pricePerPerson) / soloPrice) * 100)), total: Math.max(0, soloPrice * totalPeople - displayQuote.totalPackagePrice), perPerson: soloPrice - displayQuote.pricePerPerson }
+    : null;
   const canBook = Boolean(makkahHotel && (item.kind === "makkah-only" || madinahHotel) && displayQuote && !quoteUpdating && !bookingLoading);
 
   return (
@@ -815,46 +937,50 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
 
         <SectionTitle eyebrow="IUMRAH SERVICES" title={t.included} subtitle={t.includedSub} tone="orange" />
         <section className={styles.servicesCard}>
-          <ServiceRow icon="shield" title={t.visa} subtitle="Saudi tourist eVisa" onClick={() => setInfoSheet("visa")} />
+          <ServiceRow icon="shield" title={t.visa} subtitle={parity.visaSummary} onClick={() => setInfoSheet("visa")} />
           <ServiceRow icon="car" title={t.transfer} subtitle={TRANSFERS[transferVehicle].title} onClick={() => setTransferSheet(true)} />
           <ServiceRow icon="heart" title={t.meals} subtitle={t.includedNoExtra} onClick={() => setMealsExpanded((value) => !value)} expanded={mealsExpanded} />
           {mealsExpanded ? <MealConfigurator meals={meals} setMeals={(update) => { markQuoteDirty(); setMeals(update); }} supportsOptional={item.tier === "comfort" || item.tier === "luxury"} t={t} includeMadinah={item.kind === "makkah-madinah"} /> : null}
-          <ServiceRow icon="person" title={t.guide} subtitle={t.includedLabel} onClick={() => setInfoSheet("guide")} />
-          <ServiceRow icon="location" title={t.makkahZiyarat} subtitle={t.includedLabel} checked />
-          {item.kind === "makkah-madinah" ? <ServiceRow icon="map" title={t.madinahZiyarat} subtitle={t.includedLabel} checked /> : null}
-          <ServiceRow icon="message" title={t.care} subtitle={t.includedLabel} onClick={() => setInfoSheet("care")} />
+          <ServiceRow icon="person" title={parity.guideTitle} subtitle={parity.guideSummary} onClick={() => setInfoSheet("guide")} />
+          <ServiceRow icon="location" title={t.makkahZiyarat} subtitle={undefined} checked />
+          {item.kind === "makkah-madinah" ? <ServiceRow icon="map" title={t.madinahZiyarat} subtitle={undefined} checked /> : null}
+          <ServiceRow icon="heart" title={t.care} subtitle={parity.careSummary} onClick={() => setInfoSheet("care")} />
         </section>
 
         <section className={styles.travelersCard}>
-          <div className={styles.partyIntro}>
-            <span className={styles.partyIcon}><Symbol name="people" size={18} /></span>
-            <div><strong>{t.travelers}</strong><p>{t.travelersBody}</p></div>
-          </div>
+          {totalPeople === 1 ? <div className={`${styles.groupSavingsCard} ${styles.groupSavingsSolo}`}>
+            <div className={styles.groupSavingsTitle}><Symbol name="people" size={16} /><strong>{parity.soloTitle}</strong></div>
+            <p>{pairSavings ? parity.soloBody(pairSavings.percent, money(pairSavings.total, displayQuote?.currency ?? item.currency, intl)) : parity.soloFallback}</p>
+          </div> : partySavings ? <div className={`${styles.groupSavingsCard} ${totalPeople === 2 ? styles.groupSavingsFamily : styles.groupSavingsFriends}`}>
+            <div className={styles.groupSavingsHeadline}><div><strong>{totalPeople === 2 ? "iumrah Family Package" : "iumrah Friends Package"}</strong><small>{parity.comparison}</small></div><b>−{partySavings.percent}%</b></div>
+            <div className={styles.groupSavingsBottom}><strong>{parity.groupSave(money(partySavings.total, displayQuote?.currency ?? item.currency, intl))}</strong><small>{parity.perPersonSave(money(partySavings.perPerson, displayQuote?.currency ?? item.currency, intl))}</small></div>
+          </div> : null}
+          <div className={styles.partyIntroNative}><Symbol name="people" size={18} /><strong>{t.travelers}</strong></div>
+          <p className={styles.partyCaption}>{t.travelersBody}</p>
           <div className={styles.counterList}>
             <CounterRow title={t.adults} value={travelers.adults} minimum={1} maximum={Math.max(1, 9 - travelers.children - travelers.infants)} onChange={(delta) => updateTraveler("adults", delta)} />
             <CounterRow title={t.children} subtitle={t.childrenAge} value={travelers.children} minimum={0} maximum={Math.max(0, 9 - travelers.adults - travelers.infants)} onChange={(delta) => updateTraveler("children", delta)} />
             <CounterRow title={t.infants} subtitle={t.infantsAge} value={travelers.infants} minimum={0} maximum={Math.min(4, Math.max(0, 9 - travelers.adults - travelers.children))} onChange={(delta) => updateTraveler("infants", delta)} />
-            <CounterRow title={t.rooms} value={travelers.rooms} minimum={Math.max(1, Math.ceil((travelers.adults + travelers.children) / 4))} maximum={9} onChange={(delta) => updateTraveler("rooms", delta)} />
+            <CounterRow title={t.rooms} subtitle={parity.roomCapacity(minimumRooms, roomCapacity)} value={travelers.rooms} minimum={minimumRooms} maximum={9} onChange={(delta) => updateTraveler("rooms", delta)} />
           </div>
-          <button type="button" className={styles.inviteButton} onClick={() => void sharePackage(true)}><Symbol name="people" size={17} /><span>{locale === "ru" ? "Пригласить паломника" : locale === "en" ? "Invite a pilgrim" : locale === "uz" ? "Ziyoratchini taklif qilish" : "Зиёратчини таклиф қилиш"}</span><Symbol name="chevronRight" size={16} /></button>
+          <button type="button" className={styles.inviteButton} onClick={() => void sharePackage(true)}><Symbol name="plus" size={17} /><span>{parity.invite}</span><Symbol name="share" size={16} /></button>
         </section>
 
         <div className={styles.assuranceStack}>
-          <button type="button" className={styles.refundCard} onClick={() => setInfoSheet("refund")}><span className={`${styles.trustIcon} ${styles.refundIcon}`}><Symbol name="shield" size={18} /></span><span><strong>{t.refund}</strong><small>{t.refundSummary}</small></span><Symbol name="chevronRight" size={17} /></button>
+          <button type="button" className={styles.refundCard} onClick={() => setInfoSheet("refund")}><span className={`${styles.trustIcon} ${styles.refundIcon}`}><Symbol name="calendar" size={18} /></span><span><strong>{t.refund}</strong><small>{t.refundSummary}</small></span><Symbol name="chevronRight" size={17} /></button>
           <button type="button" className={styles.trustCard} onClick={() => setInfoSheet("trust")}><span className={styles.trustIcon}><Symbol name="shield" size={18} /></span><span><strong>{t.trust}</strong><small>{t.trustSummary}</small></span><Symbol name="chevronRight" size={17} /></button>
         </div>
 
         <section className={styles.priceCard}>
           <span>{t.packagePrice}</span>
-          <div className={styles.priceLine}><strong>{money(displayQuote?.totalPackagePrice, displayQuote?.currency ?? item.currency, intl)}</strong><small>{t.packageFor} {totalPeople} {t.people}</small></div>
+          <div className={styles.priceLine}><strong>{money(displayQuote?.totalPackagePrice, displayQuote?.currency ?? item.currency, intl)}</strong><small>{parity.totalFor(totalPeople)}</small></div>
           <p><Symbol name="person" size={14} /> {money(displayQuote?.pricePerPerson, displayQuote?.currency ?? item.currency, intl)} · {t.perPerson}</p>
           {quoteUpdating ? <div className={styles.quoteStatus}><span className={styles.spinner} /> {t.quoteUpdating}</div> : null}
           {quoteError ? <div className={styles.quoteError}>{quoteError}</div> : null}
         </section>
 
         {bookingError ? <p className={styles.errorText}>{bookingError}</p> : null}
-        <button type="button" className={styles.bookButton} onClick={bookPackage} disabled={!canBook}><span><strong>{bookingLoading ? t.preparing : t.book}</strong>{!bookingLoading ? <small>{money(displayQuote?.totalPackagePrice, displayQuote?.currency ?? item.currency, intl)} · {t.packageFor} {totalPeople}</small> : null}</span><Symbol name="arrowRight" size={19} /></button>
-        <p className={styles.bookingHint}>{t.shareHint}</p>
+        <button type="button" className={styles.bookButton} onClick={bookPackage} disabled={!canBook}><span><strong>{bookingLoading ? t.preparing : t.book}</strong>{!bookingLoading ? <small>{money(displayQuote?.totalPackagePrice, displayQuote?.currency ?? item.currency, intl)} · {parity.totalFor(totalPeople)}</small> : null}</span><Symbol name="arrowRight" size={19} /></button>
         <span className={styles.generatedStamp}><Symbol name="sparkles" size={15} /> {t.generated} · Package ID {item.id}</span>
       </div>
 
@@ -911,8 +1037,8 @@ function HotelCard({ hotel, fallbackName, fallbackImage, nights, roomId, city, t
   </button>;
 }
 
-function ServiceRow({ icon, title, subtitle, checked = false, expanded = false, onClick }: { icon: "shield" | "car" | "heart" | "person" | "location" | "map" | "message"; title: string; subtitle: string; checked?: boolean; expanded?: boolean; onClick?: () => void }) {
-  const content = <><span className={styles.serviceIcon}><Symbol name={icon} size={17} /></span><span className={styles.serviceCopy}><strong>{title}</strong><small>{subtitle}</small></span><span className={checked ? styles.serviceCheck : styles.serviceChevron}>{checked ? <Symbol name="check" size={13} /> : <Symbol name={expanded ? "chevronDown" : "chevronRight"} size={15} />}</span></>;
+function ServiceRow({ icon, title, subtitle, checked = false, expanded = false, onClick }: { icon: "shield" | "car" | "heart" | "person" | "location" | "map" | "message"; title: string; subtitle?: string; checked?: boolean; expanded?: boolean; onClick?: () => void }) {
+  const content = <><span className={styles.serviceIcon}><Symbol name={icon} size={17} /></span><span className={styles.serviceCopy}><strong>{title}</strong>{subtitle ? <small>{subtitle}</small> : null}</span><span className={checked ? styles.serviceCheck : styles.serviceChevron}>{checked ? <Symbol name="check" size={13} /> : <Symbol name={expanded ? "chevronDown" : "chevronRight"} size={15} />}</span></>;
   if (!onClick) return <div className={styles.serviceRow}>{content}</div>;
   return <button type="button" className={styles.serviceRow} onClick={onClick}>{content}</button>;
 }
@@ -1000,18 +1126,42 @@ const VISA_INFO: Record<SheetLocale, { title: string; subtitle: string; official
   ], action: "Saudi Visa’ни очиш" },
 };
 
-const GUIDE_INFO: Record<SheetLocale, { title: string; body: string; bullets: string[] }> = {
-  ru: { title: "iumrah Guide", body: "К Вашей семье или группе привязывается персональное сопровождение на месте — от аэропорта до обратного вылета.", bullets: ["Встреча после прилёта и первые организационные шаги", "Помощь с заселением и общением на арабском", "Контроль трансферов и межгородского маршрута", "Сопровождение программы Умры и зияратов"] },
-  en: { title: "iumrah Guide", body: "Your family or group gets personal on-the-ground assistance from arrival through return departure.", bullets: ["Arrival welcome and first operational steps", "Hotel check-in and Arabic communication", "Transfer and intercity coordination", "Umrah and ziyarat program support"] },
-  uz: { title: "iumrah Guide", body: "Oilangiz yoki guruhingizga kelishdan qaytishgacha joydagi shaxsiy hamrohlik biriktiriladi.", bullets: ["Aeroportda kutib olish", "Mehmonxonaga joylashishda yordam", "Transfer va yo‘nalishni nazorat qilish", "Umra va ziyorat dasturida hamrohlik"] },
-  "uz-Cyrl": { title: "iumrah Guide", body: "Оилангиз ёки гуруҳингизга келишдан қайтишгача жойдаги шахсий ҳамроҳлик бириктирилади.", bullets: ["Аэропортда кутиб олиш", "Меҳмонхонага жойлашишда ёрдам", "Трансфер ва йўналишни назорат қилиш", "Умра ва зиёрат дастурида ҳамроҳлик"] },
+const GUIDE_INFO: Record<SheetLocale, { title: string; subtitle: string; introTitle: string; introBody: string; points: InfoPointItem[] }> = {
+  ru: { title: "iumrah Guide", subtitle: "Персональная команда сопровождения на месте в Саудовской Аравии — от прилёта до обратного вылета.", introTitle: "Команда iumrah в Саудовской Аравии", introBody: "К вашей семье или группе привязывается персональное сопровождение на месте. Это операционная команда поездки, а не общий чат поддержки.", points: [
+    { icon: "airplane", title: "Встреча после прилёта", body: "Встречают в аэропорту и помогают пройти первые организационные шаги поездки." },
+    { icon: "bed", title: "Заселение и язык", body: "Помогают с заселением, общением на арабском и вопросами к отелю." },
+    { icon: "car", title: "Трансферы и маршрут", body: "Контролируют ключевые переезды, встречи транспорта и переход между городами, если Медина включена." },
+    { icon: "location", title: "Умра и зияраты", body: "Сопровождают включённую программу и помогают по организационным вопросам в течение поездки." },
+    { icon: "airplane", title: "До обратного вылета", body: "В конце поездки сопровождают организацию выезда и трансфер в аэропорт на обратный рейс." },
+  ] },
+  en: { title: "iumrah Guide", subtitle: "Personal on-the-ground assistance in Saudi Arabia from arrival through return departure.", introTitle: "iumrah team in Saudi Arabia", introBody: "Your family or group gets personal on-the-ground assistance. This is the trip operations team, not a general support chat.", points: [
+    { icon: "airplane", title: "Arrival welcome", body: "They meet you at the airport and help with the first operational steps of the trip." },
+    { icon: "bed", title: "Check-in and language", body: "They assist with hotel check-in, Arabic communication and hotel questions." },
+    { icon: "car", title: "Transfers and route", body: "They coordinate key transfers, vehicle meetings and the intercity leg when Madinah is included." },
+    { icon: "location", title: "Umrah and ziyarat", body: "They accompany the included program and help with operational questions throughout the trip." },
+    { icon: "airplane", title: "Through return departure", body: "At the end of the trip they coordinate departure and the airport transfer for your return flight." },
+  ] },
+  uz: { title: "iumrah Guide", subtitle: "Saudiya Arabistonida kelishdan qaytishgacha shaxsiy hamrohlik jamoasi.", introTitle: "Saudiya Arabistonidagi iumrah jamoasi", introBody: "Oilangiz yoki guruhingizga joydagi shaxsiy hamrohlik biriktiriladi. Bu umumiy chat emas, safar operatsion jamoasi.", points: [
+    { icon: "airplane", title: "Kelganda kutib olish", body: "Aeroportda kutib oladi va safarning dastlabki tashkiliy ishlarida yordam beradi." },
+    { icon: "bed", title: "Joylashish va til", body: "Mehmonxonaga joylashish, arab tilida muloqot va hotel savollarida yordam beradi." },
+    { icon: "car", title: "Transfer va yo‘nalish", body: "Asosiy transferlar, transport bilan uchrashuv va Madina bo‘lsa shaharlararo yo‘lni nazorat qiladi." },
+    { icon: "location", title: "Umra va ziyoratlar", body: "Kiritilgan dasturda hamroh bo‘ladi va safar davomida tashkiliy savollarda yordam beradi." },
+    { icon: "airplane", title: "Qaytishgacha", body: "Safar oxirida jo‘nash va qaytish reysi uchun aeroport transferini muvofiqlashtiradi." },
+  ] },
+  "uz-Cyrl": { title: "iumrah Guide", subtitle: "Саудия Арабистонида келишдан қайтишгача шахсий ҳамроҳлик жамоаси.", introTitle: "Саудия Арабистонидаги iumrah жамоаси", introBody: "Оилангиз ёки гуруҳингизга жойдаги шахсий ҳамроҳлик бириктирилади. Бу умумий чат эмас, сафар операцион жамоаси.", points: [
+    { icon: "airplane", title: "Келганда кутиб олиш", body: "Аэропортда кутиб олади ва сафарнинг дастлабки ташкилий ишларида ёрдам беради." },
+    { icon: "bed", title: "Жойлашиш ва тил", body: "Меҳмонхонага жойлашиш, араб тилида мулоқот ва меҳмонхона саволларида ёрдам беради." },
+    { icon: "car", title: "Трансфер ва йўналиш", body: "Асосий трансферлар, транспорт билан учрашув ва Мадина бўлса шаҳарлараро йўлни назорат қилади." },
+    { icon: "location", title: "Умра ва зиёратлар", body: "Киритилган дастурда ҳамроҳ бўлади ва сафар давомида ташкилий саволларда ёрдам беради." },
+    { icon: "airplane", title: "Қайтишгача", body: "Сафар охирида жўнаш ва қайтиш рейси учун аэропорт трансферини мувофиқлаштиради." },
+  ] },
 };
 
-const CARE_INFO: Record<SheetLocale, { title: string; body: string; founder: string; founderRole: string; bullets: string[] }> = {
-  ru: { title: "iumrah Care", body: "До бронирования и во время поездки можно напрямую обсудить пакет, отель, сезон, оплату, изменения и вопросы по Умре.", founder: "Абдулазиз", founderRole: "Founder · iumrah Care", bullets: ["Поддержка привязана к конкретной поездке", "Маршрут, даты и отели уже видны команде", "Чат остаётся доступным до, во время и после Умры"] },
-  en: { title: "iumrah Care", body: "Before booking and during the trip you can discuss the package, hotel, season, payment and changes directly.", founder: "Abdulaziz", founderRole: "Founder · iumrah Care", bullets: ["Support is linked to the exact trip", "Route, dates and hotels are already visible to the team", "Chat stays available before, during and after Umrah"] },
-  uz: { title: "iumrah Care", body: "Bron qilishdan oldin va safar davomida paket, mehmonxona, to‘lov va o‘zgarishlarni bevosita muhokama qilishingiz mumkin.", founder: "Abdulaziz", founderRole: "Founder · iumrah Care", bullets: ["Yordam aniq safarga bog‘langan", "Yo‘nalish, sanalar va mehmonxonalar jamoaga ko‘rinadi", "Chat Umradan oldin, davomida va keyin qoladi"] },
-  "uz-Cyrl": { title: "iumrah Care", body: "Брон қилишдан олдин ва сафар давомида пакет, меҳмонхона, тўлов ва ўзгаришларни бевосита муҳокама қилишингиз мумкин.", founder: "Абдулазиз", founderRole: "Founder · iumrah Care", bullets: ["Ёрдам аниқ сафарга боғланган", "Йўналиш, саналар ва меҳмонхоналар жамоага кўринади", "Чат Умрадан олдин, давомида ва кейин қолади"] },
+const CARE_INFO: Record<SheetLocale, { title: string; subtitle: string; body: string; founder: string; founderRole: string; telegram: string; call: string }> = {
+  ru: { title: "iumrah Care", subtitle: "Прямой контакт с основателем iumrah по пакету, бронированию и вашей поездке.", founder: "Абдулазиз", founderRole: "Основатель iumrah · iumrah Care", body: "До бронирования и во время поездки вы можете напрямую обсудить со мной пакет, отель, сезон, оплату, изменения или любой вопрос по вашей Умре. Я контролирую поддержку поездки и остаюсь доверенным контактом со стороны iumrah.", telegram: "Написать Абдулазизу", call: "Позвонить" },
+  en: { title: "iumrah Care", subtitle: "Direct contact with the iumrah founder about your package, booking and trip.", founder: "Abdulaziz", founderRole: "Founder of iumrah · iumrah Care", body: "Before booking and during the trip, you can contact me directly about the package, hotel, season, payment, changes or any question about your Umrah. I oversee trip support and remain your trusted iumrah contact.", telegram: "Message Abdulaziz", call: "Call" },
+  uz: { title: "iumrah Care", subtitle: "Paket, bron va safaringiz bo‘yicha iumrah asoschisi bilan bevosita aloqa.", founder: "Abdulaziz", founderRole: "iumrah asoschisi · iumrah Care", body: "Bron qilishdan oldin va safar davomida paket, mehmonxona, mavsum, to‘lov, o‘zgarishlar yoki Umrangiz bo‘yicha istalgan savolni men bilan bevosita muhokama qilishingiz mumkin. Men safar yordamini nazorat qilaman va iumrah tomonidan ishonchli aloqangiz bo‘lib qolaman.", telegram: "Abdulazizga yozish", call: "Qo‘ng‘iroq qilish" },
+  "uz-Cyrl": { title: "iumrah Care", subtitle: "Пакет, брон ва сафарингиз бўйича iumrah асосчиси билан бевосита алоқа.", founder: "Абдулазиз", founderRole: "iumrah асосчиси · iumrah Care", body: "Брон қилишдан олдин ва сафар давомида пакет, меҳмонхона, мавсум, тўлов, ўзгаришлар ёки Умрангиз бўйича исталган саволни мен билан бевосита муҳокама қилишингиз мумкин. Мен сафар ёрдамини назорат қиламан ва iumrah томонидан ишончли алоқангиз бўлиб қоламан.", telegram: "Абдулазизга ёзиш", call: "Қўнғироқ қилиш" },
 };
 
 const REFUND_INFO: Record<SheetLocale, { title: string; subtitle: string; rules: InfoPointItem[]; termsTitle: string; termsBody: string }> = {
@@ -1050,7 +1200,7 @@ const TRUST_INFO: Record<SheetLocale, { title: string; subtitle: string; points:
   ], refundTitle: "Возврат — отдельная политика", refundBody: "Правила возврата показываются отдельно по авиабилету, отелю, трансферу и сервисам iumrah — без смешивания с блоком доверия.", refundAction: "Открыть политику возврата" },
   en: { title: "Confidence before booking", subtitle: "Who is responsible for your trip, which documents you receive, and where airline responsibility begins.", points: [
     { icon: "person", title: "A real contact before payment", body: "Before booking, you can discuss the package and payment directly with iumrah founder Abdulaziz." },
-    { icon: "creditCard", title: "Invoice and receipt", body: "The order amount and contents are recorded in the invoice; after payment confirmation you receive confirmation and a receipt." },
+    { icon: "creditCard", title: "Invoice and receipt", body: "The order amount and contents are recorded in the invoice; after payment confirmation you receive payment confirmation and a receipt." },
     { icon: "shield", title: "iumrah responsibility", body: "iumrah controls hotel confirmation and delivery of iumrah Services: transfers, assistance, ziyarat and trip support." },
     { icon: "airplane", title: "Airline responsibility", body: "Flight operation, delay or cancellation are the airline’s responsibility. Ticket changes and refunds follow the selected fare and airline rules." },
   ], refundTitle: "Refunds are a separate policy", refundBody: "Refund rules are shown separately for flights, hotels, transfers and iumrah services rather than being mixed into the trust section.", refundAction: "Open refund policy" },
@@ -1058,13 +1208,13 @@ const TRUST_INFO: Record<SheetLocale, { title: string; subtitle: string; points:
     { icon: "person", title: "To‘lovdan oldin jonli aloqa", body: "Bron qilishdan oldin paket va to‘lovni iumrah asoschisi Abdulaziz bilan bevosita muhokama qilishingiz mumkin." },
     { icon: "creditCard", title: "Invoice va chek", body: "Buyurtma summasi va tarkibi invoice’da qayd etiladi; to‘lov tasdiqlangach tasdiq va chek olasiz." },
     { icon: "shield", title: "iumrah javobgarligi", body: "iumrah mehmonxona tasdig‘i va iumrah Services bajarilishini nazorat qiladi: transfer, hamrohlik, ziyoratlar va safar yordami." },
-    { icon: "airplane", title: "Aviakompaniya javobgarligi", body: "Reysni bajarish, kechikish yoki bekor qilish aviakompaniya javobgarligida. Chipta o‘zgarishi va qaytarilishi tanlangan tarif qoidalariga bog‘liq." },
+    { icon: "airplane", title: "Aviakompaniya javobgarligi", body: "Reysni bajarish, kechikish yoki bekor qilish aviakompaniya javobgarligida. Chipta o‘zgarishi va qaytarilishi tanlangan tarif va aviakompaniya qoidalariga bog‘liq." },
   ], refundTitle: "Qaytarish — alohida siyosat", refundBody: "Qaytarish qoidalari aviachipta, mehmonxona, transfer va iumrah xizmatlari bo‘yicha alohida ko‘rsatiladi.", refundAction: "Qaytarish siyosatini ochish" },
   "uz-Cyrl": { title: "Брон олдидан ишонч", subtitle: "Сафарингиз учун ким жавоб беради, қайси ҳужжатларни оласиз ва авиакомпания жавобгарлиги қаердан бошланади.", points: [
     { icon: "person", title: "Тўловдан олдин жонли алоқа", body: "Брон қилишдан олдин пакет ва тўловни iumrah асосчиси Абдулазиз билан бевосита муҳокама қилишингиз мумкин." },
     { icon: "creditCard", title: "Invoice ва чек", body: "Буюртма суммаси ва таркиби invoice’да қайд этилади; тўлов тасдиқлангач тасдиқ ва чек оласиз." },
     { icon: "shield", title: "iumrah жавобгарлиги", body: "iumrah меҳмонхона тасдиғи ва iumrah Services бажарилишини назорат қилади: трансфер, ҳамроҳлик, зиёратлар ва сафар ёрдами." },
-    { icon: "airplane", title: "Авиакомпания жавобгарлиги", body: "Рейсни бажариш, кечикиш ёки бекор қилиш авиакомпания жавобгарлигида. Чипта ўзгариши ва қайтарилиши танланган тариф қоидаларига боғлиқ." },
+    { icon: "airplane", title: "Авиакомпания жавобгарлиги", body: "Рейсни бажариш, кечикиш ёки бекор қилиш авиакомпания жавобгарлигида. Чипта ўзгариши ва қайтарилиши танланган тариф ва авиакомпания қоидаларига боғлиқ." },
   ], refundTitle: "Қайтариш — алоҳида сиёсат", refundBody: "Қайтариш қоидалари авиачипта, меҳмонхона, трансфер ва iumrah хизматлари бўйича алоҳида кўрсатилади.", refundAction: "Қайтариш сиёсатини очиш" },
 };
 
@@ -1083,17 +1233,20 @@ function InfoSheet({ kind, locale, done, onClose, onNavigate }: { kind: InfoKind
   if (kind === "guide") {
     const content = GUIDE_INFO[locale];
     return <Sheet onClose={onClose} title={content.title}><div className={styles.infoBody}>
-      <p>{content.body}</p>
-      {content.bullets.map((bullet) => <div className={styles.policyRow} key={bullet}><span><Symbol name="check" size={14} /></span><p>{bullet}</p></div>)}
+      <div className={styles.nativeSheetHero}><span className={styles.nativeSheetHeroIcon}><Symbol name="people" size={20} /></span><h3>{content.title}</h3><p>{content.subtitle}</p></div>
+      <div className={styles.infoIntroCard}><div className={styles.guideIntroTitle}><Symbol name="people" size={17} /><strong>{content.introTitle}</strong></div><p>{content.introBody}</p></div>
+      <div className={styles.infoPointCard}>{content.points.map((point) => <InfoPointRow key={point.title} point={point} tone="care" />)}</div>
     </div><button type="button" className={styles.doneButton} onClick={onClose}>{done}</button></Sheet>;
   }
 
   if (kind === "care") {
     const content = CARE_INFO[locale];
     return <Sheet onClose={onClose} title={content.title}><div className={styles.infoBody}>
+      <div className={styles.nativeSheetHero}><span className={`${styles.nativeSheetHeroIcon} ${styles.nativeCareHeroIcon}`}><Symbol name="heart" size={20} /></span><h3>{content.title}</h3><p>{content.subtitle}</p></div>
       <div className={styles.careIdentity}><span style={{ backgroundImage: "url('/iumrah/mobile-reference/care-chat-avatar.png')" }} /><div><strong>{content.founder}</strong><small>{content.founderRole}</small></div></div>
       <p>{content.body}</p>
-      {content.bullets.map((bullet) => <div className={styles.policyRow} key={bullet}><span><Symbol name="check" size={14} /></span><p>{bullet}</p></div>)}
+      <a className={styles.sheetAction} href="https://t.me/saudiclub966" target="_blank" rel="noreferrer"><Symbol name="message" size={17} /><span>{content.telegram}</span><small>Telegram</small></a>
+      <a className={styles.sheetAction} href="tel:+998508898845"><Symbol name="phone" size={17} /><span>{content.call}</span><small>+998 50 889 88 45</small></a>
     </div><button type="button" className={styles.doneButton} onClick={onClose}>{done}</button></Sheet>;
   }
 
@@ -1108,7 +1261,7 @@ function InfoSheet({ kind, locale, done, onClose, onNavigate }: { kind: InfoKind
 
   const content = TRUST_INFO[locale];
   return <Sheet onClose={onClose} title={content.title}><div className={styles.infoBody}>
-    <div className={styles.policyHero}><span className={styles.infoLeadIcon}><Symbol name="shield" size={21} /></span><div><strong>{content.title}</strong><p>{content.subtitle}</p></div></div>
+    <div className={styles.nativeSheetHero}><span className={styles.nativeSheetHeroIcon}><Symbol name="shield" size={20} /></span><h3>{content.title}</h3><p>{content.subtitle}</p></div>
     <div className={styles.infoPointCard}>{content.points.map((point) => <InfoPointRow key={point.title} point={point} />)}</div>
     <div className={styles.refundCallout}><strong>{content.refundTitle}</strong><p>{content.refundBody}</p><button type="button" onClick={() => onNavigate?.("refund")}><span>{content.refundAction}</span><Symbol name="chevronRight" size={15} /></button></div>
   </div><button type="button" className={styles.doneButton} onClick={onClose}>{done}</button></Sheet>;

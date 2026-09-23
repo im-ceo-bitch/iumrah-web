@@ -905,3 +905,169 @@
 .successState {
   border-color: rgba(35,137,107,.14);
 }
+
+/* 2026-09-23 native SwiftUI parity — BookingCheckoutView. */
+.checkoutSummary {
+  padding: 18px;
+  border-radius: 28px;
+  background: #fff;
+}
+.nativeSummaryCard {
+  padding: 16px;
+  border-radius: 22px;
+  background: var(--color-surface-secondary, #f1f2f5);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.nativeSummaryCard > strong {
+  color: #171719;
+  font-size: 16px;
+  font-weight: 740;
+  line-height: 1.22;
+  letter-spacing: -.025em;
+}
+.nativeSummaryCard > span {
+  color: #74777e;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.nativeSummaryCard > small {
+  color: #8e9198;
+  font-size: 10.5px;
+  font-weight: 620;
+}
+.nativePackagePrice {
+  width: 100%;
+  margin-top: 3px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(17,17,20,.06);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.nativePackagePrice strong {
+  font-size: 31px;
+  line-height: 1;
+  font-weight: 820;
+  letter-spacing: -.05em;
+}
+.nativePackagePrice span {
+  color: #8a8d94;
+  font-size: 10px;
+  font-weight: 620;
+  text-align: right;
+}
+
+.paymentNotice h2 { margin: 0; }
+.paymentNotice h2 + small {
+  display: block;
+  margin-top: 4px;
+}
+.policyCard {
+  min-height: 82px;
+  padding: 17px;
+  border-radius: 24px;
+  grid-template-columns: 46px minmax(0,1fr) 20px;
+  gap: 12px;
+}
+.policyIcon {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+}
+.policyCard strong { font-size: 15px; }
+.policyCard small { font-size: 10.5px; }
+
+.stepsCard {
+  margin-top: 14px;
+  padding: 17px 14px 4px;
+  border-radius: 24px;
+}
+.stepsCard h2 {
+  margin: 0 0 6px 2px;
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 750;
+  letter-spacing: -.02em;
+}
+.stepsCard > div {
+  min-height: 51px;
+  padding: 8px 2px;
+  border-bottom: 0;
+  grid-template-columns: 30px minmax(0,1fr);
+  gap: 12px;
+}
+.stepsCard > div > span { width: 30px; height: 30px; }
+.stepsCard p { font-size: 11.5px; font-weight: 570; }
+
+.paymentMiniNotice {
+  padding: 16px;
+  border: 1px solid rgba(219,176,40,.34);
+  border-radius: 22px;
+  background: #fff8df;
+}
+.paymentMiniHead {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.paymentMiniHead > span {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 14px;
+  background: #ffefb8;
+  color: #9a6b0e;
+  display: grid;
+  place-items: center;
+}
+.paymentMiniHead > div { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.paymentMiniHead strong { font-size: 15px; line-height: 1.2; }
+.paymentMiniHead small { color: #8d742d; font-size: 9px; font-weight: 800; letter-spacing: .045em; text-transform: uppercase; }
+.paymentMiniNotice > p { margin: 12px 0 0; color: #756e5c; font-size: 11.5px; line-height: 1.5; }
+
+.profileFormBody {
+  max-height: calc(88dvh - 166px);
+  overflow-y: auto;
+  padding: 14px 14px 0;
+}
+.profileInfoSection {
+  margin-bottom: 18px;
+  padding: 14px 15px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid rgba(17,17,20,.055);
+}
+.profileInfoSection p { margin: 0; color: #74777e; font-size: 12px; line-height: 1.5; }
+.profileSectionTitle {
+  display: block;
+  margin: 0 4px 7px;
+  color: #8e9198;
+  font-size: 10px;
+  font-weight: 720;
+  letter-spacing: .055em;
+  text-transform: uppercase;
+}
+.profileFormBody .form {
+  margin: 0;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid rgba(17,17,20,.055);
+  background: #fff;
+}
+.profileFormBody .form label { min-height: 52px; padding-inline: 14px; }
+
+@media (max-width: 700px) {
+  .checkoutSummary { padding: 15px; border-radius: 26px; }
+  .nativeSummaryCard { padding: 15px; border-radius: 21px; }
+  .nativePackagePrice strong { font-size: 29px; }
+  .policyCard { padding: 15px; }
+  .stepsCard { padding: 15px 12px 4px; }
+  .profileFormBody { padding-inline: 12px; }
+}

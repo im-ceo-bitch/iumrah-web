@@ -2587,3 +2587,137 @@ button.serviceRow:active { background: #f7f7f9; }
   }
   .hotelVariantCard { flex-basis: min(83vw, 322px); }
 }
+
+/* 2026-09-23 native SwiftUI parity — StorefrontUmrahPackageDetailView. */
+.groupSavingsCard {
+  width: 100%;
+  margin-bottom: 2px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255,149,0,.11);
+}
+.groupSavingsSolo { background: rgba(255,149,0,.11); }
+.groupSavingsFamily { background: rgba(128,76,214,.10); }
+.groupSavingsFriends { background: rgba(36,160,145,.10); }
+.groupSavingsTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #d67c00;
+}
+.groupSavingsTitle strong { font-size: 13px; font-weight: 760; line-height: 1.25; }
+.groupSavingsCard > p {
+  margin: 7px 0 0;
+  color: #676a71;
+  font-size: 10.5px;
+  font-weight: 560;
+  line-height: 1.45;
+}
+.groupSavingsHeadline,
+.groupSavingsBottom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.groupSavingsHeadline > div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.groupSavingsHeadline strong { font-size: 14px; line-height: 1.2; font-weight: 760; }
+.groupSavingsHeadline small,
+.groupSavingsBottom small { color: #7d8087; font-size: 9.5px; line-height: 1.3; font-weight: 600; }
+.groupSavingsHeadline b {
+  flex: 0 0 auto;
+  font-size: 23px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -.045em;
+}
+.groupSavingsBottom { margin-top: 8px; }
+.groupSavingsBottom strong { font-size: 11px; font-weight: 700; }
+
+.partyIntroNative {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 2px;
+  color: #171719;
+}
+.partyIntroNative strong { font-size: 15px; font-weight: 760; line-height: 1.2; }
+.partyCaption {
+  margin: -4px 0 0;
+  color: #8a8d94;
+  font-size: 10.5px;
+  line-height: 1.42;
+}
+.travelersCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 16px;
+}
+.travelersCard .counterList { border-top: 0; }
+.travelersCard .counterRow { min-height: 54px; padding: 7px 0; }
+.travelersCard .counterRow > span { max-width: min(68%, 390px); }
+.travelersCard .counterRow > span small { font-size: 9.5px; line-height: 1.3; }
+.travelersCard .inviteButton { margin-top: 0; }
+
+.guideIntroTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guideIntroTitle strong { margin: 0; }
+.infoBody > p {
+  color: #767a82;
+  font-size: 12.5px;
+  line-height: 1.52;
+}
+.careIdentity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  background: #fff;
+}
+.careIdentity > span { width: 64px; height: 64px; }
+.careIdentity strong { font-size: 15px; }
+.careIdentity small { font-size: 10.5px; font-weight: 620; color: #90939a; }
+.infoBody .sheetAction + .sheetAction { margin-top: 9px; }
+
+@media (max-width: 700px) {
+  .travelersCard { gap: 11px; padding: 14px; }
+  .groupSavingsCard { padding: 13px; }
+  .groupSavingsHeadline b { font-size: 21px; }
+  .travelersCard .counterRow > span { max-width: 66%; }
+}
+.nativeSheetHero {
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.nativeSheetHeroIcon {
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: #eef8f3;
+  color: #278c6d;
+  display: grid;
+  place-items: center;
+}
+.nativeCareHeroIcon { background: #f4eef8; color: #8a5d95; }
+.nativeSheetHero h3 {
+  margin: 0;
+  color: #111113;
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 820;
+  letter-spacing: -.045em;
+}
+.nativeSheetHero p {
+  margin: 0;
+  color: #777b83;
+  font-size: 12.5px;
+  line-height: 1.5;
+  font-weight: 520;
+}
