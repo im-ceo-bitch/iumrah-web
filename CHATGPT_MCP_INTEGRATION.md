@@ -121,3 +121,8 @@ The Iumrah Business Hotel Sync screen remains the access authority. While **Open
 No second ChatGPT app or second MCP server is required. Existing ChatGPT drafts/installations only need their tool list refreshed/rescanned after this web deployment.
 
 The internal tools are read-only. Price monitoring returns `iumrah.hotel-price-update.v3` JSON via the export feed/result template; the operator still reviews and applies that JSON in Iumrah Business.
+
+
+## Primary Hotels isolation
+
+Primary Hotels are intentionally excluded from all internal ChatGPT hotel search/export tools and bulk price-update workflows. Their current package price is the manual override maintained in iumrah Business → Primary Hotels. Assigning a hotel as Primary immediately removes it from ChatGPT monitoring; removing the Primary assignment makes it eligible again.

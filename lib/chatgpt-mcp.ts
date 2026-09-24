@@ -428,7 +428,7 @@ const TOOLS = [
     name: "list_internal_hotel_databases",
     title: "List internal Iumrah hotel databases",
     description:
-      "Read the live internal Iumrah Business hotel database summary for Makkah and Madinah. This is operational data exposed only while the operator has manually opened ChatGPT access in Iumrah Business. There is no snapshot, TTL or date gate.",
+      "Read the live internal Iumrah Business non-Primary hotel database summary for Makkah and Madinah. Primary Hotels are intentionally excluded because their prices are managed manually in Iumrah Business. This is operational data exposed only while the operator has manually opened ChatGPT access. There is no snapshot, TTL or date gate.",
     inputSchema: { type: "object", additionalProperties: false, properties: {} },
     outputSchema: INTERNAL_DB_SUMMARY_SCHEMA,
     securitySchemes: NOAUTH_SECURITY,
@@ -448,7 +448,7 @@ const TOOLS = [
     name: "search_internal_hotels",
     title: "Search internal Iumrah hotels",
     description:
-      "Search the live internal Iumrah Business HOTELS_DB, including internal nightly USD, provider, source URL and price status. Use only for Iumrah internal operations. Access is controlled by the manual ChatGPT access toggle in Iumrah Business.",
+      "Search the live internal Iumrah Business HOTELS_DB for non-Primary hotels only, including internal nightly USD, provider, source URL and price status. Primary Hotels are never returned by this tool and must be priced manually in Iumrah Business. Access is controlled by the manual ChatGPT access toggle.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -488,7 +488,7 @@ const TOOLS = [
     name: "get_internal_hotel",
     title: "Get internal Iumrah hotel",
     description:
-      "Get one complete live internal Iumrah Business hotel record by hotel_id, including current internal price, provider/property identity and source URL. No snapshot is used.",
+      "Get one complete live internal non-Primary Iumrah Business hotel record by hotel_id, including current internal price, provider/property identity and source URL. Primary Hotels are excluded from ChatGPT monitoring. No snapshot is used.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -522,7 +522,7 @@ const TOOLS = [
     name: "export_internal_hotel_prices",
     title: "Export internal Iumrah hotel prices",
     description:
-      "Export the current live Iumrah Business hotel JSON for Makkah, Madinah or both. The response contains exact hotel/provider/source identity and the iumrah.hotel-price-update.v3 result template for returning newly verified prices to Iumrah Business.",
+      "Export the current live Iumrah Business non-Primary hotel JSON for Makkah, Madinah or both. Primary Hotels are excluded from the export and from mass price updates. The response contains exact hotel/provider/source identity and the iumrah.hotel-price-update.v3 result template for returning newly verified prices to Iumrah Business.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
