@@ -1173,3 +1173,16 @@
 @media (max-width: 390px) {
   .footerNav > div:last-child { grid-column: auto; }
 }
+
+/* v11 — footer quick navigation mirrors the homepage segmented control. */
+.footerQuickNav {
+  width: 100%;
+  padding: 28px 0 16px;
+  background: var(--public-bg);
+  color: var(--public-text);
+  font-family: var(--public-font);
+}
+.footerQuickNav + .marketingFooter { margin-top: 0 !important; }
+@media (max-width: 700px) {
+  .footerQuickNav { padding: 22px 0 14px; }
+}

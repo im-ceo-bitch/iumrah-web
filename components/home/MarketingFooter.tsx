@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Symbol } from "@/components/design/Symbol";
+import { PublicSegmentedNav } from "@/components/platform/PublicSegmentedNav";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { SiteLocale } from "@/lib/site-i18n";
 import styles from "./HomePage.module.css";
@@ -35,6 +37,11 @@ type FooterCopy = {
   privacy: string;
   refund: string;
   terms: string;
+  quickHome: string;
+  quickHotels: string;
+  quickSupport: string;
+  quickAccount: string;
+  quickAria: string;
 };
 
 const COPY: Record<SiteLocale, FooterCopy> = {
@@ -46,6 +53,7 @@ const COPY: Record<SiteLocale, FooterCopy> = {
     care: "Iumrah Care", advisor: "Advisor", packageEngineSystem: "Система пакетов", about: "О проекте", support: "Поддержка",
     telegram: "Telegram", chatgpt: "ChatGPT",
     privacy: "Политика конфиденциальности", refund: "Политика возврата", terms: "Условия использования",
+    quickHome: "Главное", quickHotels: "Отели", quickSupport: "Поддержка", quickAccount: "Аккаунт", quickAria: "Быстрая навигация",
   },
   en: {
     description: "Private Umrah — flights, hotels, transfer and care in one platform.",
@@ -55,6 +63,7 @@ const COPY: Record<SiteLocale, FooterCopy> = {
     care: "Iumrah Care", advisor: "Advisor", packageEngineSystem: "Package Engine System", about: "About", support: "Support",
     telegram: "Telegram", chatgpt: "ChatGPT",
     privacy: "Privacy Policy", refund: "Refund Policy", terms: "Terms of Use",
+    quickHome: "Home", quickHotels: "Hotels", quickSupport: "Support", quickAccount: "Account", quickAria: "Quick navigation",
   },
   uz: {
     description: "Shaxsiy Umra — parvoz, mehmonxona, transfer va yordam bitta platformada.",
@@ -64,6 +73,7 @@ const COPY: Record<SiteLocale, FooterCopy> = {
     care: "Iumrah Care", advisor: "Advisor", packageEngineSystem: "Paketlar tizimi", about: "Loyiha haqida", support: "Yordam",
     telegram: "Telegram", chatgpt: "ChatGPT",
     privacy: "Maxfiylik siyosati", refund: "Qaytarish siyosati", terms: "Foydalanish shartlari",
+    quickHome: "Bosh sahifa", quickHotels: "Mehmonxona", quickSupport: "Yordam", quickAccount: "Akkaunt", quickAria: "Tezkor navigatsiya",
   },
   "uz-Cyrl": {
     description: "Шахсий Умра — парвоз, меҳмонхона, трансфер ва ёрдам битта платформада.",
@@ -73,15 +83,37 @@ const COPY: Record<SiteLocale, FooterCopy> = {
     care: "Iumrah Care", advisor: "Advisor", packageEngineSystem: "Пакетлар тизими", about: "Лойиҳа ҳақида", support: "Ёрдам",
     telegram: "Telegram", chatgpt: "ChatGPT",
     privacy: "Махфийлик сиёсати", refund: "Қайтариш сиёсати", terms: "Фойдаланиш шартлари",
+    quickHome: "Бош саҳифа", quickHotels: "Меҳмонхона", quickSupport: "Ёрдам", quickAccount: "Аккаунт", quickAria: "Тезкор навигация",
   },
 };
 
 export function MarketingFooter() {
   const { locale } = useSiteLocale();
+  const pathname = usePathname();
   const copy = COPY[locale];
+  const activeQuickHref = pathname === "/"
+    ? "/"
+    : pathname.startsWith("/hotels")
+      ? "/hotels"
+      : pathname.startsWith("/support")
+        ? "/support"
+        : pathname.startsWith("/account")
+          ? "/account"
+          : null;
+
+  const quickItems = [
+    { href: "/", label: copy.quickHome, icon: "sparkles" as const },
+    { href: "/hotels", label: copy.quickHotels, icon: "bed" as const },
+    { href: "/support", label: copy.quickSupport, icon: "message" as const },
+    { href: "/account", label: copy.quickAccount, icon: "person" as const },
+  ];
 
   return (
-    <footer className={styles.marketingFooter}>
+    <>
+      <div className={styles.footerQuickNav}>
+        <PublicSegmentedNav ariaLabel={copy.quickAria} items={quickItems} activeHref={activeQuickHref} />
+      </div>
+      <footer className={styles.marketingFooter}>
       <div className={styles.footerTopGrid}>
         <div className={styles.footerBrandColumn}>
           <Image src="/iumrah-logo-clean.png" alt="iumrah" width={1792} height={704} className={styles.footerBrand} />
@@ -141,6 +173,7 @@ export function MarketingFooter() {
           <a href="https://iumrah.app">iumrah.app</a>
         </span>
       </div>
-    </footer>
+      </footer>
+    </>
   );
 }

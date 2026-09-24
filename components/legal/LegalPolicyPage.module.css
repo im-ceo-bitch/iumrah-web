@@ -7,8 +7,7 @@
 }
 
 .hero,
-.grid,
-.policyNav {
+.grid {
   width: min(940px, 100%);
   margin-inline: auto;
 }
@@ -132,63 +131,10 @@
   letter-spacing: -.008em;
 }
 
-.policyNav {
+.policyNavBleed {
+  width: 100vw;
   margin-top: 24px;
-  padding: 6px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  border: 1px solid var(--public-line);
-  border-radius: var(--public-radius-pill);
-  background: var(--public-surface-soft);
-}
-
-.policyNavItem {
-  min-width: 0;
-  min-height: 58px;
-  padding: 8px 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  border: 1px solid transparent;
-  border-radius: var(--public-radius-pill);
-  color: var(--public-muted);
-  text-decoration: none;
-  font-size: 13px;
-  line-height: 1.15;
-  font-weight: 720;
-  letter-spacing: -.015em;
-  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
-}
-
-.policyNavItem:hover {
-  color: var(--public-text);
-  background: rgba(255, 255, 255, .62);
-}
-
-.policyNavItem:active { transform: scale(.985); }
-
-.policyNavItem[data-active="true"] {
-  color: var(--public-inverse);
-  border-color: var(--public-surface-strong);
-  background: var(--public-surface-strong);
-}
-
-.policyNavIcon {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 34px;
-  border-radius: var(--public-radius-circle);
-  color: var(--public-muted-2);
-  background: rgba(118, 118, 128, .08);
-}
-
-.policyNavItem[data-active="true"] .policyNavIcon {
-  color: var(--public-inverse);
-  background: rgba(255, 255, 255, .12);
+  margin-left: calc(50% - 50vw);
 }
 
 @media (max-width: 700px) {
@@ -207,17 +153,5 @@
   .card { min-height: 0; padding: 20px; border-radius: var(--public-radius-card-compact); }
   .card h2 { font-size: 18px; }
   .body { font-size: 14px; line-height: 1.58; }
-  .policyNav { margin-top: 16px; border-radius: var(--public-radius-pill); }
-  .policyNavItem {
-    min-height: 70px;
-    padding: 8px 4px;
-    flex-direction: column;
-    gap: 5px;
-    border-radius: var(--public-radius-compact);
-    font-size: 10.5px;
-    line-height: 1.05;
-    text-align: center;
-    overflow-wrap: anywhere;
-  }
-  .policyNavIcon { width: 31px; height: 31px; flex-basis: 31px; }
+  .policyNavBleed { margin-top: 18px; }
 }

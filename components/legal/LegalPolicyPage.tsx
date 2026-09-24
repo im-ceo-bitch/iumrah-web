@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { SiteLocale } from "@/lib/site-i18n";
+import { PublicSegmentedNav } from "@/components/platform/PublicSegmentedNav";
 import styles from "./LegalPolicyPage.module.css";
 
 type PolicyKind = "privacy" | "refund" | "terms";
@@ -39,7 +39,7 @@ const POLICY_NAV_COPY: Record<Language, PolicyNavigationCopy> = {
 
 const POLICY_NAV_ITEMS: Array<{ kind: PolicyKind; href: string; icon: SymbolName }> = [
   { kind: "privacy", href: "/privacy", icon: "lock" },
-  { kind: "refund", href: "/refund", icon: "arrowLeft" },
+  { kind: "refund", href: "/refund", icon: "refund" },
   { kind: "terms", href: "/terms", icon: "shield" },
 ];
 
@@ -569,7 +569,7 @@ export function LegalPolicyPage({ kind }: { kind: PolicyKind }) {
     <main className={styles.page}>
       <section className={styles.hero}>
         <div className={styles.heroIcon} aria-hidden="true">
-          <Symbol name={kind === "privacy" ? "lock" : kind === "refund" ? "arrowLeft" : "shield"} size={25} />
+          <Symbol name={kind === "privacy" ? "lock" : kind === "refund" ? "refund" : "shield"} size={25} />
         </div>
         <div>
           <p className={styles.kicker}>iumrah</p>
@@ -595,20 +595,13 @@ export function LegalPolicyPage({ kind }: { kind: PolicyKind }) {
         })}
       </section>
 
-      <nav className={styles.policyNav} aria-label={navigation.ariaLabel}>
-        {POLICY_NAV_ITEMS.map((item) => (
-          <Link
-            href={item.href}
-            className={styles.policyNavItem}
-            data-active={item.kind === kind ? "true" : "false"}
-            aria-current={item.kind === kind ? "page" : undefined}
-            key={item.kind}
-          >
-            <span className={styles.policyNavIcon} aria-hidden="true"><Symbol name={item.icon} size={18} /></span>
-            <span>{navigation[item.kind]}</span>
-          </Link>
-        ))}
-      </nav>
+      <div className={styles.policyNavBleed}>
+        <PublicSegmentedNav
+          ariaLabel={navigation.ariaLabel}
+          activeHref={POLICY_NAV_ITEMS.find((item) => item.kind === kind)?.href ?? null}
+          items={POLICY_NAV_ITEMS.map((item) => ({ href: item.href, icon: item.icon, label: navigation[item.kind] }))}
+        />
+      </div>
     </main>
   );
 }

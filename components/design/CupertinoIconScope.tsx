@@ -8,9 +8,9 @@ const CupertinoIconScopeContext = createContext(false);
 const CUPERTINO_ONLY_ROUTES = new Set(["/", "/flights", "/hotels", "/generator", "/booking", "/support", "/support/chat", "/privacy", "/refund", "/terms"]);
 const CUPERTINO_ROUTE_PREFIXES = ["/flights/", "/hotels/", "/integrations/"];
 
-export function CupertinoIconScope({ children }: { children: ReactNode }) {
+export function CupertinoIconScope({ children, force = false }: { children: ReactNode; force?: boolean }) {
   const pathname = usePathname();
-  const isCupertinoOnly = CUPERTINO_ONLY_ROUTES.has(pathname) || CUPERTINO_ROUTE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  const isCupertinoOnly = force || CUPERTINO_ONLY_ROUTES.has(pathname) || CUPERTINO_ROUTE_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   return (
     <CupertinoIconScopeContext.Provider value={isCupertinoOnly}>
       {children}

@@ -1,0 +1,88 @@
+.root {
+  --public-segment-count: 3;
+  width: min(720px, calc(100% - 44px));
+  min-height: var(--public-control-height);
+  margin-inline: auto;
+  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(var(--public-segment-count), minmax(0, 1fr));
+  gap: 4px;
+  border: 1px solid var(--public-line);
+  border-radius: var(--public-radius-pill);
+  background: var(--public-surface-soft);
+  box-shadow: none;
+  color: var(--public-text);
+  font-family: var(--public-font);
+}
+
+.item {
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--public-radius-pill);
+  color: var(--public-muted);
+  background: transparent;
+  font-size: var(--type-button-size);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: transform var(--public-motion-fast) var(--public-spring), background-color var(--public-motion-fast) ease, color var(--public-motion-fast) ease;
+}
+
+.icon {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--public-radius-circle);
+  color: var(--public-text);
+  background: var(--public-surface);
+  border: 1px solid var(--public-line);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.item:active { transform: scale(.985); }
+.item[data-active="true"] { color: var(--public-inverse); background: var(--public-surface-strong); }
+.item[data-active="true"] .icon { color: var(--public-inverse); background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.12); }
+
+@media (max-width: 700px) {
+  .root {
+    width: calc(100% - 28px);
+    padding: 3px;
+    gap: 3px;
+  }
+  .item { min-height: 44px; padding-inline: 7px; gap: 6px; }
+  .icon { width: 28px; height: 28px; flex-basis: 28px; }
+
+  .root[data-count="4"] .item {
+    padding-inline: 3px;
+    gap: 4px;
+    font-size: clamp(10.5px, 2.8vw, 12px);
+  }
+  .root[data-count="4"] .icon {
+    width: 25px;
+    height: 25px;
+    flex-basis: 25px;
+  }
+}
+
+@media (max-width: 390px) {
+  .root:not([data-count="4"]) .item { font-size: 12px; }
+  .root[data-count="4"] .item { font-size: 10.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item { transition: none; }
+}
