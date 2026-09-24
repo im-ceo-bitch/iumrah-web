@@ -14,6 +14,8 @@ import {
 import { StorefrontPackageCard } from "./StorefrontPackageCard";
 import styles from "./FlightsPage.module.css";
 
+const FLIGHTS_INVENTORY_LIMIT = 1500;
+
 const ORIGIN_META: Record<string, { city: string; airport: string; lat: number; lon: number }> = {
   TAS: { city: "Tashkent", airport: "Tashkent International Airport", lat: 41.2579, lon: 69.2812 },
   SKD: { city: "Samarkand", airport: "Samarkand International Airport", lat: 39.7005, lon: 66.9838 },
@@ -56,7 +58,7 @@ export function FlightsPage() {
 
   useEffect(() => {
     let cancelled = false;
-    loadStorefrontPackages({ maxPackages: 500 })
+    loadStorefrontPackages({ maxPackages: FLIGHTS_INVENTORY_LIMIT })
       .then((result) => {
         if (!cancelled) setItems(result);
       })
@@ -82,7 +84,7 @@ export function FlightsPage() {
 
   useEffect(() => {
     const onCacheRefresh = () => {
-      loadStorefrontPackages({ maxPackages: 500 })
+      loadStorefrontPackages({ maxPackages: FLIGHTS_INVENTORY_LIMIT })
         .then((result) => {
           if (result.length) setItems(result);
         })

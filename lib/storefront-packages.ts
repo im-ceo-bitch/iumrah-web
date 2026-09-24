@@ -3,7 +3,6 @@ import {
   fetchHotelDetail,
   fetchHotelsByCity,
   fetchPublishedOneWayFlightOptions,
-  fetchStorefrontFlightBoard,
   recommendationRole,
   requestHotelStorefrontQuote,
   requestPackageQuote,
@@ -22,6 +21,7 @@ export type StorefrontPackageEntryMode = "flight-first" | "hotel-first";
 export type StorefrontPackageStatus = "ready" | "calculating";
 
 export const HOTEL_FIRST_ENGINE_VERSION = 6;
+export const FLIGHT_FIRST_ENGINE_VERSION = 2;
 
 export type StorefrontPackage = {
   id: string;
@@ -45,6 +45,7 @@ export type StorefrontPackage = {
   hotelFirstAnchorCity?: "Makkah" | "Madinah" | null;
   hotelFirstAnchorHotelId?: string | null;
   hotelFirstEngineVersion?: number | null;
+  flightFirstEngineVersion?: number | null;
   outbound: {
     airline: string;
     airlineCode: string;
@@ -453,20 +454,26 @@ function buildCandidatesForOrigin(originCode: string, recommendations: CuratedFl
 type StorefrontHotelChoice = { hotel: HotelSummary; roomId: string | null };
 
 async function candidatesForOrigins(origins: string[], baseUrl?: string) {
-  // The iOS storefront is origin-aware. Fetch each configured Uzbekistan origin
-  // so a successful TAS board can never hide SKD/FEG/NMA/etc. from the daily cache.
-  const boardResults = await Promise.allSettled(
-    origins.map((originCode) => fetchStorefrontFlightBoard(originCode, baseUrl)),
+  // The public Flights inventory must be driven by the complete published one-way
+  // recommendation feed. The optional storefront board can enrich an offer, but it
+  // is intentionally not authoritative: a small board response must never hide the
+  // rest of the flights already published in D1. fetchPublishedOneWayFlightOptions
+  // merges both sources while preserving every published offer ID.
+  const publishedResults = await Promise.allSettled(
+    origins.map((originCode) => fetchPublishedOneWayFlightOptions(originCode, baseUrl)),
   );
   const mergedOptions = new Map<string, StorefrontFlightOption>();
-  for (const result of boardResults) {
+  for (const result of publishedResults) {
     if (result.status !== "fulfilled") continue;
-    for (const option of result.value.options) mergedOptions.set(option.id, option);
+    for (const option of result.value) mergedOptions.set(option.id, option);
   }
-  const boardCandidates = buildCandidatesFromStorefrontBoard([...mergedOptions.values()], origins);
-  if (boardCandidates.length) return boardCandidates;
 
-  // Older PackageEngine deployments can still serve the recommendations projection.
+  const publishedCandidates = buildCandidatesFromStorefrontBoard([...mergedOptions.values()], origins);
+  if (publishedCandidates.length) return publishedCandidates;
+
+  // Compatibility fallback for an older PackageEngine that exposes only the
+  // recommendations projection. Keep this path only when the merged publication
+  // inventory could not produce any valid outbound/return pairs at all.
   const settled = await Promise.allSettled(
     origins.map(async (originCode) => {
       const recommendations = await fetchCuratedRecommendations(originCode, baseUrl);
@@ -642,6 +649,7 @@ function readyFlightFirstPackage(
     id: `${candidate.key}:${quote.quoteId}`,
     entryMode: "flight-first",
     status: "ready",
+    flightFirstEngineVersion: FLIGHT_FIRST_ENGINE_VERSION,
     originCode: candidate.originCode,
     originCity: ORIGIN_CITY_MAP[candidate.originCode] ?? candidate.originCode,
     destinationCode: candidate.destinationCode,
