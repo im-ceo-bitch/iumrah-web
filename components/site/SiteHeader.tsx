@@ -136,6 +136,8 @@ export function SiteHeader() {
         </section>
       </header>
 
+      <div className={styles.chromeClearance} aria-hidden="true" />
+
       <button
         className={styles.backdrop}
         data-open={open ? "true" : "false"}

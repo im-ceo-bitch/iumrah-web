@@ -14,7 +14,7 @@
   position: relative;
   width: min(var(--public-wide), calc(100% - (var(--public-page-gutter) * 2)));
   min-height: min(780px, 82dvh);
-  margin: calc(var(--public-chrome-top) + var(--public-chrome-min-height) + 24px) auto 0;
+  margin: 24px auto 0;
   overflow: hidden;
   display: flex;
   align-items: flex-end;
@@ -206,7 +206,7 @@
   .hero {
     width: calc(100% - 24px);
     min-height: 620px;
-    margin-top: calc(var(--public-chrome-top) + var(--public-chrome-min-height) + 14px);
+    margin-top: 14px;
   }
 
   .heroContent { padding: 28px 24px; }

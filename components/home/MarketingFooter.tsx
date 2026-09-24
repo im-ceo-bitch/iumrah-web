@@ -13,10 +13,11 @@ type FooterCopy = {
   description: string;
   download: string;
   appStore: string;
-  legal: string;
   platform: string;
   services: string;
   company: string;
+  integrations: string;
+  policies: string;
   home: string;
   flights: string;
   hotels: string;
@@ -26,10 +27,11 @@ type FooterCopy = {
   journey: string;
   care: string;
   advisor: string;
-  bookingStatusBot: string;
   packageEngineSystem: string;
   about: string;
   support: string;
+  telegram: string;
+  chatgpt: string;
   privacy: string;
   refund: string;
   terms: string;
@@ -37,36 +39,40 @@ type FooterCopy = {
 
 const COPY: Record<SiteLocale, FooterCopy> = {
   ru: {
-    description: "Персональная Umrah — перелёт, отели, трансфер и поддержка в одной платформе.",
-    download: "Загрузить в", appStore: "App Store", legal: "iumrah · Born in Makkah · Since 2026",
-    platform: "Платформа", services: "Сервисы", company: "Информация",
+    description: "Персональная Умра — перелёт, отели, трансфер и поддержка в одной платформе.",
+    download: "Загрузить в", appStore: "App Store",
+    platform: "Платформа", services: "Сервисы", company: "Информация", integrations: "Интеграции", policies: "Политики",
     home: "Главная", flights: "Авиабилеты", hotels: "Отели", configurator: "Собрать Умру", id: "Iumrah ID", bookings: "Бронирования", journey: "Моя поездка",
-    care: "Iumrah Care", advisor: "Advisor", bookingStatusBot: "iUmrah Booking Status · Telegram-бот", packageEngineSystem: "Package Engine System", about: "О проекте", support: "Поддержка",
-    privacy: "Конфиденциальность", refund: "Возвраты", terms: "Условия",
+    care: "Iumrah Care", advisor: "Advisor", packageEngineSystem: "Система пакетов", about: "О проекте", support: "Поддержка",
+    telegram: "Telegram", chatgpt: "ChatGPT",
+    privacy: "Политика конфиденциальности", refund: "Политика возврата", terms: "Условия использования",
   },
   en: {
     description: "Private Umrah — flights, hotels, transfer and care in one platform.",
-    download: "Download on the", appStore: "App Store", legal: "iumrah · Born in Makkah · Since 2026",
-    platform: "Platform", services: "Services", company: "Company",
+    download: "Download on the", appStore: "App Store",
+    platform: "Platform", services: "Services", company: "Company", integrations: "Integrations", policies: "Policies",
     home: "Home", flights: "Flights", hotels: "Hotels", configurator: "Build Umrah", id: "Iumrah ID", bookings: "Bookings", journey: "My trip",
-    care: "Iumrah Care", advisor: "Advisor", bookingStatusBot: "iUmrah Booking Status · Telegram bot", packageEngineSystem: "Package Engine System", about: "About", support: "Support",
-    privacy: "Privacy", refund: "Refunds", terms: "Terms",
+    care: "Iumrah Care", advisor: "Advisor", packageEngineSystem: "Package Engine System", about: "About", support: "Support",
+    telegram: "Telegram", chatgpt: "ChatGPT",
+    privacy: "Privacy Policy", refund: "Refund Policy", terms: "Terms of Use",
   },
   uz: {
     description: "Shaxsiy Umra — parvoz, mehmonxona, transfer va yordam bitta platformada.",
-    download: "Yuklab oling", appStore: "App Store", legal: "iumrah · Born in Makkah · Since 2026",
-    platform: "Platforma", services: "Xizmatlar", company: "Ma’lumot",
+    download: "Yuklab oling", appStore: "App Store",
+    platform: "Platforma", services: "Xizmatlar", company: "Ma’lumot", integrations: "Integratsiyalar", policies: "Siyosatlar",
     home: "Bosh sahifa", flights: "Aviabiletlar", hotels: "Mehmonxonalar", configurator: "Umra yaratish", id: "Iumrah ID", bookings: "Bronlar", journey: "Safarim",
-    care: "Iumrah Care", advisor: "Advisor", bookingStatusBot: "iUmrah Booking Status · Telegram bot", packageEngineSystem: "Package Engine System", about: "Loyiha haqida", support: "Yordam",
-    privacy: "Maxfiylik", refund: "Qaytarish", terms: "Shartlar",
+    care: "Iumrah Care", advisor: "Advisor", packageEngineSystem: "Paketlar tizimi", about: "Loyiha haqida", support: "Yordam",
+    telegram: "Telegram", chatgpt: "ChatGPT",
+    privacy: "Maxfiylik siyosati", refund: "Qaytarish siyosati", terms: "Foydalanish shartlari",
   },
   "uz-Cyrl": {
     description: "Шахсий Умра — парвоз, меҳмонхона, трансфер ва ёрдам битта платформада.",
-    download: "Юклаб олинг", appStore: "App Store", legal: "iumrah · Born in Makkah · Since 2026",
-    platform: "Платформа", services: "Хизматлар", company: "Маълумот",
+    download: "Юклаб олинг", appStore: "App Store",
+    platform: "Платформа", services: "Хизматлар", company: "Маълумот", integrations: "Интеграциялар", policies: "Сиёсатлар",
     home: "Бош саҳифа", flights: "Авиачипталар", hotels: "Меҳмонхоналар", configurator: "Умра яратиш", id: "Iumrah ID", bookings: "Бронлар", journey: "Сафарим",
-    care: "Iumrah Care", advisor: "Advisor", bookingStatusBot: "iUmrah Booking Status · Telegram бот", packageEngineSystem: "Package Engine System", about: "Лойиҳа ҳақида", support: "Ёрдам",
-    privacy: "Махфийлик", refund: "Қайтариш", terms: "Шартлар",
+    care: "Iumrah Care", advisor: "Advisor", packageEngineSystem: "Пакетлар тизими", about: "Лойиҳа ҳақида", support: "Ёрдам",
+    telegram: "Telegram", chatgpt: "ChatGPT",
+    privacy: "Махфийлик сиёсати", refund: "Қайтариш сиёсати", terms: "Фойдаланиш шартлари",
   },
 };
 
@@ -101,15 +107,22 @@ export function MarketingFooter() {
             <Link href="/care">{copy.care}</Link>
             <Link href="/products/advisor">{copy.advisor}</Link>
             <Link href="/package-engine-system">{copy.packageEngineSystem}</Link>
-            <Link href="/telegram">{copy.bookingStatusBot}</Link>
             <Link href="/journey">{copy.journey}</Link>
-            <Link href="/support">{copy.support}</Link>
           </div>
           <div>
             <strong>{copy.company}</strong>
             <Link href="/about">{copy.about}</Link>
-            <Link href="/privacy">{copy.privacy}</Link>
+            <Link href="/support">{copy.support}</Link>
+          </div>
+          <div>
+            <strong>{copy.integrations}</strong>
+            <Link href="/integrations/telegram">{copy.telegram}</Link>
+            <Link href="/integrations/chatgpt">{copy.chatgpt}</Link>
+          </div>
+          <div>
+            <strong>{copy.policies}</strong>
             <Link href="/refund">{copy.refund}</Link>
+            <Link href="/privacy">{copy.privacy}</Link>
             <Link href="/terms">{copy.terms}</Link>
           </div>
         </nav>
@@ -118,7 +131,6 @@ export function MarketingFooter() {
       <div className={styles.footerContact}>
         <a href="tel:+998508898845">+998 50 889 88 45</a>
         <a href="tg://resolve?phone=998508898845">Telegram · +998 50 889 88 45</a>
-        <Link href="/telegram">{copy.bookingStatusBot}</Link>
       </div>
 
       <div className={styles.footerBottom}>

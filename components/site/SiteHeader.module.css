@@ -30,6 +30,13 @@
   box-sizing: border-box;
 }
 
+.chromeClearance {
+  width: 100%;
+  height: calc(var(--public-chrome-top) + var(--public-chrome-min-height));
+  flex: 0 0 calc(var(--public-chrome-top) + var(--public-chrome-min-height));
+  pointer-events: none;
+}
+
 .brand {
   width: min(var(--public-brand-width), 42vw);
   height: var(--public-brand-height);

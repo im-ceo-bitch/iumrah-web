@@ -215,7 +215,7 @@ button.directStatus{cursor:pointer}.directStatusOk{background:rgba(67,195,112,.0
 }
 
 /* Step-one parity: iOS direct/dates chooser + global web chrome */
-.page{padding-top:calc(var(--public-chrome-top,0px) + var(--public-chrome-min-height,86px) + 18px)!important;padding-bottom:72px!important}
+.page{padding-top:18px!important;padding-bottom:72px!important}
 .arrivalBlock{margin-top:15px}.arrivalBlock>span{display:block;margin-bottom:10px;font-size:13.2px;font-weight:700;color:#8e8e93}.arrivalBlock p{margin:10px 2px 0;font-size:13.2px;line-height:1.38;color:#8e8e93}
 .flightModeTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:15px}.flightModeTabs button{min-width:0;height:46px;border:1px solid rgba(18,19,22,.055);border-radius:20px;background:#f2f2f7;color:#111;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 9px;font-size:14.3px;font-weight:750;white-space:nowrap}.flightModeTabs button[data-active="true"]{background:#111;color:#fff;border-color:#111;box-shadow:0 8px 18px rgba(0,0,0,.08)}
 .directScannerStatus{background:rgba(52,199,89,.08)!important;color:#4f956b!important;border:1px solid rgba(52,199,89,.08)!important}.directScannerStatus span:last-child{font-size:13.2px;line-height:1.42}

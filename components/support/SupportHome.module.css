@@ -1,7 +1,7 @@
 .page{
   width:100%;
   min-width:0;
-  padding:calc(var(--public-chrome-min-height) + var(--public-chrome-top) + 46px) 0 72px;
+  padding:46px 0 72px;
   background:#f5f6f8;
   color:#0d0e11;
   font-family:var(--public-font);
@@ -36,7 +36,7 @@
 .topicRow{min-height:64px;padding:0 18px;display:flex;align-items:center;gap:13px;border-bottom:1px solid #eceef1}.topicRow:last-child{border-bottom:0}.topicIcon{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:#f3f4f6;color:#24262b}.topicRow strong{font-size:16px;letter-spacing:-.02em}
 .answerRow{padding:17px 18px;display:grid;grid-template-columns:36px 1fr;gap:13px;border-bottom:1px solid #eceef1}.answerRow:last-child{border-bottom:0}.answerIcon{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#f3f4f6}.answerRow strong{display:block;font-size:15.5px;letter-spacing:-.02em}.answerRow p{margin:5px 0 0;font-size:13.5px;line-height:1.48;color:#7f828a}
 @media(max-width:700px){
-  .page{padding-top:calc(var(--public-chrome-min-height) + var(--public-chrome-top) + 28px);padding-bottom:48px}
+  .page{padding-top:28px;padding-bottom:48px}
   .container{width:calc(100% - 24px)}
   .intro{margin-bottom:24px}.intro h1{font-size:40px}.intro p{font-size:15.5px}
   .heroCard{border-radius:31px}.heroMedia{height:224px}.heroBody{padding:18px}.heroTitle h2{font-size:30px}

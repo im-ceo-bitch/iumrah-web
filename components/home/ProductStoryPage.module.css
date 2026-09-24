@@ -13,7 +13,7 @@
 
 .darkMain {
   min-height: 100dvh;
-  padding: calc(var(--public-chrome-top) + var(--public-chrome-min-height) + 46px) var(--public-page-gutter) 96px;
+  padding: 46px var(--public-page-gutter) 96px;
   background:
     radial-gradient(circle at 84% 12%, rgba(92, 61, 224, .17), transparent 32%),
     radial-gradient(circle at 12% 52%, rgba(68, 139, 255, .08), transparent 30%),
@@ -325,7 +325,7 @@
 @keyframes advisorRing { 0%,100% { transform: scale(.94); opacity: .36; } 50% { transform: scale(1.06); opacity: .82; } }
 
 @media (max-width: 820px) {
-  .darkMain { padding-top: calc(var(--public-chrome-top) + var(--public-chrome-min-height) + 30px); padding-bottom: 68px; }
+  .darkMain { padding-top: 30px; padding-bottom: 68px; }
   .hero { min-height: 0; grid-template-columns: 1fr; gap: 22px; }
   .heroVisual { height: 390px; }
   .systemNetwork { width: min(390px, 96vw); }

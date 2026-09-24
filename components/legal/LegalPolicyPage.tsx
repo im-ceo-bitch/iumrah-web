@@ -14,6 +14,7 @@ type Section = {
   body: string;
   badge?: string;
   icon: SymbolName;
+  tone?: "critical" | "default";
 };
 
 type PolicyCopy = {
@@ -22,6 +23,25 @@ type PolicyCopy = {
   sections: Section[];
 };
 
+type PolicyNavigationCopy = {
+  ariaLabel: string;
+  privacy: string;
+  refund: string;
+  terms: string;
+};
+
+const POLICY_NAV_COPY: Record<Language, PolicyNavigationCopy> = {
+  ru: { ariaLabel: "Навигация по политикам iumrah", privacy: "Конфиденциальность", refund: "Возвраты", terms: "Условия" },
+  en: { ariaLabel: "Iumrah policy navigation", privacy: "Privacy", refund: "Refunds", terms: "Terms" },
+  uz: { ariaLabel: "iumrah siyosatlari bo‘yicha navigatsiya", privacy: "Maxfiylik", refund: "Qaytarish", terms: "Shartlar" },
+  "uz-Cyrl": { ariaLabel: "iumrah сиёсатлари бўйича навигация", privacy: "Махфийлик", refund: "Қайтариш", terms: "Шартлар" },
+};
+
+const POLICY_NAV_ITEMS: Array<{ kind: PolicyKind; href: string; icon: SymbolName }> = [
+  { kind: "privacy", href: "/privacy", icon: "lock" },
+  { kind: "refund", href: "/refund", icon: "arrowLeft" },
+  { kind: "terms", href: "/terms", icon: "shield" },
+];
 
 
 const privacy: Record<Language, PolicyCopy> = {
@@ -40,7 +60,7 @@ const privacy: Record<Language, PolicyCopy> = {
         body: "Чтобы создать и защитить аккаунт, собрать Umrah-пакет, оформить выбранные услуги, связаться с Вами по поездке, предоставить поддержку, подтвердить оплату, подготовить документы и выполнять обязательства по бронированию.",
       },
       {
-        icon: "branch",
+        icon: "map",
         title: "Передача поставщикам",
         body: "Только необходимые для исполнения поездки данные могут передаваться соответствующему поставщику: авиакомпании или билетному поставщику, отелю, перевозчику, визовому или иному сервисному партнёру. iumrah не передаёт больше данных, чем требуется для соответствующей услуги.",
       },
@@ -50,14 +70,14 @@ const privacy: Record<Language, PolicyCopy> = {
         body: "Приложение обращается к iumrah через HTTPS. Доступ к аккаунту и бронированиям ограничивается механизмами авторизации iumrah ID, сеансами и токенами конкретного бронирования. Пароль не хранится в открытом виде. Документы и чеки доступны только в защищённом контексте соответствующего аккаунта или бронирования.",
       },
       {
-        icon: "archive",
+        icon: "calendar",
         title: "Хранение и удаление",
         body: "Данные хранятся столько, сколько необходимо для поездки, поддержки, безопасности и обязательного учёта. Запрос на доступ, исправление или удаление можно направить через iumrah Care. Часть данных может сохраняться дольше, если этого требуют расчёты, споры, безопасность или применимые правила.",
       },
       {
         icon: "sparkles",
         title: "ChatGPT и внешние AI-интеграции",
-        body: "Публичная интеграция iumrah с ChatGPT получает только параметры поискового запроса, необходимые для поиска пакетов, и возвращает публичные данные каталога. Текущая read-only версия не передаёт в ChatGPT паспортные данные, платежные реквизиты, приватные данные аккаунта или записи бронирований. Обработка Вашего диалога самим ChatGPT регулируется условиями и политикой конфиденциальности OpenAI.",
+        body: "Публичная интеграция iumrah с ChatGPT получает только параметры поискового запроса, необходимые для поиска пакетов, и возвращает публичные данные каталога. Текущая версия работает только в режиме чтения и не передаёт в ChatGPT паспортные данные, платежные реквизиты, приватные данные аккаунта или записи бронирований. Обработка Вашего диалога самим ChatGPT регулируется условиями и политикой конфиденциальности OpenAI.",
       },
       {
         icon: "message",
@@ -81,7 +101,7 @@ const privacy: Record<Language, PolicyCopy> = {
         body: "To create and protect your account, build the Umrah package, arrange selected services, contact you about the journey, provide support, verify payment, prepare documents and fulfil the booking.",
       },
       {
-        icon: "branch",
+        icon: "map",
         title: "Sharing with providers",
         body: "Only data needed to deliver the journey may be shared with the relevant provider: airline or ticket supplier, hotel, transfer provider, visa or other service partner. iumrah does not share more data than is needed for that service.",
       },
@@ -91,7 +111,7 @@ const privacy: Record<Language, PolicyCopy> = {
         body: "The app connects to iumrah over HTTPS. Access to accounts and bookings is restricted through iumrah ID authentication, sessions and booking-specific tokens. Passwords are not stored in plain text. Documents and receipts are available only within the protected account or booking context.",
       },
       {
-        icon: "archive",
+        icon: "calendar",
         title: "Retention and deletion",
         body: "Data is retained for as long as needed for the trip, support, security and required records. You can request access, correction or deletion through iumrah Care. Some records may need to be retained longer for accounting, disputes, security or applicable requirements.",
       },
@@ -122,7 +142,7 @@ const privacy: Record<Language, PolicyCopy> = {
         body: "Akkaunt yaratish va himoyalash, Umra paketini tuzish, tanlangan xizmatlarni rasmiylashtirish, safar bo‘yicha aloqa qilish, yordam ko‘rsatish, to‘lovni tasdiqlash, hujjatlarni tayyorlash va bron majburiyatlarini bajarish uchun.",
       },
       {
-        icon: "branch",
+        icon: "map",
         title: "Hamkorlarga uzatish",
         body: "Safarni bajarish uchun zarur ma’lumotlargina tegishli hamkorga — aviakompaniya yoki chipta yetkazib beruvchiga, mehmonxonaga, transfer xizmatiga, viza yoki boshqa xizmat hamkoriga uzatilishi mumkin. iumrah tegishli xizmat uchun zarur bo‘lganidan ortiq ma’lumot uzatmaydi.",
       },
@@ -132,14 +152,14 @@ const privacy: Record<Language, PolicyCopy> = {
         body: "Ilova iumrah bilan HTTPS orqali ishlaydi. Akkaunt va bronlarga kirish iumrah ID autentifikatsiyasi, sessiyalar va aniq bron tokenlari bilan cheklanadi. Parol ochiq ko‘rinishda saqlanmaydi. Hujjatlar va cheklar faqat tegishli himoyalangan akkaunt yoki bron ichida mavjud.",
       },
       {
-        icon: "archive",
+        icon: "calendar",
         title: "Saqlash va o‘chirish",
         body: "Ma’lumotlar safar, yordam, xavfsizlik va zarur hisob uchun kerak bo‘lgan muddatgacha saqlanadi. Kirish, tuzatish yoki o‘chirish so‘rovini iumrah Care orqali yuborishingiz mumkin. Hisob-kitob, nizolar, xavfsizlik yoki amaldagi talablar sabab ayrim ma’lumotlar uzoqroq saqlanishi mumkin.",
       },
       {
         icon: "sparkles",
         title: "ChatGPT va tashqi AI integratsiyalari",
-        body: "iumrahning ChatGPT bilan ochiq integratsiyasi faqat paketlarni topish uchun zarur qidiruv parametrlarini qabul qiladi va ochiq katalog ma’lumotlarini qaytaradi. Hozirgi read-only versiya ChatGPTga pasport ma’lumotlari, to‘lov rekvizitlari, yopiq akkaunt ma’lumotlari yoki bron yozuvlarini bermaydi. ChatGPTning o‘zi suhbatni qayta ishlashi OpenAI shartlari va maxfiylik siyosati bilan tartibga solinadi.",
+        body: "iumrahning ChatGPT bilan ochiq integratsiyasi faqat paketlarni topish uchun zarur qidiruv parametrlarini qabul qiladi va ochiq katalog ma’lumotlarini qaytaradi. Hozirgi versiya faqat o‘qish rejimida ishlaydi va ChatGPTga pasport ma’lumotlari, to‘lov rekvizitlari, yopiq akkaunt ma’lumotlari yoki bron yozuvlarini bermaydi. ChatGPTning o‘zi suhbatni qayta ishlashi OpenAI shartlari va maxfiylik siyosati bilan tartibga solinadi.",
       },
       {
         icon: "message",
@@ -163,7 +183,7 @@ const privacy: Record<Language, PolicyCopy> = {
         body: "Аккаунт яратиш ва ҳимоялаш, Умра пакетини тузиш, танланган хизматларни расмийлаштириш, сафар бўйича алоқа қилиш, ёрдам кўрсатиш, тўловни тасдиқлаш, ҳужжатларни тайёрлаш ва брон мажбуриятларини бажариш учун.",
       },
       {
-        icon: "branch",
+        icon: "map",
         title: "Ҳамкорларга узатиш",
         body: "Сафарни бажариш учун зарур маълумотларгина тегишли ҳамкорга — авиакомпания ёки чипта етказиб берувчига, меҳмонхонага, трансфер хизматига, виза ёки бошқа хизмат ҳамкорига узатилиши мумкин. iumrah тегишли хизмат учун зарур бўлганидан ортиқ маълумот узатмайди.",
       },
@@ -173,14 +193,14 @@ const privacy: Record<Language, PolicyCopy> = {
         body: "Илова iumrah билан HTTPS орқали ишлайди. Аккаунт ва бронларга кириш iumrah ID аутентификацияси, сессиялар ва аниқ брон токенлари билан чекланади. Парол очиқ кўринишда сақланмайди. Ҳужжатлар ва чеклар фақат тегишли ҳимояланган аккаунт ёки брон ичида мавжуд.",
       },
       {
-        icon: "archive",
+        icon: "calendar",
         title: "Сақлаш ва ўчириш",
         body: "Маълумотлар сафар, ёрдам, хавфсизлик ва зарур ҳисоб учун керак бўлган муддатгача сақланади. Кириш, тузатиш ёки ўчириш сўровини iumrah Care орқали юборишингиз мумкин. Ҳисоб-китоб, низолар, хавфсизлик ёки амалдаги талаблар сабаб айрим маълумотлар узоқроқ сақланиши мумкин.",
       },
       {
         icon: "sparkles",
         title: "ChatGPT ва ташқи AI интеграциялари",
-        body: "iumrahнинг ChatGPT билан очиқ интеграцияси фақат пакетларни топиш учун зарур қидирув параметрларини қабул қилади ва очиқ каталог маълумотларини қайтаради. Ҳозирги read-only версия ChatGPTга паспорт маълумотлари, тўлов реквизитлари, ёпиқ аккаунт маълумотлари ёки брон ёзувларини бермайди. ChatGPTнинг ўзи суҳбатни қайта ишлаши OpenAI шартлари ва махфийлик сиёсати билан тартибга солинади.",
+        body: "iumrahнинг ChatGPT билан очиқ интеграцияси фақат пакетларни топиш учун зарур қидирув параметрларини қабул қилади ва очиқ каталог маълумотларини қайтаради. Ҳозирги версия фақат ўқиш режимида ишлайди ва ChatGPTга паспорт маълумотлари, тўлов реквизитлари, ёпиқ аккаунт маълумотлари ёки брон ёзувларини бермайди. ChatGPTнинг ўзи суҳбатни қайта ишлаши OpenAI шартлари ва махфийлик сиёсати билан тартибга солинади.",
       },
       {
         icon: "message",
@@ -198,12 +218,14 @@ const refund: Record<Language, PolicyCopy> = {
     sections: [
       {
         icon: "airplane",
+        tone: "critical",
         title: "Авиабилет",
         badge: "По умолчанию без возврата",
         body: "В базовый пакет включаются наиболее доступные тарифы. Такие билеты по умолчанию считаются невозвратными, если на конкретном тарифе прямо не указано иное. Возврат или изменение возможны только по правилам выбранного тарифа и авиакомпании.",
       },
       {
         icon: "bed",
+        tone: "critical",
         title: "Отель",
         badge: "По умолчанию без возврата",
         body: "Базовая цена пакета использует невозвратный тариф отеля, если в карточке конкретного варианта не указана бесплатная отмена. Если отель или поставщик разрешает отмену, точный срок и удержание показываются до оплаты.",
@@ -233,12 +255,14 @@ const refund: Record<Language, PolicyCopy> = {
     sections: [
       {
         icon: "airplane",
+        tone: "critical",
         title: "Flight",
         badge: "Non-refundable by default",
         body: "The base package uses the most affordable fares. These tickets are treated as non-refundable unless the selected fare explicitly says otherwise. Any refund or change follows the fare and airline rules.",
       },
       {
         icon: "bed",
+        tone: "critical",
         title: "Hotel",
         badge: "Non-refundable by default",
         body: "The base package uses a non-refundable hotel rate unless a specific option shows free cancellation. If the hotel or supplier permits cancellation, the exact deadline and fee are shown before payment.",
@@ -268,12 +292,14 @@ const refund: Record<Language, PolicyCopy> = {
     sections: [
       {
         icon: "airplane",
+        tone: "critical",
         title: "Aviachipta",
         badge: "Odatda qaytarilmaydi",
         body: "Asosiy paketda eng qulay tariflar ishlatiladi. Tanlangan tarifda boshqacha ko‘rsatilmasa, bunday chiptalar qaytarilmaydi. Qaytarish yoki o‘zgartirish faqat tarif va aviakompaniya qoidalariga muvofiq amalga oshiriladi.",
       },
       {
         icon: "bed",
+        tone: "critical",
         title: "Mehmonxona",
         badge: "Odatda qaytarilmaydi",
         body: "Asosiy paket narxi, agar aniq variantda bepul bekor qilish ko‘rsatilmagan bo‘lsa, qaytarilmaydigan mehmonxona tarifidan foydalanadi. Bekor qilish mumkin bo‘lsa, aniq muddat va ushlab qolish to‘lovdan oldin ko‘rsatiladi.",
@@ -303,12 +329,14 @@ const refund: Record<Language, PolicyCopy> = {
     sections: [
       {
         icon: "airplane",
+        tone: "critical",
         title: "Авиачипта",
         badge: "Одатда қайтарилмайди",
         body: "Асосий пакетда энг қулай тарифлар ишлатилади. Танланган тарифда бошқача кўрсатилмаса, бундай чипталар қайтарилмайди. Қайтариш ёки ўзгартириш фақат тариф ва авиакомпания қоидаларига мувофиқ амалга оширилади.",
       },
       {
         icon: "bed",
+        tone: "critical",
         title: "Меҳмонхона",
         badge: "Одатда қайтарилмайди",
         body: "Асосий пакет нархи, агар аниқ вариантда бепул бекор қилиш кўрсатилмаган бўлса, қайтарилмайдиган меҳмонхона тарифидан фойдаланади. Бекор қилиш мумкин бўлса, аниқ муддат ва ушлаб қолиш тўловдан олдин кўрсатилади.",
@@ -348,24 +376,26 @@ const terms: Record<Language, PolicyCopy> = {
         body: "iumrah помогает находить и собирать компоненты поездки на Умру — перелёты, отели, трансферы и дополнительные сервисы. Наличие, цена и конкретные условия фиксируются только в момент подтверждения соответствующего предложения или бронирования.",
       },
       {
-        icon: "creditCard",
+        icon: "check",
         title: "Цены и оплата",
         body: "Показываемая пакетная цена рассчитывается системой iumrah на основании доступных данных и выбранной конфигурации. До оплаты пользователь должен проверить итоговую сумму, состав пакета, валюту и условия. Цена может измениться до подтверждения, если изменились тарифы или доступность поставщика.",
       },
       {
         icon: "person",
+        tone: "critical",
         title: "Данные путешественников",
+        badge: "Проверьте перед подтверждением",
         body: "Для оформления бронирования пользователь обязан предоставить точные данные путешественников и проверить их перед отправкой. Ошибки в имени, документе, датах или иных обязательных данных могут привести к дополнительным расходам, отказу поставщика или невозможности оказать услугу.",
       },
       {
-        icon: "branch",
+        icon: "map",
         title: "Сторонние поставщики",
         body: "Авиакомпании, отели, перевозчики и другие партнёры оказывают соответствующие услуги по своим тарифам и правилам. Если конкретный тариф или поставщик устанавливает отдельные условия, они имеют приоритет для этой части бронирования и показываются до оплаты, когда доступны iumrah.",
       },
       {
         icon: "sparkles",
         title: "ChatGPT и AI-интеграции",
-        body: "Интеграция iumrah с ChatGPT предназначена для поиска и просмотра публичных пакетов. Текущая read-only версия не создаёт бронирования, не принимает платежи и не передаёт в ChatGPT паспортные, платёжные или приватные данные аккаунта. Ответ AI может сокращать или переформулировать данные; перед покупкой ориентируйтесь на итоговые сведения внутри iumrah.",
+        body: "Интеграция iumrah с ChatGPT предназначена для поиска и просмотра публичных пакетов. Текущая версия работает только в режиме чтения и не создаёт бронирования, не принимает платежи и не передаёт в ChatGPT паспортные, платёжные или приватные данные аккаунта. Ответ AI может сокращать или переформулировать данные; перед покупкой ориентируйтесь на итоговые сведения внутри iumrah.",
       },
       {
         icon: "arrowLeft",
@@ -394,17 +424,19 @@ const terms: Record<Language, PolicyCopy> = {
         body: "iumrah helps users discover and assemble Umrah travel components, including flights, hotels, transfers and additional services. Availability, price and specific terms are final only when the relevant offer or booking is confirmed.",
       },
       {
-        icon: "creditCard",
+        icon: "check",
         title: "Prices and payment",
         body: "Displayed package prices are calculated by iumrah using available data and the selected configuration. Before payment, the user must review the final total, package contents, currency and applicable terms. A price may change before confirmation if supplier fares or availability change.",
       },
       {
         icon: "person",
+        tone: "critical",
         title: "Traveler information",
+        badge: "Check before confirmation",
         body: "To complete a booking, users must provide accurate traveler details and verify them before submission. Errors in names, documents, dates or other required information may cause additional charges, supplier rejection or inability to deliver a service.",
       },
       {
-        icon: "branch",
+        icon: "map",
         title: "Third-party providers",
         body: "Airlines, hotels, transport providers and other partners deliver their respective services under their own fares and rules. Where a specific fare or supplier has separate terms, those terms govern that booking component and are shown before payment when available to iumrah.",
       },
@@ -440,24 +472,26 @@ const terms: Record<Language, PolicyCopy> = {
         body: "iumrah Umra safari komponentlarini — parvozlar, mehmonxonalar, transferlar va qo‘shimcha xizmatlarni topish va birlashtirishga yordam beradi. Mavjudlik, narx va aniq shartlar faqat tegishli taklif yoki bron tasdiqlanganda yakuniy hisoblanadi.",
       },
       {
-        icon: "creditCard",
+        icon: "check",
         title: "Narx va to‘lov",
         body: "Ko‘rsatilgan paket narxi iumrah tomonidan mavjud ma’lumotlar va tanlangan konfiguratsiya asosida hisoblanadi. To‘lovdan oldin foydalanuvchi yakuniy summa, paket tarkibi, valyuta va shartlarni tekshirishi kerak. Hamkor tarifi yoki mavjudligi o‘zgarsa, tasdiqlashgacha narx ham o‘zgarishi mumkin.",
       },
       {
         icon: "person",
+        tone: "critical",
         title: "Sayohatchi ma’lumotlari",
+        badge: "Tasdiqlashdan oldin tekshiring",
         body: "Bronni rasmiylashtirish uchun foydalanuvchi sayohatchilarning aniq ma’lumotlarini kiritishi va yuborishdan oldin tekshirishi shart. Ism, hujjat, sana yoki boshqa majburiy ma’lumotlardagi xato qo‘shimcha xarajat, hamkor rad etishi yoki xizmatni ko‘rsatib bo‘lmasligiga olib kelishi mumkin.",
       },
       {
-        icon: "branch",
+        icon: "map",
         title: "Uchinchi tomon hamkorlari",
         body: "Aviakompaniyalar, mehmonxonalar, transport va boshqa hamkorlar o‘z xizmatlarini o‘z tarif va qoidalari bo‘yicha taqdim etadi. Aniq tarif yoki hamkor alohida shartlar belgilasa, ular bronning shu qismi uchun ustuvor bo‘ladi va iumrahga mavjud bo‘lsa to‘lovdan oldin ko‘rsatiladi.",
       },
       {
         icon: "sparkles",
         title: "ChatGPT va AI integratsiyalari",
-        body: "iumrahning ChatGPT bilan integratsiyasi ochiq paketlarni qidirish va ko‘rish uchun mo‘ljallangan. Hozirgi read-only versiya bron yaratmaydi, to‘lov qabul qilmaydi va ChatGPTga pasport, to‘lov yoki yopiq akkaunt ma’lumotlarini bermaydi. AI javobi ma’lumotni qisqartirishi yoki qayta ifodalashi mumkin; xarid oldidan iumrah ichidagi yakuniy ma’lumotlarga tayaning.",
+        body: "iumrahning ChatGPT bilan integratsiyasi ochiq paketlarni qidirish va ko‘rish uchun mo‘ljallangan. Hozirgi versiya faqat o‘qish rejimida ishlaydi va bron yaratmaydi, to‘lov qabul qilmaydi va ChatGPTga pasport, to‘lov yoki yopiq akkaunt ma’lumotlarini bermaydi. AI javobi ma’lumotni qisqartirishi yoki qayta ifodalashi mumkin; xarid oldidan iumrah ichidagi yakuniy ma’lumotlarga tayaning.",
       },
       {
         icon: "arrowLeft",
@@ -486,24 +520,26 @@ const terms: Record<Language, PolicyCopy> = {
         body: "iumrah Умра сафари компонентларини — парвозлар, меҳмонхоналар, трансферлар ва қўшимча хизматларни топиш ва бирлаштиришга ёрдам беради. Мавжудлик, нарх ва аниқ шартлар фақат тегишли таклиф ёки брон тасдиқланганда якуний ҳисобланади.",
       },
       {
-        icon: "creditCard",
+        icon: "check",
         title: "Нарх ва тўлов",
         body: "Кўрсатилган пакет нархи iumrah томонидан мавжуд маълумотлар ва танланган конфигурация асосида ҳисобланади. Тўловдан олдин фойдаланувчи якуний сумма, пакет таркиби, валюта ва шартларни текшириши керак. Ҳамкор тарифи ёки мавжудлиги ўзгарса, тасдиқлашгача нарх ҳам ўзгариши мумкин.",
       },
       {
         icon: "person",
+        tone: "critical",
         title: "Саёҳатчи маълумотлари",
+        badge: "Тасдиқлашдан олдин текширинг",
         body: "Бронни расмийлаштириш учун фойдаланувчи саёҳатчиларнинг аниқ маълумотларини киритиши ва юборишдан олдин текшириши шарт. Исм, ҳужжат, сана ёки бошқа мажбурий маълумотлардаги хато қўшимча харажат, ҳамкор рад этиши ёки хизматни кўрсатиб бўлмаслигига олиб келиши мумкин.",
       },
       {
-        icon: "branch",
+        icon: "map",
         title: "Учинчи томон ҳамкорлари",
         body: "Авиакомпаниялар, меҳмонхоналар, транспорт ва бошқа ҳамкорлар ўз хизматларини ўз тариф ва қоидалари бўйича тақдим этади. Аниқ тариф ёки ҳамкор алоҳида шартлар белгиласа, улар броннинг шу қисми учун устувор бўлади ва iumrahга мавжуд бўлса тўловдан олдин кўрсатилади.",
       },
       {
         icon: "sparkles",
         title: "ChatGPT ва AI интеграциялари",
-        body: "iumrahнинг ChatGPT билан интеграцияси очиқ пакетларни қидириш ва кўриш учун мўлжалланган. Ҳозирги read-only версия брон яратмайди, тўлов қабул қилмайди ва ChatGPTга паспорт, тўлов ёки ёпиқ аккаунт маълумотларини бермайди. AI жавоби маълумотни қисқартириши ёки қайта ифодалаши мумкин; харид олдидан iumrah ичидаги якуний маълумотларга таянинг.",
+        body: "iumrahнинг ChatGPT билан интеграцияси очиқ пакетларни қидириш ва кўриш учун мўлжалланган. Ҳозирги версия фақат ўқиш режимида ишлайди ва брон яратмайди, тўлов қабул қилмайди ва ChatGPTга паспорт, тўлов ёки ёпиқ аккаунт маълумотларини бермайди. AI жавоби маълумотни қисқартириши ёки қайта ифодалаши мумкин; харид олдидан iumrah ичидаги якуний маълумотларга таянинг.",
       },
       {
         icon: "arrowLeft",
@@ -527,10 +563,10 @@ const terms: Record<Language, PolicyCopy> = {
 export function LegalPolicyPage({ kind }: { kind: PolicyKind }) {
   const { locale } = useSiteLocale();
   const copy = ({ privacy, refund, terms } as const)[kind][locale];
+  const navigation = POLICY_NAV_COPY[locale];
 
   return (
     <main className={styles.page}>
-
       <section className={styles.hero}>
         <div className={styles.heroIcon} aria-hidden="true">
           <Symbol name={kind === "privacy" ? "lock" : kind === "refund" ? "arrowLeft" : "shield"} size={25} />
@@ -543,29 +579,36 @@ export function LegalPolicyPage({ kind }: { kind: PolicyKind }) {
       </section>
 
       <section className={styles.grid}>
-        {copy.sections.map((section) => (
-          <article className={styles.card} key={section.title}>
-            <div className={styles.cardHeader}>
-              <span className={styles.icon} aria-hidden="true"><Symbol name={section.icon} size={19} /></span>
-              <div>
-                <h2>{section.title}</h2>
-                {section.badge ? <p className={styles.badge}>{section.badge}</p> : null}
+        {copy.sections.map((section) => {
+          return (
+            <article className={styles.card} data-tone={section.tone ?? "default"} key={section.title}>
+              <div className={styles.cardHeader}>
+                <span className={styles.icon} aria-hidden="true"><Symbol name={section.icon} size={19} /></span>
+                <div>
+                  <h2>{section.title}</h2>
+                  {section.badge ? <p className={styles.badge}>{section.badge}</p> : null}
+                </div>
               </div>
-            </div>
-            <p className={styles.body}>{section.body}</p>
-          </article>
-        ))}
+              <p className={styles.body}>{section.body}</p>
+            </article>
+          );
+        })}
       </section>
 
-      <footer className={styles.footer}>
-        <Link href="/privacy">Privacy Policy</Link>
-        <span aria-hidden="true">·</span>
-        <Link href="/refund">Refund Policy</Link>
-        <span aria-hidden="true">·</span>
-        <Link href="/terms">Terms of Use</Link>
-        <span aria-hidden="true">·</span>
-        <Link href="/">iumrah.app</Link>
-      </footer>
+      <nav className={styles.policyNav} aria-label={navigation.ariaLabel}>
+        {POLICY_NAV_ITEMS.map((item) => (
+          <Link
+            href={item.href}
+            className={styles.policyNavItem}
+            data-active={item.kind === kind ? "true" : "false"}
+            aria-current={item.kind === kind ? "page" : undefined}
+            key={item.kind}
+          >
+            <span className={styles.policyNavIcon} aria-hidden="true"><Symbol name={item.icon} size={18} /></span>
+            <span>{navigation[item.kind]}</span>
+          </Link>
+        ))}
+      </nav>
     </main>
   );
 }
