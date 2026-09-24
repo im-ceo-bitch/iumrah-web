@@ -98,3 +98,26 @@ Public review support files:
 - Submission copy/test cases: `OPENAI_PLUGIN_REVIEW.md`
 
 When the OpenAI submission portal gives a domain-verification token, set it as the production Cloudflare environment variable `OPENAI_APPS_CHALLENGE`. The challenge route returns only that exact token with `text/plain`.
+
+## Iumrah Business live hotel tools (merged MCP v1.3)
+
+The existing public MCP URL remains unchanged:
+
+`https://iumrah.app/api/mcp`
+
+The same MCP now also exposes four internal operational hotel tools:
+
+- `list_internal_hotel_databases`
+- `search_internal_hotels`
+- `get_internal_hotel`
+- `export_internal_hotel_prices`
+
+These tools do **not** use storefront snapshots. They proxy the live operator-controlled Iumrah Business feed at:
+
+`https://iumrah.app/api/catalog/hotels/chatgpt-hotels`
+
+The Iumrah Business Hotel Sync screen remains the access authority. While **Open ChatGPT access** is enabled, every internal hotel tool reads the current `HOTELS_DB` feed. When the operator closes access, the live feed returns `403` and these MCP tools return an explicit access-closed tool error. The MCP endpoint itself stays at the same URL and never becomes a `404`.
+
+No second ChatGPT app or second MCP server is required. Existing ChatGPT drafts/installations only need their tool list refreshed/rescanned after this web deployment.
+
+The internal tools are read-only. Price monitoring returns `iumrah.hotel-price-update.v3` JSON via the export feed/result template; the operator still reviews and applies that JSON in Iumrah Business.

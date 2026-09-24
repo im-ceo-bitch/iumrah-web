@@ -9,7 +9,7 @@ import {
 import type { PackageTier } from "@/lib/web-package";
 
 export const IUMRAH_MCP_SERVER_NAME = "iumrah";
-export const IUMRAH_MCP_SERVER_VERSION = "1.2.0";
+export const IUMRAH_MCP_SERVER_VERSION = "1.3.0";
 export const IUMRAH_MCP_SUPPORTED_PROTOCOLS = [
   "2025-11-25",
   "2025-06-18",
@@ -39,6 +39,19 @@ type SearchArgs = {
 };
 
 type PackageArgs = { package_id?: string };
+
+type InternalHotelSearchArgs = {
+  city?: "Makkah" | "Madinah";
+  query?: string;
+  stars?: number;
+  has_price?: boolean;
+  limit?: number;
+};
+
+type InternalHotelArgs = { hotel_id?: string };
+
+type InternalHotelExportArgs = { city?: "Makkah" | "Madinah" };
+
 
 type McpTextContent = { type: "text"; text: string };
 
@@ -173,6 +186,61 @@ const PACKAGE_DETAIL_SCHEMA = {
     hotelImages: { type: "array", items: { type: "string" } },
     outbound: FLIGHT_SCHEMA,
     inbound: FLIGHT_SCHEMA,
+  },
+} as const;
+
+
+const INTERNAL_HOTEL_FEED_URL = "https://iumrah.app/api/catalog/hotels/chatgpt-hotels";
+
+const INTERNAL_HOTEL_SCHEMA = {
+  type: "object",
+  additionalProperties: true,
+  required: ["hotel_id", "hotel_name", "city"],
+  properties: {
+    hotel_id: { type: "string" },
+    hotel_name: { type: "string" },
+    slug: NULLABLE_STRING_SCHEMA,
+    city: { type: "string", enum: ["Makkah", "Madinah"] },
+    stars: NULLABLE_NUMBER_SCHEMA,
+    catalog_status: NULLABLE_STRING_SCHEMA,
+    current_nightly_usd: NULLABLE_NUMBER_SCHEMA,
+    source_nightly_usd: NULLABLE_NUMBER_SCHEMA,
+    manual_override_nightly_usd: NULLABLE_NUMBER_SCHEMA,
+    currency: NULLABLE_STRING_SCHEMA,
+    price_status: NULLABLE_STRING_SCHEMA,
+    price_method: NULLABLE_STRING_SCHEMA,
+    provider: NULLABLE_STRING_SCHEMA,
+    source_url: NULLABLE_STRING_SCHEMA,
+    property_identity: NULLABLE_STRING_SCHEMA,
+    last_price_fetched_at: NULLABLE_STRING_SCHEMA,
+    last_price_attempt_at: NULLABLE_STRING_SCHEMA,
+    price_error: NULLABLE_STRING_SCHEMA,
+  },
+} as const;
+
+const INTERNAL_DB_SUMMARY_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["ok", "source", "live", "snapshot_id", "date_gate", "total_hotels", "databases"],
+  properties: {
+    ok: { type: "boolean" },
+    source: { type: "string" },
+    live: { type: "boolean" },
+    snapshot_id: { anyOf: [{ type: "string" }, { type: "null" }] },
+    date_gate: { type: "boolean" },
+    total_hotels: { type: "integer" },
+    databases: {
+      type: "array",
+      items: {
+        type: "object",
+        additionalProperties: false,
+        required: ["city", "hotel_count"],
+        properties: {
+          city: { type: "string", enum: ["Makkah", "Madinah"] },
+          hotel_count: { type: "integer" },
+        },
+      },
+    },
   },
 } as const;
 
@@ -356,6 +424,135 @@ const TOOLS = [
       openWorldHint: false,
     },
   },
+  {
+    name: "list_internal_hotel_databases",
+    title: "List internal Iumrah hotel databases",
+    description:
+      "Read the live internal Iumrah Business hotel database summary for Makkah and Madinah. This is operational data exposed only while the operator has manually opened ChatGPT access in Iumrah Business. There is no snapshot, TTL or date gate.",
+    inputSchema: { type: "object", additionalProperties: false, properties: {} },
+    outputSchema: INTERNAL_DB_SUMMARY_SCHEMA,
+    securitySchemes: NOAUTH_SECURITY,
+    _meta: {
+      securitySchemes: NOAUTH_SECURITY,
+      "openai/toolInvocation/invoking": "Reading Iumrah Business hotel database…",
+      "openai/toolInvocation/invoked": "Iumrah Business database ready",
+    },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "search_internal_hotels",
+    title: "Search internal Iumrah hotels",
+    description:
+      "Search the live internal Iumrah Business HOTELS_DB, including internal nightly USD, provider, source URL and price status. Use only for Iumrah internal operations. Access is controlled by the manual ChatGPT access toggle in Iumrah Business.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        city: { type: "string", enum: ["Makkah", "Madinah"] },
+        query: { type: "string", maxLength: 240 },
+        stars: { type: "integer", minimum: 1, maximum: 5 },
+        has_price: { type: "boolean" },
+        limit: { type: "integer", minimum: 1, maximum: 200 },
+      },
+    },
+    outputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["ok", "live", "count", "hotels"],
+      properties: {
+        ok: { type: "boolean" },
+        live: { type: "boolean" },
+        count: { type: "integer" },
+        hotels: { type: "array", items: INTERNAL_HOTEL_SCHEMA },
+      },
+    },
+    securitySchemes: NOAUTH_SECURITY,
+    _meta: {
+      securitySchemes: NOAUTH_SECURITY,
+      "openai/toolInvocation/invoking": "Searching internal Iumrah hotels…",
+      "openai/toolInvocation/invoked": "Internal Iumrah hotels ready",
+    },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "get_internal_hotel",
+    title: "Get internal Iumrah hotel",
+    description:
+      "Get one complete live internal Iumrah Business hotel record by hotel_id, including current internal price, provider/property identity and source URL. No snapshot is used.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["hotel_id"],
+      properties: { hotel_id: { type: "string", minLength: 1, maxLength: 220 } },
+    },
+    outputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["ok", "live", "hotel"],
+      properties: {
+        ok: { type: "boolean" },
+        live: { type: "boolean" },
+        hotel: INTERNAL_HOTEL_SCHEMA,
+      },
+    },
+    securitySchemes: NOAUTH_SECURITY,
+    _meta: {
+      securitySchemes: NOAUTH_SECURITY,
+      "openai/toolInvocation/invoking": "Loading internal Iumrah hotel…",
+      "openai/toolInvocation/invoked": "Internal Iumrah hotel ready",
+    },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "export_internal_hotel_prices",
+    title: "Export internal Iumrah hotel prices",
+    description:
+      "Export the current live Iumrah Business hotel JSON for Makkah, Madinah or both. The response contains exact hotel/provider/source identity and the iumrah.hotel-price-update.v3 result template for returning newly verified prices to Iumrah Business.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: { city: { type: "string", enum: ["Makkah", "Madinah"] } },
+    },
+    outputSchema: {
+      type: "object",
+      additionalProperties: true,
+      required: ["ok", "live", "hotel_count", "hotels"],
+      properties: {
+        ok: { type: "boolean" },
+        live: { type: "boolean" },
+        hotel_count: { type: "integer" },
+        hotels: { type: "array", items: INTERNAL_HOTEL_SCHEMA },
+      },
+    },
+    securitySchemes: NOAUTH_SECURITY,
+    _meta: {
+      securitySchemes: NOAUTH_SECURITY,
+      "openai/toolInvocation/invoking": "Exporting internal hotel prices…",
+      "openai/toolInvocation/invoked": "Internal hotel-price JSON ready",
+    },
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+
 ] as const;
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -477,6 +674,153 @@ function publicPackage(item: StorefrontPackage, detail = false) {
     outbound: safeFlight(item.outbound),
     inbound: safeFlight(item.inbound),
   };
+}
+
+
+function parseInternalCity(value: unknown): "Makkah" | "Madinah" | undefined {
+  if (value === "Makkah" || value === "Madinah") return value;
+  return undefined;
+}
+
+function internalHotelsFromPayload(payload: Record<string, unknown>) {
+  return Array.isArray(payload.hotels)
+    ? payload.hotels.filter((item): item is Record<string, unknown> => record(item))
+    : [];
+}
+
+async function readInternalHotelFeed(city?: "Makkah" | "Madinah"): Promise<{ payload?: Record<string, unknown>; error?: ToolResult }> {
+  const url = new URL(INTERNAL_HOTEL_FEED_URL);
+  if (city) url.searchParams.set("city", city);
+
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+  } catch {
+    return { error: toolError("Iumrah Business hotel database is temporarily unreachable. Do not invent hotel records or prices; retry the live feed shortly.") };
+  }
+
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = undefined;
+  }
+
+  if (response.status === 403) {
+    return { error: toolError("Internal Iumrah hotel access is currently closed by the operator. Open ChatGPT access in Iumrah Business → Hotel Sync, then retry. The MCP URL itself has not changed.") };
+  }
+  if (!response.ok || !record(payload) || payload.ok !== true) {
+    return { error: toolError(`Iumrah Business hotel feed returned ${response.status}. Do not use cached or fabricated internal hotel data; retry the live database.`) };
+  }
+  return { payload };
+}
+
+async function listInternalHotelDatabases(): Promise<ToolResult> {
+  const feed = await readInternalHotelFeed();
+  if (feed.error || !feed.payload) return feed.error ?? toolError("Internal hotel feed unavailable.");
+  const hotels = internalHotelsFromPayload(feed.payload);
+  const payload = {
+    ok: true,
+    source: "iumrah_business_HOTELS_DB",
+    live: true,
+    snapshot_id: null,
+    date_gate: false,
+    total_hotels: hotels.length,
+    databases: (["Makkah", "Madinah"] as const).map((city) => ({
+      city,
+      hotel_count: hotels.filter((item) => item.city === city).length,
+    })),
+  };
+  return {
+    content: [{ type: "text", text: `Live Iumrah Business HOTELS_DB: ${payload.total_hotels} hotels — Makkah ${payload.databases[0].hotel_count}, Madinah ${payload.databases[1].hotel_count}. No snapshot or date gate.` }],
+    structuredContent: payload,
+  };
+}
+
+async function searchInternalHotels(args: InternalHotelSearchArgs): Promise<ToolResult> {
+  const feed = await readInternalHotelFeed(args.city);
+  if (feed.error || !feed.payload) return feed.error ?? toolError("Internal hotel feed unavailable.");
+  const query = args.query?.trim().toLocaleLowerCase("en") ?? "";
+  const hotels = internalHotelsFromPayload(feed.payload)
+    .filter((item) => !args.city || item.city === args.city)
+    .filter((item) => {
+      if (!query) return true;
+      return [item.hotel_name, item.hotel_id, item.slug, item.provider, item.property_identity]
+        .some((value) => typeof value === "string" && value.toLocaleLowerCase("en").includes(query));
+    })
+    .filter((item) => args.stars === undefined || Number(item.stars) === args.stars)
+    .filter((item) => {
+      if (args.has_price === undefined) return true;
+      const price = Number(item.current_nightly_usd);
+      const hasPrice = Number.isFinite(price) && price > 0;
+      return hasPrice === args.has_price;
+    })
+    .slice(0, args.limit ?? 100);
+  const payload = { ok: true, live: true, count: hotels.length, hotels };
+  return {
+    content: [{ type: "text", text: `Found ${hotels.length} live internal Iumrah hotel record${hotels.length === 1 ? "" : "s"}. Prices and source metadata were read directly from the current Business hotel feed.` }],
+    structuredContent: payload,
+  };
+}
+
+async function getInternalHotel(args: InternalHotelArgs): Promise<ToolResult> {
+  const hotelId = string(args.hotel_id, 220);
+  if (!hotelId) return toolError("hotel_id is required.");
+  const feed = await readInternalHotelFeed();
+  if (feed.error || !feed.payload) return feed.error ?? toolError("Internal hotel feed unavailable.");
+  const hotel = internalHotelsFromPayload(feed.payload).find((item) => item.hotel_id === hotelId);
+  if (!hotel) return toolError(`Internal Iumrah hotel ${hotelId} was not found in the live database.`);
+  return {
+    content: [{ type: "text", text: `Loaded live internal record for ${String(hotel.hotel_name ?? hotelId)}.` }],
+    structuredContent: { ok: true, live: true, hotel },
+  };
+}
+
+async function exportInternalHotelPrices(args: InternalHotelExportArgs): Promise<ToolResult> {
+  const feed = await readInternalHotelFeed(args.city);
+  if (feed.error || !feed.payload) return feed.error ?? toolError("Internal hotel feed unavailable.");
+  const hotels = internalHotelsFromPayload(feed.payload).filter((item) => !args.city || item.city === args.city);
+  const payload: Record<string, unknown> = { ...feed.payload, hotels, hotel_count: hotels.length };
+  if (args.city) payload.city_filter = args.city;
+  return {
+    content: [{ type: "text", text: `Exported ${hotels.length} live internal hotel record${hotels.length === 1 ? "" : "s"}. Use the response's iumrah.hotel-price-update.v3 template when returning verified price changes to Iumrah Business.` }],
+    structuredContent: payload,
+  };
+}
+
+function parseInternalHotelSearchArgs(value: unknown): InternalHotelSearchArgs | null {
+  if (value === undefined) return { limit: 100 };
+  if (!record(value)) return null;
+  const city = value.city === undefined ? undefined : parseInternalCity(value.city);
+  if (value.city !== undefined && !city) return null;
+  const stars = value.stars === undefined ? undefined : Number(value.stars);
+  if (stars !== undefined && (!Number.isInteger(stars) || stars < 1 || stars > 5)) return null;
+  if (value.has_price !== undefined && typeof value.has_price !== "boolean") return null;
+  let limit = 100;
+  if (value.limit !== undefined) {
+    const candidate = Number(value.limit);
+    if (!Number.isInteger(candidate) || candidate < 1 || candidate > 200) return null;
+    limit = candidate;
+  }
+  return {
+    city,
+    query: string(value.query, 240) || undefined,
+    stars,
+    has_price: typeof value.has_price === "boolean" ? value.has_price : undefined,
+    limit,
+  };
+}
+
+function parseInternalHotelExportArgs(value: unknown): InternalHotelExportArgs | null {
+  if (value === undefined) return {};
+  if (!record(value)) return null;
+  const city = value.city === undefined ? undefined : parseInternalCity(value.city);
+  if (value.city !== undefined && !city) return null;
+  return { city };
 }
 
 async function searchPackages(args: SearchArgs): Promise<ToolResult> {
@@ -603,6 +947,24 @@ export async function callMcpTool(name: string, args: unknown): Promise<ToolResu
   if (name === "list_iumrah_departure_airports") {
     if (args !== undefined && (!record(args) || Object.keys(args).length > 0)) return toolError("This tool does not accept arguments.");
     return listAirports();
+  }
+  if (name === "list_internal_hotel_databases") {
+    if (args !== undefined && (!record(args) || Object.keys(args).length > 0)) return toolError("This tool does not accept arguments.");
+    return listInternalHotelDatabases();
+  }
+  if (name === "search_internal_hotels") {
+    const parsed = parseInternalHotelSearchArgs(args);
+    if (!parsed) return toolError("Invalid search_internal_hotels arguments.");
+    return searchInternalHotels(parsed);
+  }
+  if (name === "get_internal_hotel") {
+    if (!record(args)) return toolError("Invalid get_internal_hotel arguments.");
+    return getInternalHotel({ hotel_id: typeof args.hotel_id === "string" ? args.hotel_id : undefined });
+  }
+  if (name === "export_internal_hotel_prices") {
+    const parsed = parseInternalHotelExportArgs(args);
+    if (!parsed) return toolError("Invalid export_internal_hotel_prices arguments.");
+    return exportInternalHotelPrices(parsed);
   }
   throw new Error("TOOL_NOT_FOUND");
 }

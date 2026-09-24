@@ -135,7 +135,7 @@ export async function POST(request: Request) {
         version: IUMRAH_MCP_SERVER_VERSION,
       },
       instructions:
-        "Use Iumrah tools only for Iumrah/Umrah travel discovery. Package prices are server-authoritative complete package totals. Current storefront prices are for exactly 2 adults in 1 room; never multiply, divide or infer another party-size price. Never invent availability or prices when a tool returns no results. If a tool reports cacheState=stale-ready, describe the price as the last cached Iumrah price rather than a current live quote and direct the user to Iumrah for refresh. Booking, passenger documents, account data and payments are intentionally not exposed in this read-only version.",
+        "Use public Iumrah tools for Umrah package discovery and the internal hotel tools only for Iumrah Business operational work. Package prices are server-authoritative complete package totals for exactly 2 adults in 1 room; never rescale them for another party size. Internal hotel tools read the current Iumrah Business HOTELS_DB through the operator-controlled live access switch: there is no snapshot, TTL or date gate. When internal access is closed, state that the operator must reopen ChatGPT access in Iumrah Business; do not fall back to cached or fabricated internal prices. For monitoring, preserve hotel_id, city, provider/property identity and source_url, and use the iumrah.hotel-price-update.v3 template returned by export_internal_hotel_prices. Booking, passenger documents, account data and payments are not exposed by this MCP.",
     });
   }
 
