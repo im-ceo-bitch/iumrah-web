@@ -119,7 +119,7 @@ export function MarketingFooter() {
           <Image src="/iumrah-logo-clean.png" alt="iumrah" width={1792} height={704} className={styles.footerBrand} />
           <p>{copy.description}</p>
           <a className={styles.appStoreButton} href={APP_STORE_URL} target="_blank" rel="noreferrer" aria-label={`${copy.download} ${copy.appStore}`}>
-            <span className={styles.appleMark} aria-hidden="true"><Symbol name="apple" size={30} /></span>
+            <span className={styles.appleMark} aria-hidden="true"><span className={styles.iphoneIcon}><i /><b /></span></span>
             <span><small>{copy.download}</small><strong>{copy.appStore}</strong></span>
           </a>
         </div>

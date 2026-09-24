@@ -101,10 +101,11 @@ function pilgrimProfile(value: unknown): BookingPayload["pilgrimProfile"] | unde
   if (!record(value)) return undefined;
   const firstName = string(value.firstName, 120);
   const lastName = string(value.lastName, 120);
+  const phone = string(value.phone, 60);
   const telegram = string(value.telegram, 120);
   const whatsapp = string(value.whatsapp, 100);
-  if (!firstName && !lastName && !telegram && !whatsapp) return undefined;
-  return { firstName, lastName, telegram, whatsapp };
+  if (!firstName && !lastName && !phone && !telegram && !whatsapp) return undefined;
+  return { firstName, lastName, phone, telegram, whatsapp };
 }
 
 function selection(value: unknown): PackageSelection | undefined {

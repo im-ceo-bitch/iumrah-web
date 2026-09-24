@@ -65,7 +65,7 @@ export type BookingPayload = {
   flight: string;
   travelerDetails?: BookingTravelerDetails;
   generatorTrace?: Record<string, unknown>;
-  pilgrimProfile?: { firstName: string; lastName: string; telegram: string; whatsapp: string };
+  pilgrimProfile?: { firstName: string; lastName: string; phone?: string; telegram: string; whatsapp: string };
   selectionDetails?: {
     generatedAt?: string;
     pricingMode?: PricingMode;

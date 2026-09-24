@@ -3257,10 +3257,12 @@ button.serviceRow:active { background: #f7f7f9; }
 .counterRow > span small { font-size: 13px; line-height: 1.3; color: #8a8d94; }
 .counterControls {
   flex: 0 0 auto;
-  display: grid;
-  grid-template-columns: 34px 30px 34px;
+  display: inline-grid;
+  grid-template-columns: 36px minmax(28px, auto) 36px;
   align-items: center;
-  gap: 4px;
+  justify-content: end;
+  gap: 6px;
+  white-space: nowrap;
 }
 .counterControls button {
   width: 34px;

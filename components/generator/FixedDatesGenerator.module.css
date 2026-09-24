@@ -115,7 +115,7 @@ button.directStatus{cursor:pointer}.directStatusOk{background:rgba(67,195,112,.0
 .nativeCounterList{border-radius:20px;overflow:hidden;background:#f2f2f5;padding:0 14px}
 .nativeCounterList .counterRow{min-height:66px;border-bottom-color:rgba(17,18,22,.07)}
 .nativeCounterList .counterRow strong{font-size:15.4px}.nativeCounterList .counterRow small{font-size:11px}
-.nativeCounterList .counterControl{grid-template-columns:38px 28px 38px}
+.nativeCounterList .counterControl{display:inline-grid;grid-template-columns:38px minmax(28px,auto) 38px;align-items:center;justify-content:end;gap:6px;white-space:nowrap}
 .nativeCounterList .counterControl button{height:38px;border-radius:13px;background:#fff;box-shadow:0 3px 10px rgba(20,22,26,.045)}
 .nativeTierList{display:grid;gap:7px}
 .nativeTierRow{width:100%;min-height:62px;border:1px solid rgba(18,19,22,.045);border-radius:18px;background:#f2f2f5;display:grid;grid-template-columns:27px 1fr auto;gap:10px;align-items:center;padding:10px 12px;text-align:left;transition:background .18s ease,transform .16s ease,box-shadow .18s ease}

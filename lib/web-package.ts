@@ -162,6 +162,7 @@ export type WebPackageDraft = {
 export type BookingContactProfile = {
   firstName: string;
   lastName: string;
+  phone?: string;
   telegram: string;
   whatsapp: string;
 };

@@ -27,7 +27,7 @@ type Copy = {
   paymentTitle: string; paymentKicker: string; paymentBody: string; invoice: string; receipt: string; paymentProtection: string; paymentProtectionBody: string;
   refundTitle: string; refundBody: string; nextTitle: string; next: string[]; tripTitle: string; tripSubtitle: string;
   flights: string; hotels: string; transfer: string; meals: string; care: string; travelers: string; included: string; notIncluded: string;
-  cta: string; ctaLoading: string; legal: string; profileTitle: string; profileBody: string; profileSection: string; firstName: string; lastName: string; telegram: string; whatsapp: string; save: string; close: string;
+  cta: string; ctaLoading: string; legal: string; profileTitle: string; profileBody: string; profileSection: string; firstName: string; lastName: string; phone: string; telegram: string; whatsapp: string; save: string; close: string;
   emptyKicker: string; emptyTitle: string; emptyBody: string; buildTrip: string; successKicker: string; successTitle: string; successBody: string; newPackage: string; booking: string; syncing: string;
   createError: string; syncWarning: string; bookingId: string; flightFare: string; hotelFare: string; transferRefund: string; servicesRefund: string;
 };
@@ -39,7 +39,7 @@ const COPY: Record<SiteLocale, Copy> = {
     paymentTitle: "Временная ручная оплата", paymentKicker: "ПЕРВЫЕ 35 ДНЕЙ ЗАПУСКА", paymentBody: "Платёжный провайдер проходит серверное подключение и будет включён в следующем обновлении. Пока оплата выполняется вручную только по реквизитам внутри Вашего бронирования.", invoice: "Инвойс", receipt: "Чек", paymentProtection: "Как защищена ручная оплата", paymentProtectionBody: "Реквизиты и сумма отображаются только внутри созданного бронирования. Инвойс и подтверждение платежа сохраняются вместе с поездкой и доступны iumrah Care.",
     refundTitle: "Возврат по Umrah-пакету", refundBody: "Условия по каждому компоненту", nextTitle: "Что произойдёт дальше", next: ["Поездка получит защищённый номер", "Начнётся проверка доступности", "Статус появится во вкладке «Бронирование»", "Чат iumrah Care будет связан с этой поездкой"], tripTitle: "Вся поездка перед Вами", tripSubtitle: "Это именно та конфигурация, которая будет записана в бронирование.",
     flights: "Прямые рейсы", hotels: "Отели", transfer: "Приватный трансфер", meals: "Питание", care: "iumrah Care", travelers: "Паломники", included: "Включено", notIncluded: "Не выбрано",
-    cta: "Проверить и создать бронирование", ctaLoading: "Создаём бронирование…", legal: "Оплата и паспортные данные оформляются отдельным защищённым этапом после создания бронирования.", profileTitle: "Данные паломника", profileBody: "Перед бронированием добавьте имя, фамилию и хотя бы один контакт, чтобы поддержка видела, кто именно оформляет поездку.", profileSection: "Профиль", firstName: "Имя", lastName: "Фамилия", telegram: "Telegram", whatsapp: "WhatsApp", save: "Сохранить и продолжить", close: "Закрыть",
+    cta: "Проверить и создать бронирование", ctaLoading: "Создаём бронирование…", legal: "Оплата и паспортные данные оформляются отдельным защищённым этапом после создания бронирования.", profileTitle: "Данные паломника", profileBody: "Перед бронированием добавьте имя, фамилию и хотя бы один контакт, чтобы поддержка видела, кто именно оформляет поездку.", profileSection: "Профиль", firstName: "Имя", lastName: "Фамилия", phone: "Телефон", telegram: "Telegram", whatsapp: "WhatsApp", save: "Сохранить и продолжить", close: "Закрыть",
     emptyKicker: "IUMRAH BOOKING", emptyTitle: "Здесь появится Ваша поездка.", emptyBody: "Сначала соберите пакет с прямыми рейсами. Затем здесь можно проверить его и создать бронирование.", buildTrip: "Собрать Умру", successKicker: "ПОЕЗДКА СОЗДАНА", successTitle: "Бронь закреплена.", successBody: "iumrah проверяет доступность. Статус поездки и чат поддержки уже связаны с этим бронированием.", newPackage: "Новый пакет", booking: "Бронь", syncing: "Синхронизируем защищённый отчёт…",
     createError: "Не удалось создать бронирование. Проверьте соединение и попробуйте ещё раз.", syncWarning: "Бронь сохранена. Синхронизация отчёта продолжится автоматически.", bookingId: "Номер бронирования", flightFare: "Авиабилеты — по правилам выбранного тарифа авиакомпании.", hotelFare: "Отели — по условиям выбранного тарифа номера.", transferRefund: "Трансфер — полный возврат при отмене минимум за 120 часов; позже применяется сбор.", servicesRefund: "Неиспользованные iumrah Services возвращаются до начала соответствующей услуги.",
   },
@@ -49,7 +49,7 @@ const COPY: Record<SiteLocale, Copy> = {
     paymentTitle: "Temporary manual payment", paymentKicker: "FIRST 35 DAYS AFTER LAUNCH", paymentBody: "The payment provider is undergoing server integration and will be enabled in the next update. Until then, payment is made manually only using the details inside your booking.", invoice: "Invoice", receipt: "Receipt", paymentProtection: "How manual payment is protected", paymentProtectionBody: "Payment details and the exact amount are shown only inside the created booking. The invoice and receipt stay attached to the trip and visible to iumrah Care.",
     refundTitle: "Umrah package refunds", refundBody: "Terms vary by component", nextTitle: "What happens next", next: ["Your trip gets a protected booking ID", "Availability checking starts", "Status appears in Booking", "iumrah Care chat links to this trip"], tripTitle: "Your complete trip", tripSubtitle: "This exact configuration will be written into the booking.",
     flights: "Direct flights", hotels: "Hotels", transfer: "Private transfer", meals: "Meals", care: "iumrah Care", travelers: "Pilgrims", included: "Included", notIncluded: "Not selected",
-    cta: "Review and create booking", ctaLoading: "Creating booking…", legal: "Payment and passport details are handled in a separate secure step after the booking is created.", profileTitle: "Pilgrim details", profileBody: "Before booking, please add your first name, last name and at least one contact so support can recognize the pilgrim.", profileSection: "Profile", firstName: "First name", lastName: "Last name", telegram: "Telegram", whatsapp: "WhatsApp", save: "Save and continue", close: "Close",
+    cta: "Review and create booking", ctaLoading: "Creating booking…", legal: "Payment and passport details are handled in a separate secure step after the booking is created.", profileTitle: "Pilgrim details", profileBody: "Before booking, please add your first name, last name and at least one contact so support can recognize the pilgrim.", profileSection: "Profile", firstName: "First name", lastName: "Last name", phone: "Phone number", telegram: "Telegram", whatsapp: "WhatsApp", save: "Save and continue", close: "Close",
     emptyKicker: "IUMRAH BOOKING", emptyTitle: "Your trip will appear here.", emptyBody: "Build a package with direct flights first. Then you can review it here and create the booking.", buildTrip: "Build Umrah", successKicker: "TRIP CREATED", successTitle: "Booking secured.", successBody: "iumrah is checking availability. Your trip status and support chat are now linked to this booking.", newPackage: "New package", booking: "Booking", syncing: "Syncing protected booking report…",
     createError: "Could not create the booking. Check your connection and try again.", syncWarning: "Booking saved. Report synchronization will continue automatically.", bookingId: "Booking ID", flightFare: "Flights follow the rules of the selected airline fare.", hotelFare: "Hotels follow the selected room-rate terms.", transferRefund: "Transfer is fully refundable at least 120 hours before pickup; a fee applies later.", servicesRefund: "Unused iumrah Services are refundable before the relevant service starts.",
   },
@@ -59,7 +59,7 @@ const COPY: Record<SiteLocale, Copy> = {
     paymentTitle: "Vaqtinchalik qo‘lda to‘lov", paymentKicker: "ISHGA TUSHGANDAN KEYINGI DASTLABKI 35 KUN", paymentBody: "To‘lov provayderi serverga ulanmoqda va keyingi yangilanishda yoqiladi. Hozircha to‘lov faqat broningiz ichidagi rekvizitlar bo‘yicha qo‘lda amalga oshiriladi.", invoice: "Invoice", receipt: "Chek", paymentProtection: "Qo‘lda to‘lov qanday himoyalanadi", paymentProtectionBody: "Rekvizitlar va aniq summa faqat yaratilgan bron ichida ko‘rsatiladi. Invoice va chek safarga biriktiriladi va iumrah Care uchun ko‘rinadi.",
     refundTitle: "Umra paketi qaytarilishi", refundBody: "Har bir komponent uchun alohida", nextTitle: "Keyin nima bo‘ladi", next: ["Safarga himoyalangan bron raqami beriladi", "Mavjudlik tekshiruvi boshlanadi", "Holat Bron bo‘limida paydo bo‘ladi", "iumrah Care chati shu safarga ulanadi"], tripTitle: "Butun safaringiz", tripSubtitle: "Aynan shu konfiguratsiya bron ichiga yoziladi.",
     flights: "To‘g‘ridan-to‘g‘ri reyslar", hotels: "Mehmonxonalar", transfer: "Shaxsiy transfer", meals: "Ovqatlanish", care: "iumrah Care", travelers: "Ziyoratchilar", included: "Kiritilgan", notIncluded: "Tanlanmagan",
-    cta: "Tekshirish va bron yaratish", ctaLoading: "Bron yaratilmoqda…", legal: "To‘lov va pasport ma’lumotlari bron yaratilgandan keyin alohida himoyalangan bosqichda rasmiylashtiriladi.", profileTitle: "Ziyoratchi ma’lumotlari", profileBody: "Bron qilishdan oldin ism, familiya va kamida bitta kontaktni kiriting, shunda yordam jamoasi ziyoratchini taniydi.", profileSection: "Profil", firstName: "Ism", lastName: "Familiya", telegram: "Telegram", whatsapp: "WhatsApp", save: "Saqlash va davom etish", close: "Yopish",
+    cta: "Tekshirish va bron yaratish", ctaLoading: "Bron yaratilmoqda…", legal: "To‘lov va pasport ma’lumotlari bron yaratilgandan keyin alohida himoyalangan bosqichda rasmiylashtiriladi.", profileTitle: "Ziyoratchi ma’lumotlari", profileBody: "Bron qilishdan oldin ism, familiya va kamida bitta kontaktni kiriting, shunda yordam jamoasi ziyoratchini taniydi.", profileSection: "Profil", firstName: "Ism", lastName: "Familiya", phone: "Telefon", telegram: "Telegram", whatsapp: "WhatsApp", save: "Saqlash va davom etish", close: "Yopish",
     emptyKicker: "IUMRAH BOOKING", emptyTitle: "Safaringiz shu yerda paydo bo‘ladi.", emptyBody: "Avval to‘g‘ridan-to‘g‘ri reyslar bilan paket tuzing. Keyin uni shu yerda tekshirib bron yaratasiz.", buildTrip: "Umra tuzish", successKicker: "SAFAR YARATILDI", successTitle: "Bron saqlandi.", successBody: "iumrah mavjudlikni tekshirmoqda. Safar holati va yordam chati shu bronga ulandi.", newPackage: "Yangi paket", booking: "Bron", syncing: "Himoyalangan hisobot sinxronlanmoqda…",
     createError: "Bron yaratilmadi. Internet aloqasini tekshirib, yana urinib ko‘ring.", syncWarning: "Bron saqlandi. Hisobot sinxronlanishi avtomatik davom etadi.", bookingId: "Bron raqami", flightFare: "Reyslar tanlangan aviakompaniya tarifi qoidalariga bog‘liq.", hotelFare: "Mehmonxona tanlangan xona tarifi shartlariga bog‘liq.", transferRefund: "Transfer kamida 120 soat oldin bekor qilinsa to‘liq qaytariladi; keyin yig‘im qo‘llanadi.", servicesRefund: "Boshlanmagan iumrah Services qaytariladi.",
   },
@@ -69,10 +69,27 @@ const COPY: Record<SiteLocale, Copy> = {
     paymentTitle: "Вақтинчалик қўлда тўлов", paymentKicker: "ИШГА ТУШГАНДАН КЕЙИНГИ ДАСТЛАБКИ 35 КУН", paymentBody: "Тўлов провайдери серверга уланмоқда ва кейинги янгиланишда ёқилади. Ҳозирча тўлов фақат брон ичидаги реквизитлар бўйича қўлда амалга оширилади.", invoice: "Invoice", receipt: "Чек", paymentProtection: "Қўлда тўлов қандай ҳимояланади", paymentProtectionBody: "Реквизитлар ва аниқ сумма фақат яратилган брон ичида кўрсатилади. Invoice ва чек сафарга бириктирилади ва iumrah Care учун кўринади.",
     refundTitle: "Умра пакети қайтарилиши", refundBody: "Ҳар бир компонент учун алоҳида", nextTitle: "Кейин нима бўлади", next: ["Сафарга ҳимояланган брон рақами берилади", "Мавжудлик текшируви бошланади", "Ҳолат Брон бўлимида пайдо бўлади", "iumrah Care чати шу сафарга уланади"], tripTitle: "Бутун сафарингиз", tripSubtitle: "Айнан шу конфигурация брон ичига ёзилади.",
     flights: "Тўғридан-тўғри рейслар", hotels: "Меҳмонхоналар", transfer: "Шахсий трансфер", meals: "Овқатланиш", care: "iumrah Care", travelers: "Зиёратчилар", included: "Киритилган", notIncluded: "Танланмаган",
-    cta: "Текшириш ва брон яратиш", ctaLoading: "Брон яратилмоқда…", legal: "Тўлов ва паспорт маълумотлари брон яратилгандан кейин алоҳида ҳимояланган босқичда расмийлаштирилади.", profileTitle: "Зиёратчи маълумотлари", profileBody: "Брон қилишдан олдин исм, фамилия ва камида битта контактни киритинг, шунда ёрдам жамоаси зиёратчини танийди.", profileSection: "Профиль", firstName: "Исм", lastName: "Фамилия", telegram: "Telegram", whatsapp: "WhatsApp", save: "Сақлаш ва давом этиш", close: "Ёпиш",
+    cta: "Текшириш ва брон яратиш", ctaLoading: "Брон яратилмоқда…", legal: "Тўлов ва паспорт маълумотлари брон яратилгандан кейин алоҳида ҳимояланган босқичда расмийлаштирилади.", profileTitle: "Зиёратчи маълумотлари", profileBody: "Брон қилишдан олдин исм, фамилия ва камида битта контактни киритинг, шунда ёрдам жамоаси зиёратчини танийди.", profileSection: "Профиль", firstName: "Исм", lastName: "Фамилия", phone: "Телефон", telegram: "Telegram", whatsapp: "WhatsApp", save: "Сақлаш ва давом этиш", close: "Ёпиш",
     emptyKicker: "IUMRAH BOOKING", emptyTitle: "Сафарингиз шу ерда пайдо бўлади.", emptyBody: "Аввал тўғридан-тўғри рейслар билан пакет тузинг. Кейин уни шу ерда текшириб брон яратасиз.", buildTrip: "Умра тузиш", successKicker: "САФАР ЯРАТИЛДИ", successTitle: "Брон сақланди.", successBody: "iumrah мавжудликни текширмоқда. Сафар ҳолати ва ёрдам чати шу бронга уланди.", newPackage: "Янги пакет", booking: "Брон", syncing: "Ҳимояланган ҳисобот синхронланмоқда…",
     createError: "Брон яратилмади. Интернет алоқасини текшириб, яна уриниб кўринг.", syncWarning: "Брон сақланди. Ҳисобот синхронланиши автоматик давом этади.", bookingId: "Брон рақами", flightFare: "Рейслар танланган авиакомпания тарифи қоидаларига боғлиқ.", hotelFare: "Меҳмонхона танланган хона тарифи шартларига боғлиқ.", transferRefund: "Трансфер камида 120 соат олдин бекор қилинса тўлиқ қайтарилади; кейин йиғим қўлланади.", servicesRefund: "Бошланмаган iumrah Services қайтарилади.",
   },
+};
+
+const BOOKING_PAGE_COPY: Record<SiteLocale, {
+  detailsTitle: string;
+  detailsBody: string;
+  profileCardTitle: string;
+  editProfile: string;
+  saveSuccess: string;
+  saveError: string;
+  notProvided: string;
+  profileHint: string;
+  contactChannel: string;
+}> = {
+  ru: { detailsTitle: "Данные бронирования", detailsBody: "Профиль паломника прикреплён к этому бронированию и синхронизируется с базой iumrah.", profileCardTitle: "Профиль паломника", editProfile: "Редактировать данные", saveSuccess: "Данные обновлены и сохранены в базе.", saveError: "Не удалось обновить данные бронирования.", notProvided: "Не указано", profileHint: "Изменения сохраняются и в интерфейсе, и в базе бронирований.", contactChannel: "Контакты" },
+  en: { detailsTitle: "Booking details", detailsBody: "The pilgrim profile is attached to this booking and synced with the iumrah database.", profileCardTitle: "Pilgrim profile", editProfile: "Edit details", saveSuccess: "Booking profile updated in the database.", saveError: "Could not update booking details.", notProvided: "Not provided", profileHint: "Changes are saved both in the interface and in the booking database.", contactChannel: "Contacts" },
+  uz: { detailsTitle: "Bron ma’lumotlari", detailsBody: "Ziyoratchi profili ushbu bron bilan bog‘langan va iumrah bazasi bilan sinxronlanadi.", profileCardTitle: "Ziyoratchi profili", editProfile: "Ma’lumotlarni tahrirlash", saveSuccess: "Ma’lumotlar bazada saqlandi.", saveError: "Bron ma’lumotlarini yangilab bo‘lmadi.", notProvided: "Ko‘rsatilmagan", profileHint: "O‘zgarishlar interfeysda ham, bron bazasida ham saqlanadi.", contactChannel: "Kontaktlar" },
+  "uz-Cyrl": { detailsTitle: "Брон маълумотлари", detailsBody: "Зиёратчи профили ушбу бронга бириктирилган ва iumrah базаси билан синхронланади.", profileCardTitle: "Зиёратчи профили", editProfile: "Маълумотларни таҳрирлаш", saveSuccess: "Маълумотлар базада сақланди.", saveError: "Брон маълумотларини янгилаб бўлмади.", notProvided: "Кўрсатилмаган", profileHint: "Ўзгаришлар интерфейсда ҳам, брон базасида ҳам сақланади.", contactChannel: "Контактлар" },
 };
 
 function bookingPayload(draft: WebPackageDraft, profile: BookingContactProfile, locale: SiteLocale) {
@@ -151,18 +168,22 @@ function roomName(hotel: WebPackageDraft["makkahHotel"], roomId: string | null) 
 export function BookingClient() {
   const { locale } = useSiteLocale();
   const t = COPY[locale];
+  const bookingUi = BOOKING_PAGE_COPY[locale];
   const [draft, setDraft] = useState<WebPackageDraft | null>(null);
   const [stored, setStored] = useState<StoredWebBooking | null>(null);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [phone, setPhone] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [telegram, setTelegram] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
   const [refundOpen, setRefundOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [savingProfile, setSavingProfile] = useState(false);
   const [error, setError] = useState("");
   const [commitWarning, setCommitWarning] = useState("");
+  const [profileStatus, setProfileStatus] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -175,6 +196,7 @@ export function BookingClient() {
       if (currentBooking?.profile) {
         setFirstName(currentBooking.profile.firstName || "");
         setLastName(currentBooking.profile.lastName || "");
+        setPhone(currentBooking.profile.phone || "");
         setWhatsapp(currentBooking.profile.whatsapp || "");
         setTelegram(currentBooking.profile.telegram || "");
       }
@@ -189,7 +211,7 @@ export function BookingClient() {
     return () => { cancelled = true; };
   }, [t.syncWarning]);
 
-  const valid = Boolean(firstName.trim() && lastName.trim() && (whatsapp.trim().length >= 6 || telegram.trim().length >= 2));
+  const valid = Boolean(firstName.trim() && lastName.trim() && (phone.trim().length >= 6 || whatsapp.trim().length >= 6 || telegram.trim().length >= 2));
 
   async function submitBooking() {
     if (!draft || !valid || submitting) return;
@@ -197,7 +219,8 @@ export function BookingClient() {
     setSubmitting(true);
     setError("");
     setCommitWarning("");
-    const profile: BookingContactProfile = { firstName: firstName.trim(), lastName: lastName.trim(), telegram: telegram.trim(), whatsapp: whatsapp.trim() };
+    setProfileStatus("");
+    const profile: BookingContactProfile = { firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim(), telegram: telegram.trim(), whatsapp: whatsapp.trim() };
 
     try {
       const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(bookingPayload(draft, profile, locale)) });
@@ -225,13 +248,79 @@ export function BookingClient() {
     }
   }
 
+  async function saveProfileChanges() {
+    if (!stored || !valid || savingProfile) return;
+    setSavingProfile(true);
+    setError("");
+    setProfileStatus("");
+    const profile: BookingContactProfile = { firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim(), telegram: telegram.trim(), whatsapp: whatsapp.trim() };
+
+    try {
+      const response = await fetch(`/api/bookings/${stored.id}`, {
+        method: "PATCH",
+        headers: {
+          "content-type": "application/json",
+          "x-booking-token": stored.accessToken,
+        },
+        body: JSON.stringify({ profile }),
+      });
+      const result = await response.json() as { profile?: BookingContactProfile; error?: string };
+      if (!response.ok) throw new Error(result.error || "BOOKING_UPDATE_FAILED");
+      const nextStored = { ...stored, profile: result.profile ?? profile } satisfies StoredWebBooking;
+      saveBooking(nextStored);
+      setStored(nextStored);
+      setProfileStatus(bookingUi.saveSuccess);
+      setProfileOpen(false);
+    } catch {
+      setError(bookingUi.saveError);
+    } finally {
+      setSavingProfile(false);
+    }
+  }
+
   if (!draft && !stored) {
     return <main className={styles.page}><section className={styles.stateCard}><span className={styles.stateIcon}><Symbol name="calendar" size={26} /></span><span className={styles.eyebrow}>{t.emptyKicker}</span><h1>{t.emptyTitle}</h1><p>{t.emptyBody}</p><Link href="/generator" className={styles.primaryLink}>{t.buildTrip}<Symbol name="chevronRight" size={16} /></Link></section></main>;
   }
 
   if (stored && !draft) {
     const medinahIncluded = stored.draft.stay.madinahNights > 0;
-    return <main className={styles.page}><section className={`${styles.stateCard} ${styles.successState}`}><span className={`${styles.stateIcon} ${styles.successIcon}`}><Symbol name="check" size={26} /></span><span className={styles.eyebrow}>{t.successKicker}</span><h1>{t.successTitle}</h1><p>{t.successBody}</p><div className={styles.bookingNumber}><small>{t.bookingId}</small><strong>{stored.bookingDisplayNumber ?? stored.id}</strong></div><div className={styles.successRoute}><span>{formatTripDate(stored.draft.journey.outbound.departure_at)} — {formatTripDate(stored.draft.journey.inbound.departure_at)}</span><strong>{stored.draft.originCode} → {stored.draft.journey.outbound.destination}{medinahIncluded ? " · MED" : ""} → {stored.draft.originCode}</strong></div><div className={styles.successPrice}>{formatMoney(stored.draft.quote.totalPackagePrice, stored.draft.quote.currency)}</div>{(stored.pendingQuoteProof || commitWarning) ? <div className={styles.warning}>{commitWarning || t.syncing}</div> : null}<div className={styles.stateActions}><Link href="/support" className={styles.primaryLink}>iumrah Care <Symbol name="message" size={16} /></Link><Link href="/generator" className={styles.secondaryLink}>{t.newPackage}</Link></div></section></main>;
+    const profile = stored.profile ?? { firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim(), telegram: telegram.trim(), whatsapp: whatsapp.trim() };
+    const profileRows = [
+      { icon: "person" as const, label: `${t.firstName} / ${t.lastName}`, value: [profile.firstName, profile.lastName].filter(Boolean).join(" ") || bookingUi.notProvided },
+      { icon: "phone" as const, label: t.phone, value: profile.phone?.trim() || bookingUi.notProvided },
+      { icon: "message" as const, label: "Telegram", value: profile.telegram?.trim() || bookingUi.notProvided },
+      { icon: "message" as const, label: "WhatsApp", value: profile.whatsapp?.trim() || bookingUi.notProvided },
+    ];
+
+    return <main className={styles.page}><div className={styles.container}><section className={`${styles.stateCard} ${styles.successState}`}><span className={`${styles.stateIcon} ${styles.successIcon}`}><Symbol name="check" size={26} /></span><span className={styles.eyebrow}>{t.successKicker}</span><h1>{t.successTitle}</h1><p>{t.successBody}</p><div className={styles.bookingNumber}><small>{t.bookingId}</small><strong>{stored.bookingDisplayNumber ?? stored.id}</strong></div><div className={styles.successRoute}><span>{formatTripDate(stored.draft.journey.outbound.departure_at)} — {formatTripDate(stored.draft.journey.inbound.departure_at)}</span><strong>{stored.draft.originCode} → {stored.draft.journey.outbound.destination}{medinahIncluded ? " · MED" : ""} → {stored.draft.originCode}</strong></div><div className={styles.successPrice}>{formatMoney(stored.draft.quote.totalPackagePrice, stored.draft.quote.currency)}</div>{(stored.pendingQuoteProof || commitWarning) ? <div className={styles.warning}>{commitWarning || t.syncing}</div> : null}<div className={styles.stateActions}><Link href="/support" className={styles.primaryLink}>iumrah Care <Symbol name="message" size={16} /></Link><Link href="/generator" className={styles.secondaryLink}>{t.newPackage}</Link></div></section>
+
+      <section className={styles.bookingDetailsSection}>
+        <div className={styles.bookingDetailsHeader}>
+          <div>
+            <h2>{bookingUi.detailsTitle}</h2>
+            <p>{bookingUi.detailsBody}</p>
+          </div>
+          <button type="button" className={styles.profileEditButton} onClick={() => setProfileOpen(true)}>{bookingUi.editProfile}</button>
+        </div>
+        {profileStatus ? <div className={styles.successNote}>{profileStatus}</div> : null}
+        <div className={styles.bookingFactsGrid}>
+          <article className={styles.factCard}><span><Symbol name="calendar" size={16} /> {t.booking}</span><strong>{stored.bookingDisplayNumber ?? stored.id}</strong><small>{formatTripDate(stored.draft.journey.outbound.departure_at)} — {formatTripDate(stored.draft.journey.inbound.departure_at)}</small></article>
+          <article className={styles.factCard}><span><Symbol name="airplane" size={16} /> {t.flights}</span><strong>{stored.draft.originCode} → {stored.draft.journey.outbound.destination} → {stored.draft.originCode}</strong><small>{stored.draft.journey.outbound.airline} · {stored.draft.journey.outbound.flight_number}</small></article>
+          <article className={styles.factCard}><span><Symbol name="bed" size={16} /> {t.hotels}</span><strong>{stored.draft.makkahHotel.name}</strong><small>{medinahIncluded ? stored.draft.madinahHotel.name : t.notIncluded}</small></article>
+        </div>
+        <article className={styles.profileCard}>
+          <div className={styles.profileCardHead}>
+            <div>
+              <h3>{bookingUi.profileCardTitle}</h3>
+              <p>{bookingUi.profileHint}</p>
+            </div>
+            <span className={styles.profileBadge}><Symbol name="person" size={14} /> {bookingUi.contactChannel}</span>
+          </div>
+          <div className={styles.profileInfoGrid}>{profileRows.map((row) => <div key={row.label} className={styles.profileInfoRow}><span className={styles.profileInfoIcon}><Symbol name={row.icon} size={16} /></span><div><small>{row.label}</small><strong>{row.value}</strong></div></div>)}</div>
+        </article>
+      </section></div>
+
+      {profileOpen ? <ProfileCaptureSheet t={t} firstName={firstName} lastName={lastName} phone={phone} telegram={telegram} whatsapp={whatsapp} valid={valid} submitting={savingProfile} setFirstName={setFirstName} setLastName={setLastName} setPhone={setPhone} setTelegram={setTelegram} setWhatsapp={setWhatsapp} onClose={() => setProfileOpen(false)} onSubmit={() => void saveProfileChanges()} /> : null}</main>;
   }
 
   if (!draft) return null;
@@ -289,7 +378,7 @@ export function BookingClient() {
 
       {refundOpen ? <RefundPolicySheet locale={locale} done={t.close} onClose={() => setRefundOpen(false)} /> : null}
       {paymentOpen ? <PaymentSecuritySheet locale={locale} t={t} onClose={() => setPaymentOpen(false)} /> : null}
-      {profileOpen ? <ProfileCaptureSheet t={t} firstName={firstName} lastName={lastName} telegram={telegram} whatsapp={whatsapp} valid={valid} submitting={submitting} setFirstName={setFirstName} setLastName={setLastName} setTelegram={setTelegram} setWhatsapp={setWhatsapp} onClose={() => setProfileOpen(false)} onSubmit={() => void submitBooking()} /> : null}
+      {profileOpen ? <ProfileCaptureSheet t={t} firstName={firstName} lastName={lastName} phone={phone} telegram={telegram} whatsapp={whatsapp} valid={valid} submitting={submitting} setFirstName={setFirstName} setLastName={setLastName} setPhone={setPhone} setTelegram={setTelegram} setWhatsapp={setWhatsapp} onClose={() => setProfileOpen(false)} onSubmit={() => void submitBooking()} /> : null}
     </main>
   );
 }
@@ -389,12 +478,12 @@ function PolicyRule({ rule }: { rule: CheckoutPolicyPoint }) {
   return <article className={styles.policyRule}><div className={styles.policyRuleHead}><span><Symbol name={rule.icon} size={16} /></span><div><strong>{rule.title}</strong>{rule.badge ? <small>{rule.badge}</small> : null}</div></div><p>{rule.body}</p></article>;
 }
 
-function ProfileCaptureSheet({ t, firstName, lastName, telegram, whatsapp, valid, submitting, setFirstName, setLastName, setTelegram, setWhatsapp, onClose, onSubmit }: {
-  t: Copy; firstName: string; lastName: string; telegram: string; whatsapp: string; valid: boolean; submitting: boolean;
-  setFirstName: (value: string) => void; setLastName: (value: string) => void; setTelegram: (value: string) => void; setWhatsapp: (value: string) => void; onClose: () => void; onSubmit: () => void;
+function ProfileCaptureSheet({ t, firstName, lastName, phone, telegram, whatsapp, valid, submitting, setFirstName, setLastName, setPhone, setTelegram, setWhatsapp, onClose, onSubmit }: {
+  t: Copy; firstName: string; lastName: string; phone: string; telegram: string; whatsapp: string; valid: boolean; submitting: boolean;
+  setFirstName: (value: string) => void; setLastName: (value: string) => void; setPhone: (value: string) => void; setTelegram: (value: string) => void; setWhatsapp: (value: string) => void; onClose: () => void; onSubmit: () => void;
 }) {
   const action = <button type="button" className={styles.sheetNavAction} disabled={!valid || submitting} onClick={onSubmit}>{submitting ? <span className={styles.spinner} /> : t.save}</button>;
-  return <BottomSheet title={t.profileTitle} onClose={onClose} action={action}><div className={styles.profileFormBody}><section className={styles.profileInfoSection}><p>{t.profileBody}</p></section><small className={styles.profileSectionTitle}>{t.profileSection}</small><div className={styles.form}><label><span>{t.firstName}</span><input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" /></label><label><span>{t.lastName}</span><input value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" /></label><label><span>{t.telegram}</span><input value={telegram} onChange={(event) => setTelegram(event.target.value)} autoCapitalize="none" placeholder="@username" /></label><label><span>{t.whatsapp}</span><input value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label></div></div></BottomSheet>;
+  return <BottomSheet title={t.profileTitle} onClose={onClose} action={action}><div className={styles.profileFormBody}><section className={styles.profileInfoSection}><p>{t.profileBody}</p></section><small className={styles.profileSectionTitle}>{t.profileSection}</small><div className={styles.form}><label><span>{t.firstName}</span><input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" /></label><label><span>{t.lastName}</span><input value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" /></label><label><span>{t.phone}</span><input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label><label><span>{t.telegram}</span><input value={telegram} onChange={(event) => setTelegram(event.target.value)} autoCapitalize="none" placeholder="@username" /></label><label><span>{t.whatsapp}</span><input value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label></div></div></BottomSheet>;
 }
 
 function BottomSheet({ title, onClose, action, children }: { title: string; onClose: () => void; action?: ReactNode; children: ReactNode }) {
