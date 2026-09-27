@@ -409,3 +409,197 @@
   font-weight: 500;
   white-space: normal;
 }
+
+/* 2026-09-27 desktop refinement — preserve the existing Hotels visual language,
+   but give the catalogue proper desktop scale instead of a stretched mobile column. */
+@media (min-width: 960px) {
+  .shell {
+    width: min(calc(100% - 64px), 1160px);
+    padding-top: 34px;
+  }
+
+  .pageTitle {
+    font-size: clamp(48px, 4.6vw, 66px);
+  }
+
+  .originPanel {
+    width: min(100%, 760px);
+    margin: 28px auto 0;
+  }
+
+  .originPanel > p {
+    margin-inline: 8px;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  .showcaseHero {
+    margin-top: 28px;
+  }
+
+  .showcaseMedia {
+    height: clamp(300px, 31vw, 390px);
+  }
+
+  .showcaseBody {
+    padding: 28px 38px 30px;
+  }
+
+  .showcaseBody h2 {
+    font-size: 38px;
+  }
+
+  .showcaseBody > p {
+    max-width: 760px;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
+  .showcaseNote {
+    font-size: 13px;
+  }
+
+  .heading {
+    margin-top: 52px;
+  }
+
+  .heading h2 {
+    font-size: clamp(50px, 5.2vw, 68px);
+  }
+
+  .heading > span {
+    max-width: 820px;
+    font-size: 16px;
+  }
+
+  .hotelList {
+    margin-top: 34px;
+    gap: 18px;
+  }
+
+  .hotelCard {
+    height: 286px;
+  }
+
+  .cardLink {
+    grid-template-columns: minmax(286px, 31%) minmax(0, 1fr);
+  }
+
+  .mediaColumn,
+  .collage {
+    height: 286px;
+  }
+
+  .collage {
+    grid-template-rows: 181px 102px;
+    gap: 3px;
+  }
+
+  .mediaActions {
+    top: 13px;
+    left: 13px;
+    gap: 7px;
+  }
+
+  .mediaActions button {
+    width: 38px;
+    height: 38px;
+  }
+
+  .hotelBody {
+    height: 286px;
+    padding: 24px 28px 22px;
+    gap: 10px;
+  }
+
+  .hotelTitleRow {
+    gap: 11px;
+  }
+
+  .hotelTitleIcon {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+
+  .hotelBody h3 {
+    font-size: clamp(23px, 2vw, 28px);
+    line-height: 1.08;
+  }
+
+  .ratingLine {
+    min-height: 20px;
+    gap: 9px;
+  }
+
+  .ratingLine strong,
+  .cityLine {
+    font-size: 14px;
+  }
+
+  .cityLine {
+    gap: 8px;
+  }
+
+  .priceLine {
+    gap: 10px;
+  }
+
+  .priceLine strong {
+    font-size: 36px;
+  }
+
+  .priceLine span {
+    font-size: 13px;
+  }
+
+  .priceArea > p {
+    margin-top: 9px;
+    font-size: 13px;
+  }
+
+  .includesLine {
+    margin-top: 11px;
+    font-size: 13px;
+  }
+
+  .pendingTitle {
+    font-size: 14px;
+  }
+
+  .priceArea > .pendingBody {
+    max-width: 560px;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  .status,
+  .empty {
+    margin-top: 34px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .shell {
+    width: min(calc(100% - 80px), 1240px);
+  }
+
+  .hotelCard,
+  .mediaColumn,
+  .collage,
+  .hotelBody {
+    height: 302px;
+  }
+
+  .cardLink {
+    grid-template-columns: 330px minmax(0, 1fr);
+  }
+
+  .collage {
+    grid-template-rows: 191px 108px;
+  }
+
+  .hotelBody {
+    padding-inline: 32px;
+  }
+}

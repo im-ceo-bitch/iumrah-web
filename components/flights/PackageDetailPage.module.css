@@ -3577,3 +3577,28 @@ button.serviceRow:active { background: #f7f7f9; }
   .policyRuleCard p { font-size: 16px; line-height: 1.52; }
   .sheetDoneAction { font-size: 16px; }
 }
+
+/* 2026-09-27 traveler stepper fix.
+   Keep minus / value / plus on one horizontal axis at every breakpoint. */
+.counterControls {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  width: max-content !important;
+  min-width: max-content !important;
+  white-space: nowrap !important;
+}
+
+.counterControls button {
+  flex: 0 0 auto !important;
+}
+
+.counterControls b,
+.counterControls strong {
+  flex: 0 0 auto !important;
+  min-width: 28px !important;
+  text-align: center !important;
+}

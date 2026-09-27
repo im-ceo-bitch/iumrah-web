@@ -286,3 +286,22 @@
 /* v6 — optical logo alignment */
 .brand{align-items:flex-start!important}
 .logo{transform:translateY(-3px)!important}
+
+/* 2026-09-27 desktop logo crop fix.
+   Mobile already matches the intended artwork, so only normalize desktop chrome. */
+@media (min-width: 701px) {
+  .brand {
+    align-items: center !important;
+    overflow: visible;
+  }
+
+  .logo {
+    width: auto;
+    max-width: 100%;
+    height: 42px;
+    max-height: 42px;
+    object-fit: contain;
+    object-position: left center;
+    transform: none !important;
+  }
+}
