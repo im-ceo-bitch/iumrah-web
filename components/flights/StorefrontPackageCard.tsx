@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { Symbol } from "@/components/design/Symbol";
-import { useSiteDictionary, useSiteLocale } from "@/components/site/SiteLocaleProvider";
+import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { StorefrontPackage } from "@/lib/storefront-packages";
+import { getDictionary, type SiteLocale } from "@/lib/site-i18n";
 import styles from "./StorefrontPackageCard.module.css";
 
 function airlineLogoSource(code: string) {
@@ -53,9 +54,10 @@ function money(value: number, currency: string, locale: string) {
   return new Intl.NumberFormat(locale, { style: "currency", currency: currency || "USD", maximumFractionDigits: 0 }).format(value);
 }
 
-export function StorefrontPackageCard({ item, variant = "grid" }: { item: StorefrontPackage; variant?: "grid" | "rail" }) {
-  const t = useSiteDictionary();
-  const { locale } = useSiteLocale();
+export function StorefrontPackageCard({ item, variant = "grid", localeOverride }: { item: StorefrontPackage; variant?: "grid" | "rail"; localeOverride?: SiteLocale }) {
+  const { locale: contextLocale } = useSiteLocale();
+  const locale = localeOverride ?? contextLocale;
+  const t = getDictionary(locale);
   const formatLocale = intlLocale(locale);
   const sameAirline = item.outbound.airlineCode.trim().toUpperCase() === item.inbound.airlineCode.trim().toUpperCase();
   const airlineLine = [

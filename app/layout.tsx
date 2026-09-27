@@ -7,6 +7,7 @@ import "./design-system.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://iumrah.app"),
   title: "iumrah — Independent Umrah",
   description: "Build and book your Umrah package with direct flights, curated hotels and iumrah Care.",
 };

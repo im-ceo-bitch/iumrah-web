@@ -129,6 +129,7 @@ export function MarketingFooter() {
             <strong>{copy.platform}</strong>
             <Link href="/">{copy.home}</Link>
             <Link href="/flights">{copy.flights}</Link>
+            <Link href={`/${locale}/umrah`}>{locale === "ru" ? "Направления умры" : locale === "en" ? "Umrah destinations" : locale === "uz" ? "Umra yo‘nalishlari" : "Умра йўналишлари"}</Link>
             <Link href="/hotels">{copy.hotels}</Link>
             <Link href="/generator">{copy.configurator}</Link>
             <Link href="/booking">{copy.bookings}</Link>

@@ -12,6 +12,7 @@ type D1PreparedStatement = {
   bind: (...values: D1Value[]) => D1PreparedStatement;
   first: <T = Record<string, unknown>>() => Promise<T | null>;
   run: () => Promise<unknown>;
+  all: <T = Record<string, unknown>>() => Promise<{ results: T[] }>;
 };
 
 type D1Database = {
@@ -438,5 +439,12 @@ export async function writeStorefrontCache(input: {
     .run()
     .catch(() => undefined);
 
+  // SEO registry failure must never undo a successful package publication.
+  try {
+    const { registerSeoPackages } = await import("@/lib/seo/store");
+    await registerSeoPackages(db, items, generatedAt);
+  } catch (error) {
+    console.error("[seo] registry update failed; catalog reads committed cache", error);
+  }
   return true;
 }

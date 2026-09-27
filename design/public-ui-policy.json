@@ -20,7 +20,8 @@
     "/products/configurator",
     "/products/advisor",
     "/account",
-    "/id/[id]"
+    "/id/[id]",
+    "/[seoLocale]/umrah/[[...segments]]"
   ],
   "internalRoutes": [
     "/design-lab"

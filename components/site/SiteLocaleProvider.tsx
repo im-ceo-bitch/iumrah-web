@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { getDictionary, type SiteLocale } from "@/lib/site-i18n";
 
 type SiteLocaleContextValue = {
@@ -39,14 +40,20 @@ function subscribeLocale(onStoreChange: () => void) {
 }
 
 export function SiteLocaleProvider({ children }: { children: React.ReactNode }) {
-  const locale = useSyncExternalStore(subscribeLocale, getLocaleSnapshot, () => "ru" as SiteLocale);
+  const pathname = usePathname();
+  const router = useRouter();
+  const pathLocale = /^\/(ru|uz|en|uz-Cyrl)\/umrah(?:\/|$)/.exec(pathname)?.[1] as SiteLocale | undefined;
+  const storedLocale = useSyncExternalStore(subscribeLocale, getLocaleSnapshot, () => "ru" as SiteLocale);
+
+  const locale = pathLocale ?? storedLocale;
 
   const setLocale = useCallback((value: SiteLocale) => {
+    if (pathLocale) router.push(pathname.replace(`/${pathLocale}/`, `/${value}/`));
     if (typeof window !== "undefined") {
       window.localStorage.setItem(STORAGE_KEY, value);
       window.dispatchEvent(new Event(LOCALE_EVENT));
     }
-  }, []);
+  }, [pathLocale, pathname, router]);
 
   useEffect(() => {
     document.documentElement.lang = locale === "uz-Cyrl" ? "uz-Cyrl" : locale;
