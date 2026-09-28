@@ -2,7 +2,7 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextRequest, NextResponse } from "next/server";
 import {
   buildHotelFirstStorefrontPackagesDetailed,
-  buildPricedStorefrontPackages,
+  buildPricedStorefrontPackagesDetailed,
   STORE_ORIGINS,
   type StorefrontPackage,
   type StorefrontPackageEntryMode,
@@ -14,7 +14,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const LEGACY_BOOTSTRAP_LIMIT = 16;
+const FLIGHT_FIRST_BATCH_SIZE = 8;
 const HOTEL_FIRST_BATCH_SIZE = 3;
 let flightRefreshInFlight: Promise<ModeRefreshResult> | null = null;
 const hotelRefreshInFlight = new Map<string, Promise<ModeRefreshResult>>();
@@ -26,7 +26,9 @@ type ModeRefreshResult = {
   expectedItemCount?: number;
   complete?: boolean;
   failedHotelCount?: number;
+  failedCandidateCount?: number;
   nextHotelOffset?: number;
+  nextCandidateOffset?: number;
 };
 
 type ExecutionContextLike = {
@@ -94,15 +96,60 @@ function waitUntil(promise: Promise<unknown>) {
   return false;
 }
 
-async function rebuildFlightCache(baseUrl: string): Promise<ModeRefreshResult> {
-  const items = await buildPricedStorefrontPackages({
+function flightFirstMergeKey(item: StorefrontPackage) {
+  return item.providerItineraryId
+    || `${item.originCode}:${item.outboundOfferId}:${item.inboundOfferId}`;
+}
+
+function mergeFlightFirstPackages(freshItems: StorefrontPackage[], cachedItems: StorefrontPackage[]) {
+  const merged = new Map<string, StorefrontPackage>();
+  for (const item of cachedItems) merged.set(flightFirstMergeKey(item), item);
+  for (const item of freshItems) {
+    const key = flightFirstMergeKey(item);
+    const existing = merged.get(key);
+    // Preserve a public 10-digit package ID already exposed by a previous batch.
+    merged.set(key, existing ? { ...item, id: existing.id } : item);
+  }
+  return [...merged.values()].sort((a, b) => {
+    if (a.startDate !== b.startDate) return a.startDate.localeCompare(b.startDate);
+    return flightFirstMergeKey(a).localeCompare(flightFirstMergeKey(b));
+  });
+}
+
+async function rebuildFlightCache(baseUrl: string, candidateOffset = 0): Promise<ModeRefreshResult> {
+  const current = await readStorefrontCache("flight-first");
+  const reusableCurrent = current?.items.length && !current.isExpired ? current : null;
+  const result = await buildPricedStorefrontPackagesDetailed({
     origins: Array.from(STORE_ORIGINS),
     baseUrl,
+    candidateOffset,
+    candidateBatchSize: FLIGHT_FIRST_BATCH_SIZE,
   });
+  const items = mergeFlightFirstPackages(result.items, reusableCurrent?.items ?? []);
+
+  // Completion means every published outbound/return candidate has been attempted,
+  // not that every supplier quote succeeded. Failed/unavailable quotes stay out of
+  // the public catalogue; successful packages are never truncated.
+  const complete = result.complete;
   const written = items.length
-    ? await writeStorefrontCache({ mode: "flight-first", items })
+    ? await writeStorefrontCache({
+        mode: "flight-first",
+        items,
+        expectedItemCount: complete ? items.length : Math.max(items.length + 1, result.candidateCount),
+        isComplete: complete,
+        preservePackageIds: Boolean(reusableCurrent?.items.length),
+      })
     : false;
-  return { mode: "flight-first", itemCount: items.length, written };
+
+  return {
+    mode: "flight-first",
+    itemCount: items.length,
+    written,
+    expectedItemCount: result.candidateCount,
+    complete,
+    failedCandidateCount: result.failedCandidateCount,
+    nextCandidateOffset: result.nextCandidateOffset,
+  };
 }
 
 function hotelFirstGroupKey(item: StorefrontPackage) {
@@ -213,11 +260,11 @@ function refreshModeOnce(
   mode: StorefrontPackageEntryMode,
   baseUrl: string,
   origin = "TAS",
-  hotelOffset = 0,
+  cursorOffset = 0,
 ) {
   if (mode === "flight-first") {
     if (!flightRefreshInFlight) {
-      flightRefreshInFlight = rebuildFlightCache(baseUrl).finally(() => {
+      flightRefreshInFlight = rebuildFlightCache(baseUrl, cursorOffset).finally(() => {
         flightRefreshInFlight = null;
       });
     }
@@ -228,7 +275,7 @@ function refreshModeOnce(
   const existing = hotelRefreshInFlight.get(scopedOrigin);
   if (existing) return existing;
 
-  const refresh = rebuildHotelCache(baseUrl, scopedOrigin, hotelOffset).finally(() => {
+  const refresh = rebuildHotelCache(baseUrl, scopedOrigin, cursorOffset).finally(() => {
     hotelRefreshInFlight.delete(scopedOrigin);
   });
   hotelRefreshInFlight.set(scopedOrigin, refresh);
@@ -288,22 +335,11 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  if (cached?.items.length && mode === "flight-first" && cached.items.length <= LEGACY_BOOTSTRAP_LIMIT) {
-    try {
-      await refreshModeOnce(mode, baseUrl);
-      cached = await readStorefrontCache(mode) ?? cached;
-    } catch (error) {
-      console.error("[storefront-cache] legacy bootstrap upgrade failed", error);
-    }
-  }
-
   if (cached?.items.length) {
     const refreshRecommended = cached.refreshRecommended;
 
-    // Hotel First progress is driven by explicit small POST batches from the web
-    // client. Keep package modes isolated so a Hotel First request never spends
-    // its Cloudflare subrequest budget prewarming Flight First in the background.
-    if (cached.refreshRecommended && mode === "flight-first") scheduleFullRefresh(mode, baseUrl, cacheScope);
+    // Partial catalogues are advanced by explicit small POST batches from the web
+    // client. Avoid a competing background Flight First rebuild at cursor 0.
 
     const items = filteredItems(cached.items, origins, limit);
     return NextResponse.json({
@@ -337,12 +373,14 @@ export async function GET(request: NextRequest) {
         expectedItemCount: refreshed.expectedItemCount ?? null,
         complete: refreshed.complete ?? ready.isComplete,
         failedHotelCount: refreshed.failedHotelCount ?? 0,
-        nextRefreshCursor: refreshed.nextHotelOffset ?? 0,
+        nextRefreshCursor: mode === "flight-first"
+          ? (refreshed.nextCandidateOffset ?? 0)
+          : (refreshed.nextHotelOffset ?? 0),
         items,
       }, { headers: { "Cache-Control": "no-store" } });
     }
 
-    if (mode === "hotel-first" && (refreshed.expectedItemCount ?? 0) > 0) {
+    if ((refreshed.expectedItemCount ?? 0) > 0) {
       return NextResponse.json({
         ok: true,
         cacheState: "building",
@@ -355,7 +393,9 @@ export async function GET(request: NextRequest) {
         expectedItemCount: refreshed.expectedItemCount ?? null,
         complete: false,
         failedHotelCount: refreshed.failedHotelCount ?? 0,
-        nextRefreshCursor: refreshed.nextHotelOffset ?? 0,
+        nextRefreshCursor: mode === "flight-first"
+          ? (refreshed.nextCandidateOffset ?? 0)
+          : (refreshed.nextHotelOffset ?? 0),
         items: [],
       }, { headers: { "Cache-Control": "no-store" } });
     }
@@ -410,7 +450,9 @@ async function refreshOneMode(
     expectedItemCount: refreshed.expectedItemCount ?? itemCount,
     complete,
     failedHotelCount: refreshed.failedHotelCount ?? 0,
-    nextRefreshCursor: refreshed.nextHotelOffset ?? cursor,
+    nextRefreshCursor: mode === "flight-first"
+      ? (refreshed.nextCandidateOffset ?? cursor)
+      : (refreshed.nextHotelOffset ?? cursor),
     generatedAt: updated?.generatedAt ?? null,
     expiresAt: updated?.expiresAt ?? null,
   }, { headers: { "Cache-Control": "no-store" } });

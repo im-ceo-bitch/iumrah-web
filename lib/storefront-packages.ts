@@ -21,7 +21,7 @@ export type StorefrontPackageEntryMode = "flight-first" | "hotel-first";
 export type StorefrontPackageStatus = "ready" | "calculating";
 
 export const HOTEL_FIRST_ENGINE_VERSION = 6;
-export const FLIGHT_FIRST_ENGINE_VERSION = 3;
+export const FLIGHT_FIRST_ENGINE_VERSION = 4;
 
 export type StorefrontPackage = {
   id: string;
@@ -652,23 +652,59 @@ function readyFlightFirstPackage(
  * with Shohada in Makkah; 4–15 day two-city journeys = Standard with Nawazi in
  * Makkah + Mihrab in Madinah. PackageEngine remains the only pricing authority.
  */
-export async function buildPricedStorefrontPackages(options?: {
-  maxPackages?: number;
+export type FlightFirstStorefrontBuildResult = {
+  items: StorefrontPackage[];
+  candidateCount: number;
+  attemptedCandidateCount: number;
+  failedCandidateCount: number;
+  nextCandidateOffset: number;
+  complete: boolean;
+};
+
+/**
+ * Build Flight First incrementally. A full published catalogue can contain
+ * dozens/hundreds of outbound-return combinations, and pricing each candidate
+ * requires a PackageEngine subrequest. Doing all of them inside one Cloudflare
+ * request exhausts the subrequest budget and historically left the public page
+ * stuck around the first ~12 successfully quoted packages.
+ *
+ * Each invocation prices one bounded candidate batch; the API route merges that
+ * batch into the persistent D1 storefront cache and advances the cursor until the
+ * complete candidate catalogue has been attempted. There is no public UI limit.
+ */
+export async function buildPricedStorefrontPackagesDetailed(options?: {
   origins?: string[];
   baseUrl?: string;
-}) {
+  candidateOffset?: number;
+  candidateBatchSize?: number;
+}): Promise<FlightFirstStorefrontBuildResult> {
   const origins = options?.origins?.length ? options.origins : Array.from(STORE_ORIGINS);
   const baseUrl = options?.baseUrl;
   const allCandidates = await candidatesForOrigins(origins, baseUrl);
-  const candidates = typeof options?.maxPackages === "number"
-    ? allCandidates.slice(0, Math.max(1, Math.trunc(options.maxPackages)))
-    : allCandidates;
-  if (!candidates.length) return [];
+  const candidateCount = allCandidates.length;
+  const offset = Math.min(
+    candidateCount,
+    Math.max(0, Math.trunc(options?.candidateOffset ?? 0)),
+  );
+  // Keep well below the Cloudflare per-request subrequest ceiling. One candidate
+  // can retry multiple hotel combinations, so 8 candidates is deliberately small.
+  const batchSize = Math.max(1, Math.min(8, Math.trunc(options?.candidateBatchSize ?? 8)));
+  const candidates = allCandidates.slice(offset, offset + batchSize);
+  if (!candidates.length) {
+    return {
+      items: [],
+      candidateCount,
+      attemptedCandidateCount: 0,
+      failedCandidateCount: 0,
+      nextCandidateOffset: candidateCount,
+      complete: offset >= candidateCount,
+    };
+  }
 
   const policy = await resolveFlightFirstHotelPolicy(baseUrl);
   const travelers = { adults: 2, children: 0, infants: 0, rooms: 1 };
 
-  return mapWithConcurrency(candidates, 12, async (candidate): Promise<StorefrontPackage | null> => {
+  const items = await mapWithConcurrency(candidates, 4, async (candidate): Promise<StorefrontPackage | null> => {
     const ids = candidateOfferIds(candidate);
     if (!ids) return null;
 
@@ -711,8 +747,81 @@ export async function buildPricedStorefrontPackages(options?: {
           if (!(quote.pricePerPerson > 0) || !(quote.totalPackagePrice > 0)) continue;
           return readyFlightFirstPackage(candidate, quote, makkah, madinah);
         } catch {
-          // Try the next configured / primary hotel combination. The public cache
-          // is written only when a real server quote exists.
+          // A failed quote must not abort the rest of the catalogue. Continue with
+          // the next configured hotel and then the next candidate in this batch.
+        }
+      }
+    }
+    return null;
+  });
+
+  const nextCandidateOffset = Math.min(candidateCount, offset + candidates.length);
+  return {
+    items,
+    candidateCount,
+    attemptedCandidateCount: candidates.length,
+    failedCandidateCount: Math.max(0, candidates.length - items.length),
+    nextCandidateOffset,
+    complete: nextCandidateOffset >= candidateCount,
+  };
+}
+
+export async function buildPricedStorefrontPackages(options?: {
+  maxPackages?: number;
+  origins?: string[];
+  baseUrl?: string;
+}) {
+  const origins = options?.origins?.length ? options.origins : Array.from(STORE_ORIGINS);
+  const baseUrl = options?.baseUrl;
+  const allCandidates = await candidatesForOrigins(origins, baseUrl);
+  const candidates = typeof options?.maxPackages === "number"
+    ? allCandidates.slice(0, Math.max(1, Math.trunc(options.maxPackages)))
+    : allCandidates;
+  if (!candidates.length) return [];
+
+  // Compatibility helper for callers that explicitly ask for a one-shot build.
+  // The production storefront route uses the detailed incremental builder above.
+  const policy = await resolveFlightFirstHotelPolicy(baseUrl);
+  const travelers = { adults: 2, children: 0, infants: 0, rooms: 1 };
+  return mapWithConcurrency(candidates, 4, async (candidate): Promise<StorefrontPackage | null> => {
+    const ids = candidateOfferIds(candidate);
+    if (!ids) return null;
+    const selected = candidate.tier === "comfort" ? policy.comfort : policy.standard;
+    const makkahChoices = selected.makkah;
+    const madinahChoices = candidate.kind === "makkah-madinah" ? policy.standard.madinah : [null];
+    if (!makkahChoices.length || (candidate.kind === "makkah-madinah" && !madinahChoices.length)) return null;
+    const stay = buildStay(candidate.kind, candidate.startDate, candidate.endDate);
+    for (const makkah of makkahChoices) {
+      for (const madinah of madinahChoices) {
+        try {
+          const quote = await requestPackageQuote({
+            tier: candidate.tier,
+            travelers,
+            journey: {
+              id: ids.providerItineraryId,
+              providerItineraryId: ids.providerItineraryId,
+              outboundOfferId: ids.outboundOfferId,
+              inboundOfferId: ids.inboundOfferId,
+              outbound: candidate.outbound,
+              inbound: candidate.inbound,
+              currency: "USD",
+              observedAt: new Date().toISOString(),
+            },
+            stay,
+            meals: { makkahLunch: false, makkahDinner: false, madinahDinner: false },
+            transferVehicle: null,
+            haramainEnabled: false,
+            haramainFareClass: "economy",
+            haramainTicketCount: 0,
+            makkahHotelId: makkah.hotel.id,
+            makkahRoomId: makkah.roomId,
+            madinahHotelId: madinah?.hotel.id ?? null,
+            madinahRoomId: madinah?.roomId ?? null,
+          }, baseUrl);
+          if (!(quote.pricePerPerson > 0) || !(quote.totalPackagePrice > 0)) continue;
+          return readyFlightFirstPackage(candidate, quote, makkah, madinah);
+        } catch {
+          // Continue with the next configured hotel combination.
         }
       }
     }
@@ -1380,8 +1489,43 @@ function triggerClientDailyRefresh(
 
   const task = (async () => {
     let cursor = Math.max(0, Math.trunc(initialCursor));
-    let maxPasses = mode === "hotel-first" ? CLIENT_HOTEL_MAX_REFRESH_PASSES : 1;
 
+    if (mode === "flight-first") {
+      // Flight First is intentionally unbounded from the UI perspective. Keep
+      // asking the server for the next small pricing batch until it reports that
+      // every published candidate has been attempted. The no-progress guard
+      // prevents an unhealthy backend from creating an infinite browser loop.
+      while (true) {
+        let response: Response;
+        try {
+          response = await fetch("/api/storefront/packages", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ mode, origin: normalizedOrigin, cursor, reason: "daily-prewarm" }),
+            cache: "no-store",
+          });
+        } catch {
+          break;
+        }
+        if (!response.ok) break;
+
+        let body: StorefrontRefreshResponse;
+        try { body = await response.json() as StorefrontRefreshResponse; }
+        catch { break; }
+        if (!body.ok) break;
+
+        window.dispatchEvent(new Event(STOREFRONT_CACHE_REFRESHED_EVENT));
+        if (body.complete === true) break;
+
+        const nextCursor = Math.max(0, Math.trunc(body.nextRefreshCursor ?? cursor));
+        if (nextCursor <= cursor) break;
+        cursor = nextCursor;
+        await refreshDelay(120);
+      }
+      return;
+    }
+
+    let maxPasses = CLIENT_HOTEL_MAX_REFRESH_PASSES;
     for (let pass = 0; pass < maxPasses; pass += 1) {
       let response: Response;
       try {
@@ -1402,9 +1546,11 @@ function triggerClientDailyRefresh(
       if (!body.ok) break;
 
       window.dispatchEvent(new Event(STOREFRONT_CACHE_REFRESHED_EVENT));
-      if (body.complete === true || mode !== "hotel-first") break;
+      if (body.complete === true) break;
 
-      cursor = Math.max(0, Math.trunc(body.nextRefreshCursor ?? cursor));
+      const nextCursor = Math.max(0, Math.trunc(body.nextRefreshCursor ?? cursor));
+      if (nextCursor === cursor && pass > 0) break;
+      cursor = nextCursor;
       const expected = Number(body.expectedItemCount ?? 0);
       if (Number.isFinite(expected) && expected > 0) {
         const expectedHotels = Math.ceil(expected / 3);

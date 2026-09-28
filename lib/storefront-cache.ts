@@ -231,8 +231,8 @@ export async function readStorefrontCache(mode: StorefrontPackageEntryMode, scop
     // so every package returned to Web/iOS/Android has a canonical 10-digit ID.
     if (items.some((item) => !isPublicPackageId(item.id))) return null;
 
-    // Engine-version validation is also cache invalidation. Flight First v3 publishes
-    // every valid outbound/return combination, so an older daily row must be rebuilt instead
+    // Engine-version validation is also cache invalidation. Flight First v4 publishes
+    // the full candidate catalogue incrementally, so an older daily row must be rebuilt instead
     // of remaining visible for the rest of its 24-hour TTL. Hotel First v6 remains
     // valid only as an atomic three-variant group per hotel.
     const structurallyComplete = mode === "flight-first"

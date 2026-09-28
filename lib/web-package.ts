@@ -269,6 +269,10 @@ export async function fetchCuratedRecommendations(origin: string, baseUrl?: stri
     umrah_origin: origin.toUpperCase(),
     from: futureDate(0),
     to: futureDate(365),
+    // The PackageEngine recommendation endpoint historically defaults to a small
+    // storefront page. Ask for the complete currently published inventory in one
+    // read so the web catalogue is not silently narrowed to that default page.
+    limit: "500",
   });
   const response = await fetch(apiUrl(`/api/package/flights/recommendations?${params.toString()}`, baseUrl), { cache: "no-store" });
   const body = await response.json() as { ok?: boolean; recommendations?: CuratedFlightRecommendation[]; error?: string };
@@ -277,7 +281,12 @@ export async function fetchCuratedRecommendations(origin: string, baseUrl?: stri
 }
 
 export async function fetchStorefrontFlightBoard(origin = "TAS", baseUrl?: string): Promise<StorefrontFlightBoardResponse> {
-  const params = new URLSearchParams({ origin: origin.toUpperCase() });
+  const params = new URLSearchParams({
+    origin: origin.toUpperCase(),
+    // Keep the optional storefront board from becoming the accidental 12-item
+    // source of truth when the backend supports a larger page size.
+    limit: "500",
+  });
   const response = await fetch(apiUrl(`/api/package/storefront/flights?${params.toString()}`, baseUrl), { cache: "no-store" });
   const body = await response.json() as StorefrontFlightBoardResponse & { error?: string };
   if (!response.ok || !body.ok || !Array.isArray(body.options)) {
