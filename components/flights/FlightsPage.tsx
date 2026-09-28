@@ -14,7 +14,6 @@ import {
 import { StorefrontPackageCard } from "./StorefrontPackageCard";
 import styles from "./FlightsPage.module.css";
 
-const FLIGHTS_INVENTORY_LIMIT = 1500;
 
 const ORIGIN_META: Record<string, { city: string; airport: string; lat: number; lon: number }> = {
   TAS: { city: "Tashkent", airport: "Tashkent International Airport", lat: 41.2579, lon: 69.2812 },
@@ -58,7 +57,7 @@ export function FlightsPage() {
 
   useEffect(() => {
     let cancelled = false;
-    loadStorefrontPackages({ maxPackages: FLIGHTS_INVENTORY_LIMIT })
+    loadStorefrontPackages()
       .then((result) => {
         if (!cancelled) setItems(result);
       })
@@ -84,7 +83,7 @@ export function FlightsPage() {
 
   useEffect(() => {
     const onCacheRefresh = () => {
-      loadStorefrontPackages({ maxPackages: FLIGHTS_INVENTORY_LIMIT })
+      loadStorefrontPackages()
         .then((result) => {
           if (result.length) setItems(result);
         })
@@ -170,7 +169,7 @@ export function FlightsPage() {
               <p className={styles.kicker}>{t.flights.eyebrow}</p>
               <h2>{t.flights.publishedPackages}</h2>
             </div>
-            <PublicCountPill icon="sparkles">{loading ? "—" : displayedItems.length} {t.home.publishedCount}</PublicCountPill>
+            <PublicCountPill icon="sparkles">{loading ? "—" : displayedItems.length} {t.flights.packageCount}</PublicCountPill>
           </div>
 
           {loading ? (

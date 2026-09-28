@@ -14,7 +14,6 @@ import {
 
 export const dynamic = "force-dynamic";
 
-const MAX_STORE_PACKAGES = 1500;
 const LEGACY_BOOTSTRAP_LIMIT = 16;
 const HOTEL_FIRST_BATCH_SIZE = 3;
 let flightRefreshInFlight: Promise<ModeRefreshResult> | null = null;
@@ -49,9 +48,10 @@ function parseRefreshMode(value: unknown): StorefrontPackageEntryMode | null {
 }
 
 function parseLimit(value: string | null) {
-  const parsed = Number.parseInt(value ?? "", 10);
-  if (!Number.isFinite(parsed)) return MAX_STORE_PACKAGES;
-  return Math.max(1, Math.min(MAX_STORE_PACKAGES, parsed));
+  if (!value) return null;
+  const parsed = Number.parseInt(value, 10);
+  if (!Number.isFinite(parsed)) return null;
+  return Math.max(1, parsed);
 }
 
 function parseOrigins(value: string | null) {
@@ -94,9 +94,8 @@ function waitUntil(promise: Promise<unknown>) {
   return false;
 }
 
-async function rebuildFlightCache(baseUrl: string, maxPackages = MAX_STORE_PACKAGES): Promise<ModeRefreshResult> {
+async function rebuildFlightCache(baseUrl: string): Promise<ModeRefreshResult> {
   const items = await buildPricedStorefrontPackages({
-    maxPackages,
     origins: Array.from(STORE_ORIGINS),
     baseUrl,
   });
@@ -244,8 +243,9 @@ function scheduleFullRefresh(mode: StorefrontPackageEntryMode, baseUrl: string, 
 }
 
 
-function filteredItems(items: StorefrontPackage[], origins: string[], limit: number) {
-  return items.filter((item) => origins.includes(item.originCode)).slice(0, limit);
+function filteredItems(items: StorefrontPackage[], origins: string[], limit: number | null) {
+  const filtered = items.filter((item) => origins.includes(item.originCode));
+  return limit === null ? filtered : filtered.slice(0, limit);
 }
 
 export async function GET(request: NextRequest) {

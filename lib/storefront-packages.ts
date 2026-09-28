@@ -21,7 +21,7 @@ export type StorefrontPackageEntryMode = "flight-first" | "hotel-first";
 export type StorefrontPackageStatus = "ready" | "calculating";
 
 export const HOTEL_FIRST_ENGINE_VERSION = 6;
-export const FLIGHT_FIRST_ENGINE_VERSION = 2;
+export const FLIGHT_FIRST_ENGINE_VERSION = 3;
 
 export type StorefrontPackage = {
   id: string;
@@ -252,58 +252,29 @@ function allowedReturnDestination(returnDestination: string, outboundOrigin: str
 function oneWayReturnCandidates(
   outbound: StorefrontLeg,
   options: StorefrontFlightOption[],
-  returnDestination: string,
+  outboundOrigin: string,
 ) {
-  return options.filter((candidate) => {
-    if (candidate.inbound) return false;
-    if (candidate.currency.toUpperCase() !== "USD") return false;
-    if (!Number.isFinite(candidate.perTravelerFare) || candidate.perTravelerFare <= 0) return false;
-    if (!isSaudiAirport(candidate.outbound.origin)) return false;
-    if (candidate.outbound.destination.toUpperCase() !== returnDestination.toUpperCase()) return false;
-    return packageKindForLegs(outbound, candidate.outbound) !== null;
-  });
-}
-
-function bestReturnOneWay(
-  outbound: StorefrontLeg,
-  options: StorefrontFlightOption[],
-  returnDestination: string,
-) {
-  const candidates = oneWayReturnCandidates(outbound, options, returnDestination);
-  if (!candidates.length) return null;
-
-  if (outbound.destination.toUpperCase() === "JED") {
-    const short = candidates.filter((candidate) => {
-      const type = packageKindForLegs(outbound, candidate.outbound);
-      return type?.kind === "makkah-only";
-    });
-    if (short.length) {
-      return [...short].sort((a, b) => {
-        const aGap = packageKindForLegs(outbound, a.outbound)?.gap ?? 99;
-        const bGap = packageKindForLegs(outbound, b.outbound)?.gap ?? 99;
-        const gapCompare = Math.abs(aGap - 3) - Math.abs(bGap - 3);
-        if (gapCompare !== 0) return gapCompare;
-        if (a.perTravelerFare !== b.perTravelerFare) return a.perTravelerFare - b.perTravelerFare;
-        if (a.priority !== b.priority) return a.priority - b.priority;
+  return options
+    .filter((candidate) => {
+      if (candidate.inbound) return false;
+      if (candidate.currency.toUpperCase() !== "USD") return false;
+      if (!Number.isFinite(candidate.perTravelerFare) || candidate.perTravelerFare <= 0) return false;
+      if (!isSaudiAirport(candidate.outbound.origin)) return false;
+      if (!allowedReturnDestination(candidate.outbound.destination, outboundOrigin)) return false;
+      return packageKindForLegs(outbound, candidate.outbound) !== null;
+    })
+    .sort((a, b) => {
+      const aType = packageKindForLegs(outbound, a.outbound);
+      const bType = packageKindForLegs(outbound, b.outbound);
+      const aGap = aType?.gap ?? 99;
+      const bGap = bType?.gap ?? 99;
+      if (aGap !== bGap) return aGap - bGap;
+      if (a.outbound.departure_at !== b.outbound.departure_at) {
         return a.outbound.departure_at.localeCompare(b.outbound.departure_at);
-      })[0];
-    }
-  }
-
-  const complementary = outbound.destination.toUpperCase() === "JED" ? "MED" : "JED";
-  const long = candidates.filter((candidate) => packageKindForLegs(outbound, candidate.outbound)?.kind === "makkah-madinah");
-  return [...long].sort((a, b) => {
-    const aOpenJaw = a.outbound.origin.toUpperCase() === complementary ? 0 : 1;
-    const bOpenJaw = b.outbound.origin.toUpperCase() === complementary ? 0 : 1;
-    if (aOpenJaw !== bOpenJaw) return aOpenJaw - bOpenJaw;
-    const aGap = packageKindForLegs(outbound, a.outbound)?.gap ?? 99;
-    const bGap = packageKindForLegs(outbound, b.outbound)?.gap ?? 99;
-    const gapCompare = Math.abs(aGap - 7) - Math.abs(bGap - 7);
-    if (gapCompare !== 0) return gapCompare;
-    if (a.perTravelerFare !== b.perTravelerFare) return a.perTravelerFare - b.perTravelerFare;
-    if (a.priority !== b.priority) return a.priority - b.priority;
-    return a.outbound.departure_at.localeCompare(b.outbound.departure_at);
-  })[0] ?? null;
+      }
+      if (a.priority !== b.priority) return a.priority - b.priority;
+      return a.perTravelerFare - b.perTravelerFare;
+    });
 }
 
 function candidateFromPair(
@@ -363,14 +334,15 @@ function buildCandidatesFromStorefrontBoard(options: StorefrontFlightOption[], o
       continue;
     }
 
-    const preferredDestination = option.outbound.origin.toUpperCase();
-    let returnOption = bestReturnOneWay(option.outbound, options, preferredDestination);
-    if (!returnOption && preferredDestination !== "TAS") {
-      returnOption = bestReturnOneWay(option.outbound, options, "TAS");
+    const returnOptions = oneWayReturnCandidates(
+      option.outbound,
+      options,
+      option.outbound.origin.toUpperCase(),
+    );
+    for (const returnOption of returnOptions) {
+      const candidate = candidateFromPair(option, returnOption);
+      if (candidate) candidates.push(candidate);
     }
-    if (!returnOption) continue;
-    const candidate = candidateFromPair(option, returnOption);
-    if (candidate) candidates.push(candidate);
   }
 
   const deduped = new Map<string, Candidate>();
@@ -413,34 +385,28 @@ function buildCandidatesForOrigin(originCode: string, recommendations: CuratedFl
   }
 
   for (const outward of [...outbound].sort((a, b) => a.outboundDate.localeCompare(b.outboundDate))) {
-    const exact = returns.filter((item) => item.outbound.destination.toUpperCase() === originCode.toUpperCase());
-    const fallback = originCode.toUpperCase() === "TAS"
-      ? []
-      : returns.filter((item) => item.outbound.destination.toUpperCase() === "TAS");
-    const possible = exact.length ? exact : fallback;
-    const matching = possible
+    const matching = returns
+      .filter((item) => allowedReturnDestination(item.outbound.destination, originCode))
       .map((item) => ({ item, type: packageKindForLegs(outward.outbound, item.outbound) }))
       .filter((value): value is { item: CuratedFlightRecommendation; type: NonNullable<ReturnType<typeof packageKindForLegs>> } => value.type !== null)
       .sort((a, b) => {
-        if (a.type.kind !== b.type.kind) return a.type.kind === "makkah-only" ? -1 : 1;
-        const aTarget = a.type.kind === "makkah-only" ? Math.abs(a.type.gap - 3) : Math.abs(a.type.gap - 7);
-        const bTarget = b.type.kind === "makkah-only" ? Math.abs(b.type.gap - 3) : Math.abs(b.type.gap - 7);
-        return aTarget - bTarget || a.item.outboundDate.localeCompare(b.item.outboundDate);
+        if (a.type.gap !== b.type.gap) return a.type.gap - b.type.gap;
+        return a.item.outboundDate.localeCompare(b.item.outboundDate);
       });
-    const match = matching[0];
-    if (!match) continue;
-    candidates.push({
-      key: `pair:${outward.id}:${match.item.id}`,
-      selection: { completeID: null, outboundID: outward.id, returnID: match.item.id },
-      originCode,
-      destinationCode: outward.outbound.destination,
-      tier: match.type.tier,
-      kind: match.type.kind,
-      startDate: outward.outboundDate,
-      endDate: match.item.outboundDate,
-      outbound: outward.outbound,
-      inbound: match.item.outbound,
-    });
+    for (const match of matching) {
+      candidates.push({
+        key: `pair:${outward.id}:${match.item.id}`,
+        selection: { completeID: null, outboundID: outward.id, returnID: match.item.id },
+        originCode,
+        destinationCode: outward.outbound.destination,
+        tier: match.type.tier,
+        kind: match.type.kind,
+        startDate: outward.outboundDate,
+        endDate: match.item.outboundDate,
+        outbound: outward.outbound,
+        inbound: match.item.outbound,
+      });
+    }
   }
 
   const deduped = new Map<string, Candidate>();
@@ -692,9 +658,11 @@ export async function buildPricedStorefrontPackages(options?: {
   baseUrl?: string;
 }) {
   const origins = options?.origins?.length ? options.origins : Array.from(STORE_ORIGINS);
-  const maxPackages = options?.maxPackages ?? 250;
   const baseUrl = options?.baseUrl;
-  const candidates = (await candidatesForOrigins(origins, baseUrl)).slice(0, maxPackages);
+  const allCandidates = await candidatesForOrigins(origins, baseUrl);
+  const candidates = typeof options?.maxPackages === "number"
+    ? allCandidates.slice(0, Math.max(1, Math.trunc(options.maxPackages)))
+    : allCandidates;
   if (!candidates.length) return [];
 
   const policy = await resolveFlightFirstHotelPolicy(baseUrl);
@@ -1463,9 +1431,12 @@ export async function loadStorefrontPackages(options?: {
   origins?: string[];
   mode?: StorefrontPackageEntryMode;
 }) {
-  const maxPackages = options?.maxPackages ?? 250;
+  const maxPackages = typeof options?.maxPackages === "number"
+    ? Math.max(1, Math.trunc(options.maxPackages))
+    : null;
   const mode = options?.mode ?? "flight-first";
-  const params = new URLSearchParams({ mode, limit: String(maxPackages) });
+  const params = new URLSearchParams({ mode });
+  if (maxPackages !== null) params.set("limit", String(maxPackages));
   if (options?.origins?.length) params.set("origins", options.origins.join(","));
 
   try {
@@ -1476,9 +1447,9 @@ export async function loadStorefrontPackages(options?: {
       triggerClientDailyRefresh(mode, refreshOrigin, body.nextRefreshCursor ?? 0);
     }
     if (response.ok && body.ok && Array.isArray(body.items)) {
-      return body.items
-        .filter((item) => item.status === "ready" && item.pricePerPerson !== null && item.totalPackagePrice !== null)
-        .slice(0, maxPackages);
+      const readyItems = body.items
+        .filter((item) => item.status === "ready" && item.pricePerPerson !== null && item.totalPackagePrice !== null);
+      return maxPackages === null ? readyItems : readyItems.slice(0, maxPackages);
     }
   } catch {
     // A failed cache request must never leak supplier fares or create endless

@@ -231,8 +231,8 @@ export async function readStorefrontCache(mode: StorefrontPackageEntryMode, scop
     // so every package returned to Web/iOS/Android has a canonical 10-digit ID.
     if (items.some((item) => !isPublicPackageId(item.id))) return null;
 
-    // Engine-version validation is also cache invalidation. Flight First v2 fixes
-    // publication-source narrowing, so an older daily row must be rebuilt instead
+    // Engine-version validation is also cache invalidation. Flight First v3 publishes
+    // every valid outbound/return combination, so an older daily row must be rebuilt instead
     // of remaining visible for the rest of its 24-hour TTL. Hotel First v6 remains
     // valid only as an atomic three-variant group per hotel.
     const structurallyComplete = mode === "flight-first"
@@ -391,18 +391,23 @@ export async function writeStorefrontCache(input: {
     }
   }
 
-  // One D1 batch replaces dozens of per-package writes during incremental Hotel
-  // First assembly. Existing public IDs are upserted so their 24-hour expiry stays
-  // aligned with the progressively completed cache snapshot.
-  await db.batch(items.map((item) => db.prepare(`INSERT INTO storefront_package_snapshots (
-      package_id, entry_mode, payload_json, generated_at, expires_at, parent_package_id
-    ) VALUES (?, ?, ?, ?, ?, NULL)
-    ON CONFLICT(package_id) DO UPDATE SET
-      entry_mode = excluded.entry_mode,
-      payload_json = excluded.payload_json,
-      generated_at = excluded.generated_at,
-      expires_at = excluded.expires_at`)
-    .bind(item.id, item.entryMode, JSON.stringify(item), generatedAt, expiresAt)));
+  // Keep snapshot publication unbounded by a single D1 batch. Flight First can
+  // legitimately contain hundreds of outbound/return combinations, while Hotel
+  // First also grows incrementally. Chunking avoids a batch-size ceiling without
+  // hiding any valid package from the public cache.
+  const snapshotBatchSize = 50;
+  for (let offset = 0; offset < items.length; offset += snapshotBatchSize) {
+    const batch = items.slice(offset, offset + snapshotBatchSize);
+    await db.batch(batch.map((item) => db.prepare(`INSERT INTO storefront_package_snapshots (
+        package_id, entry_mode, payload_json, generated_at, expires_at, parent_package_id
+      ) VALUES (?, ?, ?, ?, ?, NULL)
+      ON CONFLICT(package_id) DO UPDATE SET
+        entry_mode = excluded.entry_mode,
+        payload_json = excluded.payload_json,
+        generated_at = excluded.generated_at,
+        expires_at = excluded.expires_at`)
+      .bind(item.id, item.entryMode, JSON.stringify(item), generatedAt, expiresAt)));
+  }
 
   await db.prepare(`INSERT INTO storefront_package_cache (
       cache_key, payload_json, generated_at, expires_at, item_count, is_complete
