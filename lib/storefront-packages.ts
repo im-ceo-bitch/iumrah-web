@@ -851,36 +851,63 @@ type HotelFirstVariantSpec = {
   targetDays: number;
 };
 
-function hotelFirstVariantSpecs(hotel: HotelSummary, anchorCity: "Makkah" | "Madinah"): HotelFirstVariantSpec[] {
-  const premium = (hotel.stars ?? 3) >= 4;
-  if (anchorCity === "Madinah") {
-    return premium
-      ? [
-          { key: "short", index: 0, minDays: 4, maxDays: 6, targetDays: 4 },
-          { key: "balanced", index: 1, minDays: 7, maxDays: 9, targetDays: 7 },
-          { key: "extended", index: 2, minDays: 10, maxDays: 12, targetDays: 10 },
-        ]
-      : [
-          { key: "short", index: 0, minDays: 4, maxDays: 6, targetDays: 4 },
-          { key: "balanced", index: 1, minDays: 7, maxDays: 9, targetDays: 7 },
-          { key: "extended", index: 2, minDays: 10, maxDays: 14, targetDays: 11 },
-        ];
+function hotelFirstDurationTargets(anchorCity: "Makkah" | "Madinah") {
+  return anchorCity === "Madinah"
+    ? { minDays: 4, maxDays: 14, targets: [5, 8, 11] as const }
+    : { minDays: 2, maxDays: 14, targets: [3, 7, 10] as const };
+}
+
+/**
+ * Pick short / balanced / extended from the return dates that are actually
+ * published for this outbound. The previous implementation hard-gated Makkah
+ * on fixed 2-4 / 5-8 / 9-11(14) bands. A perfectly valid Makkah hotel therefore
+ * stayed forever in "package forming" whenever the first available return was
+ * day 5 or 6, even though the hotel price itself was present in HOTELS_DB.
+ *
+ * We still preserve the product contract: one outbound, three distinct return
+ * flights, and three strictly increasing trip durations. We simply choose the
+ * best available trio instead of requiring an arbitrary calendar shape.
+ */
+function hotelFirstVariantSpecsForOutbound(
+  options: StorefrontFlightOption[],
+  origin: string,
+  outbound: StorefrontFlightOption,
+  anchorCity: "Makkah" | "Madinah",
+): HotelFirstVariantSpec[] {
+  const { minDays, maxDays, targets } = hotelFirstDurationTargets(anchorCity);
+  const durations = [...new Set(options
+    .filter((option) => {
+      if (!usableHotelFirstOneWay(option)) return false;
+      if (!isSaudiAirport(option.outbound.origin)) return false;
+      if (!allowedReturnDestination(option.outbound.destination, origin)) return false;
+      const gap = dayDistance(outbound.outbound.departure_at, option.outbound.departure_at);
+      return gap >= minDays && gap <= maxDays;
+    })
+    .map((option) => dayDistance(outbound.outbound.departure_at, option.outbound.departure_at)))]
+    .sort((a, b) => a - b);
+
+  if (durations.length < 3) return [];
+
+  let best: { values: [number, number, number]; score: number } | null = null;
+  for (let i = 0; i < durations.length - 2; i += 1) {
+    for (let j = i + 1; j < durations.length - 1; j += 1) {
+      for (let k = j + 1; k < durations.length; k += 1) {
+        const values: [number, number, number] = [durations[i], durations[j], durations[k]];
+        const score = values.reduce((sum, value, index) => sum + Math.abs(value - targets[index]), 0);
+        if (!best || score < best.score || (score === best.score && values[2] < best.values[2])) {
+          best = { values, score };
+        }
+      }
+    }
   }
 
-  // Hotel First contract: the same departure is reused and only the return date
-  // moves. Keep bands non-overlapping so the three cards are guaranteed to be
-  // materially different durations (roughly 3 / 6 / 10+ days).
-  return premium
-    ? [
-        { key: "short", index: 0, minDays: 2, maxDays: 4, targetDays: 3 },
-        { key: "balanced", index: 1, minDays: 5, maxDays: 8, targetDays: 6 },
-        { key: "extended", index: 2, minDays: 9, maxDays: 11, targetDays: 10 },
-      ]
-    : [
-        { key: "short", index: 0, minDays: 2, maxDays: 4, targetDays: 3 },
-        { key: "balanced", index: 1, minDays: 5, maxDays: 8, targetDays: 6 },
-        { key: "extended", index: 2, minDays: 9, maxDays: 14, targetDays: 10 },
-      ];
+  if (!best) return [];
+  const [shortDays, balancedDays, extendedDays] = best.values;
+  return [
+    { key: "short", index: 0, minDays: shortDays, maxDays: shortDays, targetDays: shortDays },
+    { key: "balanced", index: 1, minDays: balancedDays, maxDays: balancedDays, targetDays: balancedDays },
+    { key: "extended", index: 2, minDays: extendedDays, maxDays: extendedDays, targetDays: extendedDays },
+  ];
 }
 
 function hotelFirstAnchorCity(hotel: HotelSummary): "Makkah" | "Madinah" {
@@ -987,7 +1014,6 @@ function hotelFirstOutboundCandidates(
   options: StorefrontFlightOption[],
   origin: string,
   anchorCity: "Makkah" | "Madinah",
-  specs: HotelFirstVariantSpec[],
   limit = 3,
 ) {
   const preferredSaudi = anchorCity === "Madinah" ? "MED" : "JED";
@@ -996,20 +1022,15 @@ function hotelFirstOutboundCandidates(
       && option.outbound.origin.toUpperCase() === origin.toUpperCase()
       && isSaudiAirport(option.outbound.destination))
     .map((option) => {
-      const pools = specs.map((spec) => hotelFirstReturnPool(options, origin, option, spec));
-      const coverage = pools.reduce((count, pool) => count + Number(pool.length > 0), 0);
-      const assignable = coverage === specs.length && hasDistinctHotelFirstReturns(option, specs, pools);
-      const distancePenalty = pools.reduce((sum, pool, index) => {
-        if (!pool.length) return sum + 99;
-        const target = specs[index].targetDays;
-        const best = Math.min(...pool.map((candidate) => Math.abs(dayDistance(option.outbound.departure_at, candidate.outbound.departure_at) - target)));
-        return sum + best;
-      }, 0);
-      return { option, coverage, assignable, distancePenalty };
+      const specs = hotelFirstVariantSpecsForOutbound(options, origin, option, anchorCity);
+      const assignable = specs.length === 3;
+      const distancePenalty = assignable
+        ? specs.reduce((sum, spec, index) => sum + Math.abs(spec.targetDays - hotelFirstDurationTargets(anchorCity).targets[index]), 0)
+        : 999;
+      return { option, assignable, distancePenalty };
     })
     .filter((row) => row.assignable)
     .sort((a, b) => {
-      if (a.coverage !== b.coverage) return b.coverage - a.coverage;
       const aPreferred = a.option.outbound.destination.toUpperCase() === preferredSaudi ? 0 : 1;
       const bPreferred = b.option.outbound.destination.toUpperCase() === preferredSaudi ? 0 : 1;
       if (aPreferred !== bPreferred) return aPreferred - bPreferred;
@@ -1244,17 +1265,16 @@ export async function buildHotelFirstStorefrontPackagesDetailed(options?: {
     const key = `${origin}:${hotel.id}`;
     const anchorCity = hotelFirstAnchorCity(hotel);
     const tier = automaticTierForHotel(hotel);
-    const specs = hotelFirstVariantSpecs(hotel, anchorCity);
-    const poolKey = `${origin}:${anchorCity}:${specs.map((spec) => `${spec.minDays}-${spec.maxDays}-${spec.targetDays}`).join("|")}`;
+    const poolKey = `${origin}:${anchorCity}`;
     let outboundCandidates = reusableOutboundPools.get(poolKey);
     if (!outboundCandidates) {
-      outboundCandidates = hotelFirstOutboundCandidates(board.options, origin, anchorCity, specs, 8);
+      outboundCandidates = hotelFirstOutboundCandidates(board.options, origin, anchorCity, 12);
       reusableOutboundPools.set(poolKey, outboundCandidates);
     }
 
     if (!outboundCandidates.length) {
       failedHotelKeys.push(key);
-      console.warn(`[hotel-first] ${key} has no outbound with complete short/balanced/extended published return coverage`);
+      console.warn(`[hotel-first] ${key} has fewer than three distinct published return durations for Hotel First`);
       return null;
     }
 
@@ -1275,6 +1295,9 @@ export async function buildHotelFirstStorefrontPackagesDetailed(options?: {
     let quoteAttempts = 0;
 
     for (const outboundOption of outboundCandidates) {
+      const specs = hotelFirstVariantSpecsForOutbound(board.options, origin, outboundOption, anchorCity);
+      if (specs.length !== 3) continue;
+
       const usedReturnIDs = new Set<string>();
       const usedDurations = new Set<number>();
       const variants: StorefrontPackage[] = [];

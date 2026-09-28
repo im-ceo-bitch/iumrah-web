@@ -40,6 +40,10 @@ type Copy = {
   packagePendingBody: string;
   share: string;
   favorite: string;
+  makkah: string;
+  madinah: string;
+  makkahHotels: string;
+  madinahHotels: string;
 };
 
 const COPY: Record<SiteLocale, Copy> = {
@@ -66,6 +70,10 @@ const COPY: Record<SiteLocale, Copy> = {
     packagePendingBody: "Отель уже доступен в каталоге. Сервер подбирает подходящую комбинацию рейсов.",
     share: "Поделиться пакетом",
     favorite: "Добавить в избранное",
+    makkah: "Мекка",
+    madinah: "Медина",
+    makkahHotels: "Отели Мекки",
+    madinahHotels: "Отели Медины",
   },
   en: {
     pageTitle: "Hotels",
@@ -90,6 +98,10 @@ const COPY: Record<SiteLocale, Copy> = {
     packagePendingBody: "The hotel is already in the catalogue. The server is matching a suitable flight combination.",
     share: "Share package",
     favorite: "Add to favourites",
+    makkah: "Makkah",
+    madinah: "Madinah",
+    makkahHotels: "Makkah hotels",
+    madinahHotels: "Madinah hotels",
   },
   uz: {
     pageTitle: "Mehmonxonalar",
@@ -114,6 +126,10 @@ const COPY: Record<SiteLocale, Copy> = {
     packagePendingBody: "Mehmonxona katalogda mavjud. Server mos reys kombinatsiyasini tanlamoqda.",
     share: "Paketni ulashish",
     favorite: "Sevimlilarga qo‘shish",
+    makkah: "Makka",
+    madinah: "Madina",
+    makkahHotels: "Makka mehmonxonalari",
+    madinahHotels: "Madina mehmonxonalari",
   },
   "uz-Cyrl": {
     pageTitle: "Меҳмонхоналар",
@@ -138,6 +154,10 @@ const COPY: Record<SiteLocale, Copy> = {
     packagePendingBody: "Меҳмонхона каталогдан жой олган. Сервер мос рейс комбинациясини танламоқда.",
     share: "Пакетни улашиш",
     favorite: "Севимлиларга қўшиш",
+    makkah: "Макка",
+    madinah: "Мадина",
+    makkahHotels: "Макка меҳмонхоналари",
+    madinahHotels: "Мадина меҳмонхоналари",
   },
 };
 
@@ -269,6 +289,12 @@ function HotelPackageCard({ hotel, item, copy, locale }: { hotel: HotelSummary; 
   );
 }
 
+type HotelCity = "Makkah" | "Madinah";
+
+function hotelCity(hotel: HotelSummary): HotelCity {
+  return /mad|med/i.test(hotel.city) ? "Madinah" : "Makkah";
+}
+
 function sortHotels(values: HotelSummary[]) {
   return [...values].sort((a, b) => {
     const aMakkah = /makk|mecc/i.test(a.city) ? 0 : 1;
@@ -287,6 +313,7 @@ export function HotelsPage() {
   const [catalogHotels, setCatalogHotels] = useState<HotelSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [origin, setOrigin] = useState("TAS");
+  const [leadCity, setLeadCity] = useState<HotelCity>("Makkah");
 
   useEffect(() => {
     let cancelled = false;
@@ -352,6 +379,14 @@ export function HotelsPage() {
     return byHotel;
   }, [packages]);
 
+  const hotelsByCity = useMemo(() => {
+    const makkah = sortHotels(catalogHotels.filter((hotel) => hotelCity(hotel) === "Makkah"));
+    const madinah = sortHotels(catalogHotels.filter((hotel) => hotelCity(hotel) === "Madinah"));
+    return { Makkah: makkah, Madinah: madinah };
+  }, [catalogHotels]);
+
+  const cityOrder: HotelCity[] = leadCity === "Makkah" ? ["Makkah", "Madinah"] : ["Madinah", "Makkah"];
+
   return (
     <main className={styles.page}>
       <PlatformMediaNav active="hotels" />
@@ -381,6 +416,27 @@ export function HotelsPage() {
           </div>
         </section>
 
+        <div className={styles.citySwitcher} role="tablist" aria-label={copy.hotels}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={leadCity === "Makkah"}
+            data-active={leadCity === "Makkah" ? "true" : "false"}
+            onClick={() => setLeadCity("Makkah")}
+          >
+            {copy.makkah}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={leadCity === "Madinah"}
+            data-active={leadCity === "Madinah" ? "true" : "false"}
+            onClick={() => setLeadCity("Madinah")}
+          >
+            {copy.madinah}
+          </button>
+        </div>
+
         <section className={styles.heading}>
           <p>{copy.eyebrow}</p>
           <h2>{copy.title}</h2>
@@ -390,17 +446,32 @@ export function HotelsPage() {
         {loading && !catalogHotels.length ? <div className={styles.status}><span className={styles.loader} /><Symbol name="sparkles" size={17} /><p>{copy.loading}</p></div> : null}
         {!loading && !catalogHotels.length ? <div className={styles.empty}><Symbol name="bed" size={25} /><h3>{copy.emptyTitle}</h3><p>{copy.emptyBody}</p></div> : null}
 
-        <section className={styles.hotelList} aria-live="polite">
-          {catalogHotels.map((hotel) => (
-            <HotelPackageCard
-              hotel={hotel}
-              item={packageByHotel.get(hotel.id)}
-              copy={copy}
-              locale={locale}
-              key={hotel.id}
-            />
-          ))}
-        </section>
+        <div className={styles.cityLists} aria-live="polite">
+          {cityOrder.map((city, index) => {
+            const values = hotelsByCity[city];
+            if (!values.length) return null;
+            const title = city === "Makkah" ? copy.makkahHotels : copy.madinahHotels;
+            return (
+              <section className={styles.citySection} data-secondary={index === 1 ? "true" : "false"} key={city}>
+                <div className={styles.citySectionHeading}>
+                  <h3>{title}</h3>
+                  <span>{values.length}</span>
+                </div>
+                <div className={styles.hotelList}>
+                  {values.map((hotel) => (
+                    <HotelPackageCard
+                      hotel={hotel}
+                      item={packageByHotel.get(hotel.id)}
+                      copy={copy}
+                      locale={locale}
+                      key={hotel.id}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
+        </div>
       </div>
     </main>
   );
