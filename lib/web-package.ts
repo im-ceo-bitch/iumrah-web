@@ -274,7 +274,15 @@ export async function fetchCuratedRecommendations(origin: string, baseUrl?: stri
     // read so the web catalogue is not silently narrowed to that default page.
     limit: "500",
   });
-  const response = await fetch(apiUrl(`/api/package/flights/recommendations?${params.toString()}`, baseUrl), { cache: "no-store" });
+  // Browser traffic can arrive through both iumrah.app and iumrah.uz. The
+  // PackageEngine route is canonical on iumrah.app, while a relative /api/package
+  // request on another public domain may hit a different/stale worker route.
+  // Keep browser reads on a same-origin storefront proxy; that proxy forwards to
+  // the canonical PackageEngine without CORS and makes desktop/mobile identical.
+  const endpoint = baseUrl
+    ? apiUrl(`/api/package/flights/recommendations?${params.toString()}`, baseUrl)
+    : `/api/storefront/flight-recommendations?${params.toString()}`;
+  const response = await fetch(endpoint, { cache: "no-store" });
   const body = await response.json() as { ok?: boolean; recommendations?: CuratedFlightRecommendation[]; error?: string };
   if (!response.ok || !body.ok) throw new Error(body.error || "FLIGHTS_UNAVAILABLE");
   return (body.recommendations ?? []).filter((item) => item.nonstop);
