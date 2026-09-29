@@ -4,7 +4,6 @@ import {
   fetchHotelsByCity,
   fetchPublishedOneWayFlightOptions,
   recommendationRole,
-  requestHotelStorefrontQuote,
   requestPackageQuote,
   resolveHotelForTier,
   type CuratedFlightRecommendation,
@@ -20,7 +19,7 @@ export type StorefrontPackageKind = "makkah-only" | "makkah-madinah";
 export type StorefrontPackageEntryMode = "flight-first" | "hotel-first";
 export type StorefrontPackageStatus = "ready" | "calculating";
 
-export const HOTEL_FIRST_ENGINE_VERSION = 6;
+export const HOTEL_FIRST_ENGINE_VERSION = 7;
 export const FLIGHT_FIRST_ENGINE_VERSION = 4;
 
 export type StorefrontPackage = {
@@ -1333,20 +1332,36 @@ export async function buildHotelFirstStorefrontPackagesDetailed(options?: {
             quoteAttempts += 1;
 
             try {
-              const quote = await requestHotelStorefrontQuote({
+              // Hotel First must use the same production quote path as Flight First.
+              // The old storefront-preview endpoint priced only the anchor hotel for
+              // stay.totalNights, even when the itinerary was split between Makkah and
+              // Madinah. That created a second pricing path which could reject Hotel
+              // First independently from the already-working Flight First engine.
+              // Build the exact two-city hotel allocation and let PackageEngine price
+              // the immutable selected hotels from HOTELS_DB through /api/package/quote.
+              const quote = await requestPackageQuote({
                 tier,
-                travelers: travelers.adults + travelers.children + travelers.infants,
-                rooms: travelers.rooms,
-                hotelId: hotel.id,
-                hotelNights: stay.totalNights,
-                outboundOfferId: outboundOption.id,
-                inboundOfferId: inboundOption.id,
-                outboundOrigin: outboundOption.outbound.origin,
-                outboundDestination: outboundOption.outbound.destination,
-                outboundDate: dateOnly(outboundOption.outbound.departure_at),
-                inboundOrigin: inboundOption.outbound.origin,
-                inboundDestination: inboundOption.outbound.destination,
-                inboundDate: dateOnly(inboundOption.outbound.departure_at),
+                travelers,
+                journey: {
+                  id: providerItineraryId,
+                  providerItineraryId,
+                  outboundOfferId: outboundOption.id,
+                  inboundOfferId: inboundOption.id,
+                  outbound: outboundOption.outbound,
+                  inbound: inboundOption.outbound,
+                  currency: "USD",
+                  observedAt: new Date().toISOString(),
+                },
+                stay,
+                meals: { makkahLunch: false, makkahDinner: false, madinahDinner: false },
+                transferVehicle: null,
+                haramainEnabled: false,
+                haramainFareClass: "economy",
+                haramainTicketCount: 0,
+                makkahHotelId: makkahChoice.hotel.id,
+                makkahRoomId: makkahChoice.roomId,
+                madinahHotelId: madinahChoice?.hotel.id ?? null,
+                madinahRoomId: madinahChoice?.roomId ?? null,
               }, baseUrl);
               if (!(quote.pricePerPerson > 0) || !(quote.totalPackagePrice > 0)) continue;
 
