@@ -48,7 +48,14 @@ type ComparisonOption = {
 };
 
 const initialTravelers: TravelerSelection = { adults: 2, children: 0, infants: 0, rooms: 1 };
-const defaultMeals: MealSelection = { makkahLunch: false, makkahDinner: false, madinahDinner: false };
+const optionalMealsDefault: MealSelection = { makkahLunch: false, makkahDinner: false, madinahDinner: false };
+
+function mealsForTier(tier: PackageTier, includeMadinah: boolean, selected: MealSelection = optionalMealsDefault): MealSelection {
+  if (tier === "economy" || tier === "standard") {
+    return { makkahLunch: true, makkahDinner: true, madinahDinner: includeMadinah };
+  }
+  return { ...selected, madinahDinner: includeMadinah ? selected.madinahDinner : false };
+}
 
 const visualStages = [
   { id: "trip", icon: "calendar", label: "Поездка", color: "#ff8a2a" },
@@ -78,7 +85,7 @@ const tiers: Array<{
     subtitle: "Самое необходимое для самостоятельной Умры.",
     headline: "Практичный пакет",
     body: "Для тех, кто хочет сохранить бюджет и собрать полноценную поездку без лишнего. Основная цель — выгодная личная Умра с базовым комфортом.",
-    bullets: ["Базовый уровень отеля 2★ / 1★", "Лучше всего, если приоритет — цена", "Все основные этапы уже внутри одного пакета"],
+    bullets: ["Базовый уровень отеля 2★ / 1★", "Мекка — 3-разовое · Медина — 2-разовое питание", "Все основные этапы уже внутри одного пакета"],
     icon: "leaf_arrow_circlepath",
   },
   {
@@ -88,7 +95,7 @@ const tiers: Array<{
     subtitle: "Оптимальный баланс цены, расположения и сервиса.",
     headline: "Сбалансированная база",
     body: "Оптимальный старт для большинства поездок: аккуратный баланс цены, расположения и привычных удобств.",
-    bullets: ["3★ отель как основной уровень", "Хороший баланс цены и повседневного удобства", "Подходит для большинства индивидуальных поездок"],
+    bullets: ["3★ отель как основной уровень", "Мекка — 3-разовое · Медина — 2-разовое питание", "Подходит для большинства индивидуальных поездок"],
     icon: "list_bullet",
     popular: true,
   },
@@ -527,10 +534,16 @@ function MealPlan({
         <div><b><CupertinoGlyph name="sunrise_fill" size={14} /></b><p><strong>Завтрак</strong><small>Включено · без доплаты</small></p></div>
         <span className={styles.includedCheck}><CupertinoGlyph name="checkmark" size={11} /></span>
       </div>
+      {!selectable ? rows.map((row) => (
+        <div className={styles.hotelMealRow} key={row.key}>
+          <div><b><CupertinoGlyph name={row.title === "Ужин" ? "moon_stars_fill" : "sun_max_fill"} size={13} /></b><p><strong>{row.title}</strong><small>Включено · без доплаты</small></p></div>
+          <span className={styles.includedCheck}><CupertinoGlyph name="checkmark" size={11} /></span>
+        </div>
+      )) : null}
       {!selectable ? (
         <div className={styles.hotelMealStaticNote}>
-          <span className={styles.includedCheck}><CupertinoGlyph name="info_circle" size={12} /></span>
-          <p>{tier === "economy" || tier === "standard" ? "Для этой категории дополнительные приёмы пищи не добавляются. Завтрак включён только если он уже есть у выбранного опубликованного тарифа." : "Состав питания зависит от выбранного отеля и категории пакета."}</p>
+          <span className={styles.includedCheck}><CupertinoGlyph name="checkmark_circle_fill" size={12} /></span>
+          <p>{city === "makkah" ? "Для Economy и Standard в пакет включено трёхразовое питание в Мекке: завтрак, обед и ужин." : "Для Economy и Standard в пакет включено двухразовое питание в Медине: завтрак и ужин."}</p>
         </div>
       ) : null}
       {selectable ? rows.map((row) => (
@@ -849,7 +862,7 @@ export function FixedDatesGenerator() {
   const [travelers, setTravelers] = useState<TravelerSelection>(initialTravelers);
   const [journey, setJourney] = useState<DirectJourneyOption | null>(null);
   const [hotels, setHotels] = useState<HotelBundle | null>(null);
-  const [meals, setMeals] = useState<MealSelection>(defaultMeals);
+  const [meals, setMeals] = useState<MealSelection>(() => mealsForTier("standard", true));
   const [hotelSheet, setHotelSheet] = useState<{ mode: "detail" | "select"; role: "makkah" | "madinah" } | null>(null);
   const [hotelRefundOpen, setHotelRefundOpen] = useState(false);
   const [hotelChoices, setHotelChoices] = useState<HotelSummary[]>([]);
@@ -885,6 +898,7 @@ export function FixedDatesGenerator() {
   const travelerCount = totalTravelers(travelers);
   const stay = useMemo(() => journey ? stayPlanForJourney(journey) : null, [journey]);
   const selectableMeals = tier === "comfort" || tier === "luxury";
+  const effectiveMeals = useMemo(() => mealsForTier(tier, routeScope === "both", meals), [tier, routeScope, meals]);
   const mealUnit = tier === "luxury" ? 50 : 30;
   const currentVehicle = vehicles.find((item) => item.id === transferVehicle) ?? vehicles[1];
   const haramainTicketCount = Math.min(9, travelers.adults + travelers.children);
@@ -941,7 +955,6 @@ export function FixedDatesGenerator() {
     setHotels(null);
     setQuote(null);
     setComparisons({});
-    setMeals(defaultMeals);
   }
 
   function chooseAirport(airport: Airport) {
@@ -1202,7 +1215,7 @@ export function FixedDatesGenerator() {
     try {
       const nextQuote = await requestPackageQuote({
         tier, travelers, journey, stay,
-        meals: selectableMeals ? meals : defaultMeals,
+        meals: effectiveMeals,
         transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount,
         makkahHotelId: hotels.makkahHotel.id, makkahRoomId: hotels.makkahRoomId,
         madinahHotelId: hotels.madinahHotel.id, madinahRoomId: hotels.madinahRoomId,
@@ -1234,7 +1247,7 @@ export function FixedDatesGenerator() {
     try {
       const nextQuote = await requestPackageQuote({
         tier, travelers, journey, stay,
-        meals: selectableMeals ? meals : defaultMeals,
+        meals: effectiveMeals,
         transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount,
         makkahHotelId: hotels.makkahHotel.id, makkahRoomId: hotels.makkahRoomId,
         madinahHotelId: hotels.madinahHotel.id, madinahRoomId: hotels.madinahRoomId,
@@ -1242,7 +1255,7 @@ export function FixedDatesGenerator() {
       setQuote(nextQuote);
     } catch (requestError) { setError(friendlyGeneratorError(requestError, "Не удалось пересчитать пакет. Попробуйте ещё раз.")); }
     finally { setQuoteLoading(false); }
-  }, [journey, hotels, stay, stage, tier, travelers, selectableMeals, meals, transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount]);
+  }, [journey, hotels, stay, stage, tier, travelers, effectiveMeals, transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount]);
 
   useEffect(() => {
     if (stage !== "transfer" || !journey || !hotels || !stay) return;
@@ -1253,7 +1266,7 @@ export function FixedDatesGenerator() {
 
   function makeDraft(optionTier: PackageTier, optionHotels: HotelBundle, optionQuote: PackageQuote): WebPackageDraft | null {
     if (!journey || !stay) return null;
-    const optionMeals = optionTier === "comfort" || optionTier === "luxury" ? meals : defaultMeals;
+    const optionMeals = mealsForTier(optionTier, routeScope === "both", meals);
     return {
       version: 1,
       createdAt: new Date().toISOString(),
@@ -1287,7 +1300,7 @@ export function FixedDatesGenerator() {
       const optionHotels = await resolveHotelsForTier(otherTier, travelers);
       const optionQuote = await requestPackageQuote({
         tier: otherTier, travelers, journey, stay,
-        meals: otherTier === "comfort" || otherTier === "luxury" ? meals : defaultMeals,
+        meals: mealsForTier(otherTier, routeScope === "both", meals),
         transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount,
         makkahHotelId: optionHotels.makkahHotel.id, makkahRoomId: optionHotels.makkahRoomId,
         madinahHotelId: optionHotels.madinahHotel.id, madinahRoomId: optionHotels.madinahRoomId,
@@ -1307,7 +1320,7 @@ export function FixedDatesGenerator() {
     try {
       const finalQuote = await requestPackageQuote({
         tier, travelers, journey, stay,
-        meals: selectableMeals ? meals : defaultMeals,
+        meals: effectiveMeals,
         transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount,
         makkahHotelId: hotels.makkahHotel.id, makkahRoomId: hotels.makkahRoomId,
         madinahHotelId: hotels.madinahHotel.id, madinahRoomId: hotels.madinahRoomId,
@@ -1329,7 +1342,7 @@ export function FixedDatesGenerator() {
     setTier(option.tier);
     setHotels(option.hotels);
     setQuote(option.quote);
-    if (option.tier !== "comfort" && option.tier !== "luxury") setMeals(defaultMeals);
+    setMeals(mealsForTier(option.tier, routeScope === "both", meals));
     savePackageDraft(draft);
   }
 
@@ -1597,7 +1610,7 @@ export function FixedDatesGenerator() {
                       type="button"
                       className={`${styles.packageTierCard} ${styles[`packageTier_${item.id}`]}`}
                       data-active={selected ? "true" : "false"}
-                      onClick={() => { setTier(item.id); setMeals(defaultMeals); resetAfterTripChange(); }}
+                      onClick={() => { setTier(item.id); setMeals(mealsForTier(item.id, routeScope === "both")); resetAfterTripChange(); }}
                     >
                       <span className={styles.packageTierTop}>
                         <span className={styles.packageTierIcon}><CupertinoGlyph name={selected ? "checkmark_circle_fill" : item.icon} size={19} /></span>
