@@ -59,7 +59,10 @@ export type SymbolName =
   | "personAdd"
   | "shieldCheck"
   | "documentText"
-  | "checkSeal";
+  | "checkSeal"
+  | "chartBar"
+  | "building"
+  | "magnify";
 
 type IconDefinition = {
   body: ReactNode;
@@ -72,6 +75,8 @@ type IconDefinition = {
 // are mapped explicitly; any future unmapped symbol still falls back to an
 // official Cupertino ellipsis glyph, never to a custom SVG on these routes.
 const CUPERTINO_CODEPOINTS: Partial<Record<SymbolName, number>> = {
+  chartBar: 0xf5c5, // CupertinoIcons.chart_bar
+  building: 0xf8b5, // CupertinoIcons.building_2_fill
   sparkles: 0xf7e8,
   airplane: 0xf4d4,
   bed: 0xf588,
@@ -126,6 +131,9 @@ const CUPERTINO_FALLBACK = 0xf46a; // CupertinoIcons.ellipsis
 const stroke = 1.6;
 
 const icons: Record<SymbolName, IconDefinition> = {
+  chartBar: { body: <><path d="M3.5 20.2h17M5.25 16V9.4M9.65 16V5.6M14.05 16v-4M18.45 16V3.8" /><path d="M3.6 20.2V3.5" /></> },
+  building: { body: <><rect x="3.5" y="9" width="7.3" height="12" rx="1.2" /><rect x="10.8" y="3.3" width="9.7" height="17.7" rx="1.2" /><path d="M6.1 12h2M6.1 15h2M13.7 7h3.3M13.7 10.5h3.3M13.7 14h3.3M15.3 21v-3.4" /></> },
+  magnify: { body: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5.1 5.1" /></> },
   sparkles: {
     body: (
       <>
@@ -444,6 +452,12 @@ const icons: Record<SymbolName, IconDefinition> = {
 export function Symbol({ name, size = 20, className }: { name: SymbolName; size?: number; className?: string }) {
   const cupertinoOnly = useCupertinoIconScope();
   const classNames = className ? `ui-symbol ${className}` : "ui-symbol";
+
+  // These three source SF Symbol shapes have no mapped Flutter Cupertino font
+  // codepoint; use deterministic inline vector counterparts rather than an ellipsis.
+  if (cupertinoOnly && (name === "chartBar" || name === "building" || name === "magnify")) {
+    return <svg aria-hidden="true" className={classNames} data-symbol={name} data-icon-system="cupertino-compatible-vector" style={{ width: size, height: size, flex: `0 0 ${size}px` }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">{icons[name].body}</svg>;
+  }
 
   if (cupertinoOnly) {
     const codePoint = CUPERTINO_CODEPOINTS[name];

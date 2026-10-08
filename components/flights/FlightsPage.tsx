@@ -1,204 +1,341 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Symbol } from "@/components/design/Symbol";
-import { PublicButton, PublicButtonLink, PublicChoiceButton, PublicCountPill, PublicFilterSelect } from "@/components/public-ui";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
-import { useSiteDictionary } from "@/components/site/SiteLocaleProvider";
+import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
+import type { Airport } from "@/lib/airports/types";
 import {
-  STORE_ORIGINS,
-  loadStorefrontPackages,
-  STOREFRONT_CACHE_REFRESHED_EVENT,
-  type StorefrontPackage,
-} from "@/lib/storefront-packages";
-import { StorefrontPackageCard } from "./StorefrontPackageCard";
+  addDays, airlineName, arrivalTime, aviasalesUrl, dateKey, displayDate, displayMoney,
+  durationText, isDirect, isoDay, rankOffers, timeOf, uniqueOffers,
+  type CalendarFare, type FlightDataResponse, type FlightOffer, type RecommendedFlight, type RecommendationLeg,
+} from "@/lib/flights/discovery";
 import styles from "./FlightsPage.module.css";
 
-
-const ORIGIN_META: Record<string, { city: string; airport: string; lat: number; lon: number }> = {
-  TAS: { city: "Tashkent", airport: "Tashkent International Airport", lat: 41.2579, lon: 69.2812 },
-  SKD: { city: "Samarkand", airport: "Samarkand International Airport", lat: 39.7005, lon: 66.9838 },
-  FEG: { city: "Fergana", airport: "Fergana International Airport", lat: 40.3588, lon: 71.745 },
-  NMA: { city: "Namangan", airport: "Namangan Airport", lat: 40.9846, lon: 71.5567 },
-  UGC: { city: "Urgench", airport: "Urgench International Airport", lat: 41.5843, lon: 60.6417 },
-  BHK: { city: "Bukhara", airport: "Bukhara International Airport", lat: 39.775, lon: 64.4833 },
-  NCU: { city: "Nukus", airport: "Nukus Airport", lat: 42.4884, lon: 59.6233 },
-  TMJ: { city: "Termez", airport: "Termez Airport", lat: 37.2867, lon: 67.3092 },
-  KSQ: { city: "Karshi", airport: "Karshi Airport", lat: 38.8025, lon: 65.7731 },
-  AZN: { city: "Andijan", airport: "Andijan Airport", lat: 40.7277, lon: 72.294 },
+type Modal = "origin" | "destination" | "calendar" | "passengers" | "filters" | "airlines" | "graph" | "favorites" | "details" | null;
+type FlightMode = "global" | "recommended";
+type Scope = "makkah" | "both";
+const CITIES: Record<string, [string, string, string, string]> = {
+  TAS: ["Ташкент", "Tashkent", "Toshkent", "Тошкент"], JED: ["Джидда", "Jeddah", "Jidda", "Жидда"],
+  MED: ["Медина", "Madinah", "Madina", "Мадина"], SKD: ["Самарканд", "Samarkand", "Samarqand", "Самарқанд"],
+  BHK: ["Бухара", "Bukhara", "Buxoro", "Бухоро"], FEG: ["Фергана", "Fergana", "Farg‘ona", "Фарғона"],
+  NMA: ["Наманган", "Namangan", "Namangan", "Наманган"], UGC: ["Ургенч", "Urgench", "Urganch", "Урганч"],
 };
+const FAVORITES_KEY = "iumrah.flights.favorites.web.v1";
+const PICKED_KEY = "iumrah.flights.selected.web.v1";
+const GENERATOR_KEY = "iumrah.flights.generator.selection.v1";
+const dateLocale = { ru: "ru-RU", en: "en-US", uz: "uz-Latn-UZ", "uz-Cyrl": "uz-Cyrl-UZ" } as const;
+function initialDay(offset: number) { return isoDay(addDays(new Date(), offset)); }
+function airlineLogo(code: string) { return /^[A-Z0-9]{2}$/.test(code.toUpperCase()) ? `https://www.gstatic.com/flights/airline_logos/70px/${code.toUpperCase()}.png` : null; }
+function AirlineMark({ code, size = 42 }: { code: string; size?: number }) {
+  const [failed, setFailed] = useState(false);
+  const url = airlineLogo(code);
+  return <span className={styles.airlineMark} style={{ width: size, height: size, borderRadius: Math.round(size * 0.28) }}>
+    {url && !failed ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={url} alt="" onError={() => setFailed(true)} loading="lazy" />
+    ) : <b>{code || <Symbol name="airplane" size={17} />}</b>}
+  </span>;
+}
+function Glyph({ name, size = 18 }: { name: SymbolName; size?: number }) { return <Symbol name={name} size={size} />; }
 
-function distanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
-  const toRad = (value: number) => (value * Math.PI) / 180;
-  const earth = 6371;
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-  return earth * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+function FlightTimeline({ origin, destination, departure, arrival, minutes, stops, language }: {
+  origin: string; destination: string; departure: string; arrival?: string; minutes: number; stops: number; language: (strings: [string, string, string, string]) => string;
+}) {
+  return <div className={styles.timeline}>
+    <div className={styles.timelineAirport}><strong>{timeOf(departure)}</strong><span>{origin}</span><small>{departure ? displayDate(departure, "ru-RU") : ""}</small></div>
+    <div className={styles.timelineMiddle}>
+      <small>{durationText(minutes)}</small>
+      <span className={styles.flightLine}><i /><Glyph name="airplane" size={12} /><i /></span>
+      <small className={stops === 0 ? styles.greenText : ""}>{stops < 0 ? "—" : stops === 0 ? language(["Прямой", "Non-stop", "To‘g‘ri", "Тўғри"]) : `${stops} ${language(["перес.", "stops", "tranzit", "транзит"])}`}</small>
+    </div>
+    <div className={`${styles.timelineAirport} ${styles.alignRight}`}><strong>{arrival ?? arrivalTime(departure, minutes)}</strong><span>{destination}</span></div>
+  </div>;
 }
 
-function detectNearestOrigin(lat: number, lon: number) {
-  const options = Object.entries(ORIGIN_META);
-  options.sort((a, b) => {
-    const first = distanceKm(lat, lon, a[1].lat, a[1].lon);
-    const second = distanceKm(lat, lon, b[1].lat, b[1].lon);
-    return first - second;
-  });
-  return options[0]?.[0] ?? "TAS";
+function TicketCard({ offer, currency, lowest, fastest, favorite, onFavorite, onSelect, language }: {
+  offer: FlightOffer; currency: string; lowest: boolean; fastest: boolean; favorite: boolean;
+  onFavorite: () => void; onSelect: () => void; language: (strings: [string, string, string, string]) => string;
+}) {
+  return <article className={styles.ticketCard}>
+    <div className={styles.ticketBadges}>
+      {isDirect(offer) && <span className={styles.badgeGreen}>{language(["Рекомендует iumrah", "iumrah recommends", "iumrah tavsiya qiladi", "iumrah тавсия қилади"])}</span>}
+      {lowest && <span className={styles.badgeOrange}>{language(["Самый дешёвый", "Cheapest", "Eng arzon", "Энг арзон"])}</span>}
+      {fastest && <span className={styles.badgePurple}>{language(["Самый быстрый", "Fastest", "Eng tez", "Энг тез"])}</span>}
+    </div>
+    <div className={styles.ticketHeader}>
+      <button type="button" className={styles.ticketHeaderTap} onClick={onSelect}>
+        <AirlineMark code={offer.airlineCode} />
+        <span className={styles.ticketProvider}><strong>{displayMoney(offer.price, currency)}</strong><b>{airlineName(offer.airlineCode)}</b><small>{[offer.airlineCode, offer.flightNumber].filter(Boolean).join(" ")}</small></span>
+      </button>
+      <div className={styles.ticketHeaderSide}>
+        <button type="button" className={`${styles.roundIcon} ${favorite ? styles.favoriteActive : ""}`} onClick={onFavorite} aria-label={favorite ? "Remove from favorites" : "Save flight"} aria-pressed={favorite}><Glyph name="heart" size={18} /></button>
+        <small>{offer.returnAt ? language(["Туда-обратно", "Round trip", "Borib-kelish", "Бориб-келиш"]) : language(["В одну сторону", "One way", "Bir tomonga", "Бир томонга"])}</small>
+      </div>
+    </div>
+    <button type="button" className={styles.ticketTimelineTap} onClick={onSelect}>
+      <FlightTimeline origin={offer.originAirport || offer.origin} destination={offer.destinationAirport || offer.destination} departure={offer.departureAt} minutes={offer.durationMinutes} stops={offer.transfers} language={language} />
+      {offer.returnAt && <><div className={styles.hr} /><FlightTimeline origin={offer.destinationAirport || offer.destination} destination={offer.originAirport || offer.origin} departure={offer.returnAt} minutes={offer.returnDurationMinutes ?? 0} stops={offer.returnTransfers ?? -1} language={language} />
+        {(offer.returnAirlineCode || offer.returnFlightNumber) && <div className={styles.returnAirline}><AirlineMark code={offer.returnAirlineCode ?? ""} size={24} /><span>{airlineName(offer.returnAirlineCode ?? "")} · {[offer.returnAirlineCode, offer.returnFlightNumber].filter(Boolean).join(" ")}</span></div>}
+      </>}
+    </button>
+    <button type="button" className={styles.cardFooter} onClick={onSelect}><span className={styles.inline}><Glyph name="calendar" size={14} />{displayDate(offer.departureAt, "ru-RU", { day: "numeric", month: "short", year: "numeric" })}</span><span>{language(["Подробнее", "Details", "Batafsil", "Батафсил"])} <Glyph name="chevronRight" size={13} /></span></button>
+  </article>;
 }
 
 export function FlightsPage() {
-  const t = useSiteDictionary();
-  const [items, setItems] = useState<StorefrontPackage[]>([]);
+  const { locale } = useSiteLocale();
+  const localeIndex = { ru: 0, en: 1, uz: 2, "uz-Cyrl": 3 }[locale];
+  const tr = useCallback((s: [string, string, string, string]) => s[localeIndex], [localeIndex]);
+  const [mode, setMode] = useState<FlightMode>("global");
+  const [scope, setScope] = useState<Scope>("both");
+  const [origin, setOrigin] = useState("TAS");
+  const [destination, setDestination] = useState("JED");
+  const [airportLabels, setAirportLabels] = useState<Record<string, string>>({});
+  const [departure, setDeparture] = useState(() => initialDay(7));
+  const [returnDate, setReturnDate] = useState(() => initialDay(14));
+  const [roundTrip, setRoundTrip] = useState(true);
+  const [adults, setAdults] = useState(1);
+  const [children, setChildren] = useState(0);
+  const [infants, setInfants] = useState(0);
+  const [nonstop, setNonstop] = useState(false);
+  const [airlineFilter, setAirlineFilter] = useState<string[]>([]);
+  const [offers, setOffers] = useState<FlightOffer[]>([]);
+  const [calendar, setCalendar] = useState<CalendarFare[]>([]);
+  const [currency, setCurrency] = useState("usd");
   const [loading, setLoading] = useState(true);
-  const [originFilter, setOriginFilter] = useState<string>("all");
-  const [destinationFilter, setDestinationFilter] = useState<string>("all");
-  const [detectedOrigin, setDetectedOrigin] = useState<string>("TAS");
+  const [searched, setSearched] = useState(false);
+  const [searchError, setSearchError] = useState(false);
+  const [recommendations, setRecommendations] = useState<RecommendedFlight[]>([]);
+  const [recommendLoading, setRecommendLoading] = useState(false);
+  const [modal, setModal] = useState<Modal>(null);
+  const [selectedOffer, setSelectedOffer] = useState<FlightOffer | null>(null);
+  const [airportTerm, setAirportTerm] = useState("");
+  const [airportMatches, setAirportMatches] = useState<Airport[]>([]);
+  const [airportSearching, setAirportSearching] = useState(false);
+  const [pickingReturn, setPickingReturn] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState(() => initialDay(7).slice(0, 7));
+  const [favorites, setFavorites] = useState<FlightOffer[]>([]);
+  const [pickedRecommendations, setPickedRecommendations] = useState<Record<string, string>>({});
+  const [copyFeedback, setCopyFeedback] = useState(false);
+  const runRef = useRef(0);
 
   useEffect(() => {
+    // Restore browser-only preferences after hydration. A microtask avoids
+    // synchronous setState in an effect (React 19 lint) and SSR mismatches.
     let cancelled = false;
-    loadStorefrontPackages()
-      .then((result) => {
-        if (!cancelled) setItems(result);
-      })
-      .catch(() => {
-        if (!cancelled) setItems([]);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(
-      (position) => setDetectedOrigin(detectNearestOrigin(position.coords.latitude, position.coords.longitude)),
-      () => undefined,
-      { enableHighAccuracy: false, timeout: 5000, maximumAge: 600000 },
-    );
-  }, []);
-
-  useEffect(() => {
-    const onCacheRefresh = () => {
-      loadStorefrontPackages()
-        .then((result) => {
-          if (result.length) setItems(result);
-        })
-        .catch(() => undefined);
-    };
-    window.addEventListener(STOREFRONT_CACHE_REFRESHED_EVENT, onCacheRefresh);
-    return () => window.removeEventListener(STOREFRONT_CACHE_REFRESHED_EVENT, onCacheRefresh);
-  }, []);
-
-  const displayedItems = useMemo(() => {
-    return items.filter((item) => {
-      if (originFilter !== "all" && item.originCode !== originFilter) return false;
-      if (destinationFilter !== "all" && item.destinationCode !== destinationFilter) return false;
-      return true;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      try { const raw = window.localStorage.getItem(FAVORITES_KEY); if (raw) { const val: unknown = JSON.parse(raw); if (Array.isArray(val)) setFavorites(val.filter((f): f is FlightOffer => Boolean(f && typeof f.id === "string"))); } } catch { /* ignore invalid saved entries */ }
+      try { const raw = window.sessionStorage.getItem(PICKED_KEY); if (raw) { const parsed: unknown = JSON.parse(raw); if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) setPickedRecommendations(parsed as Record<string, string>); } } catch { /* ignore */ }
     });
-  }, [items, originFilter, destinationFilter]);
+    return () => { cancelled = true; };
+  }, []);
+  useEffect(() => { if (!modal) return; const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") setModal(null); }; window.addEventListener("keydown", onKey); const body = document.body; const original = body.style.overflow; body.style.overflow = "hidden"; return () => { window.removeEventListener("keydown", onKey); body.style.overflow = original; }; }, [modal]);
+  useEffect(() => {
+    if (modal !== "origin" && modal !== "destination") return;
+    const controller = new AbortController();
+    const handle = window.setTimeout(() => {
+      setAirportSearching(true);
+      const query = airportTerm.trim() || (modal === "origin" ? origin : destination);
+      fetch(`/api/airports?q=${encodeURIComponent(query)}&limit=12`, { signal: controller.signal })
+        .then(r => r.ok ? r.json() as Promise<{ airports: Airport[] }> : Promise.reject(new Error("airports")))
+        .then(result => setAirportMatches(result.airports ?? []))
+        .catch(() => { if (!controller.signal.aborted) setAirportMatches([]); })
+        .finally(() => { if (!controller.signal.aborted) setAirportSearching(false); });
+    }, 160);
+    return () => { clearTimeout(handle); controller.abort(); };
+  }, [modal, airportTerm, origin, destination]);
 
-  const detected = ORIGIN_META[detectedOrigin] ?? ORIGIN_META.TAS;
+  const openAirport = (which: "origin" | "destination") => { setAirportTerm(""); setAirportMatches([]); setModal(which); };
+  const chooseAirport = (airport: Airport) => {
+    setAirportLabels(existing => ({ ...existing, [airport.iata]: airport.city }));
+    if (modal === "origin") setOrigin(airport.iata);
+    else setDestination(airport.iata);
+    setModal(null);
+  };
+  const airportName = (code: string) => airportLabels[code] || (CITIES[code]?.[localeIndex]) || code;
 
-  return (
-    <div className={styles.page}>
-      <PlatformMediaNav active="flights" />
-      <main className={styles.main}>
-        <section className={styles.heroStatement}>
-          <p className={styles.kicker}>{t.flights.eyebrow}</p>
-          <h1>{t.flights.title}</h1>
-          <div className={styles.heroBottom}>
-            <p>{t.flights.subtitle}</p>
-            <PublicButtonLink href="/generator" trailingIcon="arrowRight">
-              {t.flights.openConfigurator}
-            </PublicButtonLink>
-          </div>
+  // iOS equivalent: monthly calendar + exact-date offers, then monthly fallback for
+  // matching date, dedupe and rank. Cancellation prevents older searches from winning.
+  useEffect(() => {
+    if (mode !== "global") return;
+    const controller = new AbortController(); const seq = ++runRef.current;
+    const timer = window.setTimeout(async () => {
+      setLoading(true); setSearchError(false); setOffers([]);
+      const base = new URLSearchParams({ origin, destination, currency: "usd" });
+      const days = new URLSearchParams(base); days.set("view", "calendar"); days.set("departure", departure.slice(0, 7)); days.set("direct", nonstop ? "true" : "false");
+      const exact = new URLSearchParams(base); exact.set("view", nonstop ? "direct" : "offers"); exact.set("departure", departure); exact.set("limit", "100");
+      if (roundTrip) exact.set("return", returnDate);
+      const read = async (params: URLSearchParams): Promise<FlightDataResponse> => {
+        const response = await fetch(`/api/flights/data?${params}`, { signal: controller.signal, cache: "no-store" });
+        if (!response.ok) throw new Error(String(response.status));
+        const data = await response.json() as FlightDataResponse;
+        if (!data.ok) throw new Error(data.error || "Unavailable");
+        return data;
+      };
+      try {
+        if (origin === destination) throw new Error("Same airport");
+        const [calendarResult, exactResult] = await Promise.allSettled([read(days), read(exact)]);
+        if (controller.signal.aborted || seq !== runRef.current) return;
+        const calendarData = calendarResult.status === "fulfilled" ? calendarResult.value : null;
+        const exactData = exactResult.status === "fulfilled" ? exactResult.value : null;
+        let combined = exactData?.offers ?? [];
+        const newCalendar = calendarData?.days ?? [];
+        if (combined.length < 6) {
+          const month = new URLSearchParams(exact); month.set("departure", departure.slice(0, 7));
+          try { const broad = await read(month); combined = [...combined, ...(broad.offers ?? []).filter(f => dateKey(f.departureAt) === departure)]; } catch { /* exact and calendar remain authoritative */ }
+        }
+        const selectedDateFallback = newCalendar.find(f => f.date === departure);
+        if (selectedDateFallback && (!roundTrip || selectedDateFallback.returnAt)) combined.push(selectedDateFallback);
+        if (controller.signal.aborted || seq !== runRef.current) return;
+        setCalendar(newCalendar); setCurrency(exactData?.currency || calendarData?.currency || "usd");
+        setOffers(rankOffers(uniqueOffers(combined).filter(f => dateKey(f.departureAt) === departure && (!roundTrip || Boolean(f.returnAt)) && (!nonstop || isDirect(f)))));
+        setSearchError(!calendarData && !exactData);
+      } catch (error) { if (!controller.signal.aborted) { console.error("Flight discovery", error); setSearchError(true); setOffers([]); setCalendar([]); } }
+      finally { if (!controller.signal.aborted && seq === runRef.current) { setLoading(false); setSearched(true); } }
+    }, 300);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [mode, origin, destination, departure, returnDate, roundTrip, nonstop]);
+
+  useEffect(() => {
+    if (mode !== "recommended") return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setRecommendLoading(true);
+      try {
+        const params = new URLSearchParams({ umrah_origin: origin, from: initialDay(0), to: initialDay(365), limit: "500" });
+        const resp = await fetch(`/api/storefront/flight-recommendations?${params}`, { cache: "no-store", signal: controller.signal });
+        if (!resp.ok) throw new Error("recommendations unavailable");
+        const data = await resp.json() as { recommendations?: RecommendedFlight[] };
+        if (!controller.signal.aborted) setRecommendations(Array.isArray(data.recommendations) ? data.recommendations : []);
+      } catch { if (!controller.signal.aborted) setRecommendations([]); }
+      finally { if (!controller.signal.aborted) setRecommendLoading(false); }
+    }, 240);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [mode, origin, departure, returnDate]);
+
+  const filteredOffers = useMemo(() => offers.filter(f => !airlineFilter.length || airlineFilter.includes(f.airlineCode.toUpperCase())), [offers, airlineFilter]);
+  const lowest = Math.min(...filteredOffers.map(f => f.price).filter(p => p > 0));
+  const fastest = Math.min(...filteredOffers.map(f => f.durationMinutes).filter(d => d > 0));
+  const airlineCodes = useMemo(() => [...new Set(offers.map(f => f.airlineCode.toUpperCase()).filter(Boolean))].sort(), [offers]);
+  const favoritesIds = useMemo(() => new Set(favorites.map(f => f.id)), [favorites]);
+  const priceMap = useMemo(() => new Map(calendar.map(c => [c.date, c.price])), [calendar]);
+  const nearbyDeals = useMemo(() => [...calendar].filter(day => day.date !== departure).sort((a, b) => Math.abs(Date.parse(a.date) - Date.parse(departure)) - Math.abs(Date.parse(b.date) - Date.parse(departure))).slice(0, 8), [calendar, departure]);
+  const toggleFavorite = (offer: FlightOffer) => setFavorites(prev => {
+    const next = prev.some(f => f.id === offer.id) ? prev.filter(f => f.id !== offer.id) : [...prev, offer];
+    try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(next)); } catch { /* storage optional */ }
+    return next;
+  });
+  const selectOffer = (offer: FlightOffer) => { setSelectedOffer(offer); setCopyFeedback(false); setModal("details"); };
+  const selectMonth = (direction: number) => { const [year, month] = calendarMonth.split("-").map(Number); const date = new Date(year, month - 1 + direction, 1); setCalendarMonth(isoDay(date).slice(0, 7)); };
+  const pickDay = (value: string) => {
+    if (roundTrip && (pickingReturn || value > departure)) {
+      if (pickingReturn && value > departure) { setReturnDate(value); setPickingReturn(false); setModal(null); }
+      else if (!pickingReturn) { setDeparture(value); setPickingReturn(true); }
+    } else { setDeparture(value); if (!roundTrip) setModal(null); else setPickingReturn(true); }
+  };
+  const openCalendar = () => { setCalendarMonth(departure.slice(0, 7)); setPickingReturn(false); setModal("calendar"); };
+  const priceSearchLink = aviasalesUrl({ id: "search", origin, destination, originAirport: origin, destinationAirport: destination, price: 0, airlineCode: "", flightNumber: "", departureAt: `${departure}T12:00:00Z`, returnAt: roundTrip ? `${returnDate}T12:00:00Z` : null, returnAirlineCode: null, returnFlightNumber: null, transfers: 0, returnTransfers: null, durationMinutes: 0, returnDurationMinutes: null, bookingUrl: null }, adults, children, infants, roundTrip, returnDate);
+
+  const selectedRecommended = (item: RecommendedFlight) => pickedRecommendations[item.journeyRole === "return" ? "return" : "outbound"] === item.id;
+  const chooseRecommended = (item: RecommendedFlight) => {
+    const key = item.journeyRole === "return" ? "return" : "outbound";
+    setPickedRecommendations(prev => {
+      const next = { ...prev, [key]: item.id };
+      try {
+        sessionStorage.setItem(PICKED_KEY, JSON.stringify(next));
+        sessionStorage.setItem(GENERATOR_KEY, JSON.stringify({ ...next, origin, destination, scope, departure, returnDate, adults, children, infants }));
+      } catch { /* private browsing can disable storage */ }
+      return next;
+    });
+  };
+  const getRecommended = (dir: "outbound" | "return") => recommendations.filter(item => {
+    const role = item.journeyRole ?? (item.inbound ? "complete" : "outbound");
+    const leg = item.outbound;
+    if (dir === "outbound") return role === "outbound" && !item.inbound && leg.origin.toUpperCase() === origin && leg.destination.toUpperCase() === destination;
+    return role === "return" && !item.inbound && (scope === "both" ? ["JED", "MED"].includes(leg.origin.toUpperCase()) : leg.origin.toUpperCase() === "JED") && leg.destination.toUpperCase() === origin;
+  });
+  const passengerRows = [
+    { key: "adults", name: tr(["Взрослые", "Adults", "Kattalar", "Катталар"]), count: adults, setter: setAdults, min: 1, max: 9 },
+    { key: "children", name: tr(["Дети", "Children", "Bolalar", "Болалар"]), count: children, setter: setChildren, min: 0, max: 8 },
+    { key: "infants", name: tr(["Младенцы", "Infants", "Chaqaloqlar", "Чақалоқлар"]), count: infants, setter: setInfants, min: 0, max: Math.min(8, adults) },
+  ];
+  const close = () => setModal(null);
+
+  return <div className={styles.page}>
+    <PlatformMediaNav active="flights" />
+    <main className={styles.main}>
+      <div className={styles.pageTitle}><span className={styles.titleIcon}><Glyph name="airplane" size={22} /></span><h1>iumrah Flights</h1><p>{tr(["Авиабилеты для вашего путешествия", "Flights for your journey", "Sayohatingiz uchun aviachiptalar", "Саёҳатингиз учун авиачипталар"])}</p></div>
+      <div className={styles.flightContent}>
+        <div className={styles.segment} role="group" aria-label="Search mode"><button type="button" aria-pressed={mode === "global"} className={mode === "global" ? styles.segmentSelected : ""} onClick={() => setMode("global")}>{tr(["Глобальный поиск", "Global search", "Global qidiruv", "Глобал қидирув"])}</button><button type="button" aria-pressed={mode === "recommended"} className={mode === "recommended" ? styles.segmentSelected : ""} onClick={() => setMode("recommended")}>{tr(["Рекомендует iumrah", "iumrah recommends", "iumrah tavsiya qiladi", "iumrah тавсия қилади"])}</button></div>
+        <section className={styles.configuration} aria-label={tr(["Поиск авиабилетов", "Flight search", "Aviachipta qidiruvi", "Авиачипта қидируви"])}>
+          <button type="button" className={styles.routeRow} onClick={() => openAirport("origin")}><span className={styles.roundBlue}><Glyph name="airplane" size={17} /></span><span className={styles.routeText}><small>{tr(["ОТКУДА", "FROM", "QAYERDAN", "ҚАЕРДАН"])}</small><strong>{airportName(origin)}</strong><span>{origin}</span></span><Glyph name="chevronRight" size={15} /></button>
+          <div className={styles.rowDivider} />
+          <button type="button" className={styles.routeRow} onClick={() => openAirport("destination")}><span className={styles.roundBlue}><Glyph name="airplane" size={17} /></span><span className={styles.routeText}><small>{tr(["КУДА", "TO", "QAYERGA", "ҚАЕРГА"])}</small><strong>{airportName(destination)}</strong><span>{destination}</span></span><Glyph name="chevronRight" size={15} /></button>
+          <div className={styles.rowDividerFull} />
+          <div className={styles.scopeRow}><label>{tr(["Маршрут Umrah", "Umrah route", "Umra yo‘nalishi", "Умра йўналиши"])}</label><div className={styles.segment} role="group"><button type="button" className={scope === "makkah" ? styles.segmentSelected : ""} onClick={() => { setScope("makkah"); setDestination("JED"); }}>{tr(["Мекка", "Makkah", "Makka", "Макка"])}</button><button type="button" className={scope === "both" ? styles.segmentSelected : ""} onClick={() => setScope("both")}>{tr(["Мекка + Медина", "Makkah + Madinah", "Makka + Madina", "Макка + Мадина"])}</button></div></div>
+          <div className={styles.rowDividerFull} />
+          <div className={styles.configBottom}><button type="button" onClick={openCalendar}><span className={styles.roundBlue}><Glyph name="calendar" size={17} /></span><span><small>{tr(["ДАТЫ", "DATES", "SANALAR", "САНАЛАР"])}</small><strong>{displayDate(departure, dateLocale[locale])}{roundTrip || mode === "recommended" ? ` – ${displayDate(returnDate, dateLocale[locale])}` : ""}</strong></span></button><div className={styles.configVerticalDivider} /><button type="button" onClick={() => setModal("passengers")}><span className={styles.roundBlue}><Glyph name="people" size={17} /></span><span><small>{tr(["ПАЛОМНИКИ", "PILGRIMS", "ZIYORATCHILAR", "ЗИЁРАТЧИЛАР"])}</small><strong>{adults + children + infants}, {tr(["эконом", "economy", "ekonom", "эконом"])}</strong></span></button></div>
         </section>
-
-        <section className={styles.controlsCard} aria-label={t.nav.menuTitle}>
-          <PublicChoiceButton
-            icon="location"
-            eyebrow={t.flights.autoOriginLabel}
-            title={`${detectedOrigin} · ${detected.city}`}
-            subtitle={`${detected.airport} · ${t.flights.autoOriginHint}`}
-            selected={originFilter === detectedOrigin}
-            onClick={() => setOriginFilter(detectedOrigin)}
-          />
-
-          <div className={styles.filters}>
-            <PublicFilterSelect
-              icon="airplane"
-              label={t.flights.from}
-              value={originFilter}
-              onChange={(event) => setOriginFilter(event.target.value)}
-              options={[
-                { value: "all", label: t.flights.allOrigins },
-                ...STORE_ORIGINS.map((code) => ({ value: code, label: `${code} · ${ORIGIN_META[code]?.city ?? code}` })),
-              ]}
-            />
-
-            <PublicFilterSelect
-              icon="location"
-              label={t.flights.to}
-              value={destinationFilter}
-              onChange={(event) => setDestinationFilter(event.target.value)}
-              options={[
-                { value: "all", label: t.flights.allDestinations },
-                { value: "JED", label: "JED · Jeddah" },
-                { value: "MED", label: "MED · Madinah" },
-              ]}
-            />
+        {mode === "global" ? <>
+          <div className={styles.segment} role="group" aria-label="Trip type"><button type="button" aria-pressed={!roundTrip} className={!roundTrip ? styles.segmentSelected : ""} onClick={() => setRoundTrip(false)}>{tr(["В одну сторону", "One way", "Bir tomonga", "Бир томонга"])}</button><button type="button" aria-pressed={roundTrip} className={roundTrip ? styles.segmentSelected : ""} onClick={() => { setRoundTrip(true); if (returnDate <= departure) setReturnDate(isoDay(addDays(new Date(`${departure}T12:00:00`), 7))); }}>{tr(["Туда-обратно", "Round trip", "Borib-kelish", "Бориб-келиш"])}</button></div>
+          <div className={styles.actionRail}>
+            <button type="button" onClick={() => setModal("graph")}><span className={styles.actionBlue}><Glyph name="chartBar" size={19} /></span><b>{tr(["График цен", "Price chart", "Narx grafigi", "Нарх графиги"])}</b></button>
+            <button type="button" aria-pressed={nonstop} onClick={() => setNonstop(v => !v)}><span className={nonstop ? styles.actionGreenSolid : styles.actionGreen}><Glyph name="airplane" size={19} /></span><b>{tr(["Прямые", "Non-stop", "To‘g‘ri", "Тўғри"])}</b></button>
+            <button type="button" aria-pressed={airlineFilter.length > 0} onClick={() => setModal("airlines")}><span className={styles.actionPurple}><Glyph name="building" size={19} /></span><b>{tr(["Авиакомпании", "Airlines", "Aviakompaniya", "Авиакомпания"])}</b></button>
           </div>
+          <section className={styles.results} aria-live="polite">
+            <div className={styles.resultCaption}><span>{displayDate(departure, dateLocale[locale])} · {nonstop ? tr(["только прямые", "non-stop only", "faqat to‘g‘ri", "фақат тўғри"]) + " · " : ""}{tr(["недавно найденные предложения", "recently found fares", "yaqinda topilgan takliflar", "яқинда топилган таклифлар"])}</span><span className={styles.resultActions}>{loading ? <span className={styles.spinner} /> : filteredOffers.length > 0 ? <span className={styles.countBadge}>{filteredOffers.length}</span> : null}<button type="button" className={styles.roundIcon} aria-label="Favorites" onClick={() => setModal("favorites")}><Glyph name="heart" size={18} /></button></span></div>
+            {loading ? <div className={styles.statusCard}><span className={styles.spinner} /><div><b>{tr(["Ищем подходящие авиабилеты", "Searching for matching flights", "Mos aviachiptalar qidirilmoqda", "Мос авиачипталар қидирилмоқда"])}</b><p>{tr(["Результаты появятся по мере проверки доступных предложений.", "Results appear as fare options are checked.", "Narxlar tekshirilishi bilan natijalar chiqadi.", "Нархлар текширилиши билан натижалар чиқади."])}</p></div></div> : !filteredOffers.length && searched ? <div className={styles.statusCard}><span className={styles.roundBlue}><Glyph name="airplane" size={21} /></span><div><b>{searchError ? tr(["Не удалось обновить авиабилеты", "Could not refresh flights", "Aviachiptalarni yangilab bo‘lmadi", "Авиачипталарни янгилаб бўлмади"]) : tr(["По выбранным параметрам билеты не найдены", "No flights found for these parameters", "Tanlangan parametrlar bo‘yicha chipta topilmadi", "Танланган параметрлар бўйича чипта топилмади"])}</b><p>{tr(["Измените дату или фильтры либо продолжите поиск у партнёра Aviasales.", "Try another date or filter, or continue with Aviasales.", "Sana yoki filtrni o‘zgartiring yoxud Aviasales’da qidiring.", "Сана ёки фильтрни ўзгартиринг ёхуд Aviasales’да қидиринг."])}</p><a className={styles.miniLink} href={priceSearchLink} target="_blank" rel="noopener noreferrer">Aviasales <Glyph name="arrowRight" size={14} /></a></div></div> : <div className={styles.ticketGrid}>{filteredOffers.slice(0, 30).map(offer => <TicketCard key={offer.id} offer={offer} currency={currency} lowest={Math.abs(offer.price - lowest) < 0.5} fastest={offer.durationMinutes > 0 && offer.durationMinutes === fastest} favorite={favoritesIds.has(offer.id)} onFavorite={() => toggleFavorite(offer)} onSelect={() => selectOffer(offer)} language={tr} />)}</div>}
+          </section>
+          {searched && calendar.length > 0 && <section className={styles.nearby}><h2>{tr(["Выгодные даты рядом", "Nearby cheaper dates", "Yaqin qulay sanalar", "Яқин қулай саналар"])}</h2><p>{tr(["Если дата гибкая — сравните недавно найденные цены.", "If your dates are flexible, compare recently found fares.", "Sana moslashuvchan bo‘lsa, narxlarni solishtiring.", "Сана мослашувчан бўлса, нархларни солиштиринг."])}</p><div className={styles.nearbyRail}>{nearbyDeals.map(day => <button type="button" key={day.date} onClick={() => { setDeparture(day.date); if (day.date >= returnDate) setReturnDate(isoDay(addDays(new Date(`${day.date}T12:00:00`), 7))); }}><span>{displayDate(day.date, dateLocale[locale])}</span><strong>{displayMoney(day.price, currency)}</strong><span className={styles.inline}><AirlineMark code={day.airlineCode} size={20} /> {day.airlineCode}</span></button>)}</div></section>}
+          <p className={styles.footnote}><Glyph name="exclamationCircle" size={17} />{tr(["Цены основаны на недавно найденных предложениях Aviasales. Перед бронированием актуальная цена и наличие подтверждаются отдельно.", "Prices are based on recently found Aviasales fares. Live price and availability are reconfirmed before booking.", "Narxlar Aviasales’da yaqinda topilgan takliflarga asoslanadi. Bron qilishdan oldin narx va mavjudlik tekshiriladi.", "Нархлар Aviasales’да яқинда топилган таклифларга асосланади. Брон қилишдан олдин нарх ва мавжудлик текширилади."])}</p>
+        </> : <section className={styles.recommendations}>
+          <h2>{tr(["Рекомендует iumrah", "iumrah recommends", "iumrah tavsiya qiladi", "iumrah тавсия қилади"])}</h2><p>{tr(["Только опубликованные прямые рейсы из базы iumrah. Выберите рейс туда и обратный рейс отдельно.", "Published non-stop flights from the iumrah database. Select outbound and return flights separately.", "iumrah bazasidagi to‘g‘ri reyslar. Borish va qaytishni alohida tanlang.", "iumrah базасидаги тўғри рейслар. Бориш ва қайтишни алоҳида танланг."])}</p>
+          {(["outbound", "return"] as const).map(dir => {
+            const expectedReturnOrigin = scope === "both" ? (destination === "MED" ? "JED" : "MED") : "JED";
+            const items = getRecommended(dir).filter(item => dir !== "return" || (scope === "both" ? ["JED", "MED"].includes(item.outbound.origin) : item.outbound.origin === expectedReturnOrigin)).sort((a,b) => Math.abs(Date.parse(a.outboundDate) - Date.parse(dir === "outbound" ? departure : returnDate)) - Math.abs(Date.parse(b.outboundDate) - Date.parse(dir === "outbound" ? departure : returnDate)));
+            return <div className={styles.recommendGroup} key={dir}><h3>{dir === "outbound" ? tr(["Рейсы туда", "Outbound flights", "Borish reyslari", "Бориш рейслари"]) : tr(["Обратные рейсы", "Return flights", "Qaytish reyslari", "Қайтиш рейслари"])}</h3><span className={styles.recommendMeta}>{dir === "outbound" ? `${origin} → ${destination} · ${displayDate(departure, dateLocale[locale])}` : `${expectedReturnOrigin} → ${origin} · ${displayDate(returnDate, dateLocale[locale])}`}</span>
+              {recommendLoading ? <div className={styles.statusCard}><span className={styles.spinner} /></div> : items.length ? <div className={styles.recommendRail}>{items.map(item => <article className={styles.recommendCard} key={item.id}><div className={styles.recommendCardTop}><AirlineMark code={item.outbound.airline_code} size={44} /><div><b>{item.outbound.airline || airlineName(item.outbound.airline_code)}</b><small>{item.outbound.airline_code} {item.outbound.flight_number}</small></div><span className={styles.badgeGreen}>{tr(["Прямой", "Non-stop", "To‘g‘ri", "Тўғри"])}</span></div><RecommendedLegRow leg={item.outbound} language={tr} />{item.inbound && <><div className={styles.hr} /><RecommendedLegRow leg={item.inbound} language={tr} /></>}<button type="button" className={selectedRecommended(item) ? styles.pickedButton : styles.pickButton} onClick={() => chooseRecommended(item)}><Glyph name={selectedRecommended(item) ? "check" : "plus"} size={17} />{selectedRecommended(item) ? tr(["Выбрано", "Selected", "Tanlangan", "Танланган"]) : tr(["Выбрать рейс", "Select flight", "Reysni tanlash", "Рейсни танлаш"])}</button></article>)}</div> : <div className={styles.statusCard}><Glyph name="airplane" size={20} /><span>{tr(["Нет опубликованных рейсов для выбранного маршрута.", "No published flights for this route.", "Ushbu yo‘nalish uchun reyslar yo‘q.", "Ушбу йўналиш учун рейслар йўқ."])}</span></div>}
+            </div>;
+          })}
+          {Object.keys(pickedRecommendations).length > 0 && <Link href="/generator" className={styles.recommendLink}>{tr(["Открыть сборку Umrah", "Open Umrah configurator", "Umra paketini ochish", "Умра пакетини очиш"])} <Glyph name="arrowRight" size={17} /></Link>}
+        </section>}
+      </div>
+    </main>
+    {modal && <div className={styles.modalOverlay} onMouseDown={event => { if (event.target === event.currentTarget) close(); }}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={modal}>
+      <div className={styles.sheetHead}><h2>{modal === "origin" ? tr(["Откуда", "From", "Qayerdan", "Қаердан"]) : modal === "destination" ? tr(["Куда", "To", "Qayerga", "Қаерга"]) : modal === "calendar" ? tr(["Даты поездки", "Trip dates", "Safar sanalari", "Сафар саналари"]) : modal === "passengers" ? tr(["Паломники", "Pilgrims", "Ziyoratchilar", "Зиёратчилар"]) : modal === "filters" ? tr(["Фильтры", "Filters", "Filtrlar", "Фильтрлар"]) : modal === "airlines" ? tr(["Авиакомпании", "Airlines", "Aviakompaniyalar", "Авиакомпаниялар"]) : modal === "graph" ? tr(["График цен", "Price chart", "Narx grafigi", "Нарх графиги"]) : modal === "favorites" ? tr(["Избранное", "Favorites", "Sevimlilar", "Севимлилар"]) : tr(["Авиабилет", "Flight", "Aviachipta", "Авиачипта"])}</h2><button type="button" className={styles.roundIcon} onClick={close} aria-label="Close"><Glyph name="close" size={20} /></button></div>
+      <div className={styles.sheetBody}>
+        {(modal === "origin" || modal === "destination") && <><div className={styles.searchField}><Glyph name="location" size={20} /><input autoFocus type="search" value={airportTerm} onChange={e => setAirportTerm(e.target.value)} placeholder={tr(["Город или код аэропорта", "City or airport code", "Shahar yoki aeroport kodi", "Шаҳар ёки аэропорт коди"])} /></div><div className={styles.airportList}>{airportSearching && <span className={styles.spinner} />}{airportMatches.map(a => <button type="button" key={a.iata} onClick={() => chooseAirport(a)}><span className={styles.roundBlue}><Glyph name="airplane" size={16} /></span><span><b>{a.city || a.name}</b><small>{a.name} · {a.country}</small></span><strong>{a.iata}</strong></button>)}</div></>}
+        {modal === "passengers" && <div className={styles.passengerRows}>{passengerRows.map(({ key, name, count, setter, min, max }) => <div key={key}><span><b>{name}</b></span><div><button type="button" disabled={count <= min} onClick={() => setter(n => Math.max(min, n - 1))}><Glyph name="minus" size={18} /></button><strong>{count}</strong><button type="button" disabled={count >= max} onClick={() => setter(n => Math.min(max, n + 1))}><Glyph name="plus" size={18} /></button></div></div>)}<button type="button" className={styles.primaryButton} onClick={close}>{tr(["Готово", "Done", "Tayyor", "Тайёр"])}</button></div>}
+        {modal === "calendar" && <><div className={styles.calendarPills}><button type="button" className={!pickingReturn ? styles.pillActive : ""} onClick={() => setPickingReturn(false)}><small>{tr(["Туда", "Outbound", "Borish", "Бориш"])}</small><strong>{displayDate(departure, dateLocale[locale])}</strong></button>{(roundTrip || mode === "recommended") && <button type="button" className={pickingReturn ? styles.pillActive : ""} onClick={() => setPickingReturn(true)}><small>{tr(["Обратно", "Return", "Qaytish", "Қайтиш"])}</small><strong>{displayDate(returnDate, dateLocale[locale])}</strong></button>}</div><div className={styles.monthHead}><button type="button" aria-label="Previous month" onClick={() => selectMonth(-1)}><Glyph name="arrowLeft" size={18} /></button><h3>{new Intl.DateTimeFormat(dateLocale[locale], { month: "long", year: "numeric" }).format(new Date(`${calendarMonth}-15T12:00:00`))}</h3><button type="button" aria-label="Next month" onClick={() => selectMonth(1)}><Glyph name="arrowRight" size={18} /></button></div><CalendarGrid month={calendarMonth} priceMap={priceMap} currency={currency} departure={departure} returnDate={roundTrip || mode === "recommended" ? returnDate : null} onPick={pickDay} locale={dateLocale[locale]} /><button type="button" className={styles.primaryButton} onClick={close}>{tr(["Готово", "Done", "Tayyor", "Тайёр"])}</button></>}
+        {modal === "airlines" && <div className={styles.checkRows}><button type="button" onClick={() => setAirlineFilter([])}><b>{tr(["Все авиакомпании", "All airlines", "Barcha aviakompaniyalar", "Барча авиакомпаниялар"])}</b>{!airlineFilter.length && <Glyph name="check" size={19} />}</button>{airlineCodes.map(code => <button type="button" key={code} onClick={() => setAirlineFilter(prev => prev.includes(code) ? prev.filter(v => v !== code) : [...prev, code])}><span className={styles.inline}><AirlineMark code={code} size={28} /> {airlineName(code)}</span>{airlineFilter.includes(code) && <Glyph name="check" size={19} />}</button>)}<button type="button" className={styles.primaryButton} onClick={close}>{tr(["Показать рейсы", "Show flights", "Reyslarni ko‘rsatish", "Рейсларни кўрсатиш"])}</button></div>}
+        {modal === "graph" && <div className={styles.priceGraph}><p>{origin} → {destination} · {tr(["недавно найденные цены", "recently found prices", "yaqinda topilgan narxlar", "яқинда топилган нархлар"])}</p>{calendar.length ? <div className={styles.chartBars}>{[...calendar].sort((a, b) => a.date.localeCompare(b.date)).map(d => { const max = Math.max(...calendar.map(i => i.price)); return <button title={`${d.date}: ${displayMoney(d.price, currency)}`} key={d.date} type="button" onClick={() => { setDeparture(d.date); if (d.date >= returnDate) setReturnDate(isoDay(addDays(new Date(`${d.date}T12:00:00`), 7))); close(); }}><span>{displayMoney(d.price, currency)}</span><i style={{ height: `${Math.max(12, (d.price / max) * 150)}px` }} className={d.date === departure ? styles.chartBarSelected : ""} /><small>{d.date.slice(8)}</small></button>; })}</div> : <div className={styles.statusCard}>{tr(["Нет данных о ценах для выбранного месяца.", "No prices for the selected month.", "Tanlangan oy uchun narxlar yo‘q.", "Танланган ой учун нархлар йўқ."])}</div>}</div>}
+        {modal === "favorites" && <div className={styles.favoriteList}>{favorites.length ? favorites.map(f => <div className={styles.favoriteItem} key={f.id}><button type="button" onClick={() => selectOffer(f)}><AirlineMark code={f.airlineCode} size={40} /><span><b>{f.origin} → {f.destination}</b><small>{airlineName(f.airlineCode)} · {displayMoney(f.price, currency)}</small></span></button><button type="button" className={styles.roundIcon} aria-label="Remove" onClick={() => toggleFavorite(f)}><Glyph name="close" size={17} /></button></div>) : <div className={styles.statusCard}><Glyph name="heart" size={22} /><span>{tr(["Нажмите сердечко на авиабилете, чтобы сохранить его.", "Tap the heart on a flight to save it.", "Saqlash uchun reysdagi yurakni bosing.", "Сақлаш учун рейсдаги юракни босинг."])}</span></div>}</div>}
+        {modal === "details" && selectedOffer && <div className={styles.detailView}><div className={styles.priceHero}><span className={styles.badgeBlue}>{selectedOffer.returnAt ? tr(["Туда-обратно", "Round trip", "Borib-kelish", "Бориб-келиш"]) : tr(["В одну сторону", "One way", "Bir tomonga", "Бир томонга"])}</span><strong>{displayMoney(selectedOffer.price, currency)}</strong><small>{tr(["Недавно найденная цена · актуальность уточняется у продавца", "Recently found fare · confirm with seller", "Yaqinda topilgan narx · sotuvchida tekshiring", "Яқинда топилган нарх · сотувчида текширинг"])}</small></div><div className={styles.detailCard}><h3>{tr(["Маршрут поездки", "Trip itinerary", "Safar yo‘nalishi", "Сафар йўналиши"])}</h3><div className={styles.detailProvider}><AirlineMark code={selectedOffer.airlineCode} /><div><b>{airlineName(selectedOffer.airlineCode)}</b><small>{selectedOffer.airlineCode} {selectedOffer.flightNumber}</small></div></div><FlightTimeline origin={selectedOffer.originAirport || selectedOffer.origin} destination={selectedOffer.destinationAirport || selectedOffer.destination} departure={selectedOffer.departureAt} minutes={selectedOffer.durationMinutes} stops={selectedOffer.transfers} language={tr} />{selectedOffer.returnAt && <><div className={styles.hr} /><div className={styles.detailProvider}><AirlineMark code={selectedOffer.returnAirlineCode ?? ""} /><div><b>{airlineName(selectedOffer.returnAirlineCode ?? "")}</b><small>{selectedOffer.returnAirlineCode} {selectedOffer.returnFlightNumber}</small></div></div><FlightTimeline origin={selectedOffer.destinationAirport || selectedOffer.destination} destination={selectedOffer.originAirport || selectedOffer.origin} departure={selectedOffer.returnAt} minutes={selectedOffer.returnDurationMinutes ?? 0} stops={selectedOffer.returnTransfers ?? -1} language={tr} />{(!selectedOffer.returnAirlineCode || !selectedOffer.returnFlightNumber) && <p className={styles.detailWarning}>{tr(["Data API не подтверждает перевозчика или номер обратного рейса. Уточните перед покупкой.", "Data API does not confirm the return carrier or flight number. Verify before buying.", "Qaytish aviakompaniyasi yoki reys raqamini xariddan oldin tekshiring.", "Қайтиш авиакомпанияси ёки рейс рақамини хариддан олдин текширинг."])}</p>}</>}</div><div className={styles.detailCard}><h3>{tr(["Информация о тарифе", "Fare information", "Tarif haqida", "Тариф ҳақида"])}</h3><p>{tr(["Информация о багаже, условиях возврата и наличии мест подтверждается на странице продавца.", "Baggage, refunds and seat availability are confirmed on the seller's page.", "Bagaj, qaytarish va mavjud joylar sotuvchida tasdiqlanadi.", "Багаж, қайтариш ва мавжуд жойлар сотувчида тасдиқланади."])}</p></div><a href={aviasalesUrl(selectedOffer, adults, children, infants, roundTrip, returnDate)} target="_blank" rel="noopener noreferrer" className={styles.primaryButton}><Glyph name="airplane" size={18} />{tr(["Проверить и купить", "Check fare & buy", "Narxni tekshirish va sotib olish", "Нархни текшириш ва сотиб олиш"])} <Glyph name="arrowRight" size={18} /></a><button type="button" className={styles.secondaryButton} onClick={() => toggleFavorite(selectedOffer)}><Glyph name="heart" size={17} />{favoritesIds.has(selectedOffer.id) ? tr(["Убрать из избранного", "Remove favorite", "Saqlangandan olib tashlash", "Сақлангандан олиб ташлаш"]) : tr(["Сохранить рейс", "Save flight", "Reysni saqlash", "Рейсни сақлаш"])}</button><button type="button" className={styles.secondaryButton} onClick={async () => { try { await navigator.clipboard.writeText(aviasalesUrl(selectedOffer, adults, children, infants, roundTrip, returnDate)); setCopyFeedback(true); } catch { setCopyFeedback(false); } }}><Glyph name="share" size={17} />{copyFeedback ? tr(["Ссылка скопирована", "Link copied", "Havola nusxalandi", "Ҳавола нусхаланди"]) : tr(["Скопировать ссылку", "Copy link", "Havolani nusxalash", "Ҳаволани нусхалаш"])}</button><Link className={styles.secondaryButton} href="/generator">{tr(["Открыть конфигуратор Umrah", "Open Umrah configurator", "Umra konfiguratorini ochish", "Умра конфигураторини очиш"])} <Glyph name="arrowRight" size={17} /></Link></div>}
+      </div>
+    </section></div>}
+  </div>;
+}
 
-          <div className={styles.controlsFooter}>
-            <PublicCountPill icon="calendar">{loading ? "—" : displayedItems.length} {t.flights.packageCount}</PublicCountPill>
-            {(originFilter !== "all" || destinationFilter !== "all") ? (
-              <PublicButton tone="quiet" size="compact" leadingIcon="close" onClick={() => { setOriginFilter("all"); setDestinationFilter("all"); }}>
-                {t.flights.allPackages}
-              </PublicButton>
-            ) : null}
-          </div>
-        </section>
-
-        <section className={styles.inventorySection}>
-          <div className={styles.sectionHeading}>
-            <div>
-              <p className={styles.kicker}>{t.flights.eyebrow}</p>
-              <h2>{t.flights.publishedPackages}</h2>
-            </div>
-            <PublicCountPill icon="sparkles">{loading ? "—" : displayedItems.length} {t.flights.packageCount}</PublicCountPill>
-          </div>
-
-          {loading ? (
-            <div className={styles.grid} aria-hidden="true">
-              {Array.from({ length: 6 }).map((_, index) => (
-                <div className={styles.skeletonCard} key={index}>
-                  <div className={styles.skeletonMedia} />
-                  <div className={styles.skeletonBody}>
-                    <span /><span /><span /><span />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : displayedItems.length ? (
-            <div className={styles.grid}>
-              {displayedItems.map((item) => <StorefrontPackageCard key={item.id} item={item} />)}
-            </div>
-          ) : (
-            <div className={styles.empty}>
-              <span className={styles.emptyIcon}><Symbol name="airplane" size={28} /></span>
-              <h3>{t.flights.emptyTitle}</h3>
-              <p>{t.flights.emptyBody}</p>
-              <PublicButtonLink href="/generator" trailingIcon="arrowRight">
-                {t.flights.openConfigurator}
-              </PublicButtonLink>
-            </div>
-          )}
-        </section>
-      </main>
-    </div>
-  );
+function RecommendedLegRow({ leg, language }: { leg: RecommendationLeg; language: (s: [string, string, string, string]) => string }) {
+  return <div className={styles.recommendLeg}><span>{language(["РЕЙС", "FLIGHT", "REYS", "РЕЙС"])} · {displayDate(leg.departure_at, "ru-RU")}</span><FlightTimeline origin={leg.origin} destination={leg.destination} departure={leg.departure_at} arrival={timeOf(leg.arrival_at)} minutes={leg.duration_minutes} stops={leg.stops} language={language} /></div>;
+}
+function CalendarGrid({ month, priceMap, currency, departure, returnDate, onPick, locale }: { month: string; priceMap: Map<string, number>; currency: string; departure: string; returnDate: string | null; onPick: (day: string) => void; locale: string }) {
+  const first = new Date(`${month}-01T12:00:00`);
+  const offset = (first.getDay() + 6) % 7; // Monday first, as in Russian iOS Calendar
+  const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const today = isoDay(new Date());
+  const labels = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2026, 10, 2 + i)));
+  return <div className={styles.calendarGrid}>
+    {labels.map((label, i) => <span className={styles.weekday} key={i}>{label}</span>)}
+    {Array.from({ length: offset }, (_, i) => <span key={`blank${i}`} />)}
+    {Array.from({ length: days }, (_, i) => {
+      const day = `${month}-${String(i + 1).padStart(2, "0")}`;
+      const value = priceMap.get(day);
+      return <button type="button" key={day} disabled={day < today} onClick={() => onPick(day)} className={day === departure || day === returnDate ? styles.daySelected : ""}><b>{i + 1}</b><small>{value !== undefined ? displayMoney(value, currency) : " "}</small></button>;
+    })}
+  </div>;
 }

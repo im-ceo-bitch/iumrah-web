@@ -888,6 +888,44 @@ export function FixedDatesGenerator() {
     () => publishedFlightGroups(recommendations, origin.iata, outboundDestination, returnOrigin),
     [recommendations, origin.iata, outboundDestination, returnOrigin],
   );
+  // Carry published-flight selections from the native-style /flights screen
+  // into the existing package builder. Only accept IDs that the server returned
+  // for the current origin; never trust a selection saved in browser storage.
+  useEffect(() => {
+    if (!recommendations.length) return;
+    // Browser storage is asynchronous relative to React's effect setup.
+    // Cancellation also prevents stale recommendations from applying selection.
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      let raw: string | null = null;
+      try { raw = sessionStorage.getItem("iumrah.flights.generator.selection.v1"); } catch { return; }
+      if (!raw) return;
+      let saved: Record<string, unknown>;
+      try { saved = JSON.parse(raw) as Record<string, unknown>; } catch { return; }
+      if (saved.origin !== origin.iata) return;
+      const destination = saved.destination === "MED" ? "MED" : "JED";
+      const scope = saved.scope === "makkah" ? "makkah" : "both";
+      const desiredReturnOrigin = scope === "makkah" ? "JED" : destination === "MED" ? "JED" : "MED";
+      const importedGroups = publishedFlightGroups(recommendations, origin.iata, destination, desiredReturnOrigin);
+      const outbound = importedGroups.outbound.find(item => item.id === saved.outbound) ?? null;
+      const inbound = importedGroups.returns.find(item => item.id === saved.return) ?? null;
+      if (!outbound && !inbound) return;
+      setRouteScope(scope);
+      setArrivalAirport(destination);
+      setFlightPathMode("direct");
+      setSelection({ completeID: null, outboundID: outbound?.id ?? null, returnID: inbound?.id ?? null });
+      setCalendarDeparture(outbound?.outboundDate ?? null);
+      setCalendarReturn(inbound?.outboundDate ?? null);
+      const adults = Math.max(1, Math.min(9, Number(saved.adults) || 1));
+      const children = Math.max(0, Math.min(8, Number(saved.children) || 0));
+      const infants = Math.max(0, Math.min(adults, Number(saved.infants) || 0));
+      setTravelers(current => ({ ...current, adults, children, infants }));
+      try { sessionStorage.removeItem("iumrah.flights.generator.selection.v1"); } catch { /* optional storage */ }
+    });
+    return () => { cancelled = true; };
+    // Preselection is processed when the server-loaded flight list changes.
+  }, [recommendations, origin.iata]);
   const selectedOutbound = useMemo(() => groups.outbound.find((item) => item.id === selection.outboundID) ?? null, [groups.outbound, selection.outboundID]);
   const selectedReturn = useMemo(() => groups.returns.find((item) => item.id === selection.returnID) ?? null, [groups.returns, selection.returnID]);
   const availableReturnFlights = useMemo(() => {
