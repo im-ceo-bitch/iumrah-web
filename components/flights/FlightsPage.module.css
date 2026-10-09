@@ -185,3 +185,39 @@
 @media (max-width: 600px) { .main { padding: 24px 16px 96px; } .pageTitle { margin-bottom: 22px; } .flightContent { gap: 22px; } .actionRail { margin-right: -16px; width: calc(100% + 16px); } .resultCaption { font-size: 12px; } .modalOverlay { padding: 0; } .sheet { border-radius: 25px 25px 0 0; max-height: 92dvh; padding-bottom: env(safe-area-inset-bottom); } }
 @media (max-width: 375px) { .main { padding-inline: 14px; } .configBottom > button { padding-inline: 6px; gap: 7px; } .configBottom .roundBlue { width: 30px; height: 30px; } .configBottom strong { font-size: 12px; } .segment button { font-size: 12px; } .routeText strong { font-size: 19px; } .timelineAirport { width: 60px; } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } .page button { transition: none; } }
+/* Flight Discovery parity: bottom sheet, two-month native calendar and bottom-28% fare tint. */
+.calendarMonth { display: flex; flex-direction: column; gap: 10px; }
+.calendarMonth > h3 { margin: 10px 0 2px; font-size: 22px; font-weight: 750; text-transform: capitalize; }
+.calendarGrid { gap: 9px 3px; }
+.calendarGrid button { min-height: 59px; gap: 4px; }
+.calendarGrid button:disabled { opacity: 1; cursor: default; }
+.calendarGrid button:disabled b { color: #c0c1c6; }
+.calendarGrid button:disabled small { color: #c0c1c6; }
+.calendarGrid small.lowFare { color: #24a45a; font-weight: 750; }
+.calendarGrid button.daySelected small { color: #276bcd; }
+.calendarMonth .calendarGrid { margin-bottom: 10px; }
+.calendarFootnote { text-align: center; color: #878b94; font-size: 12px; line-height: 1.5; padding: 0 8px; margin: 2px 0 17px; }
+.calendarLoad { display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 12px; color: #84868c; padding: 12px 0; }
+.chartBars i.chartBarCheap { background: #69c695; }
+.cachedFareNote { color: #767b87; font-size: 12px; line-height: 1.6; padding: 12px 14px; border-radius: 16px; background: #edf4ff; margin: 0; }
+.monthHead button:disabled { opacity: .3; cursor: default; }
+@media (max-width: 600px) {
+  .calendarGrid b { font-size: 17px; }
+  .calendarGrid small { font-size: 10px; }
+  .sheetBody { padding: 18px 17px max(28px, env(safe-area-inset-bottom)); }
+  .sheet { max-height: calc(100dvh - 85px); }
+  .sheetHead { padding: 18px 18px 17px 21px; }
+}
+.graphRoute { display: flex; flex-direction: column; gap: 5px; }
+.graphRoute b { font-family: ui-monospace,SFMono-Regular,monospace; font-size: 16px; }
+.graphRoute span { font-size: 13px; color: #898c92; }
+.priceGraph { gap: 19px; }
+.priceGraph h3 { margin: 0; font-size: 16px; font-weight: 750; }
+.priceGraph .graphSelected { margin: -12px 0 0; color: #3477d9; font-weight: 700; }
+.chartBars { min-height: 190px; }
+.chartBars > button { min-width: 46px; }
+.chartBars i { width: 38px; background: #d9dade; }
+.chartBars span.graphPriceSelected { color: #2c77e7; font-weight: 750; }
+.chartBars span.lowFare { color: #239958; font-weight: 750; }
+.graphToggle { min-height: 62px; border-radius: 18px; background: white; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 15px; font-weight: 730; cursor: pointer; }
+.graphToggle input { width: 40px; height: 24px; accent-color: #3d8bf5; cursor: pointer; }

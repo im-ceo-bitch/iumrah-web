@@ -91,12 +91,27 @@ export function uniqueOffers(offers: FlightOffer[]) {
   }
   return Array.from(result.values());
 }
+/** Native FlightDiscoveryMonthGrid: a fare is cheap if it belongs to the
+ * lowest 28% of observed prices. Never synthesize a missing price. */
+export function isLowFare(price: number, values: readonly number[]) {
+  const sorted = values.filter(v => Number.isFinite(v) && v > 0).sort((a, b) => a - b);
+  return sorted.length > 0 && price <= sorted[Math.max(0, Math.floor((sorted.length - 1) * 0.28))];
+}
+
+/** Port of selectedDateUnfilteredOffers + rankedOffers. An outbound one-way
+ * fare remains visible while the search is set to round-trip, as on iOS. */
+export function visibleDateOffers(rows: FlightOffer[], calendar: CalendarFare[], date: string, directOnly: boolean) {
+  const collected: FlightOffer[] = [...rows];
+  const fallback = calendar.find(d => d.date === date);
+  if (fallback) collected.push(fallback);
+  return rankOffers(uniqueOffers(collected).filter(f => dateKey(f.departureAt) === date && (!directOnly || isDirect(f))));
+}
+
 export function rankOffers(offers: FlightOffer[]) {
-  return [...offers].sort((a, b) => {
-    if (isDirect(a) !== isDirect(b)) return isDirect(a) ? -1 : 1;
-    if (a.price !== b.price) return a.price - b.price;
-    return (a.durationMinutes || 10000) - (b.durationMinutes || 10000);
-  });
+  // SwiftUI FlightDiscoveryStore keeps the lowest *observed* fare first.
+  // Do not force direct flights above cheaper connecting fares; the separate
+  // direct-only filter serves that preference without hiding cheap tickets.
+  return [...offers].sort((a, b) => a.price - b.price || a.departureAt.localeCompare(b.departureAt));
 }
 export function aviasalesUrl(offer: FlightOffer, adults: number, children: number, infants: number, roundTrip: boolean, returnDate: string) {
   if (offer.bookingUrl) {

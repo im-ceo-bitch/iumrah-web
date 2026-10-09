@@ -81,6 +81,7 @@ const CUPERTINO_CODEPOINTS: Partial<Record<SymbolName, number>> = {
   airplane: 0xf4d4,
   bed: 0xf588,
   car: 0xf36f,
+  train: 0xf86c, // tram_fill
   map: 0xf703,
   calendar: 0xf5b0,
   person: 0xf47d,
@@ -99,6 +100,21 @@ const CUPERTINO_CODEPOINTS: Partial<Record<SymbolName, number>> = {
   shield: 0xf7cf,
   envelope: 0xf422,
   lock: 0xf4c8,
+  archive: 0xf4e1, // archivebox
+  branch: 0xf4e8, // arrow_branch
+  magnify: 0xf4a5, // search
+  antenna: 0xf4dc, // antenna_radiowaves_left_right
+  box: 0xf61b, // cube_box
+  creditCard: 0xf616, // creditcard
+  function: 0xf684, // function
+  numberCircle: 0xf729, // number_circle
+  exclamationCircle: 0xf658, // exclamationmark_circle
+  refund: 0xf546, // arrow_uturn_left_circle_fill
+  tools: 0xf8a1, // wrench_fill
+  personAdd: 0xf47f, // person_badge_plus
+  shieldCheck: 0xf5ce, // checkmark_shield_fill
+  documentText: 0xf639, // doc_text_fill
+  checkSeal: 0xf5cc, // checkmark_seal_fill
   arrowLeft: 0xf3d2,
   apple: 0xf4de,
   phone: 0xf4b8,
@@ -453,9 +469,9 @@ export function Symbol({ name, size = 20, className }: { name: SymbolName; size?
   const cupertinoOnly = useCupertinoIconScope();
   const classNames = className ? `ui-symbol ${className}` : "ui-symbol";
 
-  // These three source SF Symbol shapes have no mapped Flutter Cupertino font
-  // codepoint; use deterministic inline vector counterparts rather than an ellipsis.
-  if (cupertinoOnly && (name === "chartBar" || name === "building" || name === "magnify")) {
+  // Two source-specific navigation icon shapes use deterministic compatible
+  // vectors. Every other icon has an explicit valid Flutter Cupertino codepoint.
+  if (cupertinoOnly && (name === "chartBar" || name === "building")) {
     return <svg aria-hidden="true" className={classNames} data-symbol={name} data-icon-system="cupertino-compatible-vector" style={{ width: size, height: size, flex: `0 0 ${size}px` }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">{icons[name].body}</svg>;
   }
 

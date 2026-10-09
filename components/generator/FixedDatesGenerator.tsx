@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { Symbol } from "@/components/design/Symbol";
 import { FinalPackageStep } from "./FinalPackageStep";
 import type { Airport } from "@/lib/airports/types";
+import { parseFlightTicket, type FlightTicket } from "@/lib/flights/ticket-url";
+import { dateKey, displayDate, displayMoney } from "@/lib/flights/discovery";
 import {
   fetchCuratedRecommendations,
   fetchHotelDetail,
@@ -881,6 +883,7 @@ export function FixedDatesGenerator() {
   const [comparisons, setComparisons] = useState<Partial<Record<PackageTier, ComparisonOption>>>({});
   const [comparisonLoading, setComparisonLoading] = useState(false);
   const [error, setError] = useState("");
+  const [importedDiscovery, setImportedDiscovery] = useState<FlightTicket | null>(null);
 
   const outboundDestination: SaudiArrivalAirport = routeScope === "makkah" ? "JED" : arrivalAirport;
   const returnOrigin: SaudiArrivalAirport = routeScope === "makkah" ? "JED" : (arrivalAirport === "JED" ? "MED" : "JED");
@@ -888,6 +891,31 @@ export function FixedDatesGenerator() {
     () => publishedFlightGroups(recommendations, origin.iata, outboundDestination, returnOrigin),
     [recommendations, origin.iata, outboundDestination, returnOrigin],
   );
+  // A cached Aviasales fare is informative, not a server-published flight.
+  // Show the chosen fare and dates, but never insert an unverified price into
+  // package quotes or silently substitute it for a confirmed published flight.
+  useEffect(() => {
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      let raw: string | null = null;
+      try { raw = sessionStorage.getItem("iumrah.flights.selected.offer.v1"); } catch { return; }
+      if (!raw) return;
+      try {
+        const ticket = parseFlightTicket(JSON.stringify(JSON.parse(raw)));
+        if (ticket) {
+          setImportedDiscovery(ticket);
+          // Transfer the actual form choices, but do not treat a cached
+          // Aviasales quote as a confirmed seat or a published package flight.
+          setCalendarDeparture(dateKey(ticket.offer.departureAt));
+          setCalendarReturn(ticket.offer.returnAt ? dateKey(ticket.offer.returnAt) : null);
+          setFlightPathMode("dates");
+          setTravelers(prev => ({ ...prev, adults: ticket.adults, children: ticket.children, infants: ticket.infants }));
+        }
+      } catch { /* discard stale or malformed browser data */ }
+    });
+    return () => { cancelled = true; };
+  }, []);
   // Carry published-flight selections from the native-style /flights screen
   // into the existing package builder. Only accept IDs that the server returned
   // for the current origin; never trust a selection saved in browser storage.
@@ -1440,6 +1468,14 @@ export function FixedDatesGenerator() {
                 </div>
               ) : null}
             </section>
+
+            {importedDiscovery && <section className={styles.card} style={{ borderRadius: 23, padding: 17 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 9 }}><CupertinoGlyph name="airplane" size={21} /><b>Сохранённый авиабилет Aviasales</b></div>
+              <p style={{ fontSize: 14, fontWeight: 740, marginBottom: 5 }}>{importedDiscovery.offer.origin} → {importedDiscovery.offer.destination} · {displayDate(importedDiscovery.offer.departureAt, "ru-RU")}</p>
+              <p style={{ fontSize: 15, fontWeight: 750, marginBottom: 8 }}>{displayMoney(importedDiscovery.offer.price, importedDiscovery.currency)} · ориентировочная цена</p>
+              <p style={{ fontSize: 12, color: "#7b808b", lineHeight: 1.5 }}>Это недавно найденное предложение, а не подтверждённый рейс iumrah Scanner. Для расчёта пакета ниже выберите опубликованный рейс или гибкие даты. Цена Aviasales не добавляется в смету автоматически.</p>
+              <button type="button" style={{ marginTop: 10, background: "#f5f5f7", border: 0, borderRadius: 99, padding: "9px 15px", fontWeight: 700, cursor: "pointer" }} onClick={() => { setImportedDiscovery(null); try { sessionStorage.removeItem("iumrah.flights.selected.offer.v1"); } catch { /* optional */ } }}>Убрать из подборки</button>
+            </section>}
 
             <section className={`${styles.card} ${styles.tripNativeCard}`}>
               <div className={styles.tripCardHeading}>

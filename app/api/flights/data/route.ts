@@ -19,6 +19,7 @@ export async function GET(request: NextRequest) {
   if (view === "calendar") params.set("direct", sp.get("direct") === "true" ? "true" : "false");
   else {
     if (arrivalReturn) params.set("return", arrivalReturn);
+    if (sp.get("fresh") === "1") params.set("fresh", "1");
     params.set("limit", String(Math.max(1, Math.min(100, Number(sp.get("limit") ?? 100) || 100))));
   }
   try {
