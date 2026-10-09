@@ -18,7 +18,7 @@ function load(source) {
   mod._compile(output, file);
   return mod.exports;
 }
-const { isLowFare, visibleDateOffers, isDirect, rankOffers } = load('lib/flights/discovery.ts');
+const { isLowFare, visibleDateOffers, isDirect, rankOffers, mergeCalendarFares } = load('lib/flights/discovery.ts');
 const { flightTicketHref, parseFlightTicket } = load('lib/flights/ticket-url.ts');
 const prices = [471, 598, 458, 433, 582, 546, 459, 398, 443, 491, 602, 461];
 assert.equal(isLowFare(398, prices), true, 'lowest observed fare green');
@@ -46,7 +46,19 @@ assert.ok(outbound.startsWith('/flights/ticket?ticket='), 'full page route');
 assert.deepEqual(parseFlightTicket(new URL(outbound, 'https://iumrah.uz').searchParams.get('ticket'))?.offer, directOneWay, 'share URL survives refresh');
 assert.equal(parseFlightTicket('{bad'), null, 'malformed ticket rejected');
 assert.equal(parseFlightTicket(JSON.stringify({ offer: { ...directOneWay, price: -1 } })), null, 'invalid fares rejected');
-console.log('PASS: 15 flight search, price-color, direct-filter, fallback, and ticket URL checks');
+// Mixed API responses may cover different dates. Keep only real route-matched,
+// one-way offers and choose the cheapest cached price per day.
+const groupedDay = { ...offer('grouped', 546), date: '2026-10-16' };
+const extraDay = { ...offer('extra', 267), departureAt: '2026-10-13T09:30:00Z' };
+const cheaperDay = offer('cheaper', 299);
+const wrongRoute = { ...offer('wrong-route', 1), destination: 'MED' };
+const wrongMonth = { ...offer('wrong-month', 1), departureAt: '2026-11-16T09:30:00Z' };
+const roundTripNotComparable = offer('roundtrip', 60, '2026-10-23T09:00:00Z');
+const merged = mergeCalendarFares([groupedDay], [extraDay, cheaperDay, wrongRoute, wrongMonth, roundTripNotComparable], 'TAS', 'JED', '2026-10', false);
+assert.deepEqual(merged.map(x => [x.date, x.price]), [['2026-10-13', 267], ['2026-10-16', 299]], 'additional actual days and cheaper observed one-way fare');
+assert.deepEqual(mergeCalendarFares([], [connection, extraDay], 'TAS', 'JED', '2026-10', true).map(x => x.date), ['2026-10-13'], 'direct-only excludes known connecting flights');
+assert.deepEqual(mergeCalendarFares([], [wrongRoute, wrongMonth], 'TAS', 'JED', '2026-10', false), [], 'never invent prices for another route/month');
+console.log('PASS: 18 flight search, calendar coverage, price-color, route matching, direct-filter, fallback, and ticket URL checks');
 
 }
 

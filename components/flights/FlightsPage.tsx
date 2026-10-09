@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
@@ -9,7 +10,7 @@ import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { Airport } from "@/lib/airports/types";
 import {
   addDays, airlineName, arrivalTime, aviasalesUrl, dateKey, displayDate, displayMoney,
-  durationText, isDirect, isLowFare, isoDay, visibleDateOffers, timeOf,
+  durationText, isDirect, isLowFare, isoDay, mergeCalendarFares, visibleDateOffers, timeOf,
   type CalendarFare, type FlightDataResponse, type FlightOffer, type RecommendedFlight, type RecommendationLeg,
 } from "@/lib/flights/discovery";
 import { flightTicketHref } from "@/lib/flights/ticket-url";
@@ -189,12 +190,24 @@ export function FlightsPage() {
       };
       try {
         if (origin === destination) throw new Error("Same airport");
-        const [calendarResult, exactResult] = await Promise.allSettled([read(days), read(exact)]);
+        const oneWayMonth = new URLSearchParams(base);
+        oneWayMonth.set("view", nonstop ? "direct" : "offers");
+        oneWayMonth.set("departure", departure.slice(0, 7));
+        oneWayMonth.set("limit", "100");
+        // Native uses grouped_prices for the calendar. Also query the
+        // documented prices_for_dates cache for genuinely observed one-way
+        // fares on missing days; the two sources can have different coverage.
+        const [calendarResult, exactResult, oneWayMonthResult] = await Promise.allSettled([
+          read(days), read(exact), read(oneWayMonth),
+        ]);
         if (controller.signal.aborted || seq !== runRef.current) return;
         const calendarData = calendarResult.status === "fulfilled" ? calendarResult.value : null;
         const exactData = exactResult.status === "fulfilled" ? exactResult.value : null;
-        let combined = exactData?.offers ?? [];
-        const newCalendar = calendarData?.days ?? [];
+        const monthData = oneWayMonthResult.status === "fulfilled" ? oneWayMonthResult.value : null;
+        // Include monthly one-way fares for the selected day regardless of how
+        // many exact-date offers were returned. This maximizes real coverage.
+        let combined = [...(exactData?.offers ?? []), ...(monthData?.offers ?? []).filter(f => dateKey(f.departureAt) === departure)];
+        const newCalendar = mergeCalendarFares(calendarData?.days ?? [], monthData?.offers ?? [], origin, destination, departure.slice(0, 7), nonstop);
         // The iOS store keeps genuinely observed one-way fares even when the search
         // form is set to round-trip. Travelpayouts does not guarantee a confirmed
         // return leg for each cached result: filtering it out hides cheap/direct fares.
@@ -207,13 +220,6 @@ export function FlightsPage() {
             const broad = await read(month);
             combined = [...combined, ...(broad.offers ?? []).filter(f => dateKey(f.departureAt) === departure)];
           } catch { /* exact-day and calendar responses remain usable */ }
-          if (roundTrip && combined.length < 6) {
-            month.delete("return");
-            try {
-              const oneWayMonth = await read(month);
-              combined = [...combined, ...(oneWayMonth.offers ?? []).filter(f => dateKey(f.departureAt) === departure)];
-            } catch { /* keep already confirmed results */ }
-          }
         }
         if (roundTrip && combined.length === 0) {
           const oneWay = new URLSearchParams(exact);
@@ -223,7 +229,7 @@ export function FlightsPage() {
         if (controller.signal.aborted || seq !== runRef.current) return;
         setCalendar(newCalendar); setCurrency(exactData?.currency || calendarData?.currency || "usd");
         setOffers(visibleDateOffers(combined, newCalendar, departure, nonstop));
-        setSearchError(!calendarData && !exactData);
+        setSearchError(!calendarData && !exactData && !monthData);
       } catch (error) { if (!controller.signal.aborted) { console.error("Flight discovery", error); setSearchError(true); setOffers([]); setCalendar([]); } }
       finally { if (!controller.signal.aborted && seq === runRef.current) { setLoading(false); setSearched(true); } }
     }, 300);
@@ -258,13 +264,22 @@ export function FlightsPage() {
     const task = async () => {
       setCalendarLoading(true);
       const results = await Promise.all(needed.map(async month => {
-        try {
-          const params = new URLSearchParams({ view: "calendar", origin, destination, currency: "usd", departure: month, direct: String(nonstop) });
-          const response = await fetch(`/api/flights/data?${params}`, { signal: controller.signal, cache: "no-store" });
-          if (!response.ok) return null;
-          const result = await response.json() as FlightDataResponse;
-          return result.ok && Array.isArray(result.days) ? { month, days: result.days } : null;
-        } catch { return null; }
+        const params = new URLSearchParams({ view: "calendar", origin, destination, currency: "usd", departure: month, direct: String(nonstop) });
+        const offersParams = new URLSearchParams({ view: nonstop ? "direct" : "offers", origin, destination, currency: "usd", departure: month, limit: "100" });
+        const fetchData = async (query: URLSearchParams): Promise<FlightDataResponse | null> => {
+          try {
+            const response = await fetch(`/api/flights/data?${query}`, { signal: controller.signal, cache: "no-store" });
+            if (!response.ok) return null;
+            const data = await response.json() as FlightDataResponse;
+            return data.ok ? data : null;
+          } catch { return null; }
+        };
+        const [grouped, monthly] = await Promise.all([fetchData(params), fetchData(offersParams)]);
+        if (!grouped && !monthly) return null;
+        return {
+          month,
+          days: mergeCalendarFares(grouped?.days ?? [], monthly?.offers ?? [], origin, destination, month, nonstop),
+        };
       }));
       if (!controller.signal.aborted) {
         const found = results.filter((item): item is { month: string; days: CalendarFare[] } => item !== null);
@@ -307,10 +322,16 @@ export function FlightsPage() {
   const airlineCodes = useMemo(() => [...new Set(offers.map(f => f.airlineCode.toUpperCase()).filter(Boolean))].sort(), [offers]);
   const favoritesIds = useMemo(() => new Set(favorites.map(f => f.id)), [favorites]);
   const priceMap = useMemo(() => {
-    const fares = new Map(calendar.map(c => [c.date, c.price]));
+    const fares = new Map<string, number>();
+    const consider = (day: CalendarFare) => {
+      if (!Number.isFinite(day.price) || day.price <= 0) return;
+      const current = fares.get(day.date);
+      if (current === undefined || day.price < current) fares.set(day.date, day.price);
+    };
+    for (const day of calendar) consider(day);
     for (const month of [calendarMonth, shiftMonth(calendarMonth, 1)]) {
       const loaded = monthlyCalendar[`${origin}|${destination}|${nonstop}|${month}`] ?? [];
-      for (const day of loaded) if (day.price > 0) fares.set(day.date, day.price);
+      for (const day of loaded) consider(day);
     }
     return fares;
   }, [calendar, calendarMonth, monthlyCalendar, origin, destination, nonstop]);
@@ -407,12 +428,13 @@ export function FlightsPage() {
         </section>}
       </div>
     </main>
-    {modal && <div className={styles.modalOverlay} onMouseDown={event => { if (event.target === event.currentTarget) close(); }}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={modal}>
+    {modal && typeof document !== "undefined" && createPortal(<div className={styles.modalOverlay} onMouseDown={event => { if (event.target === event.currentTarget) close(); }}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={modal}>
       <div className={styles.sheetHead}><h2>{modal === "origin" ? tr(["Откуда", "From", "Qayerdan", "Қаердан"]) : modal === "destination" ? tr(["Куда", "To", "Qayerga", "Қаерга"]) : modal === "calendar" ? tr(["Даты поездки", "Trip dates", "Safar sanalari", "Сафар саналари"]) : modal === "passengers" ? tr(["Паломники", "Pilgrims", "Ziyoratchilar", "Зиёратчилар"]) : modal === "filters" ? tr(["Фильтры", "Filters", "Filtrlar", "Фильтрлар"]) : modal === "airlines" ? tr(["Авиакомпании", "Airlines", "Aviakompaniyalar", "Авиакомпаниялар"]) : modal === "graph" ? tr(["График цен", "Price chart", "Narx grafigi", "Нарх графиги"]) : modal === "favorites" ? tr(["Избранное", "Favorites", "Sevimlilar", "Севимлилар"]) : tr(["Авиабилет", "Flight", "Aviachipta", "Авиачипта"])}</h2><button type="button" className={styles.roundIcon} onClick={close} aria-label="Close"><Glyph name="close" size={20} /></button></div>
       <div className={styles.sheetBody}>
         {(modal === "origin" || modal === "destination") && <><div className={styles.searchField}><Glyph name="location" size={20} /><input autoFocus type="search" value={airportTerm} onChange={e => setAirportTerm(e.target.value)} placeholder={tr(["Город или код аэропорта", "City or airport code", "Shahar yoki aeroport kodi", "Шаҳар ёки аэропорт коди"])} /></div><div className={styles.airportList}>{airportSearching && <span className={styles.spinner} />}{airportMatches.map(a => <button type="button" key={a.iata} onClick={() => chooseAirport(a)}><span className={styles.roundBlue}><Glyph name="airplane" size={16} /></span><span><b>{a.city || a.name}</b><small>{a.name} · {a.country}</small></span><strong>{a.iata}</strong></button>)}</div></>}
         {modal === "passengers" && <div className={styles.passengerRows}>{passengerRows.map(({ key, name, count, setter, min, max }) => <div key={key}><span><b>{name}</b></span><div><button type="button" disabled={count <= min} onClick={() => setter(n => Math.max(min, n - 1))}><Glyph name="minus" size={18} /></button><strong>{count}</strong><button type="button" disabled={count >= max} onClick={() => setter(n => Math.min(max, n + 1))}><Glyph name="plus" size={18} /></button></div></div>)}<button type="button" className={styles.primaryButton} onClick={close}>{tr(["Готово", "Done", "Tayyor", "Тайёр"])}</button></div>}
         {modal === "calendar" && <>
+          <p className={styles.calendarRoute}>{origin} → {destination} · {tr(["Цены за один перелёт", "One-way fare prices", "Bir tomonlama narxlar", "Бир томонлама нархлар"])}</p>
           <div className={styles.calendarPills}>
             <button type="button" className={!pickingReturn ? styles.pillActive : ""} onClick={() => setPickingReturn(false)}><small>{tr(["Туда", "Outbound", "Borish", "Бориш"])}</small><strong>{displayDate(departure, dateLocale[locale])}</strong></button>
             {(roundTrip || mode === "recommended") && <button type="button" className={pickingReturn ? styles.pillActive : ""} onClick={() => setPickingReturn(true)}><small>{tr(["Обратно", "Return", "Qaytish", "Қайтиш"])}</small><strong>{displayDate(returnDate, dateLocale[locale])}</strong></button>}
@@ -449,7 +471,7 @@ export function FlightsPage() {
         {modal === "favorites" && <div className={styles.favoriteList}>{favorites.length ? favorites.map(f => <div className={styles.favoriteItem} key={f.id}><button type="button" onClick={() => selectOffer(f)}><AirlineMark code={f.airlineCode} size={40} /><span><b>{f.origin} → {f.destination}</b><small>{airlineName(f.airlineCode)} · {displayMoney(f.price, currency)}</small></span></button><button type="button" className={styles.roundIcon} aria-label="Remove" onClick={() => toggleFavorite(f)}><Glyph name="close" size={17} /></button></div>) : <div className={styles.statusCard}><Glyph name="heart" size={22} /><span>{tr(["Нажмите сердечко на авиабилете, чтобы сохранить его.", "Tap the heart on a flight to save it.", "Saqlash uchun reysdagi yurakni bosing.", "Сақлаш учун рейсдаги юракни босинг."])}</span></div>}</div>}
 
       </div>
-    </section></div>}
+    </section></div>, document.body)}
   </div>;
 }
 

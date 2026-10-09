@@ -98,6 +98,35 @@ export function isLowFare(price: number, values: readonly number[]) {
   return sorted.length > 0 && price <= sorted[Math.max(0, Math.floor((sorted.length - 1) * 0.28))];
 }
 
+/** Combine two documented Travelpayouts cached-fare sources without
+ * inventing any date, price, airport or direct-flight status. The grouped
+ * calendar may be sparse; the one-way monthly prices_for_dates result can
+ * provide additional genuinely observed days or a lower observed price.
+ * All incoming offers must match the currently selected IATA route/month.
+ */
+export function mergeCalendarFares(
+  grouped: CalendarFare[], monthlyOffers: FlightOffer[],
+  origin: string, destination: string, month: string, directOnly: boolean,
+): CalendarFare[] {
+  const byDate = new Map<string, CalendarFare>();
+  const expectedOrigin = origin.toUpperCase();
+  const expectedDestination = destination.toUpperCase();
+  const consider = (offer: FlightOffer, date: string) => {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date.slice(0, 7) !== month) return;
+    if (offer.origin.toUpperCase() !== expectedOrigin || offer.destination.toUpperCase() !== expectedDestination) return;
+    if (!Number.isFinite(offer.price) || offer.price <= 0 || dateKey(offer.departureAt) !== date) return;
+    if (directOnly && !isDirect(offer)) return;
+    // Calendar labels represent one-way fares; do not compare the sum of a
+    // round-trip ticket against a one-way offer on the same date.
+    if (offer.returnAt) return;
+    const previous = byDate.get(date);
+    if (!previous || offer.price < previous.price) byDate.set(date, { ...offer, date });
+  };
+  for (const offer of grouped) consider(offer, offer.date);
+  for (const offer of monthlyOffers) consider(offer, dateKey(offer.departureAt));
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
 /** Port of selectedDateUnfilteredOffers + rankedOffers. An outbound one-way
  * fare remains visible while the search is set to round-trip, as on iOS. */
 export function visibleDateOffers(rows: FlightOffer[], calendar: CalendarFare[], date: string, directOnly: boolean) {

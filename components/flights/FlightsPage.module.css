@@ -221,3 +221,10 @@
 .chartBars span.lowFare { color: #239958; font-weight: 750; }
 .graphToggle { min-height: 62px; border-radius: 18px; background: white; padding: 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 15px; font-weight: 730; cursor: pointer; }
 .graphToggle input { width: 40px; height: 24px; accent-color: #3d8bf5; cursor: pointer; }
+
+/* Keep the native full-height bottom sheet above the global site header. */
+.modalOverlay { z-index: 100000; }
+.calendarRoute { margin: 0 0 12px; font-size: 12px; font-weight: 650; color: #7b7e86; text-align: center; }
+@media (max-width: 600px) {
+  .sheet { height: calc(100dvh - 78px); max-height: calc(100dvh - 78px); }
+}
