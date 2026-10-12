@@ -9,6 +9,8 @@ import {
 } from "@/lib/storefront-packages";
 import {
   readStorefrontCache,
+  readFlightRefreshProgress,
+  writeFlightRefreshProgress,
   writeStorefrontCache,
 } from "@/lib/storefront-cache";
 
@@ -116,9 +118,13 @@ function mergeFlightFirstPackages(freshItems: StorefrontPackage[], cachedItems: 
   });
 }
 
-async function rebuildFlightCache(baseUrl: string, candidateOffset = 0): Promise<ModeRefreshResult> {
+async function rebuildFlightCache(baseUrl: string): Promise<ModeRefreshResult> {
   const current = await readStorefrontCache("flight-first");
   const reusableCurrent = current?.items.length && !current.isExpired ? current : null;
+  const progress = await readFlightRefreshProgress();
+  // Server-side cursor is the authority. iOS/Android don't run the browser's
+  // POST refresh loop, so they must not depend on a web visitor opening a page.
+  const candidateOffset = progress?.nextOffset ?? 0;
   const result = await buildPricedStorefrontPackagesDetailed({
     origins: Array.from(STORE_ORIGINS),
     baseUrl,
@@ -126,6 +132,7 @@ async function rebuildFlightCache(baseUrl: string, candidateOffset = 0): Promise
     candidateBatchSize: FLIGHT_FIRST_BATCH_SIZE,
   });
   const items = mergeFlightFirstPackages(result.items, reusableCurrent?.items ?? []);
+  console.info(`[storefront-cache] flight-first attempt ${candidateOffset}..${result.nextCandidateOffset}/${result.candidateCount}: ${result.items.length} priced, ${result.failedCandidateCount} failed`);
 
   // Completion means every published outbound/return candidate has been attempted,
   // not that every supplier quote succeeded. Failed/unavailable quotes stay out of
@@ -140,6 +147,14 @@ async function rebuildFlightCache(baseUrl: string, candidateOffset = 0): Promise
         preservePackageIds: Boolean(reusableCurrent?.items.length),
       })
     : false;
+
+  // Store progress even when no supplier quote succeeds in a batch. Never
+  // advance past successfully priced items unless they were committed to D1.
+  if (written || result.items.length === 0) {
+    await writeFlightRefreshProgress(result.nextCandidateOffset, result.candidateCount);
+  } else {
+    console.error("[storefront-cache] flight-first batch could not be committed; preserving refresh cursor");
+  }
 
   return {
     mode: "flight-first",
@@ -264,7 +279,7 @@ function refreshModeOnce(
 ) {
   if (mode === "flight-first") {
     if (!flightRefreshInFlight) {
-      flightRefreshInFlight = rebuildFlightCache(baseUrl, cursorOffset).finally(() => {
+      flightRefreshInFlight = rebuildFlightCache(baseUrl).finally(() => {
         flightRefreshInFlight = null;
       });
     }
@@ -290,6 +305,23 @@ function scheduleFullRefresh(mode: StorefrontPackageEntryMode, baseUrl: string, 
 }
 
 
+function noPricedFlightPackages(candidateCount: number, cursor: number) {
+  return NextResponse.json({
+    ok: false,
+    cacheState: "unavailable",
+    refreshRecommended: false,
+    itemCount: 0,
+    totalItemCount: 0,
+    expectedItemCount: candidateCount,
+    nextRefreshCursor: cursor,
+    complete: true,
+    items: [],
+    error: candidateCount === 0
+      ? "STOREFRONT_NO_ELIGIBLE_FLIGHT_PAIRS"
+      : "STOREFRONT_NO_PRICED_PACKAGES",
+  }, { status: 503, headers: { "Cache-Control": "no-store" } });
+}
+
 function filteredItems(items: StorefrontPackage[], origins: string[], limit: number | null) {
   const filtered = items.filter((item) => origins.includes(item.originCode));
   return limit === null ? filtered : filtered.slice(0, limit);
@@ -304,6 +336,16 @@ export async function GET(request: NextRequest) {
   const baseUrl = packageApiBase();
 
   let cached = await readStorefrontCache(mode, cacheScope);
+
+  // If all candidate routes were attempted but no priced package could be
+  // published, report an actionable terminal state instead of a perpetual
+  // "building" spinner. Never fabricate a package price from raw airfare.
+  if (mode === "flight-first" && !cached?.items.length) {
+    const progress = await readFlightRefreshProgress();
+    if (progress && progress.nextOffset >= progress.candidateCount) {
+      return noPricedFlightPackages(progress.candidateCount, progress.nextOffset);
+    }
+  }
 
   // Expired Hotel First data is not reused as progress. The first small batch
   // starts a new 24-hour generation, then the client continues batch-by-batch.
@@ -337,6 +379,13 @@ export async function GET(request: NextRequest) {
 
   if (cached?.items.length) {
     const refreshRecommended = cached.refreshRecommended;
+    const progress = mode === "flight-first" ? await readFlightRefreshProgress() : null;
+    // Mobile clients only GET; advance their catalog in Cloudflare waitUntil.
+    // Work stays bounded to one candidate batch per request.
+    if (mode === "flight-first" && !cached.isComplete
+      && (!progress || progress.nextOffset < progress.candidateCount)) {
+      scheduleFullRefresh(mode, baseUrl);
+    }
 
     // Partial catalogues are advanced by explicit small POST batches from the web
     // client. Avoid a competing background Flight First rebuild at cursor 0.
@@ -351,7 +400,8 @@ export async function GET(request: NextRequest) {
       itemCount: items.length,
       totalItemCount: cached.items.length,
       complete: cached.isComplete,
-      nextRefreshCursor: 0,
+      nextRefreshCursor: progress?.nextOffset ?? 0,
+      expectedItemCount: progress?.candidateCount ?? null,
       items,
     }, { headers: { "Cache-Control": "no-store" } });
   }
@@ -373,6 +423,7 @@ export async function GET(request: NextRequest) {
         expectedItemCount: refreshed.expectedItemCount ?? null,
         complete: refreshed.complete ?? ready.isComplete,
         failedHotelCount: refreshed.failedHotelCount ?? 0,
+        failedCandidateCount: refreshed.failedCandidateCount ?? 0,
         nextRefreshCursor: mode === "flight-first"
           ? (refreshed.nextCandidateOffset ?? 0)
           : (refreshed.nextHotelOffset ?? 0),
@@ -380,7 +431,11 @@ export async function GET(request: NextRequest) {
       }, { headers: { "Cache-Control": "no-store" } });
     }
 
-    if ((refreshed.expectedItemCount ?? 0) > 0) {
+    if (mode === "flight-first" && refreshed.complete) {
+      return noPricedFlightPackages(refreshed.expectedItemCount ?? 0, refreshed.nextCandidateOffset ?? 0);
+    }
+
+    if ((refreshed.expectedItemCount ?? 0) > 0 && !refreshed.complete) {
       return NextResponse.json({
         ok: true,
         cacheState: "building",
@@ -393,6 +448,7 @@ export async function GET(request: NextRequest) {
         expectedItemCount: refreshed.expectedItemCount ?? null,
         complete: false,
         failedHotelCount: refreshed.failedHotelCount ?? 0,
+        failedCandidateCount: refreshed.failedCandidateCount ?? 0,
         nextRefreshCursor: mode === "flight-first"
           ? (refreshed.nextCandidateOffset ?? 0)
           : (refreshed.nextHotelOffset ?? 0),
@@ -439,6 +495,7 @@ async function refreshOneMode(
 
   const refreshed = await refreshModeOnce(mode, baseUrl, origin, cursor);
   const updated = await readStorefrontCache(mode, scope);
+  const flightProgress = mode === "flight-first" ? await readFlightRefreshProgress() : null;
   const itemCount = updated?.items.length ?? refreshed.itemCount;
   const complete = updated?.isComplete ?? refreshed.complete ?? false;
 
@@ -451,7 +508,7 @@ async function refreshOneMode(
     complete,
     failedHotelCount: refreshed.failedHotelCount ?? 0,
     nextRefreshCursor: mode === "flight-first"
-      ? (refreshed.nextCandidateOffset ?? cursor)
+      ? (flightProgress?.nextOffset ?? refreshed.nextCandidateOffset ?? cursor)
       : (refreshed.nextHotelOffset ?? cursor),
     generatedAt: updated?.generatedAt ?? null,
     expiresAt: updated?.expiresAt ?? null,

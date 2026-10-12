@@ -20,7 +20,7 @@ export type StorefrontPackageEntryMode = "flight-first" | "hotel-first";
 export type StorefrontPackageStatus = "ready" | "calculating";
 
 export const HOTEL_FIRST_ENGINE_VERSION = 7;
-export const FLIGHT_FIRST_ENGINE_VERSION = 4;
+export const FLIGHT_FIRST_ENGINE_VERSION = 5; // v5 balances origins and persists refresh progress
 
 export type StorefrontPackage = {
   id: string;
@@ -418,6 +418,40 @@ function buildCandidatesForOrigin(originCode: string, recommendations: CuratedFl
 
 type StorefrontHotelChoice = { hotel: HotelSummary; roomId: string | null };
 
+// Each bounded pricing batch should serve several departure cities, including
+// Tashkent. Pure date sorting could fill the first batch with offers from one
+// city, leaving every other origin with an empty public catalogue for hours.
+// Stable round-robin ordering also makes persisted candidate offsets repeatable.
+function orderStorefrontCandidates(items: Candidate[]) {
+  const byOrigin = new Map<string, Candidate[]>();
+  for (const item of items) {
+    const group = byOrigin.get(item.originCode) ?? [];
+    group.push(item);
+    byOrigin.set(item.originCode, group);
+  }
+  for (const group of byOrigin.values()) {
+    group.sort((a, b) => a.startDate.localeCompare(b.startDate) || a.key.localeCompare(b.key));
+  }
+  const origins = [
+    ...STORE_ORIGINS.filter((origin) => byOrigin.has(origin)),
+    ...[...byOrigin.keys()].filter((origin) => !STORE_ORIGINS.includes(origin as (typeof STORE_ORIGINS)[number])).sort(),
+  ];
+  const result: Candidate[] = [];
+  let remaining = items.length;
+  let index = 0;
+  while (remaining > 0) {
+    for (const origin of origins) {
+      const group = byOrigin.get(origin)!;
+      if (index < group.length) {
+        result.push(group[index]);
+        remaining -= 1;
+      }
+    }
+    index += 1;
+  }
+  return result;
+}
+
 async function candidatesForOrigins(origins: string[], baseUrl?: string) {
   // The public Flights inventory must be driven by the complete published one-way
   // recommendation feed. The optional storefront board can enrich an offer, but it
@@ -434,7 +468,7 @@ async function candidatesForOrigins(origins: string[], baseUrl?: string) {
   }
 
   const publishedCandidates = buildCandidatesFromStorefrontBoard([...mergedOptions.values()], origins);
-  if (publishedCandidates.length) return publishedCandidates;
+  if (publishedCandidates.length) return orderStorefrontCandidates(publishedCandidates);
 
   // Compatibility fallback for an older PackageEngine that exposes only the
   // recommendations projection. Keep this path only when the merged publication
@@ -446,9 +480,8 @@ async function candidatesForOrigins(origins: string[], baseUrl?: string) {
     }),
   );
 
-  return settled
-    .flatMap((result) => (result.status === "fulfilled" ? result.value : []))
-    .sort((a, b) => a.startDate.localeCompare(b.startDate));
+  return orderStorefrontCandidates(settled
+    .flatMap((result) => (result.status === "fulfilled" ? result.value : [])));
 }
 
 async function mapWithConcurrency<T, R>(items: T[], concurrency: number, task: (item: T) => Promise<R | null>) {

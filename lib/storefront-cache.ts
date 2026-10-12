@@ -33,6 +33,13 @@ type CacheRow = {
   is_complete: number;
 };
 
+type FlightProgressRow = {
+  next_offset: number;
+  candidate_count: number;
+  engine_version: number;
+  expires_at: string;
+};
+
 type SnapshotRow = {
   package_id: string;
   entry_mode: StorefrontPackageEntryMode;
@@ -181,12 +188,69 @@ export async function ensureStorefrontCacheSchema(db: D1Database) {
       )`),
       db.prepare("CREATE INDEX IF NOT EXISTS idx_storefront_package_snapshots_expiry ON storefront_package_snapshots(expires_at)"),
       db.prepare("CREATE INDEX IF NOT EXISTS idx_storefront_package_snapshots_mode ON storefront_package_snapshots(entry_mode, generated_at)"),
+      db.prepare(`CREATE TABLE IF NOT EXISTS storefront_flight_refresh_progress (
+        cache_key TEXT PRIMARY KEY,
+        next_offset INTEGER NOT NULL DEFAULT 0,
+        candidate_count INTEGER NOT NULL DEFAULT 0,
+        engine_version INTEGER NOT NULL,
+        expires_at TEXT NOT NULL
+      )`),
     ]).then(() => undefined).catch((error) => {
       schemaPromise = null;
       throw error;
     });
   }
   await schemaPromise;
+}
+
+// This cursor is independent from the number of *priced* packages: a batch can
+// attempt eight published routes and receive only one valid supplier quote.
+// Advancing by `items.length` would repeatedly process the same failed routes.
+export async function readFlightRefreshProgress() {
+  const db = getStorefrontDb();
+  if (!db) return null;
+  await ensureStorefrontCacheSchema(db);
+  const row = await db.prepare(`SELECT next_offset, candidate_count, engine_version, expires_at
+    FROM storefront_flight_refresh_progress WHERE cache_key = ? LIMIT 1`)
+    .bind(FLIGHT_KEY)
+    .first<FlightProgressRow>();
+  const expiry = Date.parse(row?.expires_at ?? "");
+  if (!row || row.engine_version !== FLIGHT_FIRST_ENGINE_VERSION
+    || !Number.isFinite(expiry) || expiry <= Date.now()) return null;
+  return {
+    nextOffset: Math.max(0, Number(row.next_offset) || 0),
+    candidateCount: Math.max(0, Number(row.candidate_count) || 0),
+  };
+}
+
+export async function writeFlightRefreshProgress(nextOffset: number, candidateCount: number) {
+  const db = getStorefrontDb();
+  if (!db) return false;
+  await ensureStorefrontCacheSchema(db);
+  const now = Date.now();
+  const expiry = new Date(now + STOREFRONT_CACHE_TTL_MS).toISOString();
+  // Use monotonic updates within one version/TTL. Simultaneous Cloudflare
+  // isolates must not move a cursor backwards after a slower batch completes.
+  await db.prepare(`INSERT INTO storefront_flight_refresh_progress
+    (cache_key, next_offset, candidate_count, engine_version, expires_at)
+    VALUES (?, ?, ?, ?, ?)
+    ON CONFLICT(cache_key) DO UPDATE SET
+      next_offset = CASE
+        WHEN engine_version != excluded.engine_version OR expires_at <= ?
+          THEN excluded.next_offset
+        ELSE MAX(next_offset, excluded.next_offset)
+      END,
+      candidate_count = excluded.candidate_count,
+      engine_version = excluded.engine_version,
+      expires_at = CASE
+        WHEN engine_version != excluded.engine_version OR expires_at <= ?
+          THEN excluded.expires_at
+        ELSE expires_at
+      END`)
+    .bind(FLIGHT_KEY, nextOffset, candidateCount, FLIGHT_FIRST_ENGINE_VERSION, expiry,
+      new Date(now).toISOString(), new Date(now).toISOString())
+    .run();
+  return true;
 }
 
 async function rowForMode(db: D1Database, mode: StorefrontPackageEntryMode, scope?: string): Promise<CacheRow | null> {
