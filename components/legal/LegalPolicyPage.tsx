@@ -1,13 +1,14 @@
 "use client";
 
+import { localizeCopy } from "@/lib/web-locale-bridge";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
-import type { SiteLocale } from "@/lib/site-i18n";
+import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
 import { PublicSegmentedNav } from "@/components/platform/PublicSegmentedNav";
 import styles from "./LegalPolicyPage.module.css";
 
 type PolicyKind = "privacy" | "refund" | "terms";
-type Language = SiteLocale;
+type Language = LegacySiteLocale;
 
 type Section = {
   title: string;
@@ -30,7 +31,7 @@ type PolicyNavigationCopy = {
   terms: string;
 };
 
-const POLICY_NAV_COPY: Record<Language, PolicyNavigationCopy> = {
+const POLICY_NAV_COPY: Record<LegacySiteLocale, PolicyNavigationCopy> = {
   ru: { ariaLabel: "Навигация по политикам iumrah", privacy: "Конфиденциальность", refund: "Возвраты", terms: "Условия" },
   en: { ariaLabel: "Iumrah policy navigation", privacy: "Privacy", refund: "Refunds", terms: "Terms" },
   uz: { ariaLabel: "iumrah siyosatlari bo‘yicha navigatsiya", privacy: "Maxfiylik", refund: "Qaytarish", terms: "Shartlar" },
@@ -44,7 +45,7 @@ const POLICY_NAV_ITEMS: Array<{ kind: PolicyKind; href: string; icon: SymbolName
 ];
 
 
-const privacy: Record<Language, PolicyCopy> = {
+const privacy: Record<LegacySiteLocale, PolicyCopy> = {
   ru: {
     title: "Политика конфиденциальности",
     subtitle: "Понятно о том, какие данные нужны iumrah для аккаунта, бронирования, поездки и поддержки.",
@@ -211,7 +212,7 @@ const privacy: Record<Language, PolicyCopy> = {
   },
 };
 
-const refund: Record<Language, PolicyCopy> = {
+const refund: Record<LegacySiteLocale, PolicyCopy> = {
   ru: {
     title: "Политика возврата",
     subtitle: "Каждый компонент поездки имеет собственные условия. iumrah показывает их до оплаты и применяет к конкретному бронированию.",
@@ -365,7 +366,7 @@ const refund: Record<Language, PolicyCopy> = {
 
 
 
-const terms: Record<Language, PolicyCopy> = {
+const terms: Record<LegacySiteLocale, PolicyCopy> = {
   ru: {
     title: "Условия использования",
     subtitle: "Правила использования iumrah для поиска, конфигурации и оформления индивидуальной Умры.",
@@ -562,8 +563,8 @@ const terms: Record<Language, PolicyCopy> = {
 
 export function LegalPolicyPage({ kind }: { kind: PolicyKind }) {
   const { locale } = useSiteLocale();
-  const copy = ({ privacy, refund, terms } as const)[kind][locale];
-  const navigation = POLICY_NAV_COPY[locale];
+  const copy = localizeCopy(({ privacy, refund, terms } as const)[kind], locale, `policy-${kind}`);
+  const navigation = localizeCopy(POLICY_NAV_COPY, locale, "policyNav");
 
   return (
     <main className={styles.page}>

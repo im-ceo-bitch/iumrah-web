@@ -1,10 +1,11 @@
 "use client";
 
+import { localizeCopy } from "@/lib/web-locale-bridge";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
-import type { SiteLocale } from "@/lib/site-i18n";
+import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
 import {
   buildGeneratorTrace,
   clearPackageDraft,
@@ -32,7 +33,7 @@ type Copy = {
   createError: string; syncWarning: string; bookingId: string; flightFare: string; hotelFare: string; transferRefund: string; servicesRefund: string;
 };
 
-const COPY: Record<SiteLocale, Copy> = {
+const COPY: Record<LegacySiteLocale, Copy> = {
   ru: {
     kicker: "FINAL REVIEW · IUMRAH BOOKING", titleA: "Проверим", titleB: "Вашу поездку.", subtitle: "Перед подтверждением iumrah ещё раз проверит доступность выбранного отеля и перелётов.", packageLabel: "ПАКЕТ УМРЫ", pilgrims: "паломников", pilgrim: "паломник",
     serverVerified: "Проверено сервером", total: "Итого за пакет", perPerson: "на человека", outbound: "Туда", inbound: "Обратно", makkah: "Мекка", madinah: "Медина", nights: "ноч.", room: "Номер",
@@ -75,7 +76,7 @@ const COPY: Record<SiteLocale, Copy> = {
   },
 };
 
-const BOOKING_PAGE_COPY: Record<SiteLocale, {
+const BOOKING_PAGE_COPY: Record<LegacySiteLocale, {
   detailsTitle: string;
   detailsBody: string;
   profileCardTitle: string;
@@ -167,8 +168,8 @@ function roomName(hotel: WebPackageDraft["makkahHotel"], roomId: string | null) 
 
 export function BookingClient() {
   const { locale } = useSiteLocale();
-  const t = COPY[locale];
-  const bookingUi = BOOKING_PAGE_COPY[locale];
+  const t = localizeCopy(COPY, locale, "booking");
+  const bookingUi = localizeCopy(BOOKING_PAGE_COPY, locale, "bookingPage");
   const [draft, setDraft] = useState<WebPackageDraft | null>(null);
   const [stored, setStored] = useState<StoredWebBooking | null>(null);
   const [firstName, setFirstName] = useState("");
@@ -385,7 +386,7 @@ export function BookingClient() {
 
 type CheckoutPolicyPoint = { icon: SymbolName; title: string; badge?: string; body: string };
 
-const CHECKOUT_POLICY_COPY: Record<SiteLocale, {
+const CHECKOUT_POLICY_COPY: Record<LegacySiteLocale, {
   refundTitle: string; refundSubtitle: string; refundRules: CheckoutPolicyPoint[]; termsTitle: string; termsBody: string;
   paymentTitle: string; paymentSubtitle: string; paymentRules: CheckoutPolicyPoint[];
 }> = {
@@ -456,7 +457,7 @@ const CHECKOUT_POLICY_COPY: Record<SiteLocale, {
 };
 
 function RefundPolicySheet({ locale, done, onClose }: { locale: SiteLocale; done: string; onClose: () => void }) {
-  const copy = CHECKOUT_POLICY_COPY[locale];
+  const copy = localizeCopy(CHECKOUT_POLICY_COPY, locale, "checkoutPolicy");
   const action = <button type="button" className={styles.sheetNavAction} onClick={onClose}>{done}</button>;
   return <BottomSheet title={copy.refundTitle} onClose={onClose} action={action}><div className={styles.policySheetBody}>
     <div className={styles.policyHero}><span className={styles.policyHeroIcon}><Symbol name="refund" size={20} /></span><div><strong>{copy.refundTitle}</strong><p>{copy.refundSubtitle}</p></div></div>
@@ -466,7 +467,7 @@ function RefundPolicySheet({ locale, done, onClose }: { locale: SiteLocale; done
 }
 
 function PaymentSecuritySheet({ locale, t, onClose }: { locale: SiteLocale; t: Copy; onClose: () => void }) {
-  const copy = CHECKOUT_POLICY_COPY[locale];
+  const copy = localizeCopy(CHECKOUT_POLICY_COPY, locale, "checkoutPolicy");
   const action = <button type="button" className={styles.sheetNavAction} onClick={onClose}>{t.close}</button>;
   return <BottomSheet title={copy.paymentTitle} onClose={onClose} action={action}><div className={styles.policySheetBody}>
     <div className={styles.paymentMiniNotice}><div className={styles.paymentMiniHead}><span><Symbol name="tools" size={18} /></span><div><strong>{t.paymentTitle}</strong><small>{t.paymentKicker}</small></div></div><p>{t.paymentBody}</p><div className={styles.paymentChips}><span><Symbol name="documentText" size={13} />{t.invoice}</span><span><Symbol name="checkSeal" size={13} />{t.receipt}</span></div></div>
@@ -487,5 +488,7 @@ function ProfileCaptureSheet({ t, firstName, lastName, phone, telegram, whatsapp
 }
 
 function BottomSheet({ title, onClose, action, children }: { title: string; onClose: () => void; action?: ReactNode; children: ReactNode }) {
-  return <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={title}><span className={styles.sheetHandle} /><div className={styles.sheetTop}><button type="button" className={styles.sheetClose} onClick={onClose} aria-label="Close"><Symbol name="close" size={15} /></button><strong>{title}</strong>{action ?? <span className={styles.sheetTopSpacer} />}</div>{children}</section></div>;
+  const { locale } = useSiteLocale();
+  const closeCopy = localizeCopy(COPY, locale, "booking").close;
+  return <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={title}><span className={styles.sheetHandle} /><div className={styles.sheetTop}><button type="button" className={styles.sheetClose} onClick={onClose} aria-label={closeCopy}><Symbol name="close" size={15} /></button><strong>{title}</strong>{action ?? <span className={styles.sheetTopSpacer} />}</div>{children}</section></div>;
 }

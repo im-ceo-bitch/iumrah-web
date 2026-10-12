@@ -1,0 +1,1028 @@
+{
+  "site": {
+    "nav": {
+      "home": "Untuk jemaah",
+      "flights": "Penerbangan",
+      "hotels": "Hotel",
+      "configurator": "Pembina pakej",
+      "care": "Iumrah Care",
+      "account": "Iumrah ID",
+      "menuTitle": "Navigasi",
+      "menuBody": "Terokai bahagian laman dan terus ke pakej tersedia atau pembina pakej.",
+      "localeTitle": "Bahasa"
+    },
+    "home": {
+      "heroEyebrow": "UMRAH PERSENDIRIAN · IUMRAH PROJECT",
+      "heroTitle": "Rancang Umrah anda.",
+      "heroTitleAccent": "Dalam 5 minit.",
+      "heroLead": "Perjalanan Umrah persendirian tanpa jadual rombongan. Penerbangan, hotel, pemindahan dan bantuan dalam satu pakej yang jelas.",
+      "primaryCta": "Rancang Umrah saya",
+      "secondaryCta": "Lihat tarikh tersedia",
+      "readyEyebrow": "TARIKH TERSEDIA · PENERBANGAN TERUS",
+      "readyTitle": "Pilih tarikh.",
+      "readyTitleBreak": "Pakej sudah disediakan.",
+      "readyBody": "Penerbangan terus digabungkan dengan hotel dan perkhidmatan menjadi pakej Umrah persendirian dengan satu harga akhir, tanpa memaparkan harga setiap komponen.",
+      "readyEmptyTitle": "Pakej sedang dikira semula.",
+      "readyEmptyBody": "Anda masih boleh membuka pembina pakej; harga akhir dikira di pelayan sebagai satu pakej.",
+      "openConfigurator": "Buka pembina pakej",
+      "viewAllPackages": "Lihat semua penerbangan",
+      "publishedCount": "penerbangan",
+      "footnoteIndividual": "Pakej persendirian",
+      "footnoteDirect": "Penerbangan terus sahaja",
+      "footnoteHidden": "Harga komponen disembunyikan",
+      "directFlightsEyebrow": "LALUAN PERSENDIRIAN ANDA",
+      "directFlightsTitle": "Makkah dan Madinah.",
+      "directFlightsBody": "Tiada jadual rombongan. Tiada puluhan tempahan berasingan.",
+      "closingEyebrow": "UMRAH ANDA BERMULA DI SINI",
+      "closingTitle": "Rancang perjalanan",
+      "closingTitleBreak": "mengikut cara anda.",
+      "closingBody": "Persendirian. Jelas. Dibantu di setiap langkah.",
+      "closingCta": "Mula merancang",
+      "storyEyebrow": "SATU PERJALANAN · SATU PLATFORM",
+      "storyTitle": "Seluruh perjalanan.",
+      "storyTitleBreak": "Di satu tempat.",
+      "storyBody": "Iumrah menyatukan bahagian penting perjalanan dalam satu aliran digital supaya anda tidak perlu mengurus Umrah melalui banyak laman dan mesej.",
+      "howEyebrow": "CARA IA BERFUNGSI",
+      "howTitle": "Daripada idea kepada perjalanan.",
+      "howTitleBreak": "Tanpa langkah yang rumit.",
+      "howBody": "Tanpa perlu menghantar permintaan kepada ejen; proses yang telus terus menunjukkan rancangan perjalanan anda.",
+      "experienceEyebrow": "UMRAH PERSENDIRIAN",
+      "experienceTitle": "Bukan lawatan mengikut jadual orang lain.",
+      "experienceTitleBreak": "Perjalanan anda.",
+      "experienceBody": "Anda memilih tahap hotel, rentak, tarikh dan perkhidmatan tambahan. Iumrah menyatukannya dalam satu sistem yang jelas.",
+      "careEyebrow": "IUMRAH CARE",
+      "careTitle": "Pengiraan selesai.",
+      "careTitleBreak": "Bantuan berterusan.",
+      "careBody": "Apabila perjalanan bermula, Iumrah Care terus membantu berdasarkan laluan anda.",
+      "footerMissionA": "Platform Umrah bebas.",
+      "footerMissionB": "Dibina untuk jemaah.",
+      "footerSince": "Sejak 2026",
+      "footerBorn": "Iumrah Project · Dilahirkan di Makkah"
+    },
+    "flights": {
+      "eyebrow": "PENERBANGAN · LALUAN TERUS",
+      "title": "Penerbangan terus untuk Umrah anda.",
+      "subtitle": "Pilih bandar berlepas dan destinasi. Iumrah menggabungkan penerbangan terus, hotel dan perkhidmatan menjadi satu harga akhir pakej.",
+      "autoOriginLabel": "Lapangan terbang berlepas",
+      "autoOriginHint": "Dikesan secara automatik",
+      "from": "Dari",
+      "to": "Ke",
+      "all": "Semua",
+      "allOrigins": "Semua bandar",
+      "allDestinations": "Semua destinasi",
+      "allPackages": "Semua pakej",
+      "openConfigurator": "Buka pembina pakej",
+      "packageCount": "Pakej",
+      "publishedPackages": "Penerbangan terus terpilih",
+      "emptyTitle": "Belum ada pakej tersedia.",
+      "emptyBody": "Cuba penapis lain atau buka pembina pakej untuk merancang perjalanan."
+    },
+    "cards": {
+      "perPerson": "pakej · 1 jemaah",
+      "forTwo": "pakej untuk dua orang",
+      "preCalculated": "Anggaran awal",
+      "generated": "Dibina secara automatik oleh",
+      "generatedBy": "Iumrah Configurator",
+      "makkahOnly": "Makkah sahaja",
+      "makkahMadinah": "Makkah + Madinah",
+      "nights": "malam",
+      "days": "hari",
+      "packageLabel": "pakej",
+      "personLabel": "jemaah",
+      "openPackage": "Buka pakej",
+      "calculatingPackage": "Mengira pakej",
+      "hotelLineTitle": "Hotel"
+    }
+  },
+  "phrases": {
+    "Поможем собрать и оформить вашу Умру": "Kami membantu merancang dan menempah Umrah anda",
+    "Если не хочется разбираться во всём самостоятельно, iumrah Care поможет подобрать маршрут, отель и услуги, проверить детали и довести бронирование до готовой поездки.": "Jika anda tidak mahu mengurus semuanya sendiri, iumrah Care membantu memilih laluan, hotel dan perkhidmatan, menyemak butiran serta menyiapkan tempahan.",
+    "Помощь до, во время и после поездки": "Bantuan sebelum, semasa dan selepas perjalanan",
+    "Чат": "Sembang",
+    "Доступен": "Tersedia",
+    "После брони": "Selepas tempahan",
+    "Позвонить": "Telefon",
+    "Узбекистан": "Uzbekistan",
+    "Care привязан к вашей активной поездке": "Care dipautkan kepada perjalanan aktif anda",
+    "Личный чат с iumrah Care откроется автоматически, когда появится активное бронирование. До этого можно позвонить или написать в Telegram.": "Sembang peribadi dengan iumrah Care akan dibuka secara automatik selepas ada tempahan aktif. Sebelum itu anda boleh menelefon atau menghubungi kami melalui Telegram.",
+    "Чем мы можем помочь": "Bagaimana kami boleh membantu?",
+    "Один контакт для практических вопросов по вашей поездке.": "Satu tempat untuk semua pertanyaan praktikal perjalanan anda.",
+    "Быстрые ответы": "Jawapan pantas",
+    "Самое важное до обращения в Care.": "Perkara penting sebelum menghubungi Care.",
+    "Перелёт и маршрут": "Penerbangan dan laluan",
+    "Отель и размещение": "Hotel dan penginapan",
+    "Трансфер и услуги": "Pemindahan dan perkhidmatan",
+    "Изменения бронирования": "Perubahan tempahan",
+    "Когда откроется личный чат?": "Bilakah sembang peribadi tersedia?",
+    "Он открывается автоматически для активного бронирования, чтобы переписка всегда была привязана к конкретной поездке.": "Sembang dibuka secara automatik untuk tempahan aktif supaya perbualan kekal dikaitkan dengan perjalanan anda.",
+    "Можно обратиться до бронирования?": "Bolehkah saya menghubungi sebelum menempah?",
+    "Да. Позвоните или напишите в Telegram — поможем разобраться с вариантами ещё до создания бронирования.": "Boleh. Telefon atau mesej melalui Telegram; kami membantu memilih pilihan sebelum membuat tempahan.",
+    "С чем поможет Care?": "Apakah yang boleh dibantu oleh Care?",
+    "Маршрут, отель, трансфер, услуги, вопросы по бронированию и практические изменения, связанные с поездкой.": "Laluan, hotel, pemindahan, perkhidmatan, pertanyaan tempahan dan perubahan perjalanan.",
+    "Adults": "Dewasa",
+    "Children": "Kanak-kanak",
+    "Infants": "Bayi",
+    "Flights for your journey": "Penerbangan untuk perjalanan anda",
+    "Global search": "Carian global",
+    "iumrah recommends": "Cadangan iumrah",
+    "Flight search": "Cari penerbangan",
+    "FROM": "DARI",
+    "TO": "KE",
+    "Umrah route": "Laluan Umrah",
+    "Makkah": "Makkah",
+    "Makkah + Madinah": "Makkah + Madinah",
+    "DATES": "TARIKH",
+    "PILGRIMS": "JEMAAH",
+    "economy": "ekonomi",
+    "One way": "Sehala",
+    "Round trip": "Pergi balik",
+    "Price chart": "Carta harga",
+    "Non-stop": "Tanpa transit",
+    "Airlines": "Syarikat penerbangan",
+    "non-stop only": "terus sahaja",
+    "recently found fares": "tambang yang ditemui baru-baru ini",
+    "Searching for matching flights": "Mencari penerbangan yang sesuai",
+    "Results appear as fare options are checked.": "Hasil dipaparkan apabila pilihan tambang diperiksa.",
+    "Could not refresh flights": "Gagal mengemas kini penerbangan",
+    "No flights found for these parameters": "Tiada penerbangan mengikut kriteria ini",
+    "Try another date or filter, or continue with Aviasales.": "Cuba tarikh atau penapis lain, atau teruskan di Aviasales.",
+    "Some offers are one-way fares. Check the return flight separately before booking.": "Sesetengah tawaran adalah sehala. Semak penerbangan balik secara berasingan sebelum menempah.",
+    "Nearby cheaper dates": "Tarikh berhampiran yang lebih murah",
+    "If your dates are flexible, compare recently found fares.": "Jika tarikh fleksibel, bandingkan tambang terkini.",
+    "Prices are based on recently found Aviasales fares. Live price and availability are reconfirmed before booking.": "Harga berdasarkan tambang Aviasales yang ditemui baru-baru ini. Harga dan ketersediaan semasa disemak semula sebelum tempahan.",
+    "Published non-stop flights from the iumrah database. Select outbound and return flights separately.": "Penerbangan terus daripada pangkalan data iumrah. Pilih penerbangan pergi dan balik secara berasingan.",
+    "Outbound flights": "Penerbangan pergi",
+    "Return flights": "Penerbangan balik",
+    "Selected": "Dipilih",
+    "Select flight": "Pilih penerbangan",
+    "No published flights for this route.": "Tiada penerbangan tersedia untuk laluan ini.",
+    "Open Umrah configurator": "Buka pembina Umrah",
+    "From": "Dari",
+    "To": "Ke",
+    "Trip dates": "Tarikh perjalanan",
+    "Pilgrims": "Jemaah",
+    "Filters": "Penapis",
+    "Favorites": "Kegemaran",
+    "Flight": "Penerbangan",
+    "City or airport code": "Bandar atau kod lapangan terbang",
+    "Done": "Selesai",
+    "One-way fare prices": "Harga tiket sehala",
+    "Outbound": "Pergi",
+    "Return": "Balik",
+    "Previous month": "Bulan sebelumnya",
+    "Next month": "Bulan seterusnya",
+    "Loading prices": "Memuatkan harga",
+    "Prices are per one-way ticket and based on recent Aviasales searches.": "Harga bagi setiap tiket sehala dan berdasarkan carian Aviasales terkini.",
+    "All airlines": "Semua syarikat penerbangan",
+    "Show flights": "Papar penerbangan",
+    "1 passenger · economy": "1 penumpang · ekonomi",
+    "Flight direction": "Arah penerbangan",
+    "Outbound flight": "Penerbangan pergi",
+    "Return flight": "Penerbangan balik",
+    "Selected date": "Tarikh dipilih",
+    "No fare data for these dates": "Tiada data harga untuk tarikh ini",
+    "These are recently cached one-way fares, not the price of a full return ticket.": "Ini ialah tambang sehala yang disimpan, bukan harga tiket pergi balik penuh.",
+    "Non-stop flights only": "Penerbangan terus sahaja",
+    "Tap the heart on a flight to save it.": "Ketik ikon hati pada penerbangan untuk menyimpannya.",
+    "Back to flights": "Kembali ke penerbangan",
+    "Flight not found": "Penerbangan tidak ditemui",
+    "Return to search and choose a fare again.": "Kembali ke carian dan pilih tiket semula.",
+    "Back": "Kembali",
+    "Flight link copied": "Pautan penerbangan disalin",
+    "Recently found fare · not a confirmed booking": "Tambang terkini · bukan tempahan disahkan",
+    "Recently searched fare": "Tambang carian terkini",
+    "Checking…": "Menyemak…",
+    "Refresh price": "Kemas kini harga",
+    "This cached fare could not be found again. Check live price with the seller.": "Tambang tersimpan ini tidak ditemui lagi. Semak harga semasa dengan penjual.",
+    "Number unconfirmed": "Nombor belum disahkan",
+    "Ticket itinerary": "Jadual perjalanan tiket",
+    "Carrier unconfirmed": "Syarikat penerbangan belum disahkan",
+    "Fare conditions": "Syarat tambang",
+    "Cabin & checked baggage": "Kabin dan bagasi daftar masuk",
+    "Confirmed during fare check": "Disahkan semasa semakan tambang",
+    "Route": "Laluan",
+    "Connecting": "Transit",
+    "Changes & refunds": "Perubahan dan bayaran balik",
+    "According to seller rules": "Mengikut syarat penjual",
+    "Ticket type": "Jenis tiket",
+    "Unconfirmed": "Belum disahkan",
+    "Return carrier and flight number are not verified by the Data API. Confirm before paying.": "Syarikat penerbangan dan nombor penerbangan balik tidak disahkan oleh Data API. Sahkan sebelum membayar.",
+    "Connecting itinerary": "Laluan transit",
+    "Data API lacks intermediate airports and layover durations. Confirm every segment with Aviasales.": "Data API tidak menyediakan lapangan terbang transit dan tempoh persinggahan. Semak setiap segmen di Aviasales.",
+    "View all flight legs on Aviasales": "Lihat semua segmen penerbangan di Aviasales",
+    "Flight saved": "Penerbangan disimpan",
+    "Save and track fare": "Simpan dan pantau tambang",
+    "Return to this ticket from favorites. Automatic web fare alerts are not yet enabled.": "Buka semula tiket ini daripada kegemaran. Makluman tambang automatik di web belum tersedia.",
+    "This is a recently found fare. Verify price, baggage, and seat availability before payment.": "Ini ialah tambang yang ditemui baru-baru ini. Semak harga, bagasi dan ketersediaan tempat duduk sebelum membayar.",
+    "Check fare & buy": "Semak tambang dan beli",
+    "Flight saved for package": "Penerbangan disimpan untuk pakej",
+    "Save for Umrah package": "Simpan untuk pakej Umrah",
+    "Continue to Umrah package": "Teruskan ke pakej Umrah",
+    "stops": "transit",
+    "Flight number unconfirmed": "Nombor penerbangan belum disahkan",
+    "Connecting flight: segment details available from seller.": "Penerbangan transit: butiran segmen tersedia daripada penjual.",
+    "Estimated arrival time": "Anggaran waktu ketibaan",
+    "BORN IN MAKKAH": "DILAHIRKAN DI MAKKAH",
+    "Why Iumrah Project": "Mengapa Iumrah Project?",
+    "Iumrah did not begin as an idea for another travel service. It began with experience.": "Iumrah bukan sekadar idea perkhidmatan perjalanan baharu. Semuanya bermula dengan pengalaman.",
+    "Born in Makkah": "Dilahirkan di Makkah",
+    "> 1 year with pilgrims": "Lebih 1 tahun bersama jemaah",
+    "Built for benefit": "Dibina untuk manfaat",
+    "Why Project": "Mengapa Project?",
+    "What Iumrah stands on": "Prinsip Iumrah",
+    "Independent Umrah": "Umrah sendiri",
+    "Family and friends": "Keluarga dan rakan",
+    "Full package": "Pakej lengkap",
+    "Care, not noise": "Prihatin tanpa gangguan",
+    "Our task": "Misi kami",
+    "What Iumrah is today": "Iumrah hari ini",
+    "ONE JOURNEY INFRASTRUCTURE": "INFRASTRUKTUR SATU PERJALANAN",
+    "One booking. One payment. One journey.": "Satu tempahan. Satu pembayaran. Satu perjalanan.",
+    "1 booking": "1 tempahan",
+    "1 payment": "1 pembayaran",
+    "1 journey": "1 perjalanan",
+    "Every component is tied to one Booking ID.": "Setiap komponen dipautkan kepada satu ID tempahan.",
+    "The pilgrim pays for the trip as one package.": "Jemaah membayar perjalanan sebagai satu pakej.",
+    "Statuses and services live in one itinerary.": "Status dan perkhidmatan dalam satu jadual perjalanan.",
+    "What happens under the hood": "Bagaimana sistem berfungsi",
+    "Flights": "Penerbangan",
+    "Hotels": "Hotel",
+    "Transfer": "Pemindahan",
+    "Guide": "Pembimbing",
+    "Orders": "Pesanan",
+    "Payment": "Pembayaran",
+    "Pricing": "Penetapan harga",
+    "Not eight separate orders. One Iumrah Booking.": "Bukan lapan pesanan berasingan. Satu tempahan Iumrah.",
+    "Open configurator": "Buka pembina pakej",
+    "Back home": "Kembali ke laman utama",
+    "IUMRAH ADVISOR · VOICE GUIDE": "IUMRAH ADVISOR · PANDUAN SUARA",
+    "Advisor guides your Umrah by voice.": "Advisor membimbing Umrah anda melalui suara.",
+    "A calm voice at the right moment": "Suara tenang pada masa yang tepat",
+    "10 languages": "10 bahasa",
+    "Complete Umrah": "Selesaikan Umrah",
+    "Voice guidance": "Panduan suara",
+    "No extra noise": "Tanpa gangguan tambahan",
+    "Technology should not distract from worship.": "Teknologi tidak sepatutnya mengganggu ibadah.",
+    "Open in App Store": "Buka dalam App Store",
+    "INTEGRATION · CHATGPT": "INTEGRASI · CHATGPT",
+    "Ask ChatGPT.": "Tanya ChatGPT.",
+    "Iumrah finds the package.": "Iumrah mencari pakejnya.",
+    "View packages": "Lihat pakej",
+    "EXAMPLE REQUEST": "CONTOH PERMINTAAN",
+    "WHAT THE INTEGRATION CAN DO": "KEUPAYAAN INTEGRASI",
+    "Search without another form.": "Cari tanpa borang tambahan.",
+    "Search ready packages": "Cari pakej tersedia",
+    "Open package details": "Buka butiran pakej",
+    "Check departure cities": "Semak bandar berlepas",
+    "PUBLIC CATALOG ONLY": "KATALOG AWAM SAHAJA",
+    "Private data stays outside the integration.": "Data peribadi kekal di luar integrasi.",
+    "Does not take payments": "Tidak menerima pembayaran",
+    "Does not receive passport data": "Tidak menerima data pasport",
+    "Does not read private bookings": "Tidak membaca tempahan peribadi",
+    "Does not invent prices — it uses server data from Iumrah": "Tidak mereka harga — menggunakan data pelayan Iumrah",
+    "TRY ASKING": "CUBA TANYA",
+    "Use normal language.": "Gunakan bahasa biasa.",
+    "Open flights": "Buka penerbangan",
+    "Build Umrah": "Bina pakej Umrah",
+    "INTEGRATION · TELEGRAM": "INTEGRASI · TELEGRAM",
+    "Your booking changes.": "Tempahan anda berubah.",
+    "Telegram tells you first.": "Telegram memaklumkan dahulu.",
+    "Connect my booking": "Sambungkan tempahan saya",
+    "LIVE STATUS": "STATUS LANGSUNG",
+    "Checking availability": "Menyemak ketersediaan",
+    "Status": "Status",
+    "Timer": "Pemasa",
+    "Secure": "Selamat",
+    "Telegram bot": "Bot Telegram",
+    "NO NEED TO WATCH A PAGE": "TIDAK PERLU MEMANTAU HALAMAN",
+    "Iumrah comes to you.": "Iumrah menghubungi anda.",
+    "Live booking status": "Status tempahan langsung",
+    "Live timers": "Pemasa langsung",
+    "Events you should not miss": "Peristiwa penting",
+    "ONE-TIME LINK": "PAUTAN SEKALI GUNA",
+    "Connected in a few seconds.": "Disambungkan dalam beberapa saat.",
+    "Create the booking": "Buat tempahan",
+    "Tap “Connect Telegram”": "Ketik “Sambungkan Telegram”",
+    "Receive updates": "Terima kemas kini",
+    "PRIVATE BY DEFAULT": "PRIVASI SECARA LALAI",
+    "Telegram does not become a second iumrah database.": "Telegram bukan pangkalan data kedua iumrah.",
+    "One-time 10-minute link": "Pautan sekali guna sah 10 minit",
+    "Booking token is never stored in plain text": "Token tempahan tidak disimpan sebagai teks biasa",
+    "Status always comes from the single iumrah server": "Status sentiasa daripada pelayan tunggal iumrah",
+    "READY TO CONNECT": "SEDIA DISAMBUNGKAN",
+    "Already have a booking?": "Sudah ada tempahan?",
+    "Build and create a booking": "Bina pakej dan tempahan",
+    "Your booking, right inside Telegram.": "Tempahan anda terus di Telegram.",
+    "Live trip status": "Status perjalanan langsung",
+    "Live timers for every stage": "Pemasa setiap peringkat",
+    "Alerts for important changes": "Makluman perubahan penting",
+    "No logins or passwords after linking": "Tiada log masuk atau kata laluan selepas dipautkan",
+    "Connect Telegram": "Sambungkan Telegram",
+    "Creating a secure link…": "Mencipta pautan selamat…",
+    "Preparing your booking for Telegram…": "Menyediakan tempahan untuk Telegram…",
+    "We could not create the link. Try again in a few seconds.": "Gagal mencipta pautan. Cuba lagi sebentar.",
+    "How the Telegram integration works": "Bagaimana integrasi Telegram berfungsi",
+    "Code": "Kod",
+    "Refund Policy": "Polisi Bayaran Balik",
+    "Privacy Policy": "Dasar Privasi",
+    "Terms": "Terma",
+    "Privacy": "Privasi",
+    "Refunds": "Bayaran balik",
+    "Iumrah policy navigation": "Navigasi polisi Iumrah",
+    "Each travel component has its own terms. iumrah shows them before payment and applies them to your booking.": "Setiap bahagian perjalanan mempunyai syarat tersendiri. iumrah memaparkannya sebelum pembayaran dan menggunakannya pada tempahan.",
+    "Hotel": "Hotel",
+    "Non-refundable by default": "Secara lalai tidak boleh dibayar balik",
+    "Free until 5 days before": "Percuma sehingga 5 hari sebelumnya",
+    "Refundable before service starts": "Boleh dibayar balik sebelum perkhidmatan bermula",
+    "Terms are fixed at booking": "Terma ditetapkan ketika tempahan",
+    "Manual payment security": "Keselamatan pembayaran manual",
+    "Payment details, invoice and proof are tied to the specific booking.": "Butiran pembayaran, invois dan bukti dipautkan kepada tempahan berkaitan.",
+    "Payment details stay inside the booking": "Butiran pembayaran kekal dalam tempahan",
+    "Invoice and receipt": "Invois dan resit",
+    "If the trip is cancelled": "Jika perjalanan dibatalkan",
+    "FLIGHT": "PENERBANGAN",
+    "Remove from favorites": "Buang daripada kegemaran",
+    "Save flight": "Simpan penerbangan",
+    "Search mode": "Mod carian",
+    "Trip type": "Jenis perjalanan",
+    "Close": "Tutup",
+    "Remove": "Buang",
+    "Share flight": "Kongsi penerbangan",
+    "Share": "Kongsi",
+    "Samarkand": "Samarkand",
+    "Bukhara": "Bukhara",
+    "Fergana": "Fergana",
+    "Namangan": "Namangan",
+    "Urgench": "Urgench"
+  },
+  "home": {
+    "hotelsTab": "Hotel",
+    "audienceTitle": "Untuk siapa Iumrah dibina",
+    "audience": [
+      {
+        "title": "Rancang perjalanan sendiri",
+        "body": "Penerbangan, hotel, pemindahan dan perkhidmatan dalam satu pakej Umrah yang anda susun sendiri."
+      },
+      {
+        "title": "Keluarga dan sahabat",
+        "body": "Atur Umrah bersama insan tersayang secara persendirian dan selesa mengikut rentak kumpulan anda."
+      },
+      {
+        "title": "Persendirian & VIP",
+        "body": "Hotel premium, pengangkutan persendirian, layanan khusus dan lebih privasi sepanjang perjalanan."
+      }
+    ],
+    "servicesTitle": "Apa yang termasuk dalam Iumrah Services",
+    "servicesSubtitle": "Perkhidmatan utama termasuk dalam pakej Iumrah dari berlepas hingga pulang.",
+    "services": [
+      {
+        "badge": "Termasuk",
+        "body": "Jemputan lapangan terbang dan perjalanan persendirian antara lokasi penting dengan kenderaan yang sesuai."
+      },
+      {
+        "badge": "Laluan",
+        "body": "Tempat ziarah di Makkah dan Madinah dalam satu laluan dengan maklumat, navigasi dan susunan lawatan yang jelas."
+      },
+      {
+        "badge": "Ketersambungan",
+        "body": "Internet Arab Saudi tersedia sebaik tiba tanpa mencari kad SIM tempatan di lapangan terbang."
+      },
+      {
+        "badge": "Status langsung",
+        "body": "Perubahan jadual, kelewatan dan maklumat penerbangan penting di satu tempat secara masa nyata."
+      },
+      {
+        "badge": "Bantuan",
+        "body": "Bantuan sebenar daripada pasukan sebelum perjalanan, semasa di Arab Saudi dan ketika pulang."
+      }
+    ],
+    "buildTitle": "Rancang Umrah anda",
+    "buildSubtitle": "Bina pakej sendiri dalam beberapa minit atau biar Iumrah Care menyediakannya.",
+    "configuratorTime": "≈ 5 minit",
+    "configuratorTitle": "Rancang Umrah anda dalam 5 minit",
+    "configuratorBody": "Pakej persendirian untuk anda, keluarga atau sahabat tanpa perlu menyertai kumpulan 30–50 orang. Penerbangan, hotel, pemindahan dan Iumrah Services dalam satu perjalanan.",
+    "configuratorCta": "Bina Umrah saya",
+    "careTime": "balasan ≤ 2 jam",
+    "careTitle": "Bantu rancang Umrah saya",
+    "careBody": "Nyatakan bulan atau tarikh, bajet, tahap hotel dan keutamaan. Iumrah Care akan menyediakan pilihan peribadi untuk anda.",
+    "careCta": "Ceritakan rancangan perjalanan",
+    "productsTitle": "Produk kami",
+    "systemProduct": {
+      "title": "Seluruh perjalanan, satu sistem",
+      "body": "Penerbangan, hotel, pemindahan, panduan, eSIM, harga dan pembayaran menjadi satu tempahan.",
+      "cta": "Lihat cara Iumrah berfungsi"
+    },
+    "advisorProduct": {
+      "title": "Panduan suara Iumrah Advisor",
+      "body": "Panduan suara Umrah langkah demi langkah dalam pelbagai bahasa untuk menemani ibadah anda.",
+      "cta": "Buka Advisor"
+    }
+  },
+  "homeExtra": {
+    "confidence": [
+      "Hotel",
+      "Penerbangan"
+    ],
+    "philosophyTitle": "Bukan lawatan. Umrah anda sendiri.",
+    "philosophyBody": "Iumrah membantu merancang Umrah untuk anda dan insan tersayang tanpa rombongan besar. Iumrah Care terus mengikuti perjalanan.",
+    "connectedTitle": "Satu perjalanan. Semuanya berkait.",
+    "connectedBody": "Penerbangan → hotel → pemindahan → Umrah → Care. Satu perjalanan yang tenang, bukan perkhidmatan terpisah.",
+    "faqTitle": "Umrah persendirian untuk anda dan insan pilihan",
+    "faqSubtitle": "Iumrah tidak mewajibkan anda menyertai kumpulan pelancongan. Rancang Umrah persendirian bersama keluarga atau sahabat di satu tempat.",
+    "faq": [
+      {
+        "question": "Apakah Iumrah?",
+        "answer": "Iumrah ialah platform Umrah bebas dan persendirian. Penerbangan, hotel, pemindahan dan perkhidmatan digabungkan dalam satu pakej dan diurus melalui satu aplikasi."
+      },
+      {
+        "question": "Mengapa Iumrah diwujudkan?",
+        "answer": "Supaya jemaah tidak terikat dengan kumpulan besar atau mengurus banyak tempahan berasingan. Iumrah memberikan lebih kawalan, ketelusan dan perhatian."
+      },
+      {
+        "question": "Apakah maksud “Umrah persendirian”?",
+        "answer": "Perjalanan dirancang berdasarkan tarikh, bajet, tahap hotel dan perkhidmatan pilihan. Tiada kumpulan wajib 30–50 orang asing; anda memilih teman perjalanan."
+      },
+      {
+        "question": "Bolehkah saya pergi bersama keluarga atau rakan sahaja?",
+        "answer": "Boleh. Bina pakej untuk seorang, pasangan, keluarga atau rakan. Hanya orang yang anda tambah akan menyertai perjalanan."
+      },
+      {
+        "question": "Bagaimana jika saya tidak mahu merancang semuanya sendiri?",
+        "answer": "Hubungi Iumrah Care. Kami membantu memilih, menyemak dan mengatur perjalanan persendirian tanpa kumpulan besar yang wajib."
+      }
+    ],
+    "aboutBody": "Iumrah ialah projek Umrah bebas dan persendirian yang menyatukan laluan, hotel, pemindahan dan bantuan dalam satu platform.",
+    "aboutCta": "Tentang Iumrah Project"
+  },
+  "homeEra": {
+    "titleLead": "Era baharu",
+    "titleAccent": "untuk Umrah.",
+    "subtitle": "Perjalanan persendirian yang dirancang untuk anda. Iumrah menyatukan perancangan, perkhidmatan dan bantuan supaya anda lebih fokus pada ibadah berbanding logistik.",
+    "cards": [
+      {
+        "title": "Umrah dengan cara baharu.",
+        "body": "Tidak perlu mengikut jadual lawatan. Pilih tarikh, teman perjalanan dan tahap keselesaan; Iumrah menggabungkan penerbangan, hotel, pemindahan dan perkhidmatan."
+      },
+      {
+        "title": "Seluruh perjalanan di satu tempat.",
+        "body": "Bina pakej persendirian dalam beberapa minit. Penerbangan, hotel, pemindahan, eSIM, ziarah dan Iumrah Care dihubungkan dalam satu perjalanan."
+      },
+      {
+        "title": "Kurang kerisauan. Lebih banyak ibadah.",
+        "body": "Anda kekal mengawal perjalanan. Iumrah meringankan urusan logistik supaya anda ada lebih banyak masa untuk beribadah."
+      }
+    ]
+  },
+  "footer": {
+    "description": "Umrah persendirian: penerbangan, hotel, pemindahan dan bantuan dalam satu platform.",
+    "download": "Muat turun di",
+    "platform": "Platform",
+    "services": "Perkhidmatan",
+    "company": "Syarikat",
+    "integrations": "Integrasi",
+    "policies": "Dasar",
+    "home": "Laman utama",
+    "flights": "Penerbangan",
+    "hotels": "Hotel",
+    "configurator": "Rancang Umrah",
+    "bookings": "Tempahan",
+    "journey": "Perjalanan saya",
+    "packageEngineSystem": "Sistem pakej",
+    "about": "Tentang kami",
+    "support": "Bantuan",
+    "privacy": "Dasar Privasi",
+    "refund": "Dasar Bayaran Balik",
+    "terms": "Terma Penggunaan",
+    "quickHome": "Laman utama",
+    "quickHotels": "Hotel",
+    "quickSupport": "Bantuan",
+    "quickAccount": "Akaun",
+    "quickAria": "Navigasi pantas",
+    "destinations": "Destinasi Umrah",
+    "copyright": "Hak cipta terpelihara.",
+    "mobileAppAria": "Aplikasi mudah alih iumrah",
+    "sitemapAria": "Peta laman"
+  },
+  "hotels": {
+    "pageTitle": "Hotel",
+    "hotels": "Hotel",
+    "originLabel": "Bandar berlepas",
+    "originHint": "Katalog hotel tidak bergantung pada ketersediaan penerbangan, jadi semua hotel kekal dipaparkan.",
+    "heroBody": "Pilih hotel sebagai asas perjalanan. Penerbangan yang sama boleh digunakan dalam pelbagai pakej hotel; Iumrah menyediakan gabungan khusus bagi setiap hotel.",
+    "heroNote": "Harga pembekal hotel tidak dipaparkan kepada pelanggan.",
+    "eyebrow": "KATALOG IUMRAH",
+    "title": "Semua hotel",
+    "subtitle": "Hotel datang terus daripada katalog Iumrah. Pakej dipadankan secara berasingan, jadi tiada penerbangan yang sesuai tidak menyembunyikan hotel.",
+    "perPilgrim": "setiap jemaah",
+    "packageForTwo": "pakej untuk dua orang",
+    "includes": "Penerbangan + hotel + Iumrah Services",
+    "loading": "Iumrah sedang memuatkan katalog hotel dan pakej…",
+    "emptyTitle": "Katalog hotel tidak tersedia buat sementara waktu.",
+    "emptyBody": "Senarai hotel dimuatkan terus daripada pangkalan data Iumrah dan tidak bergantung pada Package Engine.",
+    "packagePending": "Pakej sedang disediakan",
+    "packagePendingBody": "Hotel tersedia dalam katalog. Pelayan sedang mencari gabungan penerbangan yang sesuai.",
+    "share": "Kongsi pakej",
+    "favorite": "Tambah ke kegemaran",
+    "makkah": "Makkah",
+    "madinah": "Madinah",
+    "makkahHotels": "Hotel di Makkah",
+    "madinahHotels": "Hotel di Madinah"
+  },
+  "seo": {
+    "all": "Pakej Umrah",
+    "from": "Umrah dari",
+    "via": "melalui",
+    "month": "Pelepasan:",
+    "hotel": "Umrah di hotel",
+    "city": "Umrah dengan hotel di",
+    "makkah": "Makkah",
+    "madinah": "Madinah",
+    "jed": "Jeddah",
+    "med": "Madinah",
+    "intro": "Pilih perjalanan lengkap dengan penerbangan pergi-balik, hotel pilihan dan perkhidmatan dalam pakej. Tiket penerbangan hanya tersedia sebagai sebahagian pakej.",
+    "empty": "Tiada pakej yang sesuai buat masa ini. Lihat destinasi lain atau hubungi pasukan bantuan untuk merancang perjalanan.",
+    "count": "Pakej tersedia",
+    "updated": "Harga dikemas kini",
+    "notice": "Harga terpakai untuk kumpulan jemaah pada kad. Ketersediaan dan syarat akhir disahkan semasa tempahan. Semak perkhidmatan yang termasuk dalam pakej.",
+    "browse": "Semua destinasi",
+    "support": "Rancang perjalanan",
+    "related": "Pilihan Umrah lain",
+    "languages": "Bahasa halaman",
+    "previous": "Sebelumnya",
+    "next": "Seterusnya",
+    "page": "Halaman",
+    "dates": "Tarikh berlepas",
+    "hotels": "Hotel",
+    "origins": "Bandar berlepas",
+    "routes": "Laluan",
+    "months": "Bulan perjalanan",
+    "cities": "Bandar penginapan",
+    "faq": "Sebelum menempah",
+    "question": "Bolehkah membeli tiket penerbangan sahaja?",
+    "answer": "Penerbangan termasuk dalam pakej Umrah. Buka perjalanan, semak hotel, tarikh dan perkhidmatan, kemudian teruskan tempahan.",
+    "window": "Pelepasan dalam dua bulan akan datang dikemas kini daripada katalog pakej pelayan."
+  },
+  "seoHotels": {
+    "title": "Hotel Makkah dan Madinah untuk Umrah",
+    "intro": "Terokai hotel Makkah dan Madinah dalam katalog iumrah. Maklumat hotel datang daripada katalog hartanah; ketersediaan dan harga disemak semasa merancang perjalanan.",
+    "makkah": "Makkah",
+    "madinah": "Madinah",
+    "hotelIn": "Hotel di",
+    "back": "Semua hotel",
+    "compare": "Lihat pakej Umrah",
+    "stars": "Kategori bintang",
+    "rating": "Penilaian",
+    "reviews": "Ulasan",
+    "amenities": "Kemudahan",
+    "address": "Alamat",
+    "details": "Maklumat hotel",
+    "cta": "Rancang perjalanan",
+    "note": "Ketersediaan bilik dan harga akhir disahkan semasa merancang dan menempah perjalanan. Membuka halaman ini bukan tempahan.",
+    "language": "Bahasa halaman"
+  },
+  "account": {
+    "eyebrow": "AKAUN IUMRAH · SATU EKOSISTEM",
+    "title": "Iumrah ID anda. Seluruh perjalanan di satu tempat.",
+    "body": "Satu akaun untuk iPhone, Android dan iumrah.app. Log masuk dengan Iumrah ID lapan digit atau e-mel disahkan.",
+    "idOrEmail": "Iumrah ID atau e-mel",
+    "idHint": "Contoh: 00000016",
+    "password": "Kata laluan",
+    "signIn": "Log masuk",
+    "signingIn": "Sedang log masuk…",
+    "or": "atau",
+    "socialTitle": "Log masuk pantas",
+    "socialBody": "Apple dan Google membuka Iumrah ID yang sama tanpa mencipta profil berasingan.",
+    "google": "Teruskan dengan Google",
+    "apple": "Teruskan dengan Apple",
+    "createTitle": "Belum ada Iumrah ID?",
+    "createBody": "Cipta satu Iumrah ID kekal melalui e-mel, Apple atau Google. Jika perjalanan sudah didaftarkan dengan e-mel itu, iumrah akan menghubungkannya dengan selamat.",
+    "createCta": "Rancang Umrah pertama anda",
+    "permanent": "Identiti digital kekal",
+    "verified": "Iumrah ID disahkan",
+    "copyID": "Salin ID",
+    "copied": "ID disalin",
+    "shareCard": "Buka kad ID awam",
+    "activeTrip": "Perjalanan aktif",
+    "previousTrips": "Perjalanan terdahulu",
+    "noTrips": "Belum ada perjalanan",
+    "noTripsBody": "Selepas menempah, laluan, hotel, penerbangan dan status terkini anda akan muncul di sini secara automatik.",
+    "hotelMakkah": "Hotel di Makkah",
+    "hotelMadinah": "Hotel di Madinah",
+    "flight": "Penerbangan",
+    "route": "Laluan",
+    "dates": "Tarikh",
+    "status": "Status",
+    "signOut": "Log keluar",
+    "loading": "Memuatkan Iumrah ID anda…",
+    "secure": "Token akaun dilindungi dalam kuki HttpOnly dan tidak disimpan dalam storan pelayar.",
+    "configMissing": "Web OAuth belum dikonfigurasi untuk penyedia ini."
+  },
+  "auth": {
+    "signInTab": "Log masuk",
+    "registerTab": "Daftar",
+    "firstName": "Nama pertama",
+    "lastName": "Nama keluarga",
+    "email": "E-mel",
+    "confirmPassword": "Ulang kata laluan",
+    "verificationCode": "Kod pengesahan e-mel",
+    "sendCode": "Hantar kod",
+    "createAccount": "Cipta Iumrah ID",
+    "forgotPassword": "Lupa kata laluan?",
+    "recoveryTitle": "Tetapkan semula kata laluan",
+    "recoveryBody": "Masukkan e-mel anda, kami akan menghantar kod tetapan semula kata laluan.",
+    "newPassword": "Kata laluan baharu",
+    "resetPassword": "Tetapkan semula kata laluan",
+    "backToSignIn": "Kembali ke log masuk",
+    "codeSent": "Kod pengesahan dihantar",
+    "passwordMismatch": "Kata laluan tidak sepadan",
+    "nameRequired": "Masukkan nama pertama dan keluarga",
+    "passwordChanged": "Kata laluan berjaya dikemas kini"
+  },
+  "booking": {
+    "kicker": "SEMAKAN AKHIR · TEMPAHAN IUMRAH",
+    "titleA": "Mari semak",
+    "titleB": "Perjalanan anda.",
+    "subtitle": "Sebelum pengesahan, iumrah akan menyemak semula ketersediaan hotel dan penerbangan pilihan anda.",
+    "packageLabel": "PAKEJ UMRAH",
+    "pilgrims": "jemaah",
+    "pilgrim": "jemaah",
+    "serverVerified": "Disahkan pelayan",
+    "total": "Jumlah harga pakej",
+    "perPerson": "seorang",
+    "outbound": "Pergi",
+    "inbound": "Balik",
+    "makkah": "Makkah",
+    "madinah": "Madinah",
+    "nights": "malam",
+    "room": "Bilik",
+    "paymentTitle": "Pembayaran manual sementara",
+    "paymentKicker": "35 HARI PERTAMA PELANCARAN",
+    "paymentBody": "Penyedia pembayaran sedang disambungkan ke pelayan dan akan diaktifkan pada kemas kini seterusnya. Buat masa ini, bayaran dibuat secara manual hanya melalui butiran dalam tempahan anda.",
+    "invoice": "Invois",
+    "receipt": "Resit",
+    "paymentProtection": "Bagaimana pembayaran manual dilindungi?",
+    "paymentProtectionBody": "Butiran pembayaran dan jumlah hanya dipaparkan dalam tempahan yang dibuat. Invois dan resit disimpan bersama perjalanan serta boleh diakses iumrah Care.",
+    "refundTitle": "Bayaran balik pakej Umrah",
+    "refundBody": "Syarat bagi setiap komponen",
+    "nextTitle": "Apa yang berlaku seterusnya",
+    "next": [
+      "Perjalanan anda diberikan nombor tempahan yang selamat",
+      "Semakan ketersediaan bermula",
+      "Status muncul di bahagian Tempahan",
+      "Sembang iumrah Care dipautkan kepada perjalanan ini"
+    ],
+    "tripTitle": "Keseluruhan perjalanan anda",
+    "tripSubtitle": "Konfigurasi inilah yang akan disimpan dalam tempahan anda.",
+    "flights": "Penerbangan terus",
+    "hotels": "Hotel",
+    "transfer": "Pemindahan persendirian",
+    "meals": "Makanan",
+    "care": "iumrah Care",
+    "travelers": "Jemaah",
+    "included": "Termasuk",
+    "notIncluded": "Tidak dipilih",
+    "cta": "Semak dan buat tempahan",
+    "ctaLoading": "Membuat tempahan…",
+    "legal": "Pembayaran dan maklumat pasport diproses dalam langkah selamat berasingan selepas tempahan dibuat.",
+    "profileTitle": "Maklumat jemaah",
+    "profileBody": "Sebelum menempah, masukkan nama pertama, nama keluarga dan sekurang-kurangnya satu maklumat hubungan.",
+    "profileSection": "Profil",
+    "firstName": "Nama pertama",
+    "lastName": "Nama keluarga",
+    "phone": "Telefon",
+    "telegram": "Telegram",
+    "whatsapp": "WhatsApp",
+    "save": "Simpan",
+    "close": "Tutup",
+    "emptyKicker": "TEMPAHAN IUMRAH",
+    "emptyTitle": "Perjalanan anda akan muncul di sini.",
+    "emptyBody": "Bina pakej dengan penerbangan terus terlebih dahulu. Kemudian anda boleh menyemak dan membuat tempahan di sini.",
+    "buildTrip": "Rancang Umrah",
+    "successKicker": "PERJALANAN DICIPTA",
+    "successTitle": "Tempahan disimpan.",
+    "successBody": "iumrah sedang menyemak ketersediaan. Status perjalanan dan sembang sokongan anda telah dipautkan kepada tempahan ini.",
+    "newPackage": "Pakej baharu",
+    "booking": "Tempahan",
+    "syncing": "Menyegerakkan laporan tempahan selamat…",
+    "createError": "Tempahan gagal dibuat. Semak sambungan dan cuba lagi.",
+    "syncWarning": "Tempahan disimpan. Penyegerakan laporan akan diteruskan secara automatik.",
+    "bookingId": "ID Tempahan",
+    "flightFare": "Penerbangan tertakluk kepada syarat tambang syarikat penerbangan yang dipilih.",
+    "hotelFare": "Hotel tertakluk kepada syarat kadar bilik yang dipilih.",
+    "transferRefund": "Pemindahan boleh dibayar balik sepenuhnya jika dibatalkan sekurang-kurangnya 120 jam sebelum pengambilan; selepas itu caj dikenakan.",
+    "servicesRefund": "Perkhidmatan iumrah Services yang belum digunakan boleh dibayar balik sebelum perkhidmatan bermula."
+  },
+  "bookingPage": {
+    "detailsTitle": "Butiran tempahan",
+    "detailsBody": "Profil jemaah dilampirkan pada tempahan dan disegerakkan dengan pangkalan data iumrah.",
+    "profileCardTitle": "Profil jemaah",
+    "editProfile": "Edit maklumat",
+    "saveSuccess": "Maklumat berjaya dikemas kini dan disimpan dalam pangkalan data.",
+    "saveError": "Tidak dapat mengemas kini butiran tempahan.",
+    "notProvided": "Belum diisi",
+    "profileHint": "Perubahan disimpan dalam antara muka dan pangkalan data tempahan.",
+    "contactChannel": "Maklumat hubungan"
+  },
+  "packageDetail": {
+    "back": "Penerbangan",
+    "pageTitleA": "Umrah anda.",
+    "pageTitleB": "Dibina berdasarkan penerbangan anda.",
+    "pageSubtitle": "Penerbangan, hotel, pemindahan dan iumrah Services kekal dalam satu pakej. Ubah butiran dan pelayan mengira semula jumlah akhir.",
+    "packageTitle": "Pakej Umrah",
+    "configurator": "iumrah Configurator",
+    "flights": "Penerbangan",
+    "flightsSub": "Ganti penerbangan pergi dan balik dengan penerbangan terus yang tersedia.",
+    "hotels": "Hotel",
+    "hotelsSub": "Tukar hotel atau bilik tanpa meninggalkan pakej ini.",
+    "included": "Segalanya untuk perjalanan",
+    "includedSub": "Perkhidmatan kekal dipautkan kepada laluan dan tempahan yang sama.",
+    "outbound": "Pergi",
+    "inbound": "Balik",
+    "change": "Tukar",
+    "direct": "terus",
+    "days": "hari",
+    "nights": "malam",
+    "makkahOnly": "Makkah sahaja",
+    "makkahMadinah": "Makkah + Madinah",
+    "packagePrice": "Jumlah harga perjalanan",
+    "perPerson": "seorang",
+    "book": "Tempah perjalanan ini",
+    "preparing": "Membuat tempahan…",
+    "generated": "Dibina oleh iumrah Configurator",
+    "flightPickerOut": "Tukar penerbangan pergi",
+    "flightPickerIn": "Tukar penerbangan balik",
+    "matching": "Penerbangan yang sesuai",
+    "other": "Penerbangan lain yang tersedia",
+    "choose": "Pilih",
+    "selected": "Dipilih",
+    "repricing": "Mengira semula pakej",
+    "noFlights": "Belum ada penerbangan yang sesuai.",
+    "flightError": "Penerbangan ini tidak dapat digunakan untuk pakej.",
+    "departureAirport": "Lapangan terbang berlepas",
+    "airportHint": "Pilih lapangan terbang untuk melihat penerbangan terus yang tersedia. Harga tiket berasingan disembunyikan; hanya jumlah harga pakej yang dikira semula.",
+    "visa": "eVisa pelancong",
+    "transfer": "Pemindahan persendirian",
+    "meals": "Makanan",
+    "guide": "iumrah Guide",
+    "care": "iumrah Care",
+    "refund": "Bayaran balik pakej Umrah",
+    "trust": "Keyakinan dan pengesahan tempahan",
+    "details": "Butiran",
+    "done": "Selesai",
+    "refundSummary": "Syarat berbeza mengikut komponen",
+    "trustSummary": "Hubungan terus dengan pengasas · invois dan resit · tanggungjawab iumrah untuk hotel dan iumrah Services",
+    "departure": "Berlepas",
+    "arrival": "Ketibaan",
+    "duration": "Tempoh",
+    "cabin": "Kelas kabin",
+    "flight": "Penerbangan",
+    "bookingError": "Pakej tidak dapat disediakan untuk tempahan. Sila cuba lagi.",
+    "includedLabel": "Termasuk",
+    "travelers": "Jemaah",
+    "makkahZiyarat": "Ziarah Makkah",
+    "madinahZiyarat": "Ziarah Madinah",
+    "rooms": "Bilik",
+    "adults": "Dewasa",
+    "children": "Kanak-kanak",
+    "infants": "Bayi",
+    "childrenAge": "2–11 tahun",
+    "infantsAge": "bawah 2 tahun",
+    "hotelChange": "Tukar hotel atau bilik",
+    "chooseHotel": "Pilih hotel",
+    "room": "Bilik",
+    "transferChange": "Tukar kenderaan",
+    "transferSheetTitle": "iumrah Transfer",
+    "transferSheetBody": "Pilih kenderaan untuk sambutan lapangan terbang, pemindahan dan perjalanan anda.",
+    "selectedVehicle": "Dipilih",
+    "breakfast": "Sarapan",
+    "lunch": "Makan tengah hari",
+    "dinner": "Makan malam",
+    "includedNoExtra": "Termasuk · tiada caj tambahan",
+    "optionalMeal": "Tambah ke pakej",
+    "travelersBody": "Tambah semua orang yang mengembara bersama anda. Jumlah pakej akan dikira semula secara automatik.",
+    "packageFor": "Pakej untuk",
+    "people": "orang",
+    "quoteError": "Harga gagal dikemas kini. Konfigurasi semasa disimpan; cuba lagi.",
+    "quoteUpdating": "Mengemas kini harga akhir…",
+    "shareHint": "Sebelum menempah, anda akan melihat semakan akhir seluruh perjalanan.",
+    "packageSummary": "Konfigurasi akhir",
+    "packageSummarySub": "Semua butiran di bawah akan dibawa ke semakan tempahan."
+  },
+  "about": {
+    "whyBody": "Perjalanan ini sentiasa berkembang. Dengan setiap perjalanan, soalan dan keperluan jemaah, Iumrah harus terus bertambah baik.",
+    "principles": [
+      {
+        "body": "Supaya jemaah dapat melancong tanpa kumpulan, orang tengah atau kerumitan yang tidak perlu."
+      },
+      {
+        "body": "Agar perjalanan boleh dirancang untuk anda dan keluarga, bukan hanya kumpulan pelancongan."
+      },
+      {
+        "body": "Laluan, penerbangan, hotel, pemindahan dan perkhidmatan digabungkan dalam satu perjalanan yang jelas."
+      },
+      {
+        "body": "Teknologi tidak sepatutnya mengganggu ibadah; ia patut membantu sebelum, semasa dan selepas Umrah."
+      }
+    ],
+    "promiseBody": "Iumrah bukan sekadar idea atau kandungan ziarah. Ia platform sebenar untuk menjadikan perjalanan Umrah lebih jelas, tenang dan bermakna bagi tetamu Allah."
+  },
+  "configuratorSystem": {
+    "body": "Daripada tab, pesanan dan pengesahan berasingan, Iumrah menghubungkan semua komponen perjalanan kepada satu ID tempahan.",
+    "sectionBody": "Iumrah Configurator menghubungkan penyedia dan perkhidmatan, menyelaraskan pesanan, mengira pakej dan memaparkan satu hasil dalam aplikasi."
+  },
+  "productConfigurator": {
+    "body": "Daripada tab, pesanan dan pengesahan berasingan, Iumrah menghubungkan semua komponen perjalanan kepada satu ID tempahan.",
+    "sectionBody": "Iumrah Configurator menghubungkan penyedia dan perkhidmatan, menyelaraskan pesanan, mengira pakej dan memaparkan satu hasil kepada pengguna."
+  },
+  "productAdvisor": {
+    "body": "Panduan suara langkah demi langkah untuk Tawaf, Safa dan Marwa hingga selesai Umrah agar jemaah tidak bersendirian semasa ibadah.",
+    "sectionBody": "Advisor mengikut urutan Umrah: arahan ringkas, langkah seterusnya dan sokongan pelbagai bahasa.",
+    "modules": [
+      null,
+      {
+        "title": "Tawaf"
+      },
+      {
+        "title": "Safa dan Marwah"
+      }
+    ],
+    "finalBody": "Iumrah Advisor kekal ringkas: satu langkah, satu arahan, perjalanan ibadah yang tenang."
+  },
+  "chatgpt": {
+    "lead": "Integrasi mencari katalog awam Iumrah untuk pakej berdasarkan bandar asal, bajet, kategori, tarikh dan hotel.",
+    "demoPrompt": "Cari pakej Comfort dari Tashkent di bawah $1,800.",
+    "demoAnswer": "ChatGPT mencari katalog terkini dan memaparkan pilihan mengikut tarikh, laluan, hotel dan jumlah harga.",
+    "demoMeta": "Data dan harga datang daripada pelayan Iumrah",
+    "searchBody": "Tapis mengikut lapangan terbang berlepas, bajet, kategori, tarikh dan nama hotel terus dalam perbualan.",
+    "detailsBody": "Lihat butiran awam penerbangan, hotel dan laluan serta pautan kembali ke Iumrah.",
+    "airportsBody": "ChatGPT boleh menyemak lapangan terbang Uzbekistan yang kini disokong katalog Iumrah.",
+    "trustBody": "Versi semasa hanya untuk bacaan. Tidak membuat tempahan atau mengakses akaun peribadi Iumrah.",
+    "prompt1": "Tunjukkan pakej dari Tashkent untuk minggu depan.",
+    "prompt2": "Cari Comfort bawah $2,000 dengan hotel dekat Masjidil Haram.",
+    "prompt3": "Bandar berlepas mana yang kini disokong Iumrah?"
+  },
+  "telegramProduct": {
+    "lead": "Status, tarikh akhir, bayaran, tiket dan dokumen tanpa memuat semula halaman atau log masuk lagi.",
+    "noBooking": "Buat tempahan di Iumrah dahulu, kemudian sambungkan Telegram dengan sekali ketik.",
+    "demoBody": "iumrah sedang menyemak ketersediaan penerbangan, hotel dan bahagian lain perjalanan anda.",
+    "demoTimer": "Hingga peringkat seterusnya",
+    "demoRef": "Tempahan #0047",
+    "demoProductLabel": "Status Tempahan iumrah",
+    "benefit1Body": "Telegram memaparkan status tempahan sama seperti iOS, Android dan Web melalui satu sistem.",
+    "benefit2Body": "Lihat baki masa untuk ketersediaan, kunci harga, pengesahan bayaran atau penyediaan dokumen.",
+    "benefit3Body": "Bayaran diterima, tempahan disahkan, tiket sedia atau penerbangan berubah: berita penting dihantar sebagai mesej.",
+    "step1Body": "Selepas tempahan berjaya, iumrah mempunyai rujukan perjalanan yang dilindungi.",
+    "step2Body": "Kami mencipta pautan sekali guna yang sah hanya selama 10 minit.",
+    "step3Body": "Selepas dipautkan, Telegram mengenali tempahan secara automatik tanpa log masuk atau kata laluan lagi.",
+    "privacyBody": "Tempahan kekal dalam sistem tunggal iumrah. Telegram menerima akses terlindung kepada satu perjalanan dan mendapatkan status semasa daripada pelayan.",
+    "connectBody": "Sambungkan sekarang. Telegram akan memautkan perjalanan ini kepada akaun Telegram anda."
+  },
+  "telegramConnect": {
+    "body": "Sambungkan tempahan sekali dan terima status, pemasa, pengesahan bayaran, tiket serta dokumen tanpa log masuk lagi.",
+    "note": "Pautan sekali guna sah 10 minit. Telegram hanya menerima akses kepada tempahan ini."
+  },
+  "checkoutPolicy": {
+    "refundRules": [
+      {
+        "body": "Pakej asas menggunakan tambang penerbangan berpatutan. Bayaran balik dan perubahan tertakluk kepada kadar serta peraturan syarikat penerbangan."
+      },
+      {
+        "body": "Harga asas menggunakan kadar hotel tanpa bayaran balik kecuali pilihan hotel membenarkan pembatalan percuma. Tarikh akhir dan caj dipaparkan sebelum pembayaran."
+      },
+      {
+        "body": "Batalkan sekurang-kurangnya 120 jam sebelum jemputan untuk bayaran balik penuh. Pembatalan selepas itu dikenakan AS$100; tiada bayaran balik selepas perkhidmatan bermula."
+      },
+      {
+        "body": "Perkhidmatan iumrah yang belum digunakan boleh dibayar balik sepenuhnya sebelum bermula. Perkhidmatan yang telah bermula dianggap telah digunakan."
+      }
+    ],
+    "termsBody": "Jika kadar, hotel atau pembekal mempunyai syarat berbeza, syarat tersebut diutamakan dan dipaparkan sebelum pembayaran. Syarat tempahan yang disahkan tidak diburukkan secara retrospektif.",
+    "paymentRules": [
+      {
+        "body": "Bayar hanya melalui butiran pada skrin tempahan terlindung. Semak nombor, jumlah dan penerima sebelum pindahan. iumrah tidak pernah meminta PIN, CVV/CVC atau kata laluan perbankan."
+      },
+      {
+        "body": "Invois dijana khusus bagi tempahan dan boleh disimpan sebagai PDF. Selepas bayaran manual, muat naik resit bank; resit dipautkan untuk pengesahan bayaran."
+      },
+      {
+        "body": "Bayaran balik dikira secara berasingan untuk penerbangan, hotel, pemindahan dan perkhidmatan iumrah. Syarat setiap bahagian dipaparkan sebelum membayar."
+      }
+    ]
+  },
+  "policy-privacy": {
+    "subtitle": "Penerangan data yang diperlukan iumrah untuk akaun, tempahan, perjalanan dan sokongan.",
+    "sections": [
+      {
+        "title": "Data yang kami gunakan",
+        "body": "Data profil dan iumrah ID; butiran jemaah dan perjalanan; pasport serta dokumen lain yang anda muat naik untuk urusan perjalanan; hubungan; data tempahan; resit bayaran; serta data teknikal dan keselamatan bagi akaun dan pencegahan penyalahgunaan."
+      },
+      {
+        "title": "Mengapa data digunakan",
+        "body": "Untuk mencipta dan melindungi akaun, menyusun pakej Umrah, mengatur perkhidmatan, menghubungi anda mengenai perjalanan, memberi bantuan, mengesahkan bayaran, menyediakan dokumen dan memenuhi tempahan."
+      },
+      {
+        "title": "Perkongsian dengan penyedia",
+        "body": "Hanya data yang perlu untuk perjalanan boleh dikongsi dengan syarikat penerbangan atau pembekal tiket, hotel, pemindahan, visa atau rakan perkhidmatan berkaitan. iumrah tidak berkongsi data melebihi keperluan."
+      },
+      {
+        "title": "Perlindungan data",
+        "body": "Aplikasi berhubung dengan iumrah melalui HTTPS. Akses akaun dan tempahan dihadkan melalui pengesahan iumrah ID, sesi dan token khusus tempahan. Kata laluan tidak disimpan sebagai teks biasa. Dokumen dan resit hanya tersedia dalam akaun atau tempahan terlindung."
+      },
+      {
+        "title": "Penyimpanan dan pemadaman",
+        "body": "Data disimpan selama perlu bagi perjalanan, sokongan, keselamatan dan rekod wajib. Anda boleh meminta akses, pembetulan atau pemadaman melalui iumrah Care. Rekod tertentu mungkin disimpan lebih lama bagi perakaunan, pertikaian, keselamatan atau keperluan undang-undang."
+      },
+      {
+        "title": "ChatGPT dan integrasi AI luaran",
+        "body": "Integrasi awam iumrah dengan ChatGPT hanya menerima parameter carian pakej dan memulangkan data katalog awam. Versi baca sahaja tidak mendedahkan pasport, pembayaran, akaun peribadi atau rekod tempahan kepada ChatGPT. Perbualan ChatGPT tertakluk kepada terma dan dasar privasi OpenAI."
+      },
+      {
+        "title": "Hubungan privasi",
+        "body": "Untuk soalan privasi, akses, pembetulan atau pemadaman data, hubungi iumrah Care dalam aplikasi. Permintaan dipautkan kepada akaun atau tempahan untuk pengesahan selamat."
+      }
+    ]
+  },
+  "policy-refund": {
+    "sections": [
+      {
+        "body": "Pakej asas menggunakan tambang paling rendah. Tiket dianggap tidak boleh dibayar balik kecuali kadar yang dipilih menyatakan sebaliknya. Perubahan atau bayaran balik mengikut kadar dan peraturan syarikat penerbangan."
+      },
+      {
+        "body": "Pakej asas menggunakan kadar hotel tanpa bayaran balik kecuali pilihan khusus membenarkan pembatalan percuma. Jika tersedia, tarikh akhir dan caj dipaparkan sebelum pembayaran."
+      },
+      {
+        "body": "Batalkan sekurang-kurangnya 5 hari (120 jam) sebelum jemputan untuk bayaran balik penuh. Pembatalan selepas itu dikenakan AS$100 dan selebihnya dipulangkan. Tiada bayaran balik selepas perkhidmatan bermula atau jika tidak hadir."
+      },
+      {
+        "body": "Perkhidmatan iumrah yang belum digunakan boleh dibayar balik sepenuhnya sebelum bermula. Perkhidmatan yang telah bermula atau disampaikan dianggap digunakan dan diselesaikan secara berasingan."
+      },
+      {
+        "body": "Jika kadar penerbangan, hotel atau pembekal mempunyai syarat berbeza, syarat tersebut diutamakan dan dipaparkan sebelum pembayaran. Syarat yang diterima tidak boleh diburukkan secara retrospektif selepas pengesahan."
+      }
+    ]
+  },
+  "policy-terms": {
+    "title": "Terma Penggunaan",
+    "subtitle": "Peraturan menggunakan iumrah untuk mencari, membina dan mengatur perjalanan Umrah sendiri.",
+    "sections": [
+      {
+        "title": "Apa yang disediakan iumrah",
+        "body": "iumrah membantu pengguna mencari dan membina perjalanan Umrah, termasuk penerbangan, hotel, pemindahan dan perkhidmatan tambahan. Ketersediaan, harga dan syarat khusus hanya muktamad selepas tawaran atau tempahan disahkan."
+      },
+      {
+        "title": "Harga dan pembayaran",
+        "body": "Harga pakej dikira daripada data tersedia dan pilihan yang dipilih. Sebelum membayar, semak jumlah akhir, kandungan pakej, mata wang dan syarat terpakai. Harga boleh berubah sebelum pengesahan jika kadar atau ketersediaan pembekal berubah."
+      },
+      {
+        "title": "Maklumat pengembara",
+        "badge": "Semak sebelum pengesahan",
+        "body": "Untuk melengkapkan tempahan, pengguna mesti memberikan dan menyemak maklumat pengembara yang tepat sebelum dihantar. Kesilapan nama, dokumen, tarikh atau maklumat wajib lain boleh mengakibatkan caj tambahan, penolakan pembekal atau kegagalan perkhidmatan."
+      },
+      {
+        "title": "Penyedia pihak ketiga",
+        "body": "Syarikat penerbangan, hotel, pengangkutan dan rakan lain menyediakan perkhidmatan menurut kadar dan peraturan masing-masing. Jika kadar atau pembekal mempunyai syarat khusus, syarat itu terpakai bagi komponen tersebut dan dipaparkan sebelum pembayaran jika tersedia kepada iumrah."
+      },
+      {
+        "title": "ChatGPT dan integrasi AI",
+        "body": "Integrasi ChatGPT iumrah hanya untuk mencari dan melihat maklumat pakej awam. Versi baca sahaja kini tidak membuat tempahan, menerima bayaran atau mendedahkan pasport, bayaran atau data akaun peribadi kepada ChatGPT. Jawapan AI mungkin meringkaskan maklumat; semak butiran akhir dalam iumrah sebelum membeli."
+      },
+      {
+        "title": "Pembatalan dan bayaran balik",
+        "body": "Syarat pembatalan dan bayaran balik bergantung pada setiap komponen dan kadar yang dipilih. Syarat yang dipaparkan sebelum pembayaran dan disahkan untuk tempahan terpakai. Ringkasan tersedia dalam Polisi Bayaran Balik iumrah."
+      },
+      {
+        "title": "Penggunaan yang dibenarkan",
+        "body": "iumrah tidak boleh digunakan untuk penipuan, memintas sekatan pembekal, mengganggu perkhidmatan, mengekstrak data terhad secara automatik atau melanggar peraturan dan hak orang lain. Akses boleh dihadkan jika penyalahgunaan atau risiko keselamatan dikesan."
+      },
+      {
+        "title": "Perubahan dan sokongan",
+        "body": "iumrah boleh mengemas kini terma seiring perkembangan produk. Tempahan yang disahkan kekal tertakluk kepada syarat diterima ketika dibuat kecuali peraturan mandatori menetapkan sebaliknya. Hubungi iumrah Care untuk pertanyaan perkhidmatan."
+      }
+    ]
+  },
+  "visaInfo": {
+    "points": [
+      null,
+      {
+        "body": "Pasport mesti memenuhi keperluan visa Arab Saudi dan sah sekurang-kurangnya 6 bulan pada tarikh masuk."
+      }
+    ]
+  },
+  "refundInfo": {
+    "rules": [
+      {
+        "body": "Pakej asas menggunakan tambang paling rendah. Tiket dianggap tidak boleh dibayar balik kecuali kadar menyatakan sebaliknya; bayaran balik dan perubahan tertakluk kepada peraturan syarikat penerbangan."
+      },
+      {
+        "body": "Pakej asas menggunakan kadar hotel tanpa bayaran balik kecuali pilihan tertentu membenarkan pembatalan percuma. Jika tersedia, tarikh akhir dan caj dipaparkan sebelum pembayaran."
+      },
+      {
+        "body": "Batalkan pemindahan sekurang-kurangnya 5 hari (120 jam) sebelum jemputan untuk bayaran balik penuh. Pembatalan selepas itu dikenakan AS$100, selebihnya dipulangkan. Tiada bayaran balik selepas perkhidmatan bermula atau jika tidak hadir."
+      },
+      {
+        "body": "Perkhidmatan iumrah yang belum digunakan boleh dibayar balik sebelum perkhidmatan bermula. Perkhidmatan yang sudah bermula dianggap digunakan."
+      }
+    ],
+    "termsBody": "Jika kadar, hotel atau pembekal mempunyai syarat berbeza, syarat itu diutamakan dan dipaparkan sebelum pembayaran. Syarat yang diterima ketika tempahan tidak boleh diburukkan secara retrospektif."
+  }
+}

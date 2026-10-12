@@ -1,10 +1,11 @@
 "use client";
 
+import { localizeCopy } from "@/lib/web-locale-bridge";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Symbol } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
-import type { SiteLocale } from "@/lib/site-i18n";
+import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
 import { loadBooking, type StoredWebBooking } from "@/lib/web-package";
 import { TelegramConnectCard } from "./TelegramConnectCard";
 import styles from "./TelegramProductPage.module.css";
@@ -18,7 +19,7 @@ type Copy = {
   connectEyebrow: string; connectTitle: string; connectBody: string; buildBooking: string;
 };
 
-const COPY: Record<SiteLocale, Copy> = {
+const COPY: Record<LegacySiteLocale, Copy> = {
   ru: {
     eyebrow: "ИНТЕГРАЦИЯ · TELEGRAM", titleA: "Бронь меняется.", titleB: "Telegram сообщает первым.", lead: "Статусы, серверные дедлайны, оплата, билеты и документы — без постоянного обновления страницы и без повторного входа в аккаунт.", primary: "Подключить мою бронь", noBooking: "Сначала создайте бронь в iumrah — после этого Telegram подключается одним нажатием.",
     demoKicker: "ЖИВОЙ СТАТУС", demoTitle: "Проверяем доступность", demoBody: "iumrah проверяет рейсы, отели и остальные компоненты вашей поездки.", demoTimer: "До следующего этапа", demoRef: "Бронь #0047", demoStatus: "Статус", demoTimerTab: "Таймер", demoSecure: "Защищено", demoProductLabel: "iumrah · статус бронирования", demoBotLabel: "Telegram-бот", demoLiveLabel: "АКТИВНО",
@@ -68,7 +69,7 @@ function useDemoTimer() {
 
 export function TelegramProductPage() {
   const { locale } = useSiteLocale();
-  const t = COPY[locale];
+  const t = localizeCopy(COPY, locale, "telegramProduct");
   const [booking, setBooking] = useState<StoredWebBooking | null>(null);
   const timer = useDemoTimer();
 

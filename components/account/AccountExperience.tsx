@@ -1,5 +1,6 @@
 "use client";
 
+import { localizeCopy } from "@/lib/web-locale-bridge";
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Symbol } from "@/components/design/Symbol";
 import { PublicButton, PublicButtonLink, PublicTextField } from "@/components/public-ui/PublicUI";
@@ -208,14 +209,21 @@ function displayDate(value: string | null | undefined, locale: string) {
   if (!value) return "—";
   const date = new Date(value.length <= 10 ? `${value}T12:00:00` : value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : locale.startsWith("uz") ? "uz-UZ" : "en-US", { day: "numeric", month: "short", year: "numeric" }).format(date);
+  return new Intl.DateTimeFormat(({ ru: "ru-RU", en: "en-US", uz: "uz-Latn-UZ", "uz-Cyrl": "uz-Cyrl-UZ", tr: "tr-TR", id: "id-ID", ms: "ms-MY" } as Record<string, string>)[locale] ?? "en-US", { day: "numeric", month: "short", year: "numeric" }).format(date);
 }
 
 function statusLabel(value: string, locale: string) {
   const key = value.toLowerCase();
   const ru: Record<string, string> = { availability_check: "Проверяем доступность", payment_pending: "Ожидает оплаты", booking_confirmed: "Подтверждено", ready_to_travel: "Готово к поездке", in_trip: "Вы в поездке", completed: "Завершено", cancelled: "Отменено" };
   const en: Record<string, string> = { availability_check: "Availability check", payment_pending: "Payment pending", booking_confirmed: "Confirmed", ready_to_travel: "Ready to travel", in_trip: "In trip", completed: "Completed", cancelled: "Cancelled" };
-  return (locale === "ru" ? ru[key] : en[key]) ?? value.replaceAll("_", " ");
+  const extra: Record<string, string[]> = {
+    tr: ["Uygunluk kontrol ediliyor", "Ödeme bekleniyor", "Onaylandı", "Yolculuğa hazır", "Yolculukta", "Tamamlandı", "İptal edildi"],
+    id: ["Pemeriksaan ketersediaan", "Menunggu pembayaran", "Dikonfirmasi", "Siap berangkat", "Sedang dalam perjalanan", "Selesai", "Dibatalkan"],
+    ms: ["Semakan ketersediaan", "Menunggu bayaran", "Disahkan", "Sedia untuk perjalanan", "Sedang dalam perjalanan", "Selesai", "Dibatalkan"],
+  };
+  const statusOrder = ["availability_check", "payment_pending", "booking_confirmed", "ready_to_travel", "in_trip", "completed", "cancelled"];
+  const index = statusOrder.indexOf(key);
+  return index >= 0 && extra[locale] ? extra[locale][index] : (locale === "ru" ? ru[key] : en[key]) ?? value.replaceAll("_", " ");
 }
 
 function isPastTrip(trip: DashboardTrip) {
@@ -282,8 +290,8 @@ function Fact({ icon, label, value }: { icon: "calendar" | "airplane" | "bed" | 
 
 export function AccountExperience() {
   const { locale } = useSiteLocale();
-  const copy = COPY[locale] ?? COPY.ru;
-  const authCopy = AUTH_COPY[locale] ?? AUTH_COPY.ru;
+  const copy = localizeCopy(COPY, locale, "account");
+  const authCopy = localizeCopy(AUTH_COPY, locale, "auth");
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [authMode, setAuthMode] = useState<"login" | "register" | "recovery">("login");
@@ -609,7 +617,7 @@ export function AccountExperience() {
 
 export function PublicIdentityExperience({ id, shareToken }: { id: string; shareToken: string }) {
   const { locale } = useSiteLocale();
-  const copy = COPY[locale] ?? COPY.ru;
+  const copy = localizeCopy(COPY, locale, "account");
   const [data, setData] = useState<{ identity: { iumrahID: string; displayName: string; verified: boolean }; trips: DashboardTrip[] } | null>(null);
   const [loading, setLoading] = useState(Boolean(shareToken));
   const [publicCopied, setPublicCopied] = useState(false);

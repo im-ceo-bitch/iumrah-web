@@ -1,0 +1,1028 @@
+{
+  "site": {
+    "nav": {
+      "home": "Untuk jemaah",
+      "flights": "Penerbangan",
+      "hotels": "Hotel",
+      "configurator": "Penyusun paket",
+      "care": "Iumrah Care",
+      "account": "Iumrah ID",
+      "menuTitle": "Navigasi",
+      "menuBody": "Jelajahi bagian situs dan langsung buka paket siap pilih atau penyusun paket.",
+      "localeTitle": "Bahasa"
+    },
+    "home": {
+      "heroEyebrow": "UMRAH PRIBADI · IUMRAH PROJECT",
+      "heroTitle": "Rancang Umrah Anda.",
+      "heroTitleAccent": "Dalam 5 menit.",
+      "heroLead": "Perjalanan Umrah pribadi tanpa jadwal rombongan. Penerbangan, hotel, transfer, dan bantuan dalam satu paket yang jelas.",
+      "primaryCta": "Rancang Umrah saya",
+      "secondaryCta": "Lihat tanggal tersedia",
+      "readyEyebrow": "TANGGAL TERSEDIA · PENERBANGAN LANGSUNG",
+      "readyTitle": "Pilih tanggal.",
+      "readyTitleBreak": "Paketnya sudah disiapkan.",
+      "readyBody": "Penerbangan langsung digabungkan dengan hotel dan layanan menjadi paket Umrah pribadi dengan satu harga akhir, tanpa menampilkan harga setiap komponen.",
+      "readyEmptyTitle": "Paket sedang dihitung ulang.",
+      "readyEmptyBody": "Anda tetap dapat membuka penyusun paket; harga akhir dihitung di server sebagai satu paket.",
+      "openConfigurator": "Buka penyusun paket",
+      "viewAllPackages": "Lihat semua penerbangan",
+      "publishedCount": "penerbangan",
+      "footnoteIndividual": "Paket pribadi",
+      "footnoteDirect": "Hanya penerbangan langsung",
+      "footnoteHidden": "Harga komponen disembunyikan",
+      "directFlightsEyebrow": "RUTE PRIBADI ANDA",
+      "directFlightsTitle": "Makkah dan Madinah.",
+      "directFlightsBody": "Tanpa jadwal rombongan. Tanpa puluhan pemesanan terpisah.",
+      "closingEyebrow": "UMRAH ANDA DIMULAI DI SINI",
+      "closingTitle": "Rancang perjalanan",
+      "closingTitleBreak": "sesuai keinginan.",
+      "closingBody": "Pribadi. Jelas. Didampingi di setiap langkah.",
+      "closingCta": "Mulai menyusun",
+      "storyEyebrow": "SATU PERJALANAN · SATU PLATFORM",
+      "storyTitle": "Seluruh perjalanan.",
+      "storyTitleBreak": "Di satu tempat.",
+      "storyBody": "Iumrah menyatukan seluruh bagian penting perjalanan ke dalam satu alur digital agar Anda tidak perlu mengurus Umrah melalui puluhan situs dan pesan.",
+      "howEyebrow": "CARA KERJANYA",
+      "howTitle": "Dari ide ke perjalanan.",
+      "howTitleBreak": "Tanpa langkah yang rumit.",
+      "howBody": "Tidak perlu mengirim permintaan ke agen; proses yang transparan langsung menunjukkan rencana perjalanan Anda.",
+      "experienceEyebrow": "UMRAH PRIBADI",
+      "experienceTitle": "Bukan tur dengan jadwal orang lain.",
+      "experienceTitleBreak": "Perjalanan Anda.",
+      "experienceBody": "Anda memilih kelas hotel, tempo, tanggal, dan layanan tambahan. Iumrah menyatukannya dalam satu sistem yang jelas.",
+      "careEyebrow": "IUMRAH CARE",
+      "careTitle": "Perhitungan selesai.",
+      "careTitleBreak": "Pendampingan berlanjut.",
+      "careBody": "Saat perjalanan dimulai, Iumrah Care tetap mendampingi dengan memahami rute Anda.",
+      "footerMissionA": "Platform Umrah independen.",
+      "footerMissionB": "Dibangun untuk jemaah.",
+      "footerSince": "Sejak 2026",
+      "footerBorn": "Iumrah Project · Lahir di Makkah"
+    },
+    "flights": {
+      "eyebrow": "PENERBANGAN · RUTE LANGSUNG",
+      "title": "Penerbangan langsung untuk Umrah Anda.",
+      "subtitle": "Pilih kota keberangkatan dan tujuan. Iumrah menggabungkan penerbangan langsung, hotel, dan layanan menjadi satu harga paket akhir.",
+      "autoOriginLabel": "Bandara keberangkatan",
+      "autoOriginHint": "Terdeteksi otomatis",
+      "from": "Dari",
+      "to": "Ke",
+      "all": "Semua",
+      "allOrigins": "Semua kota",
+      "allDestinations": "Semua tujuan",
+      "allPackages": "Semua paket",
+      "openConfigurator": "Buka penyusun paket",
+      "packageCount": "Paket",
+      "publishedPackages": "Penerbangan langsung pilihan",
+      "emptyTitle": "Belum ada paket tersedia.",
+      "emptyBody": "Coba filter lain atau buka penyusun paket untuk merencanakan perjalanan."
+    },
+    "cards": {
+      "perPerson": "paket · 1 jemaah",
+      "forTwo": "paket untuk dua orang",
+      "preCalculated": "Perkiraan awal",
+      "generated": "Dibuat otomatis oleh",
+      "generatedBy": "Iumrah Configurator",
+      "makkahOnly": "Hanya Makkah",
+      "makkahMadinah": "Makkah + Madinah",
+      "nights": "malam",
+      "days": "hari",
+      "packageLabel": "paket",
+      "personLabel": "jemaah",
+      "openPackage": "Buka paket",
+      "calculatingPackage": "Menghitung paket",
+      "hotelLineTitle": "Hotel"
+    }
+  },
+  "phrases": {
+    "Поможем собрать и оформить вашу Умру": "Kami membantu merencanakan dan memesan Umrah Anda",
+    "Если не хочется разбираться во всём самостоятельно, iumrah Care поможет подобрать маршрут, отель и услуги, проверить детали и довести бронирование до готовой поездки.": "Jika tidak ingin mengurus semuanya sendiri, iumrah Care membantu memilih rute, hotel, dan layanan, memeriksa detail, serta menyelesaikan pemesanan.",
+    "Помощь до, во время и после поездки": "Bantuan sebelum, selama, dan setelah perjalanan",
+    "Чат": "Obrolan",
+    "Доступен": "Tersedia",
+    "После брони": "Setelah pemesanan",
+    "Позвонить": "Telepon",
+    "Узбекистан": "Uzbekistan",
+    "Care привязан к вашей активной поездке": "Care terhubung ke perjalanan aktif Anda",
+    "Личный чат с iumrah Care откроется автоматически, когда появится активное бронирование. До этого можно позвонить или написать в Telegram.": "Obrolan pribadi dengan iumrah Care otomatis tersedia setelah ada pemesanan aktif. Sebelumnya Anda dapat menelepon atau menghubungi kami lewat Telegram.",
+    "Чем мы можем помочь": "Apa yang bisa kami bantu?",
+    "Один контакт для практических вопросов по вашей поездке.": "Satu kontak untuk semua pertanyaan praktis tentang perjalanan.",
+    "Быстрые ответы": "Jawaban cepat",
+    "Самое важное до обращения в Care.": "Hal penting sebelum menghubungi Care.",
+    "Перелёт и маршрут": "Penerbangan dan rute",
+    "Отель и размещение": "Hotel dan akomodasi",
+    "Трансфер и услуги": "Transfer dan layanan",
+    "Изменения бронирования": "Perubahan pemesanan",
+    "Когда откроется личный чат?": "Kapan obrolan pribadi tersedia?",
+    "Он открывается автоматически для активного бронирования, чтобы переписка всегда была привязана к конкретной поездке.": "Obrolan terbuka otomatis saat pemesanan aktif agar percakapan tetap terhubung dengan perjalanan tersebut.",
+    "Можно обратиться до бронирования?": "Bisakah menghubungi sebelum memesan?",
+    "Да. Позвоните или напишите в Telegram — поможем разобраться с вариантами ещё до создания бронирования.": "Bisa. Telepon atau kirim pesan di Telegram; kami membantu memilih opsi bahkan sebelum pemesanan.",
+    "С чем поможет Care?": "Apa yang bisa dibantu oleh Care?",
+    "Маршрут, отель, трансфер, услуги, вопросы по бронированию и практические изменения, связанные с поездкой.": "Rute, hotel, transfer, layanan, pertanyaan pemesanan, dan perubahan perjalanan.",
+    "Adults": "Dewasa",
+    "Children": "Anak-anak",
+    "Infants": "Bayi",
+    "Flights for your journey": "Penerbangan untuk perjalanan Anda",
+    "Global search": "Pencarian global",
+    "iumrah recommends": "Rekomendasi iumrah",
+    "Flight search": "Cari penerbangan",
+    "FROM": "DARI",
+    "TO": "KE",
+    "Umrah route": "Rute Umrah",
+    "Makkah": "Makkah",
+    "Makkah + Madinah": "Makkah + Madinah",
+    "DATES": "TANGGAL",
+    "PILGRIMS": "JEMAAH",
+    "economy": "ekonomi",
+    "One way": "Sekali jalan",
+    "Round trip": "Pulang-pergi",
+    "Price chart": "Grafik harga",
+    "Non-stop": "Tanpa transit",
+    "Airlines": "Maskapai",
+    "non-stop only": "hanya langsung",
+    "recently found fares": "harga yang ditemukan baru-baru ini",
+    "Searching for matching flights": "Mencari penerbangan yang sesuai",
+    "Results appear as fare options are checked.": "Hasil muncul saat pilihan tarif diperiksa.",
+    "Could not refresh flights": "Gagal memperbarui penerbangan",
+    "No flights found for these parameters": "Tidak ada penerbangan dengan kriteria ini",
+    "Try another date or filter, or continue with Aviasales.": "Coba tanggal atau filter lain, atau lanjutkan di Aviasales.",
+    "Some offers are one-way fares. Check the return flight separately before booking.": "Beberapa penawaran hanya sekali jalan. Periksa penerbangan pulang secara terpisah sebelum memesan.",
+    "Nearby cheaper dates": "Tanggal sekitar yang lebih murah",
+    "If your dates are flexible, compare recently found fares.": "Jika tanggal fleksibel, bandingkan harga terbaru.",
+    "Prices are based on recently found Aviasales fares. Live price and availability are reconfirmed before booking.": "Harga didasarkan pada tarif Aviasales yang baru ditemukan. Harga dan ketersediaan terkini diperiksa lagi sebelum pemesanan.",
+    "Published non-stop flights from the iumrah database. Select outbound and return flights separately.": "Penerbangan langsung dari database iumrah. Pilih penerbangan pergi dan pulang secara terpisah.",
+    "Outbound flights": "Penerbangan pergi",
+    "Return flights": "Penerbangan pulang",
+    "Selected": "Dipilih",
+    "Select flight": "Pilih penerbangan",
+    "No published flights for this route.": "Belum ada penerbangan tersedia untuk rute ini.",
+    "Open Umrah configurator": "Buka penyusun Umrah",
+    "From": "Dari",
+    "To": "Ke",
+    "Trip dates": "Tanggal perjalanan",
+    "Pilgrims": "Jemaah",
+    "Filters": "Filter",
+    "Favorites": "Favorit",
+    "Flight": "Penerbangan",
+    "City or airport code": "Kota atau kode bandara",
+    "Done": "Selesai",
+    "One-way fare prices": "Harga tiket sekali jalan",
+    "Outbound": "Pergi",
+    "Return": "Pulang",
+    "Previous month": "Bulan sebelumnya",
+    "Next month": "Bulan berikutnya",
+    "Loading prices": "Memuat harga",
+    "Prices are per one-way ticket and based on recent Aviasales searches.": "Harga per tiket sekali jalan dan berdasarkan pencarian Aviasales terbaru.",
+    "All airlines": "Semua maskapai",
+    "Show flights": "Tampilkan penerbangan",
+    "1 passenger · economy": "1 penumpang · ekonomi",
+    "Flight direction": "Arah penerbangan",
+    "Outbound flight": "Penerbangan pergi",
+    "Return flight": "Penerbangan pulang",
+    "Selected date": "Tanggal dipilih",
+    "No fare data for these dates": "Tidak ada data harga untuk tanggal ini",
+    "These are recently cached one-way fares, not the price of a full return ticket.": "Ini adalah harga sekali jalan yang tersimpan, bukan harga tiket pulang-pergi lengkap.",
+    "Non-stop flights only": "Hanya penerbangan langsung",
+    "Tap the heart on a flight to save it.": "Ketuk ikon hati pada penerbangan untuk menyimpannya.",
+    "Back to flights": "Kembali ke penerbangan",
+    "Flight not found": "Penerbangan tidak ditemukan",
+    "Return to search and choose a fare again.": "Kembali ke pencarian dan pilih tiket lagi.",
+    "Back": "Kembali",
+    "Flight link copied": "Tautan penerbangan disalin",
+    "Recently found fare · not a confirmed booking": "Harga terbaru · bukan pemesanan terkonfirmasi",
+    "Recently searched fare": "Harga pencarian terbaru",
+    "Checking…": "Memeriksa…",
+    "Refresh price": "Perbarui harga",
+    "This cached fare could not be found again. Check live price with the seller.": "Harga tersimpan ini tidak ditemukan lagi. Periksa harga terkini kepada penjual.",
+    "Number unconfirmed": "Nomor belum terkonfirmasi",
+    "Ticket itinerary": "Rincian perjalanan tiket",
+    "Carrier unconfirmed": "Maskapai belum terkonfirmasi",
+    "Fare conditions": "Ketentuan tarif",
+    "Cabin & checked baggage": "Kabin dan bagasi terdaftar",
+    "Confirmed during fare check": "Dikonfirmasi saat pemeriksaan harga",
+    "Route": "Rute",
+    "Connecting": "Transit",
+    "Changes & refunds": "Perubahan dan pengembalian dana",
+    "According to seller rules": "Sesuai aturan penjual",
+    "Ticket type": "Jenis tiket",
+    "Unconfirmed": "Belum terkonfirmasi",
+    "Return carrier and flight number are not verified by the Data API. Confirm before paying.": "Maskapai dan nomor penerbangan pulang tidak diverifikasi oleh Data API. Konfirmasikan sebelum membayar.",
+    "Connecting itinerary": "Rute transit",
+    "Data API lacks intermediate airports and layover durations. Confirm every segment with Aviasales.": "Data API tidak menyediakan bandara transit dan durasinya. Periksa setiap segmen di Aviasales.",
+    "View all flight legs on Aviasales": "Lihat seluruh segmen penerbangan di Aviasales",
+    "Flight saved": "Penerbangan disimpan",
+    "Save and track fare": "Simpan dan pantau harga",
+    "Return to this ticket from favorites. Automatic web fare alerts are not yet enabled.": "Buka kembali tiket ini dari favorit. Notifikasi harga otomatis di web belum tersedia.",
+    "This is a recently found fare. Verify price, baggage, and seat availability before payment.": "Ini adalah harga yang baru ditemukan. Periksa harga, bagasi, dan ketersediaan kursi sebelum membayar.",
+    "Check fare & buy": "Periksa harga dan beli",
+    "Flight saved for package": "Penerbangan disimpan untuk paket",
+    "Save for Umrah package": "Simpan untuk paket Umrah",
+    "Continue to Umrah package": "Lanjutkan ke paket Umrah",
+    "stops": "transit",
+    "Flight number unconfirmed": "Nomor penerbangan belum terkonfirmasi",
+    "Connecting flight: segment details available from seller.": "Penerbangan transit: rincian segmen tersedia dari penjual.",
+    "Estimated arrival time": "Perkiraan waktu tiba",
+    "BORN IN MAKKAH": "LAHIR DI MAKKAH",
+    "Why Iumrah Project": "Mengapa Iumrah Project?",
+    "Iumrah did not begin as an idea for another travel service. It began with experience.": "Iumrah bukan sekadar ide layanan perjalanan baru. Semuanya berawal dari pengalaman.",
+    "Born in Makkah": "Lahir di Makkah",
+    "> 1 year with pilgrims": "Lebih dari 1 tahun bersama jemaah",
+    "Built for benefit": "Dibuat untuk manfaat",
+    "Why Project": "Mengapa Project?",
+    "What Iumrah stands on": "Prinsip Iumrah",
+    "Independent Umrah": "Umrah mandiri",
+    "Family and friends": "Keluarga dan teman",
+    "Full package": "Paket lengkap",
+    "Care, not noise": "Peduli tanpa gangguan",
+    "Our task": "Misi kami",
+    "What Iumrah is today": "Iumrah saat ini",
+    "ONE JOURNEY INFRASTRUCTURE": "INFRASTRUKTUR SATU PERJALANAN",
+    "One booking. One payment. One journey.": "Satu pemesanan. Satu pembayaran. Satu perjalanan.",
+    "1 booking": "1 pemesanan",
+    "1 payment": "1 pembayaran",
+    "1 journey": "1 perjalanan",
+    "Every component is tied to one Booking ID.": "Setiap komponen terhubung ke satu ID pemesanan.",
+    "The pilgrim pays for the trip as one package.": "Jemaah membayar perjalanan sebagai satu paket.",
+    "Statuses and services live in one itinerary.": "Status dan layanan dalam satu rencana perjalanan.",
+    "What happens under the hood": "Bagaimana sistem bekerja",
+    "Flights": "Penerbangan",
+    "Hotels": "Hotel",
+    "Transfer": "Transfer",
+    "Guide": "Pemandu",
+    "Orders": "Pesanan",
+    "Payment": "Pembayaran",
+    "Pricing": "Penetapan harga",
+    "Not eight separate orders. One Iumrah Booking.": "Bukan delapan pesanan terpisah. Satu pemesanan Iumrah.",
+    "Open configurator": "Buka pembuat paket",
+    "Back home": "Kembali ke beranda",
+    "IUMRAH ADVISOR · VOICE GUIDE": "IUMRAH ADVISOR · PANDUAN SUARA",
+    "Advisor guides your Umrah by voice.": "Advisor memandu Umrah Anda dengan suara.",
+    "A calm voice at the right moment": "Suara menenangkan di saat yang tepat",
+    "10 languages": "10 bahasa",
+    "Complete Umrah": "Selesaikan Umrah",
+    "Voice guidance": "Panduan suara",
+    "No extra noise": "Tanpa gangguan tambahan",
+    "Technology should not distract from worship.": "Teknologi tidak boleh mengganggu ibadah.",
+    "Open in App Store": "Buka di App Store",
+    "INTEGRATION · CHATGPT": "INTEGRASI · CHATGPT",
+    "Ask ChatGPT.": "Tanya ChatGPT.",
+    "Iumrah finds the package.": "Iumrah menemukan paketnya.",
+    "View packages": "Lihat paket",
+    "EXAMPLE REQUEST": "CONTOH PERMINTAAN",
+    "WHAT THE INTEGRATION CAN DO": "FITUR INTEGRASI",
+    "Search without another form.": "Cari tanpa formulir tambahan.",
+    "Search ready packages": "Cari paket siap",
+    "Open package details": "Buka detail paket",
+    "Check departure cities": "Periksa kota keberangkatan",
+    "PUBLIC CATALOG ONLY": "HANYA KATALOG PUBLIK",
+    "Private data stays outside the integration.": "Data pribadi tetap di luar integrasi.",
+    "Does not take payments": "Tidak menerima pembayaran",
+    "Does not receive passport data": "Tidak menerima data paspor",
+    "Does not read private bookings": "Tidak membaca pemesanan pribadi",
+    "Does not invent prices — it uses server data from Iumrah": "Tidak mengarang harga — memakai data server Iumrah",
+    "TRY ASKING": "COBA TANYAKAN",
+    "Use normal language.": "Gunakan bahasa sehari-hari.",
+    "Open flights": "Buka penerbangan",
+    "Build Umrah": "Buat paket Umrah",
+    "INTEGRATION · TELEGRAM": "INTEGRASI · TELEGRAM",
+    "Your booking changes.": "Pemesanan Anda berubah.",
+    "Telegram tells you first.": "Telegram memberi tahu lebih dulu.",
+    "Connect my booking": "Hubungkan pemesanan saya",
+    "LIVE STATUS": "STATUS LANGSUNG",
+    "Checking availability": "Memeriksa ketersediaan",
+    "Status": "Status",
+    "Timer": "Penghitung waktu",
+    "Secure": "Aman",
+    "Telegram bot": "Bot Telegram",
+    "NO NEED TO WATCH A PAGE": "TAK PERLU MEMANTAU HALAMAN",
+    "Iumrah comes to you.": "Iumrah mengabari Anda.",
+    "Live booking status": "Status pemesanan langsung",
+    "Live timers": "Penghitung waktu langsung",
+    "Events you should not miss": "Pembaruan penting",
+    "ONE-TIME LINK": "TAUTAN SEKALI PAKAI",
+    "Connected in a few seconds.": "Terhubung dalam beberapa detik.",
+    "Create the booking": "Buat pemesanan",
+    "Tap “Connect Telegram”": "Ketuk “Hubungkan Telegram”",
+    "Receive updates": "Terima pembaruan",
+    "PRIVATE BY DEFAULT": "PRIVASI SEJAK AWAL",
+    "Telegram does not become a second iumrah database.": "Telegram bukan basis data kedua iumrah.",
+    "One-time 10-minute link": "Tautan sekali pakai berlaku 10 menit",
+    "Booking token is never stored in plain text": "Token pemesanan tidak disimpan sebagai teks biasa",
+    "Status always comes from the single iumrah server": "Status selalu berasal dari server tunggal iumrah",
+    "READY TO CONNECT": "SIAP TERHUBUNG",
+    "Already have a booking?": "Sudah punya pemesanan?",
+    "Build and create a booking": "Buat paket dan pemesanan",
+    "Your booking, right inside Telegram.": "Pemesanan Anda langsung di Telegram.",
+    "Live trip status": "Status perjalanan langsung",
+    "Live timers for every stage": "Penghitung waktu tiap tahap",
+    "Alerts for important changes": "Notifikasi perubahan penting",
+    "No logins or passwords after linking": "Tanpa login atau sandi setelah terhubung",
+    "Connect Telegram": "Hubungkan Telegram",
+    "Creating a secure link…": "Membuat tautan aman…",
+    "Preparing your booking for Telegram…": "Menyiapkan pemesanan untuk Telegram…",
+    "We could not create the link. Try again in a few seconds.": "Gagal membuat tautan. Coba lagi sebentar.",
+    "How the Telegram integration works": "Cara kerja integrasi Telegram",
+    "Code": "Kode",
+    "Refund Policy": "Kebijakan Pengembalian Dana",
+    "Privacy Policy": "Kebijakan Privasi",
+    "Terms": "Ketentuan",
+    "Privacy": "Privasi",
+    "Refunds": "Pengembalian dana",
+    "Iumrah policy navigation": "Navigasi kebijakan Iumrah",
+    "Each travel component has its own terms. iumrah shows them before payment and applies them to your booking.": "Setiap bagian perjalanan memiliki ketentuannya sendiri. iumrah menampilkannya sebelum pembayaran dan menerapkannya pada pemesanan.",
+    "Hotel": "Hotel",
+    "Non-refundable by default": "Secara default tidak dapat dikembalikan",
+    "Free until 5 days before": "Gratis hingga 5 hari sebelumnya",
+    "Refundable before service starts": "Dapat dikembalikan sebelum layanan dimulai",
+    "Terms are fixed at booking": "Ketentuan ditetapkan saat pemesanan",
+    "Manual payment security": "Keamanan pembayaran manual",
+    "Payment details, invoice and proof are tied to the specific booking.": "Detail pembayaran, tagihan, dan bukti terhubung dengan pemesanan terkait.",
+    "Payment details stay inside the booking": "Detail pembayaran tetap dalam pemesanan",
+    "Invoice and receipt": "Tagihan dan bukti pembayaran",
+    "If the trip is cancelled": "Jika perjalanan dibatalkan",
+    "FLIGHT": "PENERBANGAN",
+    "Remove from favorites": "Hapus dari favorit",
+    "Save flight": "Simpan penerbangan",
+    "Search mode": "Mode pencarian",
+    "Trip type": "Jenis perjalanan",
+    "Close": "Tutup",
+    "Remove": "Hapus",
+    "Share flight": "Bagikan penerbangan",
+    "Share": "Bagikan",
+    "Samarkand": "Samarkand",
+    "Bukhara": "Bukhara",
+    "Fergana": "Fergana",
+    "Namangan": "Namangan",
+    "Urgench": "Urgench"
+  },
+  "home": {
+    "hotelsTab": "Hotel",
+    "audienceTitle": "Untuk siapa Iumrah dibuat",
+    "audience": [
+      {
+        "title": "Susun perjalanan sendiri",
+        "body": "Penerbangan, hotel, transfer, dan layanan dalam satu paket Umrah yang Anda susun sendiri."
+      },
+      {
+        "title": "Keluarga dan sahabat",
+        "body": "Atur Umrah bersama orang terdekat secara pribadi, nyaman, dan sesuai ritme rombongan Anda."
+      },
+      {
+        "title": "Pribadi & VIP",
+        "body": "Hotel premium, transportasi pribadi, layanan khusus, dan ruang pribadi sepanjang perjalanan."
+      }
+    ],
+    "servicesTitle": "Apa saja yang termasuk dalam Iumrah Services",
+    "servicesSubtitle": "Layanan utama sudah termasuk dalam paket Iumrah dan menemani perjalanan dari berangkat hingga pulang.",
+    "services": [
+      {
+        "badge": "Termasuk",
+        "body": "Penjemputan bandara dan perjalanan pribadi antarlokasi penting dengan kendaraan yang sesuai."
+      },
+      {
+        "badge": "Rute",
+        "body": "Tempat ziarah di Makkah dan Madinah dalam satu rute dengan informasi, navigasi, dan urutan kunjungan yang jelas."
+      },
+      {
+        "badge": "Konektivitas",
+        "body": "Internet Arab Saudi siap sejak kedatangan tanpa mencari kartu SIM lokal di bandara."
+      },
+      {
+        "badge": "Status langsung",
+        "body": "Perubahan jadwal, keterlambatan, dan informasi penerbangan penting dalam satu tempat secara real-time."
+      },
+      {
+        "badge": "Bantuan",
+        "body": "Bantuan langsung dari tim sebelum perjalanan, selama di Arab Saudi, dan saat pulang."
+      }
+    ],
+    "buildTitle": "Rancang Umrah Anda",
+    "buildSubtitle": "Susun paket sendiri dalam hitungan menit atau minta Iumrah Care menyiapkannya.",
+    "configuratorTime": "≈ 5 menit",
+    "configuratorTitle": "Rancang Umrah Anda dalam 5 menit",
+    "configuratorBody": "Paket pribadi untuk Anda, keluarga, atau sahabat tanpa wajib bergabung dengan tur 30–50 orang. Penerbangan, hotel, transfer, dan Iumrah Services menjadi satu perjalanan.",
+    "configuratorCta": "Buat Umrah saya",
+    "careTime": "balasan ≤ 2 jam",
+    "careTitle": "Bantu susun Umrah saya",
+    "careBody": "Pilih bulan atau tanggal, anggaran, kelas hotel, dan prioritas. Iumrah Care menyiapkan pilihan pribadi untuk Anda.",
+    "careCta": "Ceritakan rencana perjalanan",
+    "productsTitle": "Produk kami",
+    "systemProduct": {
+      "title": "Seluruh perjalanan, satu sistem",
+      "body": "Penerbangan, hotel, transfer, panduan, eSIM, harga, dan pembayaran menjadi satu pemesanan.",
+      "cta": "Lihat cara kerja Iumrah"
+    },
+    "advisorProduct": {
+      "title": "Panduan suara Iumrah Advisor",
+      "body": "Panduan suara Umrah langkah demi langkah dalam berbagai bahasa untuk menemani ibadah Anda.",
+      "cta": "Buka Advisor"
+    }
+  },
+  "homeExtra": {
+    "confidence": [
+      "Hotel",
+      "Penerbangan"
+    ],
+    "philosophyTitle": "Bukan tur. Umrah Anda sendiri.",
+    "philosophyBody": "Iumrah membantu mengatur Umrah untuk Anda dan orang terdekat tanpa rombongan besar. Iumrah Care tetap terhubung dengan perjalanan.",
+    "connectedTitle": "Satu perjalanan. Semua terhubung.",
+    "connectedBody": "Penerbangan → hotel → transfer → Umrah → Care. Satu perjalanan yang tenang, bukan layanan terpisah.",
+    "faqTitle": "Umrah pribadi untuk Anda dan orang terpilih",
+    "faqSubtitle": "Iumrah tidak mengharuskan Anda mengikuti grup tur. Atur Umrah pribadi bersama keluarga atau sahabat dan kelola di satu tempat.",
+    "faq": [
+      {
+        "question": "Apa itu Iumrah?",
+        "answer": "Iumrah adalah platform Umrah mandiri dan pribadi. Penerbangan, hotel, transfer, dan layanan disatukan dalam satu paket serta dikelola di satu aplikasi."
+      },
+      {
+        "question": "Mengapa Iumrah dibuat?",
+        "answer": "Agar jemaah tidak harus mengikuti grup besar atau mengurus banyak pemesanan terpisah. Iumrah memberi kendali, transparansi, dan kepedulian sepanjang perjalanan."
+      },
+      {
+        "question": "Apa itu “Umrah pribadi”?",
+        "answer": "Perjalanan disusun sesuai tanggal, anggaran, kelas hotel, dan layanan pilihan Anda. Tidak wajib pergi bersama 30–50 orang asing; Anda memilih teman perjalanan."
+      },
+      {
+        "question": "Bisakah saya pergi hanya bersama keluarga atau teman?",
+        "answer": "Bisa. Buat paket untuk satu orang, pasangan, keluarga, atau sahabat. Hanya orang yang Anda tambahkan yang ikut dalam perjalanan."
+      },
+      {
+        "question": "Bagaimana jika saya tidak ingin menyusun semuanya sendiri?",
+        "answer": "Hubungi Iumrah Care. Kami membantu memilih, memeriksa, dan mengatur perjalanan pribadi tanpa wajib bergabung dengan grup besar."
+      }
+    ],
+    "aboutBody": "Iumrah adalah proyek Umrah mandiri dan pribadi yang menyatukan rute, hotel, transfer, dan bantuan dalam satu platform.",
+    "aboutCta": "Tentang Iumrah Project"
+  },
+  "homeEra": {
+    "titleLead": "Era baru",
+    "titleAccent": "untuk Umrah.",
+    "subtitle": "Perjalanan pribadi yang dirancang untuk Anda. Iumrah menyatukan perencanaan, layanan, dan bantuan agar Anda lebih fokus beribadah daripada mengurus logistik.",
+    "cards": [
+      {
+        "title": "Umrah dengan cara baru.",
+        "body": "Tidak perlu mengikuti jadwal tur. Pilih tanggal, teman perjalanan, dan tingkat kenyamanan; Iumrah menggabungkan penerbangan, hotel, transfer, dan layanan."
+      },
+      {
+        "title": "Seluruh perjalanan di satu tempat.",
+        "body": "Buat paket pribadi dalam beberapa menit. Penerbangan, hotel, transfer, eSIM, ziarah, dan Iumrah Care terhubung dalam satu perjalanan."
+      },
+      {
+        "title": "Lebih sedikit kekhawatiran. Lebih banyak ibadah.",
+        "body": "Anda tetap memegang kendali. Iumrah memudahkan logistik agar Anda memiliki lebih banyak waktu untuk beribadah."
+      }
+    ]
+  },
+  "footer": {
+    "description": "Umrah pribadi: penerbangan, hotel, transfer, dan bantuan dalam satu platform.",
+    "download": "Unduh di",
+    "platform": "Platform",
+    "services": "Layanan",
+    "company": "Perusahaan",
+    "integrations": "Integrasi",
+    "policies": "Kebijakan",
+    "home": "Beranda",
+    "flights": "Penerbangan",
+    "hotels": "Hotel",
+    "configurator": "Rancang Umrah",
+    "bookings": "Pemesanan",
+    "journey": "Perjalanan saya",
+    "packageEngineSystem": "Sistem paket",
+    "about": "Tentang kami",
+    "support": "Bantuan",
+    "privacy": "Kebijakan Privasi",
+    "refund": "Kebijakan Pengembalian Dana",
+    "terms": "Ketentuan Penggunaan",
+    "quickHome": "Beranda",
+    "quickHotels": "Hotel",
+    "quickSupport": "Bantuan",
+    "quickAccount": "Akun",
+    "quickAria": "Navigasi cepat",
+    "destinations": "Destinasi Umrah",
+    "copyright": "Seluruh hak dilindungi.",
+    "mobileAppAria": "Aplikasi seluler iumrah",
+    "sitemapAria": "Peta situs"
+  },
+  "hotels": {
+    "pageTitle": "Hotel",
+    "hotels": "Hotel",
+    "originLabel": "Kota keberangkatan",
+    "originHint": "Katalog hotel tidak bergantung pada ketersediaan penerbangan, sehingga semua hotel tetap terlihat.",
+    "heroBody": "Pilih hotel sebagai dasar perjalanan. Penerbangan yang sama dapat digunakan di banyak paket hotel; Iumrah menyiapkan kombinasi tersendiri untuk tiap hotel.",
+    "heroNote": "Harga pemasok hotel tidak ditampilkan kepada pelanggan.",
+    "eyebrow": "KATALOG IUMRAH",
+    "title": "Semua hotel",
+    "subtitle": "Hotel ditampilkan langsung dari katalog Iumrah. Paket dipasangkan secara terpisah, sehingga tidak adanya penerbangan tidak menyembunyikan hotel.",
+    "perPilgrim": "per jemaah",
+    "packageForTwo": "paket untuk dua orang",
+    "includes": "Penerbangan + hotel + Iumrah Services",
+    "loading": "Iumrah memuat katalog hotel dan paket…",
+    "emptyTitle": "Katalog hotel sementara tidak tersedia.",
+    "emptyBody": "Daftar hotel dimuat langsung dari database Iumrah dan tidak bergantung pada Package Engine.",
+    "packagePending": "Paket sedang disiapkan",
+    "packagePendingBody": "Hotel tersedia di katalog. Server sedang mencari kombinasi penerbangan yang sesuai.",
+    "share": "Bagikan paket",
+    "favorite": "Tambah ke favorit",
+    "makkah": "Makkah",
+    "madinah": "Madinah",
+    "makkahHotels": "Hotel di Makkah",
+    "madinahHotels": "Hotel di Madinah"
+  },
+  "seo": {
+    "all": "Paket Umrah",
+    "from": "Umrah dari",
+    "via": "via",
+    "month": "Keberangkatan:",
+    "hotel": "Umrah di hotel",
+    "city": "Umrah dengan hotel di",
+    "makkah": "Makkah",
+    "madinah": "Madinah",
+    "jed": "Jeddah",
+    "med": "Madinah",
+    "intro": "Pilih perjalanan lengkap dengan penerbangan pergi-pulang, hotel pilihan, dan layanan dalam paket. Tiket pesawat hanya tersedia sebagai bagian dari paket.",
+    "empty": "Saat ini tidak ada paket yang cocok. Lihat tujuan lain atau hubungi tim bantuan untuk merencanakan perjalanan.",
+    "count": "Paket tersedia",
+    "updated": "Harga diperbarui",
+    "notice": "Harga berlaku untuk kelompok jemaah pada kartu. Ketersediaan dan ketentuan akhir dikonfirmasi saat pemesanan. Periksa layanan yang termasuk dalam paket.",
+    "browse": "Semua tujuan",
+    "support": "Rancang perjalanan",
+    "related": "Pilihan Umrah lainnya",
+    "languages": "Bahasa halaman",
+    "previous": "Sebelumnya",
+    "next": "Berikutnya",
+    "page": "Halaman",
+    "dates": "Tanggal keberangkatan",
+    "hotels": "Hotel",
+    "origins": "Kota keberangkatan",
+    "routes": "Rute",
+    "months": "Bulan perjalanan",
+    "cities": "Kota menginap",
+    "faq": "Sebelum memesan",
+    "question": "Bisakah membeli tiket pesawat saja?",
+    "answer": "Penerbangan termasuk dalam paket Umrah. Buka perjalanan, periksa hotel, tanggal, dan layanan, lalu lanjutkan pemesanan.",
+    "window": "Keberangkatan selama dua bulan ke depan diperbarui dari katalog paket server."
+  },
+  "seoHotels": {
+    "title": "Hotel Makkah dan Madinah untuk Umrah",
+    "intro": "Jelajahi hotel Makkah dan Madinah dalam katalog iumrah. Informasi hotel berasal dari katalog properti; ketersediaan dan harga diperiksa saat Anda merencanakan perjalanan.",
+    "makkah": "Makkah",
+    "madinah": "Madinah",
+    "hotelIn": "Hotel di",
+    "back": "Semua hotel",
+    "compare": "Lihat paket Umrah",
+    "stars": "Kategori bintang",
+    "rating": "Penilaian",
+    "reviews": "Ulasan",
+    "amenities": "Fasilitas",
+    "address": "Alamat",
+    "details": "Informasi hotel",
+    "cta": "Rancang perjalanan",
+    "note": "Ketersediaan kamar dan harga akhir dikonfirmasi saat menyusun dan memesan perjalanan. Mengunjungi halaman ini bukan berarti sudah memesan.",
+    "language": "Bahasa halaman"
+  },
+  "account": {
+    "eyebrow": "AKUN IUMRAH · SATU EKOSISTEM",
+    "title": "Iumrah ID Anda. Seluruh perjalanan di satu tempat.",
+    "body": "Satu akun untuk iPhone, Android, dan iumrah.app. Masuk dengan Iumrah ID delapan digit atau email terverifikasi.",
+    "idOrEmail": "Iumrah ID atau email",
+    "idHint": "Contoh: 00000016",
+    "password": "Kata sandi",
+    "signIn": "Masuk",
+    "signingIn": "Sedang masuk…",
+    "or": "atau",
+    "socialTitle": "Masuk cepat",
+    "socialBody": "Apple dan Google membuka Iumrah ID yang sama tanpa membuat profil terpisah.",
+    "google": "Lanjutkan dengan Google",
+    "apple": "Lanjutkan dengan Apple",
+    "createTitle": "Belum punya Iumrah ID?",
+    "createBody": "Buat satu Iumrah ID permanen melalui email, Apple, atau Google. Jika perjalanan sudah terdaftar dengan email itu, iumrah akan menghubungkannya dengan aman.",
+    "createCta": "Rancang Umrah pertama Anda",
+    "permanent": "Identitas digital permanen",
+    "verified": "Iumrah ID terverifikasi",
+    "copyID": "Salin ID",
+    "copied": "ID disalin",
+    "shareCard": "Buka kartu ID publik",
+    "activeTrip": "Perjalanan aktif",
+    "previousTrips": "Perjalanan sebelumnya",
+    "noTrips": "Belum ada perjalanan",
+    "noTripsBody": "Setelah memesan, rute, hotel, penerbangan, dan status terbaru akan otomatis muncul di sini.",
+    "hotelMakkah": "Hotel di Makkah",
+    "hotelMadinah": "Hotel di Madinah",
+    "flight": "Penerbangan",
+    "route": "Rute",
+    "dates": "Tanggal",
+    "status": "Status",
+    "signOut": "Keluar",
+    "loading": "Memuat Iumrah ID Anda…",
+    "secure": "Token akun dilindungi dalam cookie HttpOnly dan tidak disimpan di penyimpanan browser.",
+    "configMissing": "Web OAuth belum dikonfigurasi untuk penyedia ini."
+  },
+  "auth": {
+    "signInTab": "Masuk",
+    "registerTab": "Daftar",
+    "firstName": "Nama depan",
+    "lastName": "Nama belakang",
+    "email": "Email",
+    "confirmPassword": "Ulangi kata sandi",
+    "verificationCode": "Kode verifikasi email",
+    "sendCode": "Kirim kode",
+    "createAccount": "Buat Iumrah ID",
+    "forgotPassword": "Lupa kata sandi?",
+    "recoveryTitle": "Atur ulang kata sandi",
+    "recoveryBody": "Masukkan email Anda, kami akan mengirim kode pengaturan ulang kata sandi.",
+    "newPassword": "Kata sandi baru",
+    "resetPassword": "Atur ulang kata sandi",
+    "backToSignIn": "Kembali ke masuk",
+    "codeSent": "Kode verifikasi terkirim",
+    "passwordMismatch": "Kata sandi tidak cocok",
+    "nameRequired": "Masukkan nama depan dan belakang",
+    "passwordChanged": "Kata sandi berhasil diperbarui"
+  },
+  "booking": {
+    "kicker": "TINJAUAN AKHIR · PEMESANAN IUMRAH",
+    "titleA": "Mari tinjau",
+    "titleB": "Perjalanan Anda.",
+    "subtitle": "Sebelum konfirmasi, iumrah akan memeriksa ulang ketersediaan hotel dan penerbangan pilihan Anda.",
+    "packageLabel": "PAKET UMRAH",
+    "pilgrims": "jemaah",
+    "pilgrim": "jemaah",
+    "serverVerified": "Diverifikasi server",
+    "total": "Total harga paket",
+    "perPerson": "per orang",
+    "outbound": "Pergi",
+    "inbound": "Pulang",
+    "makkah": "Makkah",
+    "madinah": "Madinah",
+    "nights": "malam",
+    "room": "Kamar",
+    "paymentTitle": "Pembayaran manual sementara",
+    "paymentKicker": "35 HARI PERTAMA PELUNCURAN",
+    "paymentBody": "Penyedia pembayaran sedang dihubungkan ke server dan akan diaktifkan pada pembaruan berikutnya. Untuk saat ini, pembayaran dilakukan secara manual hanya melalui rincian dalam pemesanan Anda.",
+    "invoice": "Invoice",
+    "receipt": "Bukti pembayaran",
+    "paymentProtection": "Bagaimana pembayaran manual dilindungi?",
+    "paymentProtectionBody": "Rincian pembayaran dan jumlah hanya muncul dalam pemesanan yang dibuat. Invoice dan bukti pembayaran disimpan bersama perjalanan serta dapat diakses iumrah Care.",
+    "refundTitle": "Pengembalian dana paket Umrah",
+    "refundBody": "Ketentuan untuk setiap komponen",
+    "nextTitle": "Apa yang terjadi selanjutnya",
+    "next": [
+      "Perjalanan Anda mendapat nomor pemesanan yang aman",
+      "Pemeriksaan ketersediaan dimulai",
+      "Status muncul di bagian Pemesanan",
+      "Chat iumrah Care ditautkan ke perjalanan ini"
+    ],
+    "tripTitle": "Keseluruhan perjalanan Anda",
+    "tripSubtitle": "Konfigurasi inilah yang akan disimpan dalam pemesanan Anda.",
+    "flights": "Penerbangan langsung",
+    "hotels": "Hotel",
+    "transfer": "Transfer pribadi",
+    "meals": "Makanan",
+    "care": "iumrah Care",
+    "travelers": "Jemaah",
+    "included": "Termasuk",
+    "notIncluded": "Tidak dipilih",
+    "cta": "Periksa dan buat pemesanan",
+    "ctaLoading": "Membuat pemesanan…",
+    "legal": "Pembayaran dan data paspor diproses melalui tahap aman terpisah setelah pemesanan dibuat.",
+    "profileTitle": "Data jemaah",
+    "profileBody": "Sebelum memesan, tambahkan nama depan, nama belakang, dan minimal satu kontak.",
+    "profileSection": "Profil",
+    "firstName": "Nama depan",
+    "lastName": "Nama belakang",
+    "phone": "Telepon",
+    "telegram": "Telegram",
+    "whatsapp": "WhatsApp",
+    "save": "Simpan",
+    "close": "Tutup",
+    "emptyKicker": "PEMESANAN IUMRAH",
+    "emptyTitle": "Perjalanan Anda akan muncul di sini.",
+    "emptyBody": "Susun paket dengan penerbangan langsung terlebih dahulu. Setelah itu Anda dapat meninjaunya dan membuat pemesanan di sini.",
+    "buildTrip": "Rancang Umrah",
+    "successKicker": "PERJALANAN DIBUAT",
+    "successTitle": "Pemesanan tersimpan.",
+    "successBody": "iumrah sedang memeriksa ketersediaan. Status perjalanan dan chat dukungan Anda telah ditautkan ke pemesanan ini.",
+    "newPackage": "Paket baru",
+    "booking": "Pemesanan",
+    "syncing": "Menyinkronkan laporan pemesanan aman…",
+    "createError": "Gagal membuat pemesanan. Periksa koneksi dan coba lagi.",
+    "syncWarning": "Pemesanan tersimpan. Sinkronisasi laporan akan dilanjutkan otomatis.",
+    "bookingId": "ID Pemesanan",
+    "flightFare": "Penerbangan mengikuti aturan tarif maskapai yang dipilih.",
+    "hotelFare": "Hotel mengikuti ketentuan tarif kamar yang dipilih.",
+    "transferRefund": "Transfer dapat dikembalikan penuh jika dibatalkan minimal 120 jam sebelum penjemputan; setelahnya berlaku biaya.",
+    "servicesRefund": "Layanan iumrah Services yang belum digunakan dapat dikembalikan dananya sebelum layanan dimulai."
+  },
+  "bookingPage": {
+    "detailsTitle": "Rincian pemesanan",
+    "detailsBody": "Profil jemaah terlampir pada pemesanan dan disinkronkan dengan basis data iumrah.",
+    "profileCardTitle": "Profil jemaah",
+    "editProfile": "Ubah data",
+    "saveSuccess": "Data berhasil diperbarui dan disimpan di basis data.",
+    "saveError": "Tidak dapat memperbarui rincian pemesanan.",
+    "notProvided": "Belum diisi",
+    "profileHint": "Perubahan disimpan di antarmuka dan basis data pemesanan.",
+    "contactChannel": "Kontak"
+  },
+  "packageDetail": {
+    "back": "Penerbangan",
+    "pageTitleA": "Umrah Anda.",
+    "pageTitleB": "Disusun berdasarkan penerbangan Anda.",
+    "pageSubtitle": "Penerbangan, hotel, transfer, dan iumrah Services tetap dalam satu paket. Ubah detail dan server menghitung ulang total akhir.",
+    "packageTitle": "Paket Umrah",
+    "configurator": "iumrah Configurator",
+    "flights": "Penerbangan",
+    "flightsSub": "Ganti penerbangan pergi dan pulang dengan penerbangan langsung yang tersedia.",
+    "hotels": "Hotel",
+    "hotelsSub": "Ganti hotel atau kamar tanpa meninggalkan paket ini.",
+    "included": "Semua untuk perjalanan",
+    "includedSub": "Layanan tetap terhubung dengan rute dan pemesanan yang sama.",
+    "outbound": "Pergi",
+    "inbound": "Pulang",
+    "change": "Ubah",
+    "direct": "langsung",
+    "days": "hari",
+    "nights": "malam",
+    "makkahOnly": "Hanya Makkah",
+    "makkahMadinah": "Makkah + Madinah",
+    "packagePrice": "Total harga perjalanan",
+    "perPerson": "per orang",
+    "book": "Pesan perjalanan ini",
+    "preparing": "Membuat pemesanan…",
+    "generated": "Dibuat oleh iumrah Configurator",
+    "flightPickerOut": "Ubah penerbangan pergi",
+    "flightPickerIn": "Ubah penerbangan pulang",
+    "matching": "Penerbangan yang cocok",
+    "other": "Penerbangan lain yang tersedia",
+    "choose": "Pilih",
+    "selected": "Dipilih",
+    "repricing": "Menghitung ulang paket",
+    "noFlights": "Belum ada penerbangan yang cocok.",
+    "flightError": "Penerbangan ini tidak dapat diterapkan pada paket.",
+    "departureAirport": "Bandara keberangkatan",
+    "airportHint": "Pilih bandara untuk melihat penerbangan langsung yang tersedia. Harga tiket terpisah disembunyikan; hanya total harga paket yang dihitung ulang.",
+    "visa": "eVisa turis",
+    "transfer": "Transfer pribadi",
+    "meals": "Makanan",
+    "guide": "iumrah Guide",
+    "care": "iumrah Care",
+    "refund": "Pengembalian dana paket Umrah",
+    "trust": "Kepercayaan dan konfirmasi pemesanan",
+    "details": "Detail",
+    "done": "Selesai",
+    "refundSummary": "Ketentuan berbeda untuk setiap komponen",
+    "trustSummary": "Kontak langsung dengan pendiri · invoice dan bukti pembayaran · tanggung jawab iumrah atas hotel dan iumrah Services",
+    "departure": "Keberangkatan",
+    "arrival": "Kedatangan",
+    "duration": "Durasi",
+    "cabin": "Kelas kabin",
+    "flight": "Penerbangan",
+    "bookingError": "Paket tidak dapat disiapkan untuk pemesanan. Silakan coba lagi.",
+    "includedLabel": "Termasuk",
+    "travelers": "Jemaah",
+    "makkahZiyarat": "Ziarah Makkah",
+    "madinahZiyarat": "Ziarah Madinah",
+    "rooms": "Kamar",
+    "adults": "Dewasa",
+    "children": "Anak-anak",
+    "infants": "Bayi",
+    "childrenAge": "2–11 tahun",
+    "infantsAge": "di bawah 2 tahun",
+    "hotelChange": "Ubah hotel atau kamar",
+    "chooseHotel": "Pilih hotel",
+    "room": "Kamar",
+    "transferChange": "Ubah kendaraan",
+    "transferSheetTitle": "iumrah Transfer",
+    "transferSheetBody": "Pilih kendaraan untuk penjemputan bandara, transfer, dan perjalanan Anda.",
+    "selectedVehicle": "Dipilih",
+    "breakfast": "Sarapan",
+    "lunch": "Makan siang",
+    "dinner": "Makan malam",
+    "includedNoExtra": "Termasuk · tanpa biaya tambahan",
+    "optionalMeal": "Tambahkan ke paket",
+    "travelersBody": "Tambahkan semua orang yang bepergian bersama Anda. Total paket akan diperbarui otomatis.",
+    "packageFor": "Paket untuk",
+    "people": "orang",
+    "quoteError": "Harga gagal diperbarui. Konfigurasi saat ini disimpan; coba lagi.",
+    "quoteUpdating": "Memperbarui harga akhir…",
+    "shareHint": "Sebelum memesan, Anda akan melihat tinjauan akhir seluruh perjalanan.",
+    "packageSummary": "Konfigurasi akhir",
+    "packageSummarySub": "Semua rincian di bawah akan dibawa ke tinjauan pemesanan."
+  },
+  "about": {
+    "whyBody": "Perjalanan ini tidak pernah berhenti berkembang. Dengan setiap perjalanan, pertanyaan dan kebutuhan jemaah, Iumrah harus terus membaik.",
+    "principles": [
+      {
+        "body": "Agar jemaah dapat bepergian tanpa grup, perantara atau kerumitan yang tidak perlu."
+      },
+      {
+        "body": "Agar perjalanan dapat disusun untuk Anda dan keluarga, bukan hanya rombongan wisata."
+      },
+      {
+        "body": "Rute, penerbangan, hotel, transfer dan layanan menjadi satu perjalanan yang mudah dipahami."
+      },
+      {
+        "body": "Teknologi tidak seharusnya mengganggu ibadah; teknologi harus membantu sebelum, selama, dan setelah Umrah."
+      }
+    ],
+    "promiseBody": "Iumrah bukan sekadar ide atau konten ziarah. Ini adalah platform nyata yang membuat perjalanan Umrah lebih jelas, tenang, dan bermakna bagi tamu Allah."
+  },
+  "configuratorSystem": {
+    "body": "Alih-alih berbagai tab, pesanan dan konfirmasi, Iumrah menghubungkan semua komponen perjalanan ke satu ID pemesanan.",
+    "sectionBody": "Iumrah Configurator menghubungkan penyedia dan layanan, menyelaraskan pesanan, menghitung paket dan menampilkan satu hasil di aplikasi."
+  },
+  "productConfigurator": {
+    "body": "Alih-alih berbagai tab, pesanan dan konfirmasi, Iumrah menghubungkan semua komponen perjalanan ke satu ID pemesanan.",
+    "sectionBody": "Iumrah Configurator menghubungkan penyedia dan layanan, menyelaraskan pesanan, menghitung paket dan menampilkan satu hasil kepada pengguna."
+  },
+  "productAdvisor": {
+    "body": "Panduan suara langkah demi langkah untuk Tawaf, Safa dan Marwa hingga selesai Umrah, agar jemaah tidak sendirian selama ibadah.",
+    "sectionBody": "Advisor mengikuti urutan Umrah: petunjuk singkat, langkah selanjutnya, dan dukungan berbagai bahasa.",
+    "modules": [
+      null,
+      {
+        "title": "Tawaf"
+      },
+      {
+        "title": "Safa dan Marwa"
+      }
+    ],
+    "finalBody": "Iumrah Advisor tetap sederhana: satu langkah, satu petunjuk, jalan yang tenang selama ibadah."
+  },
+  "chatgpt": {
+    "lead": "Integrasi menelusuri katalog publik Iumrah untuk menemukan paket berdasarkan kota asal, anggaran, kategori, tanggal, dan hotel.",
+    "demoPrompt": "Cari paket Comfort dari Tashkent di bawah $1.800.",
+    "demoAnswer": "ChatGPT menelusuri katalog terkini dan menampilkan pilihan sesuai tanggal, rute, hotel, dan harga total.",
+    "demoMeta": "Data dan harga berasal dari server Iumrah",
+    "searchBody": "Filter berdasarkan bandara keberangkatan, anggaran, kategori, tanggal, dan nama hotel langsung dalam percakapan.",
+    "detailsBody": "Lihat detail publik penerbangan, hotel, dan rute serta tautan kembali ke Iumrah.",
+    "airportsBody": "ChatGPT dapat memeriksa bandara Uzbekistan yang saat ini didukung katalog Iumrah.",
+    "trustBody": "Versi saat ini hanya untuk membaca. Tidak membuat pemesanan atau mengakses akun pribadi Iumrah.",
+    "prompt1": "Tampilkan paket dari Tashkent untuk minggu depan.",
+    "prompt2": "Cari Comfort di bawah $2.000 dengan hotel dekat Masjidil Haram.",
+    "prompt3": "Kota keberangkatan apa yang didukung Iumrah saat ini?"
+  },
+  "telegramProduct": {
+    "lead": "Status, batas waktu, pembayaran, tiket dan dokumen tanpa memuat ulang atau login lagi.",
+    "noBooking": "Buat pemesanan di Iumrah dulu, lalu hubungkan Telegram sekali ketuk.",
+    "demoBody": "iumrah sedang memeriksa ketersediaan penerbangan, hotel dan bagian lain perjalanan Anda.",
+    "demoTimer": "Menuju tahap berikutnya",
+    "demoRef": "Pemesanan #0047",
+    "demoProductLabel": "Status Pemesanan iumrah",
+    "benefit1Body": "Telegram menampilkan status pemesanan yang sama dengan iOS, Android, dan Web melalui satu sistem.",
+    "benefit2Body": "Lihat waktu tersisa untuk ketersediaan, penguncian harga, konfirmasi pembayaran atau dokumen.",
+    "benefit3Body": "Pembayaran diterima, pemesanan dikonfirmasi, tiket siap atau penerbangan berubah: kabar penting dikirim sebagai pesan.",
+    "step1Body": "Setelah pemesanan berhasil, iumrah memiliki referensi perjalanan yang aman.",
+    "step2Body": "Kami membuat tautan sekali pakai yang berlaku hanya 10 menit.",
+    "step3Body": "Setelah terhubung, Telegram mengenali pemesanan otomatis tanpa login atau sandi lagi.",
+    "privacyBody": "Pemesanan tetap di sistem tunggal iumrah. Telegram menerima akses terlindungi ke satu perjalanan dan meminta status terkini ke server.",
+    "connectBody": "Hubungkan sekarang. Telegram akan menautkan perjalanan ini ke akun Telegram Anda."
+  },
+  "telegramConnect": {
+    "body": "Hubungkan pemesanan satu kali dan dapatkan status, penghitung waktu, konfirmasi pembayaran, tiket serta dokumen tanpa login lagi.",
+    "note": "Tautan sekali pakai berlaku 10 menit. Telegram hanya mendapat akses ke pemesanan ini."
+  },
+  "checkoutPolicy": {
+    "refundRules": [
+      {
+        "body": "Paket dasar menggunakan tarif penerbangan paling terjangkau. Pengembalian dan perubahan mengikuti tarif serta aturan maskapai yang dipilih."
+      },
+      {
+        "body": "Harga dasar memakai tarif hotel yang tidak dapat dikembalikan kecuali pilihan hotel mengizinkan pembatalan gratis. Tenggat dan biaya ditampilkan sebelum pembayaran."
+      },
+      {
+        "body": "Batalkan minimal 120 jam sebelum penjemputan untuk pengembalian penuh. Pembatalan lebih lambat dikenakan US$100; setelah layanan dimulai tidak ada pengembalian."
+      },
+      {
+        "body": "Layanan iumrah yang belum digunakan dapat dikembalikan penuh sebelum dimulai. Layanan yang sudah dimulai dianggap telah digunakan."
+      }
+    ],
+    "termsBody": "Jika tarif, hotel atau penyedia memiliki ketentuan berbeda, ketentuan itu berlaku dan ditampilkan sebelum pembayaran. Ketentuan pemesanan terkonfirmasi tidak diperburuk secara retroaktif.",
+    "paymentRules": [
+      {
+        "body": "Bayar hanya melalui detail di layar pemesanan terlindungi. Periksa nomor, jumlah, dan penerima sebelum transfer. iumrah tidak pernah meminta PIN, CVV/CVC atau sandi aplikasi bank."
+      },
+      {
+        "body": "Tagihan dibuat khusus untuk pemesanan dan dapat disimpan sebagai PDF. Setelah membayar manual, unggah bukti bank; bukti ditautkan untuk verifikasi pembayaran."
+      },
+      {
+        "body": "Pengembalian dana dihitung terpisah untuk penerbangan, hotel, transfer dan layanan iumrah. Anda melihat ketentuan tiap bagian sebelum membayar."
+      }
+    ]
+  },
+  "policy-privacy": {
+    "subtitle": "Penjelasan data yang diperlukan iumrah untuk akun, pemesanan, perjalanan, dan dukungan.",
+    "sections": [
+      {
+        "title": "Data yang kami gunakan",
+        "body": "Data profil dan iumrah ID; detail jemaah dan perjalanan; paspor dan dokumen lain yang Anda unggah untuk pengurusan perjalanan; kontak; data pemesanan; bukti pembayaran; serta data teknis dan keamanan untuk menjalankan akun dan mencegah penyalahgunaan."
+      },
+      {
+        "title": "Mengapa data digunakan",
+        "body": "Untuk membuat dan melindungi akun, menyusun paket Umrah, mengatur layanan, menghubungi Anda terkait perjalanan, memberikan bantuan, memverifikasi pembayaran, menyiapkan dokumen, dan memenuhi pemesanan."
+      },
+      {
+        "title": "Berbagi dengan penyedia",
+        "body": "Hanya data yang diperlukan untuk perjalanan yang dapat dibagikan kepada maskapai atau penyedia tiket, hotel, transfer, visa, atau mitra layanan terkait. iumrah tidak membagikan data melebihi kebutuhan layanan."
+      },
+      {
+        "title": "Perlindungan data",
+        "body": "Aplikasi terhubung ke iumrah melalui HTTPS. Akses akun dan pemesanan dibatasi oleh autentikasi iumrah ID, sesi, serta token khusus pemesanan. Kata sandi tidak disimpan sebagai teks biasa. Dokumen dan bukti pembayaran hanya tersedia dalam akun atau pemesanan yang terlindungi."
+      },
+      {
+        "title": "Penyimpanan dan penghapusan",
+        "body": "Data disimpan selama diperlukan untuk perjalanan, bantuan, keamanan, dan pencatatan wajib. Anda dapat meminta akses, perbaikan, atau penghapusan melalui iumrah Care. Catatan tertentu dapat disimpan lebih lama untuk akuntansi, sengketa, keamanan, atau kewajiban hukum."
+      },
+      {
+        "title": "ChatGPT dan integrasi AI eksternal",
+        "body": "Integrasi publik iumrah dengan ChatGPT hanya menerima parameter pencarian paket dan mengembalikan data katalog publik. Versi baca-saja tidak memberikan paspor, pembayaran, akun pribadi, atau catatan pemesanan kepada ChatGPT. Percakapan ChatGPT tunduk pada ketentuan dan kebijakan privasi OpenAI."
+      },
+      {
+        "title": "Kontak privasi",
+        "body": "Untuk pertanyaan privasi, akses, perbaikan, atau penghapusan data, hubungi iumrah Care dalam aplikasi. Permintaan dihubungkan dengan akun atau pemesanan untuk verifikasi aman."
+      }
+    ]
+  },
+  "policy-refund": {
+    "sections": [
+      {
+        "body": "Paket dasar menggunakan tarif termurah. Tiket dianggap tidak dapat dikembalikan kecuali tarif yang dipilih menyatakan lain. Setiap perubahan atau pengembalian mengikuti tarif dan aturan maskapai."
+      },
+      {
+        "body": "Paket dasar menggunakan tarif hotel yang tidak dapat dikembalikan kecuali pilihan khusus mengizinkan pembatalan gratis. Jika tersedia, tenggat dan biayanya ditampilkan sebelum pembayaran."
+      },
+      {
+        "body": "Batalkan minimal 5 hari (120 jam) sebelum penjemputan untuk pengembalian transfer penuh. Pembatalan setelahnya dikenakan US$100 dan sisanya dikembalikan. Setelah layanan dimulai atau tidak hadir, tidak ada pengembalian."
+      },
+      {
+        "body": "Layanan iumrah yang belum digunakan dapat dikembalikan penuh sebelum layanan dimulai. Layanan yang sudah dimulai atau diberikan dianggap digunakan dan dihitung terpisah."
+      },
+      {
+        "body": "Jika tarif penerbangan, hotel, atau penyedia memiliki ketentuan berbeda, ketentuan tersebut berlaku dan ditampilkan sebelum pembayaran. Ketentuan yang diterima tidak boleh diperburuk secara retroaktif setelah konfirmasi."
+      }
+    ]
+  },
+  "policy-terms": {
+    "title": "Ketentuan Penggunaan",
+    "subtitle": "Aturan menggunakan iumrah untuk mencari, menyusun dan mengatur perjalanan Umrah mandiri.",
+    "sections": [
+      {
+        "title": "Apa yang disediakan iumrah",
+        "body": "iumrah membantu pengguna mencari dan menyusun perjalanan Umrah, termasuk penerbangan, hotel, transfer, dan layanan tambahan. Ketersediaan, harga, dan ketentuan khusus baru final setelah penawaran atau pemesanan terkait dikonfirmasi."
+      },
+      {
+        "title": "Harga dan pembayaran",
+        "body": "Harga paket dihitung dari data yang tersedia dan konfigurasi yang dipilih. Sebelum membayar, periksa total akhir, isi paket, mata uang dan ketentuan yang berlaku. Harga dapat berubah sebelum konfirmasi bila tarif atau ketersediaan penyedia berubah."
+      },
+      {
+        "title": "Informasi wisatawan",
+        "badge": "Periksa sebelum konfirmasi",
+        "body": "Untuk menyelesaikan pemesanan, pengguna harus memberikan dan memeriksa data wisatawan yang benar sebelum dikirim. Kesalahan nama, dokumen, tanggal, atau data wajib lainnya dapat menimbulkan biaya tambahan, penolakan penyedia, atau kegagalan layanan."
+      },
+      {
+        "title": "Penyedia pihak ketiga",
+        "body": "Maskapai, hotel, transportasi, dan mitra lain memberikan layanan sesuai tarif dan aturan mereka. Jika tarif atau penyedia memiliki ketentuan tersendiri, ketentuan itu berlaku pada komponen terkait dan ditampilkan sebelum pembayaran jika tersedia bagi iumrah."
+      },
+      {
+        "title": "ChatGPT dan integrasi AI",
+        "body": "Integrasi ChatGPT iumrah hanya untuk mencari dan melihat informasi paket publik. Versi baca-saja saat ini tidak membuat pemesanan, menerima pembayaran, atau membagikan paspor, pembayaran maupun data akun pribadi ke ChatGPT. Jawaban AI dapat merangkum informasi; periksa detail final di iumrah sebelum membeli."
+      },
+      {
+        "title": "Pembatalan dan pengembalian dana",
+        "body": "Ketentuan pembatalan dan pengembalian bergantung pada tiap komponen dan tarif yang dipilih. Ketentuan yang ditampilkan sebelum pembayaran dan dikonfirmasi untuk pemesanan berlaku. Ringkasannya tersedia pada Kebijakan Pengembalian Dana iumrah."
+      },
+      {
+        "title": "Penggunaan yang diizinkan",
+        "body": "iumrah tidak boleh digunakan untuk penipuan, menghindari pembatasan penyedia, mengganggu layanan, mengekstrak data terbatas secara otomatis, atau melanggar aturan dan hak orang lain. Akses dapat dibatasi bila ditemukan penyalahgunaan atau risiko keamanan."
+      },
+      {
+        "title": "Perubahan dan bantuan",
+        "body": "iumrah dapat memperbarui ketentuan seiring perkembangan produk. Pemesanan yang dikonfirmasi tetap tunduk pada ketentuan yang diterima saat dibuat, kecuali aturan wajib menentukan lain. Hubungi iumrah Care untuk pertanyaan layanan."
+      }
+    ]
+  },
+  "visaInfo": {
+    "points": [
+      null,
+      {
+        "body": "Paspor harus memenuhi persyaratan visa Arab Saudi dan masih berlaku minimal 6 bulan saat masuk."
+      }
+    ]
+  },
+  "refundInfo": {
+    "rules": [
+      {
+        "body": "Paket dasar menggunakan tarif termurah. Tiket dianggap tidak dapat dikembalikan kecuali tarif menyatakan lain; pengembalian dan perubahan mengikuti aturan maskapai."
+      },
+      {
+        "body": "Paket dasar menggunakan tarif hotel non-refundable kecuali pilihan tertentu mengizinkan pembatalan gratis. Jika tersedia, tenggat dan biaya ditampilkan sebelum pembayaran."
+      },
+      {
+        "body": "Batalkan transfer minimal 5 hari (120 jam) sebelum penjemputan untuk pengembalian penuh. Pembatalan setelahnya dikenakan US$100, sisanya dikembalikan. Tidak ada pengembalian setelah layanan dimulai atau tidak hadir."
+      },
+      {
+        "body": "Layanan iumrah yang belum digunakan dapat dikembalikan sebelum layanan dimulai. Layanan yang sudah dimulai dianggap digunakan."
+      }
+    ],
+    "termsBody": "Jika tarif, hotel atau penyedia memiliki ketentuan berbeda, ketentuan itu berlaku dan ditampilkan sebelum pembayaran. Ketentuan yang diterima saat pemesanan tidak boleh diperburuk secara retroaktif."
+  }
+}

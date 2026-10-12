@@ -33,6 +33,12 @@ const js = ts.transpileModule(src, { compilerOptions: { target: ts.ScriptTarget.
 const exports = {};
 vm.runInNewContext(js, { exports, Buffer, Date, URL, AbortSignal, fetch, console,
   require(name) {
+    // The SEO module now imports language-specific copy. Supply real JSON
+    // through the in-memory test's CommonJS import shim.
+    if (/^@\/data\/web-(tr|id|ms)-overrides\.json$/.test(name)) {
+      const locale = name.match(/^@\/data\/web-(tr|id|ms)-overrides\.json$/)[1];
+      return { default: JSON.parse(readFileSync(new URL(`../data/web-${locale}-overrides.json`, import.meta.url), 'utf8')) };
+    }
     if (name === 'react') return { cache: (fn) => fn };
     if (name.endsWith('storefront-cache')) return { getStorefrontDb: () => db };
     if (name === './catalog') return { SEO_ORIGIN: 'https://iumrah.app' };
@@ -51,6 +57,9 @@ await syncSeoHotels('Makkah', [first, second, disabled], true);
 assert.equal((await loadSeoHotels()).size, 2, 'disabled hotels must not be indexable');
 await syncSeoHotels('Makkah', [second], false);
 assert.equal((await loadSeoHotels()).size, 2, 'partial upstream responses must not remove hotels');
+// Snapshot IDs are millisecond UTC timestamps; ensure these successive
+// synthetic syncs use distinct IDs rather than racing in the same millisecond.
+await new Promise((resolve) => setTimeout(resolve, 3));
 await syncSeoHotels('Makkah', [second], true);
 assert.equal((await loadSeoHotels()).size, 1, 'removed hotels must disappear after a complete sync');
 assert.equal((await loadSeoHotels()).has(first.id), false);

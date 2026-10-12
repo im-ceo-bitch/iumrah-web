@@ -1,9 +1,10 @@
 "use client";
 
+import { localizeCopy } from "@/lib/web-locale-bridge";
 import Image from "next/image";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
-import type { SiteLocale } from "@/lib/site-i18n";
+import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
 import styles from "./AboutPage.module.css";
 
 type Principle = { icon: SymbolName; title: string; body: string };
@@ -25,7 +26,7 @@ type AboutCopy = {
   promiseBody: string;
 };
 
-const COPY: Record<SiteLocale, AboutCopy> = {
+const COPY: Record<LegacySiteLocale, AboutCopy> = {
   ru: {
     kicker: "ПРОЕКТ, РОЖДЁННЫЙ В МЕККЕ",
     title: "Почему Iumrah Project",
@@ -114,7 +115,7 @@ const COPY: Record<SiteLocale, AboutCopy> = {
 
 export function AboutPage() {
   const { locale } = useSiteLocale();
-  const copy = COPY[locale];
+  const copy = localizeCopy(COPY, locale, "about");
 
   return (
     <div className={styles.page}>

@@ -1,10 +1,16 @@
-export type SiteLocale = "ru" | "en" | "uz" | "uz-Cyrl";
+import { localizeCopy } from "./web-locale-bridge";
+
+export type LegacySiteLocale = "ru" | "en" | "uz" | "uz-Cyrl";
+export type SiteLocale = LegacySiteLocale | "tr" | "id" | "ms";
 
 export const SITE_LOCALES: Array<{ code: SiteLocale; short: string; label: string }> = [
   { code: "ru", short: "RU", label: "Русский" },
   { code: "en", short: "EN", label: "English" },
   { code: "uz", short: "UZ", label: "O‘zbekcha" },
   { code: "uz-Cyrl", short: "ЎЗ", label: "Ўзбекча" },
+  { code: "tr", short: "TR", label: "Türkçe" },
+  { code: "id", short: "ID", label: "Bahasa Indonesia" },
+  { code: "ms", short: "MS", label: "Bahasa Melayu" },
 ];
 
 type Translations = {
@@ -103,7 +109,7 @@ type Translations = {
   };
 };
 
-export const translations: Record<SiteLocale, Translations> = {
+export const translations: Record<LegacySiteLocale, Translations> = {
   ru: {
     nav: {
       home: "Для паломников",
@@ -487,5 +493,5 @@ export const translations: Record<SiteLocale, Translations> = {
 };
 
 export function getDictionary(locale: SiteLocale) {
-  return translations[locale] ?? translations.ru;
+  return localizeCopy(translations, locale, "site");
 }

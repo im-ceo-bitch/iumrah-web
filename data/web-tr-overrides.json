@@ -1,0 +1,1028 @@
+{
+  "site": {
+    "nav": {
+      "home": "Hacılar için",
+      "flights": "Uçuşlar",
+      "hotels": "Oteller",
+      "configurator": "Paket oluşturucu",
+      "care": "Iumrah Care",
+      "account": "Iumrah ID",
+      "menuTitle": "Gezinme",
+      "menuBody": "Sitenin bölümlerini keşfedin ve hazır paketlere veya paket oluşturucuya hemen geçin.",
+      "localeTitle": "Dil"
+    },
+    "home": {
+      "heroEyebrow": "ÖZEL UMRE · IUMRAH PROJECT",
+      "heroTitle": "Umrenizi planlayın.",
+      "heroTitleAccent": "5 dakikada.",
+      "heroLead": "Grup programlarına bağlı kalmadan özel bir Umre yolculuğu. Uçuş, otel, transfer ve destek tek bir anlaşılır pakette.",
+      "primaryCta": "Umremi planla",
+      "secondaryCta": "Hazır tarihleri gör",
+      "readyEyebrow": "HAZIR TARİHLER · DİREKT UÇUŞLAR",
+      "readyTitle": "Tarihleri seçin.",
+      "readyTitleBreak": "Paketiniz hazır.",
+      "readyBody": "Direkt uçuşlar; otel ve hizmetlerle birleştirilerek yalnızca toplam seyahat fiyatı gösterilen özel Umre paketlerine dönüştürülür.",
+      "readyEmptyTitle": "Paketler yeniden hesaplanıyor.",
+      "readyEmptyBody": "Paket oluşturucuyu şimdi açabilirsiniz; toplam tutar sunucuda tek bir paket olarak hesaplanır.",
+      "openConfigurator": "Paket oluşturucuyu aç",
+      "viewAllPackages": "Tüm uçuşları gör",
+      "publishedCount": "uçuş",
+      "footnoteIndividual": "Özel paket",
+      "footnoteDirect": "Yalnızca direkt uçuşlar",
+      "footnoteHidden": "Bileşen fiyatları gizlidir",
+      "directFlightsEyebrow": "SİZE ÖZEL ROTA",
+      "directFlightsTitle": "Mekke ve Medine.",
+      "directFlightsBody": "Grup takvimi yok. Onlarca ayrı rezervasyon yok.",
+      "closingEyebrow": "UMRENİZ BURADA BAŞLAR",
+      "closingTitle": "Yolculuğunuzu",
+      "closingTitleBreak": "kendiniz planlayın.",
+      "closingBody": "Özel. Anlaşılır. Her adımda destek.",
+      "closingCta": "Planlamaya başla",
+      "storyEyebrow": "TEK YOLCULUK · TEK PLATFORM",
+      "storyTitle": "Tüm yolculuğunuz.",
+      "storyTitleBreak": "Tek bir yerde.",
+      "storyBody": "Iumrah, Umre yolculuğunun temel parçalarını tek bir dijital akışta birleştirir; onlarca site ve mesaj arasında uğraşmazsınız.",
+      "howEyebrow": "NASIL ÇALIŞIR",
+      "howTitle": "Fikirden yolculuğa.",
+      "howTitleBreak": "Gereksiz adımlar olmadan.",
+      "howBody": "Bir yöneticiye talep göndermek yerine yolculuğunuzun planını anında gösteren şeffaf bir süreç kullanırsınız.",
+      "experienceEyebrow": "ÖZEL UMRE",
+      "experienceTitle": "Başkalarının planına göre bir tur değil.",
+      "experienceTitleBreak": "Sizin yolculuğunuz.",
+      "experienceBody": "Otel seviyesini, yolculuk temposunu, tarihleri ve ek hizmetleri siz seçersiniz. Iumrah hepsini tek bir sistemde toplar.",
+      "careEyebrow": "IUMRAH CARE",
+      "careTitle": "Paket hesabı tamamlanır.",
+      "careTitleBreak": "İlgi devam eder.",
+      "careBody": "Yolculuk başladığında Iumrah Care güzergâhınızı bilerek size destek olmaya devam eder.",
+      "footerMissionA": "Bağımsız Umre platformu.",
+      "footerMissionB": "Umre yolcusu için tasarlandı.",
+      "footerSince": "2026'dan beri",
+      "footerBorn": "Iumrah Project · Mekke'de doğdu"
+    },
+    "flights": {
+      "eyebrow": "UÇUŞLAR · DİREKT ROTALAR",
+      "title": "Umreniz için direkt uçuşlar.",
+      "subtitle": "Kalkış şehrinizi ve varış noktanızı seçin. Iumrah, uygun direkt uçuşları otel ve hizmetlerle birleştirip toplam paket fiyatını gösterir.",
+      "autoOriginLabel": "Kalkış havalimanı",
+      "autoOriginHint": "Otomatik belirlendi",
+      "from": "Nereden",
+      "to": "Nereye",
+      "all": "Tümü",
+      "allOrigins": "Tüm şehirler",
+      "allDestinations": "Tüm varış noktaları",
+      "allPackages": "Tüm paketler",
+      "openConfigurator": "Paket oluşturucuyu aç",
+      "packageCount": "Paketler",
+      "publishedPackages": "Seçilen direkt uçuşlar",
+      "emptyTitle": "Henüz uygun paket yok.",
+      "emptyBody": "Başka bir filtre deneyin veya yolculuğunuzu planlamak için paket oluşturucuyu açın."
+    },
+    "cards": {
+      "perPerson": "paket · 1 yolcu",
+      "forTwo": "iki kişilik paket",
+      "preCalculated": "Önceden hesaplandı",
+      "generated": "Otomatik oluşturuldu:",
+      "generatedBy": "Iumrah Configurator",
+      "makkahOnly": "Yalnızca Mekke",
+      "makkahMadinah": "Mekke + Medine",
+      "nights": "gece",
+      "days": "gün",
+      "packageLabel": "paket",
+      "personLabel": "yolcu",
+      "openPackage": "Paketi aç",
+      "calculatingPackage": "Paket hesaplanıyor",
+      "hotelLineTitle": "Oteller"
+    }
+  },
+  "phrases": {
+    "Поможем собрать и оформить вашу Умру": "Umrenizi planlamanıza ve rezervasyonunuza yardımcı oluyoruz",
+    "Если не хочется разбираться во всём самостоятельно, iumrah Care поможет подобрать маршрут, отель и услуги, проверить детали и довести бронирование до готовой поездки.": "Her şeyi tek başınıza planlamak istemiyorsanız iumrah Care; rota, otel ve hizmet seçmenize, ayrıntıları kontrol edip rezervasyonu tamamlamanıza yardımcı olur.",
+    "Помощь до, во время и после поездки": "Yolculuk öncesinde, sırasında ve sonrasında destek",
+    "Чат": "Sohbet",
+    "Доступен": "Kullanılabilir",
+    "После брони": "Rezervasyondan sonra",
+    "Позвонить": "Ara",
+    "Узбекистан": "Özbekistan",
+    "Care привязан к вашей активной поездке": "Care, aktif yolculuğunuzla bağlantılı",
+    "Личный чат с iumrah Care откроется автоматически, когда появится активное бронирование. До этого можно позвонить или написать в Telegram.": "Aktif rezervasyon oluşturulduğunda iumrah Care özel sohbeti otomatik açılır. O zamana kadar bizi arayabilir veya Telegram'dan yazabilirsiniz.",
+    "Чем мы можем помочь": "Nasıl yardımcı olabiliriz?",
+    "Один контакт для практических вопросов по вашей поездке.": "Yolculuğunuzla ilgili pratik sorularınız için tek iletişim noktası.",
+    "Быстрые ответы": "Hızlı yanıtlar",
+    "Самое важное до обращения в Care.": "Care ile iletişimden önce bilmeniz gerekenler.",
+    "Перелёт и маршрут": "Uçuş ve güzergâh",
+    "Отель и размещение": "Otel ve konaklama",
+    "Трансфер и услуги": "Transfer ve hizmetler",
+    "Изменения бронирования": "Rezervasyon değişiklikleri",
+    "Когда откроется личный чат?": "Özel sohbet ne zaman açılır?",
+    "Он открывается автоматически для активного бронирования, чтобы переписка всегда была привязана к конкретной поездке.": "Aktif rezervasyonla otomatik açılır, böylece mesajlar her zaman ilgili yolculuğa bağlı kalır.",
+    "Можно обратиться до бронирования?": "Rezervasyondan önce ulaşabilir miyim?",
+    "Да. Позвоните или напишите в Telegram — поможем разобраться с вариантами ещё до создания бронирования.": "Evet. Arayın veya Telegram'dan yazın; rezervasyon öncesinde seçenekleri değerlendirmenize yardımcı oluruz.",
+    "С чем поможет Care?": "Care hangi konularda yardımcı olur?",
+    "Маршрут, отель, трансфер, услуги, вопросы по бронированию и практические изменения, связанные с поездкой.": "Güzergâh, otel, transfer, hizmetler, rezervasyon soruları ve yolculukla ilgili değişiklikler.",
+    "Adults": "Yetişkinler",
+    "Children": "Çocuklar",
+    "Infants": "Bebekler",
+    "Flights for your journey": "Yolculuğunuz için uçuşlar",
+    "Global search": "Küresel arama",
+    "iumrah recommends": "iumrah öneriyor",
+    "Flight search": "Uçuş arama",
+    "FROM": "NEREDEN",
+    "TO": "NEREYE",
+    "Umrah route": "Umre rotası",
+    "Makkah": "Mekke",
+    "Makkah + Madinah": "Mekke + Medine",
+    "DATES": "TARİHLER",
+    "PILGRIMS": "YOLCULAR",
+    "economy": "ekonomi",
+    "One way": "Tek yön",
+    "Round trip": "Gidiş-dönüş",
+    "Price chart": "Fiyat grafiği",
+    "Non-stop": "Aktarmasız",
+    "Airlines": "Havayolları",
+    "non-stop only": "yalnızca direkt",
+    "recently found fares": "son aramalarda bulunan fiyatlar",
+    "Searching for matching flights": "Uygun uçuşlar aranıyor",
+    "Results appear as fare options are checked.": "Tarife seçenekleri kontrol edildikçe sonuçlar görüntülenir.",
+    "Could not refresh flights": "Uçuşlar güncellenemedi",
+    "No flights found for these parameters": "Bu kriterlere uygun uçuş bulunamadı",
+    "Try another date or filter, or continue with Aviasales.": "Başka bir tarih veya filtre deneyin ya da Aviasales'te devam edin.",
+    "Some offers are one-way fares. Check the return flight separately before booking.": "Bazı teklifler tek yönlüdür. Rezervasyon öncesinde dönüş uçuşunu ayrıca kontrol edin.",
+    "Nearby cheaper dates": "Yakındaki daha ucuz tarihler",
+    "If your dates are flexible, compare recently found fares.": "Tarihleriniz esnekse yakın zamanda bulunan fiyatları karşılaştırın.",
+    "Prices are based on recently found Aviasales fares. Live price and availability are reconfirmed before booking.": "Fiyatlar, Aviasales'te yakın zamanda bulunan tekliflere dayanır. Güncel fiyat ve müsaitlik rezervasyondan önce yeniden doğrulanır.",
+    "Published non-stop flights from the iumrah database. Select outbound and return flights separately.": "iumrah veritabanında yayınlanan direkt uçuşlar. Gidiş ve dönüş uçuşlarını ayrı ayrı seçin.",
+    "Outbound flights": "Gidiş uçuşları",
+    "Return flights": "Dönüş uçuşları",
+    "Selected": "Seçildi",
+    "Select flight": "Uçuş seç",
+    "No published flights for this route.": "Bu rota için yayınlanmış uçuş bulunmuyor.",
+    "Open Umrah configurator": "Umre oluşturucuyu aç",
+    "From": "Nereden",
+    "To": "Nereye",
+    "Trip dates": "Seyahat tarihleri",
+    "Pilgrims": "Yolcular",
+    "Filters": "Filtreler",
+    "Favorites": "Favoriler",
+    "Flight": "Uçuş",
+    "City or airport code": "Şehir veya havalimanı kodu",
+    "Done": "Tamam",
+    "One-way fare prices": "Tek yön bilet fiyatları",
+    "Outbound": "Gidiş",
+    "Return": "Dönüş",
+    "Previous month": "Önceki ay",
+    "Next month": "Sonraki ay",
+    "Loading prices": "Fiyatlar yükleniyor",
+    "Prices are per one-way ticket and based on recent Aviasales searches.": "Fiyatlar tek yön bilet içindir ve son Aviasales aramalarına dayanır.",
+    "All airlines": "Tüm havayolları",
+    "Show flights": "Uçuşları göster",
+    "1 passenger · economy": "1 yolcu · ekonomi",
+    "Flight direction": "Uçuş yönü",
+    "Outbound flight": "Gidiş uçuşu",
+    "Return flight": "Dönüş uçuşu",
+    "Selected date": "Seçilen tarih",
+    "No fare data for these dates": "Bu tarihler için fiyat verisi yok",
+    "These are recently cached one-way fares, not the price of a full return ticket.": "Bunlar yakın zamanda kaydedilen tek yön fiyatlarıdır; gidiş-dönüş biletinin toplam fiyatı değildir.",
+    "Non-stop flights only": "Yalnızca direkt uçuşlar",
+    "Tap the heart on a flight to save it.": "Kaydetmek için uçuşun üzerindeki kalbe dokunun.",
+    "Back to flights": "Uçuşlara dön",
+    "Flight not found": "Uçuş bulunamadı",
+    "Return to search and choose a fare again.": "Aramaya dönüp yeniden bir bilet seçin.",
+    "Back": "Geri",
+    "Flight link copied": "Uçuş bağlantısı kopyalandı",
+    "Recently found fare · not a confirmed booking": "Yakın zamanda bulunan fiyat · onaylı rezervasyon değildir",
+    "Recently searched fare": "Yakın zamanda aranan fiyat",
+    "Checking…": "Kontrol ediliyor…",
+    "Refresh price": "Fiyatı yenile",
+    "This cached fare could not be found again. Check live price with the seller.": "Kaydedilen bu fiyat tekrar bulunamadı. Güncel fiyatı satıcıdan kontrol edin.",
+    "Number unconfirmed": "Uçuş numarası doğrulanmadı",
+    "Ticket itinerary": "Bilet güzergâhı",
+    "Carrier unconfirmed": "Havayolu doğrulanmadı",
+    "Fare conditions": "Tarife koşulları",
+    "Cabin & checked baggage": "Kabin ve kayıtlı bagaj",
+    "Confirmed during fare check": "Fiyat kontrolü sırasında doğrulanır",
+    "Route": "Rota",
+    "Connecting": "Aktarmalı",
+    "Changes & refunds": "Değişiklikler ve iadeler",
+    "According to seller rules": "Satıcı kurallarına göre",
+    "Ticket type": "Bilet türü",
+    "Unconfirmed": "Doğrulanmadı",
+    "Return carrier and flight number are not verified by the Data API. Confirm before paying.": "Dönüş havayolu ve uçuş numarası Data API tarafından doğrulanmadı. Ödemeden önce kontrol edin.",
+    "Connecting itinerary": "Aktarmalı güzergâh",
+    "Data API lacks intermediate airports and layover durations. Confirm every segment with Aviasales.": "Data API ara havalimanlarını ve bekleme sürelerini içermiyor. Tüm uçuş etaplarını Aviasales'ten doğrulayın.",
+    "View all flight legs on Aviasales": "Tüm uçuş etaplarını Aviasales'te gör",
+    "Flight saved": "Uçuş kaydedildi",
+    "Save and track fare": "Kaydet ve fiyatı izle",
+    "Return to this ticket from favorites. Automatic web fare alerts are not yet enabled.": "Bu bilete favorilerden tekrar ulaşabilirsiniz. Otomatik web fiyat uyarıları henüz etkin değil.",
+    "This is a recently found fare. Verify price, baggage, and seat availability before payment.": "Bu, yakın zamanda bulunan bir fiyattır. Ödemeden önce fiyatı, bagajı ve koltuk müsaitliğini kontrol edin.",
+    "Check fare & buy": "Fiyatı kontrol et ve satın al",
+    "Flight saved for package": "Uçuş pakete kaydedildi",
+    "Save for Umrah package": "Umre paketi için kaydet",
+    "Continue to Umrah package": "Umre paketine devam et",
+    "stops": "aktarma",
+    "Flight number unconfirmed": "Uçuş numarası doğrulanmadı",
+    "Connecting flight: segment details available from seller.": "Aktarmalı uçuş: etap ayrıntıları satıcıda mevcuttur.",
+    "Estimated arrival time": "Tahmini varış zamanı",
+    "BORN IN MAKKAH": "MEKKE'DE DOĞDU",
+    "Why Iumrah Project": "Neden Iumrah Project?",
+    "Iumrah did not begin as an idea for another travel service. It began with experience.": "Iumrah başka bir seyahat acentesi fikrinden değil, gerçek deneyimden doğdu.",
+    "Born in Makkah": "Mekke'de doğdu",
+    "> 1 year with pilgrims": "Hacılarla 1 yıldan fazla",
+    "Built for benefit": "Fayda için üretildi",
+    "Why Project": "Neden Project?",
+    "What Iumrah stands on": "Iumrah'ın ilkeleri",
+    "Independent Umrah": "Bağımsız Umre",
+    "Family and friends": "Aile ve dostlar",
+    "Full package": "Eksiksiz paket",
+    "Care, not noise": "Sadelik ve destek",
+    "Our task": "Misyonumuz",
+    "What Iumrah is today": "Bugünkü Iumrah",
+    "ONE JOURNEY INFRASTRUCTURE": "TEK YOLCULUK ALTYAPISI",
+    "One booking. One payment. One journey.": "Tek rezervasyon. Tek ödeme. Tek yolculuk.",
+    "1 booking": "1 rezervasyon",
+    "1 payment": "1 ödeme",
+    "1 journey": "1 yolculuk",
+    "Every component is tied to one Booking ID.": "Her hizmet tek bir rezervasyon numarasına bağlıdır.",
+    "The pilgrim pays for the trip as one package.": "Yolcu seyahat için tek paket olarak ödeme yapar.",
+    "Statuses and services live in one itinerary.": "Durumlar ve hizmetler tek programda.",
+    "What happens under the hood": "Sistem nasıl çalışır?",
+    "Flights": "Uçuşlar",
+    "Hotels": "Oteller",
+    "Transfer": "Transfer",
+    "Guide": "Rehber",
+    "Orders": "Siparişler",
+    "Payment": "Ödeme",
+    "Pricing": "Fiyatlandırma",
+    "Not eight separate orders. One Iumrah Booking.": "Sekiz ayrı sipariş değil. Tek Iumrah rezervasyonu.",
+    "Open configurator": "Paket oluşturucuyu aç",
+    "Back home": "Ana sayfaya dön",
+    "IUMRAH ADVISOR · VOICE GUIDE": "IUMRAH ADVISOR · SESLİ REHBER",
+    "Advisor guides your Umrah by voice.": "Advisor Umrenize sesli rehberlik eder.",
+    "A calm voice at the right moment": "Doğru zamanda sakin bir ses",
+    "10 languages": "10 dil",
+    "Complete Umrah": "Umreyi tamamla",
+    "Voice guidance": "Sesli rehberlik",
+    "No extra noise": "Gereksiz dikkat dağıtıcı yok",
+    "Technology should not distract from worship.": "Teknoloji ibadetten uzaklaştırmamalıdır.",
+    "Open in App Store": "App Store'da aç",
+    "INTEGRATION · CHATGPT": "ENTEGRASYON · CHATGPT",
+    "Ask ChatGPT.": "ChatGPT'ye sorun.",
+    "Iumrah finds the package.": "Iumrah paketi bulsun.",
+    "View packages": "Paketleri gör",
+    "EXAMPLE REQUEST": "ÖRNEK İSTEK",
+    "WHAT THE INTEGRATION CAN DO": "ENTEGRASYONUN YETENEKLERİ",
+    "Search without another form.": "Form doldurmadan arayın.",
+    "Search ready packages": "Hazır paketleri ara",
+    "Open package details": "Paket ayrıntılarını aç",
+    "Check departure cities": "Kalkış şehirlerini kontrol et",
+    "PUBLIC CATALOG ONLY": "YALNIZCA HERKESE AÇIK KATALOG",
+    "Private data stays outside the integration.": "Özel bilgiler entegrasyon dışında kalır.",
+    "Does not take payments": "Ödeme almaz",
+    "Does not receive passport data": "Pasaport bilgisi almaz",
+    "Does not read private bookings": "Özel rezervasyonları okumaz",
+    "Does not invent prices — it uses server data from Iumrah": "Fiyat uydurmaz; Iumrah sunucu verilerini kullanır",
+    "TRY ASKING": "ŞUNLARI SORUN",
+    "Use normal language.": "Kendi dilinizde sorun.",
+    "Open flights": "Uçuşları aç",
+    "Build Umrah": "Umre paketi oluştur",
+    "INTEGRATION · TELEGRAM": "ENTEGRASYON · TELEGRAM",
+    "Your booking changes.": "Rezervasyonunuz güncellenir.",
+    "Telegram tells you first.": "İlk haber Telegram'da.",
+    "Connect my booking": "Rezervasyonumu bağla",
+    "LIVE STATUS": "CANLI DURUM",
+    "Checking availability": "Uygunluk kontrol ediliyor",
+    "Status": "Durum",
+    "Timer": "Sayaç",
+    "Secure": "Güvenli",
+    "Telegram bot": "Telegram botu",
+    "NO NEED TO WATCH A PAGE": "SAYFAYI SÜREKLİ KONTROL ETMEYİN",
+    "Iumrah comes to you.": "Iumrah size haber verir.",
+    "Live booking status": "Canlı rezervasyon durumu",
+    "Live timers": "Canlı sayaçlar",
+    "Events you should not miss": "Kaçırmamanız gereken gelişmeler",
+    "ONE-TIME LINK": "TEK KULLANIMLIK BAĞLANTI",
+    "Connected in a few seconds.": "Birkaç saniyede bağlanır.",
+    "Create the booking": "Rezervasyon oluştur",
+    "Tap “Connect Telegram”": "“Telegram'a bağlan”a dokunun",
+    "Receive updates": "Güncellemeleri alın",
+    "PRIVATE BY DEFAULT": "GİZLİLİK ÖNCELİKLİ",
+    "Telegram does not become a second iumrah database.": "Telegram ikinci bir iumrah veri tabanı değildir.",
+    "One-time 10-minute link": "10 dakika geçerli tek kullanımlık bağlantı",
+    "Booking token is never stored in plain text": "Rezervasyon anahtarı açık metin olarak saklanmaz",
+    "Status always comes from the single iumrah server": "Durum daima merkezi iumrah sunucusundan alınır",
+    "READY TO CONNECT": "BAĞLANMAYA HAZIR",
+    "Already have a booking?": "Zaten rezervasyonunuz var mı?",
+    "Build and create a booking": "Paket ve rezervasyon oluştur",
+    "Your booking, right inside Telegram.": "Rezervasyonunuz Telegram'da.",
+    "Live trip status": "Canlı yolculuk durumu",
+    "Live timers for every stage": "Her aşama için canlı sayaç",
+    "Alerts for important changes": "Önemli değişiklik bildirimleri",
+    "No logins or passwords after linking": "Bağlandıktan sonra giriş veya şifre gerekmez",
+    "Connect Telegram": "Telegram'a bağlan",
+    "Creating a secure link…": "Güvenli bağlantı oluşturuluyor…",
+    "Preparing your booking for Telegram…": "Rezervasyon Telegram için hazırlanıyor…",
+    "We could not create the link. Try again in a few seconds.": "Bağlantı oluşturulamadı. Lütfen biraz sonra deneyin.",
+    "How the Telegram integration works": "Telegram entegrasyonu nasıl çalışır?",
+    "Code": "Kod",
+    "Refund Policy": "İade Politikası",
+    "Privacy Policy": "Gizlilik Politikası",
+    "Terms": "Koşullar",
+    "Privacy": "Gizlilik",
+    "Refunds": "İadeler",
+    "Iumrah policy navigation": "Iumrah politikaları menüsü",
+    "Each travel component has its own terms. iumrah shows them before payment and applies them to your booking.": "Her seyahat hizmetinin kendi koşulları vardır. iumrah bunları ödeme öncesinde gösterir ve rezervasyona uygular.",
+    "Hotel": "Otel",
+    "Non-refundable by default": "Varsayılan olarak iadesiz",
+    "Free until 5 days before": "5 gün öncesine kadar ücretsiz",
+    "Refundable before service starts": "Hizmet başlamadan önce iade edilir",
+    "Terms are fixed at booking": "Koşullar rezervasyonla kesinleşir",
+    "Manual payment security": "Manuel ödeme güvenliği",
+    "Payment details, invoice and proof are tied to the specific booking.": "Ödeme bilgileri, fatura ve dekont ilgili rezervasyona bağlıdır.",
+    "Payment details stay inside the booking": "Ödeme bilgileri rezervasyonda kalır",
+    "Invoice and receipt": "Fatura ve dekont",
+    "If the trip is cancelled": "Yolculuk iptal edilirse",
+    "FLIGHT": "UÇUŞ",
+    "Remove from favorites": "Favorilerden çıkar",
+    "Save flight": "Uçuşu kaydet",
+    "Search mode": "Arama modu",
+    "Trip type": "Yolculuk türü",
+    "Close": "Kapat",
+    "Remove": "Kaldır",
+    "Share flight": "Uçuşu paylaş",
+    "Share": "Paylaş",
+    "Samarkand": "Semerkant",
+    "Bukhara": "Buhara",
+    "Fergana": "Fergana",
+    "Namangan": "Namangan",
+    "Urgench": "Urgenç"
+  },
+  "home": {
+    "hotelsTab": "Oteller",
+    "audienceTitle": "Iumrah kimler için",
+    "audience": [
+      {
+        "title": "Kendi yolculuğunuzu kurun",
+        "body": "Uçuş, otel, transfer ve hizmetler; size özel bir Umre paketinde bir araya gelir."
+      },
+      {
+        "title": "Aile ve dostlar",
+        "body": "Umreyi sevdiklerinizle, yalnızca kendi grubunuzun temposunda ve özel olarak düzenleyin."
+      },
+      {
+        "title": "Özel ve VIP",
+        "body": "Premium oteller, özel ulaşım, kişisel hizmet ve yolculuk boyunca daha fazla mahremiyet."
+      }
+    ],
+    "servicesTitle": "Iumrah Services neler sunuyor",
+    "servicesSubtitle": "Temel hizmetler Iumrah paketlerine dâhildir ve gidişten dönüşe kadar yanınızdadır.",
+    "services": [
+      {
+        "badge": "Dâhil",
+        "body": "Havalimanı karşılama ve rotadaki önemli duraklar arasında size uygun araçla özel transfer."
+      },
+      {
+        "badge": "Rotalar",
+        "body": "Mekke ve Medine'deki ziyaret noktaları; bilgi, navigasyon ve anlaşılır bir ziyaret sırasıyla tek rotada."
+      },
+      {
+        "badge": "İnternet",
+        "body": "Havalimanında SIM aramadan, inişten itibaren Suudi Arabistan'da internete bağlanın."
+      },
+      {
+        "badge": "Canlı durum",
+        "body": "Uçuş değişiklikleri, gecikmeler ve önemli bildirimler tek yerde, gerçek zamanlı."
+      },
+      {
+        "badge": "Destek",
+        "body": "Yolculuktan önce, Suudi Arabistan'da ve dönüşte ihtiyaç duyduğunuzda gerçek insan desteği."
+      }
+    ],
+    "buildTitle": "Umrenizi planlayın",
+    "buildSubtitle": "Paketinizi birkaç dakikada oluşturun veya Iumrah Care sizin için hazırlasın.",
+    "configuratorTime": "≈ 5 dk",
+    "configuratorTitle": "Umrenizi 5 dakikada planlayın",
+    "configuratorBody": "30–50 kişilik bir tur grubuna katılmadan, kendiniz, aileniz veya dostlarınız için özel paket. Uçuşlar, otel, transfer ve Iumrah Services tek yolculukta birleşir.",
+    "configuratorCta": "Umremi oluştur",
+    "careTime": "yanıt ≤ 2 sa.",
+    "careTitle": "Umremi benim için planlayın",
+    "careBody": "Ay veya kesin tarih, bütçe, otel seviyesi ve önceliğinizi belirtin. Iumrah Care size özel bir seçenek hazırlasın.",
+    "careCta": "Yolculuğunuzu anlatın",
+    "productsTitle": "Ürünlerimiz",
+    "systemProduct": {
+      "title": "Tüm yolculuğunuz, tek sistem",
+      "body": "Uçuş, otel, transfer, rehber, eSIM, fiyatlandırma ve ödeme tek rezervasyon olarak işler.",
+      "cta": "Iumrah nasıl çalışır"
+    },
+    "advisorProduct": {
+      "title": "Sesli Iumrah Advisor",
+      "body": "Birçok dilde adım adım sesli Umre rehberi; ibadet sırasında yanınızda.",
+      "cta": "Advisor'ı aç"
+    }
+  },
+  "homeExtra": {
+    "confidence": [
+      "Oteller",
+      "Uçuşlar"
+    ],
+    "philosophyTitle": "Tur değil. Sizin Umreniz.",
+    "philosophyBody": "Iumrah büyük bir gruba katılmadan, kendiniz, aileniz veya dostlarınız için Umreyi planlamanızı sağlar. Care yolculuğunuzla bağlantıda kalır.",
+    "connectedTitle": "Tek yolculuk. Her şey bir arada.",
+    "connectedBody": "Uçuş → otel → transfer → Umre → Care. Ayrı ayrı hizmetler yerine tek bir huzurlu yolculuk.",
+    "faqTitle": "Size ve sevdiklerinize özel Umre",
+    "faqSubtitle": "Iumrah sizi standart bir tur grubuna bağlamaz. Kendiniz, aileniz veya arkadaşlarınız için Umre planlayın ve tek yerden yönetin.",
+    "faq": [
+      {
+        "question": "Iumrah nedir?",
+        "answer": "Iumrah, bağımsız ve kişisel Umre yolculuklarını planlama platformudur. Uçuş, otel, transfer ve hizmetleri tek pakette toplar; yolculuğu tek uygulamadan yönetirsiniz."
+      },
+      {
+        "question": "Iumrah neden kuruldu?",
+        "answer": "Umre yolcusu büyük gruplara bağlı kalmasın ve çok sayıda ayrı rezervasyonla uğraşmasın diye. Iumrah, yolculuk boyunca daha fazla kontrol, şeffaflık ve ilgi sağlar."
+      },
+      {
+        "question": "“Kişisel Umre” ne demek?",
+        "answer": "Yolculuk tarihlerinize, bütçenize, otel tercihinize ve hizmetlerinize göre planlanır. 30–50 yabancıyla gitmek zorunda değilsiniz; kiminle gideceğinizi siz seçersiniz."
+      },
+      {
+        "question": "Sadece ailem veya arkadaşlarımla gidebilir miyim?",
+        "answer": "Evet. Tek kişi, çift, aile veya arkadaşlar için paket hazırlayabilirsiniz. Yolculukta yalnızca sizin eklediğiniz kişiler olur."
+      },
+      {
+        "question": "Her şeyi kendim planlamak istemezsem?",
+        "answer": "Iumrah Care ile iletişime geçin. Büyük bir gruba katılmadan yolculuğunuzu seçmenize, doğrulamanıza ve düzenlemenize yardımcı oluruz."
+      }
+    ],
+    "aboutBody": "Iumrah, rota, otel, transfer ve desteği tek bir platformda birleştiren bağımsız ve özel Umre projesidir.",
+    "aboutCta": "Iumrah Project hakkında"
+  },
+  "homeEra": {
+    "titleLead": "Yeni bir çağ",
+    "titleAccent": "Umre için.",
+    "subtitle": "Sizin için hazırlanmış kişisel yolculuk. Iumrah planlama, hizmetler ve desteği tek bir sistemde toplar; organizasyondan çok ibadetinize odaklanırsınız.",
+    "cards": [
+      {
+        "title": "Umreyi yeniden düşünün.",
+        "body": "Hazır bir turun programına uymayın. Tarihi, yol arkadaşlarını ve konfor seviyesini siz belirleyin; uçuş, otel, transfer ve hizmetleri Iumrah birleştirsin."
+      },
+      {
+        "title": "Tüm yolculuk tek yerde.",
+        "body": "Birkaç dakikada özel paketinizi oluşturun. Uçuş, otel, transfer, eSIM, ziyaretler ve Iumrah Care tek bir yolculuğa bağlanır."
+      },
+      {
+        "title": "Daha az endişe. Daha çok ibadet.",
+        "body": "Yolculuğunuzun kontrolü sizde kalır. Iumrah organizasyon yükünü hafifletir, size ibadet için daha fazla zaman bırakır."
+      }
+    ]
+  },
+  "footer": {
+    "description": "Özel Umre: uçuş, otel, transfer ve destek tek platformda.",
+    "download": "Şuradan indirin",
+    "platform": "Platform",
+    "services": "Hizmetler",
+    "company": "Şirket",
+    "integrations": "Entegrasyonlar",
+    "policies": "Politikalar",
+    "home": "Ana sayfa",
+    "flights": "Uçuşlar",
+    "hotels": "Oteller",
+    "configurator": "Umre planla",
+    "bookings": "Rezervasyonlar",
+    "journey": "Yolculuğum",
+    "packageEngineSystem": "Paket sistemi",
+    "about": "Hakkımızda",
+    "support": "Destek",
+    "privacy": "Gizlilik Politikası",
+    "refund": "İade Politikası",
+    "terms": "Kullanım Koşulları",
+    "quickHome": "Ana sayfa",
+    "quickHotels": "Oteller",
+    "quickSupport": "Destek",
+    "quickAccount": "Hesap",
+    "quickAria": "Hızlı gezinme",
+    "destinations": "Umre destinasyonları",
+    "copyright": "Tüm hakları saklıdır.",
+    "mobileAppAria": "iumrah mobil uygulaması",
+    "sitemapAria": "Site haritası"
+  },
+  "hotels": {
+    "pageTitle": "Oteller",
+    "hotels": "Oteller",
+    "originLabel": "Kalkış şehri",
+    "originHint": "Otel kataloğu uçuş uygunluğundan bağımsızdır; veritabanındaki tüm oteller görünür.",
+    "heroBody": "Otelinizi yolculuğunuzun temeli olarak seçin. Aynı yayınlanmış uçuş farklı otel paketleri için kullanılabilir; Iumrah her otel için ayrı kombinasyon oluşturur.",
+    "heroNote": "Otellerin ayrı tedarik fiyatları müşteriye gösterilmez.",
+    "eyebrow": "IUMRAH KATALOĞU",
+    "title": "Tüm oteller",
+    "subtitle": "Oteller doğrudan Iumrah kataloğundan gelir. Paketler ayrı eşleştirilir; uygun bir uçuşun olmaması oteli listeden kaldırmaz.",
+    "perPilgrim": "kişi başı",
+    "packageForTwo": "iki kişilik paket",
+    "includes": "Uçuş + otel + Iumrah Services",
+    "loading": "Iumrah otel kataloğunu ve paketleri yüklüyor…",
+    "emptyTitle": "Otel kataloğuna geçici olarak ulaşılamıyor.",
+    "emptyBody": "Otel listesi doğrudan Iumrah veritabanından yüklenir ve Package Engine'e bağlı değildir.",
+    "packagePending": "Paket hazırlanıyor",
+    "packagePendingBody": "Otel katalogda mevcut. Sunucu uygun uçuş kombinasyonunu arıyor.",
+    "share": "Paketi paylaş",
+    "favorite": "Favorilere ekle",
+    "makkah": "Mekke",
+    "madinah": "Medine",
+    "makkahHotels": "Mekke otelleri",
+    "madinahHotels": "Medine otelleri"
+  },
+  "seo": {
+    "all": "Umre paketleri",
+    "from": "Şuradan Umre",
+    "via": "üzerinden",
+    "month": "Kalkışlar:",
+    "hotel": "Umre oteli:",
+    "city": "Şu şehirde otelli Umre:",
+    "makkah": "Mekke",
+    "madinah": "Medine",
+    "jed": "Cidde",
+    "med": "Medine",
+    "intro": "Gidiş-dönüş uçuşları, seçilen oteller ve pakette belirtilen hizmetlerle tam yolculuğunuzu seçin. Uçuşlar yalnızca paket kapsamında sunulur.",
+    "empty": "Şu anda uygun paket bulunmuyor. Diğer rotalara göz atın veya destek ekibimizle iletişime geçin.",
+    "count": "Uygun paketler",
+    "updated": "Fiyat güncellendi",
+    "notice": "Fiyatlar, kartta belirtilen yolcular için geçerlidir. Uygunluk ve nihai koşullar rezervasyonda onaylanır. Dahil hizmetleri pakette kontrol edin.",
+    "browse": "Tüm rotalar",
+    "support": "Yolculuk planla",
+    "related": "Diğer Umre seçenekleri",
+    "languages": "Sayfa dili",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "page": "Sayfa",
+    "dates": "Kalkış tarihleri",
+    "hotels": "Oteller",
+    "origins": "Kalkış şehirleri",
+    "routes": "Rotalar",
+    "months": "Seyahat ayları",
+    "cities": "Konaklama şehirleri",
+    "faq": "Rezervasyon öncesi",
+    "question": "Sadece uçak bileti alabilir miyim?",
+    "answer": "Uçuşlar Umre paketine dahildir. Yolculuğu açın; otelleri, tarihleri ve hizmetleri kontrol edip rezervasyona devam edin.",
+    "window": "Önümüzdeki iki ayın kalkışları sunucu paket kataloğundan güncellenir."
+  },
+  "seoHotels": {
+    "title": "Umre için Mekke ve Medine otelleri",
+    "intro": "iumrah kataloğundaki Mekke ve Medine otellerini keşfedin. Otel bilgileri katalogdan alınır; uygunluk ve fiyat seyahat planlanırken doğrulanır.",
+    "makkah": "Mekke",
+    "madinah": "Medine",
+    "hotelIn": "Şu şehirdeki otel:",
+    "back": "Tüm oteller",
+    "compare": "Umre paketlerini incele",
+    "stars": "Yıldız kategorisi",
+    "rating": "Puan",
+    "reviews": "Yorumlar",
+    "amenities": "Olanaklar",
+    "address": "Adres",
+    "details": "Otel bilgileri",
+    "cta": "Yolculuğunuzu planlayın",
+    "note": "Oda uygunluğu ve son fiyat yolculuğu planlama ve rezervasyon sırasında onaylanır. Bu sayfayı açmak rezervasyon değildir.",
+    "language": "Sayfa dili"
+  },
+  "account": {
+    "eyebrow": "IUMRAH HESABI · TEK EKOSİSTEM",
+    "title": "Iumrah ID'niz. Tüm yolculuğunuz tek yerde.",
+    "body": "iPhone, Android ve iumrah.app için tek hesap. Sekiz haneli Iumrah ID'nizle veya doğrulanmış e-postanızla giriş yapın.",
+    "idOrEmail": "Iumrah ID veya e-posta",
+    "idHint": "Örneğin, 00000016",
+    "password": "Şifre",
+    "signIn": "Giriş yap",
+    "signingIn": "Giriş yapılıyor…",
+    "or": "veya",
+    "socialTitle": "Hızlı giriş",
+    "socialBody": "Apple ve Google, ayrı bir profil oluşturmadan aynı Iumrah ID'yi açar.",
+    "google": "Google ile devam et",
+    "apple": "Apple ile devam et",
+    "createTitle": "Henüz Iumrah ID'niz yok mu?",
+    "createBody": "E-posta, Apple veya Google ile kalıcı bir Iumrah ID oluşturun. Aynı e-postayla rezervasyonunuz varsa iumrah onu güvenle aynı kimliğe bağlar.",
+    "createCta": "İlk Umrenizi planlayın",
+    "permanent": "Kalıcı dijital kimlik",
+    "verified": "Doğrulanmış Iumrah ID",
+    "copyID": "ID'yi kopyala",
+    "copied": "ID kopyalandı",
+    "shareCard": "Herkese açık kimlik kartını aç",
+    "activeTrip": "Aktif yolculuk",
+    "previousTrips": "Önceki yolculuklar",
+    "noTrips": "Henüz yolculuk yok",
+    "noTripsBody": "Rezervasyon yaptığınızda rotanız, otelleriniz, uçuşunuz ve güncel durumunuz burada otomatik görünür.",
+    "hotelMakkah": "Mekke oteli",
+    "hotelMadinah": "Medine oteli",
+    "flight": "Uçuş",
+    "route": "Rota",
+    "dates": "Tarihler",
+    "status": "Durum",
+    "signOut": "Çıkış yap",
+    "loading": "Iumrah ID'niz yükleniyor…",
+    "secure": "Hesap erişim belirteci HttpOnly çerezinde korunur ve tarayıcı depolamasında tutulmaz.",
+    "configMissing": "Bu sağlayıcı için Web OAuth henüz yapılandırılmadı."
+  },
+  "auth": {
+    "signInTab": "Giriş",
+    "registerTab": "Kayıt ol",
+    "firstName": "Ad",
+    "lastName": "Soyad",
+    "email": "E-posta",
+    "confirmPassword": "Şifreyi tekrarla",
+    "verificationCode": "E-posta doğrulama kodu",
+    "sendCode": "Kod gönder",
+    "createAccount": "Iumrah ID oluştur",
+    "forgotPassword": "Şifrenizi mi unuttunuz?",
+    "recoveryTitle": "Şifreyi sıfırla",
+    "recoveryBody": "E-postanızı girin; şifrenizi sıfırlamak için kod göndereceğiz.",
+    "newPassword": "Yeni şifre",
+    "resetPassword": "Şifreyi sıfırla",
+    "backToSignIn": "Girişe dön",
+    "codeSent": "Doğrulama kodu gönderildi",
+    "passwordMismatch": "Şifreler eşleşmiyor",
+    "nameRequired": "Adınızı ve soyadınızı girin",
+    "passwordChanged": "Şifreniz güncellendi"
+  },
+  "booking": {
+    "kicker": "SON KONTROL · IUMRAH REZERVASYON",
+    "titleA": "Kontrol edelim",
+    "titleB": "Yolculuğunuzu.",
+    "subtitle": "Onaylamadan önce iumrah seçtiğiniz otel ve uçuşların müsaitliğini yeniden kontrol eder.",
+    "packageLabel": "UMRE PAKETİ",
+    "pilgrims": "yolcu",
+    "pilgrim": "yolcu",
+    "serverVerified": "Sunucuda doğrulandı",
+    "total": "Toplam paket tutarı",
+    "perPerson": "kişi başı",
+    "outbound": "Gidiş",
+    "inbound": "Dönüş",
+    "makkah": "Mekke",
+    "madinah": "Medine",
+    "nights": "gece",
+    "room": "Oda",
+    "paymentTitle": "Geçici manuel ödeme",
+    "paymentKicker": "LANSMANIN İLK 35 GÜNÜ",
+    "paymentBody": "Ödeme sağlayıcısının sunucu bağlantısı devam ediyor ve sonraki güncellemede etkinleştirilecek. Şimdilik ödeme, yalnızca rezervasyonunuzun içindeki bilgilerle manuel yapılır.",
+    "invoice": "Fatura",
+    "receipt": "Makbuz",
+    "paymentProtection": "Manuel ödeme nasıl korunur?",
+    "paymentProtectionBody": "Ödeme bilgileri ve tutar yalnızca oluşturulan rezervasyonda görünür. Fatura ve ödeme kanıtı yolculukla saklanır, iumrah Care tarafından görülebilir.",
+    "refundTitle": "Umre paketi iadesi",
+    "refundBody": "Her bileşen için ayrı koşullar",
+    "nextTitle": "Sonraki adımlar",
+    "next": [
+      "Yolculuğunuza güvenli bir rezervasyon numarası verilir",
+      "Müsaitlik kontrolü başlar",
+      "Durum, Rezervasyon bölümünde görünür",
+      "iumrah Care sohbeti bu yolculuğa bağlanır"
+    ],
+    "tripTitle": "Yolculuğunuzun tamamı",
+    "tripSubtitle": "Bu yapılandırma rezervasyonunuza kaydedilir.",
+    "flights": "Direkt uçuşlar",
+    "hotels": "Oteller",
+    "transfer": "Özel transfer",
+    "meals": "Yemekler",
+    "care": "iumrah Care",
+    "travelers": "Yolcular",
+    "included": "Dâhil",
+    "notIncluded": "Seçilmedi",
+    "cta": "Kontrol et ve rezervasyon oluştur",
+    "ctaLoading": "Rezervasyon oluşturuluyor…",
+    "legal": "Ödeme ve pasaport bilgileri, rezervasyon oluşturulduktan sonra ayrı bir güvenli adımda alınır.",
+    "profileTitle": "Yolcu bilgileri",
+    "profileBody": "Rezervasyondan önce adınızı, soyadınızı ve en az bir iletişim bilginizi ekleyin.",
+    "profileSection": "Profil",
+    "firstName": "Ad",
+    "lastName": "Soyad",
+    "phone": "Telefon",
+    "telegram": "Telegram",
+    "whatsapp": "WhatsApp",
+    "save": "Kaydet",
+    "close": "Kapat",
+    "emptyKicker": "IUMRAH REZERVASYON",
+    "emptyTitle": "Yolculuğunuz burada görünecek.",
+    "emptyBody": "Önce direkt uçuşlu bir paket oluşturun. Ardından burada inceleyip rezervasyon yapabilirsiniz.",
+    "buildTrip": "Umre planla",
+    "successKicker": "YOLCULUK OLUŞTURULDU",
+    "successTitle": "Rezervasyon kaydedildi.",
+    "successBody": "iumrah müsaitliği kontrol ediyor. Yolculuk durumunuz ve destek sohbetiniz bu rezervasyona bağlandı.",
+    "newPackage": "Yeni paket",
+    "booking": "Rezervasyon",
+    "syncing": "Güvenli rezervasyon raporu eşitleniyor…",
+    "createError": "Rezervasyon oluşturulamadı. Bağlantınızı kontrol edip tekrar deneyin.",
+    "syncWarning": "Rezervasyon kaydedildi. Rapor eşitlemesi otomatik devam edecek.",
+    "bookingId": "Rezervasyon numarası",
+    "flightFare": "Uçuşlar, seçilen hava yolu tarifesinin kurallarına tabidir.",
+    "hotelFare": "Oteller, seçilen oda ücretinin koşullarına tabidir.",
+    "transferRefund": "Transfer, karşılama saatinden en az 120 saat önce iptal edilirse tamamen iade edilir; sonrasında ücret uygulanır.",
+    "servicesRefund": "Kullanılmayan iumrah Services, ilgili hizmet başlamadan önce iade edilebilir."
+  },
+  "bookingPage": {
+    "detailsTitle": "Rezervasyon ayrıntıları",
+    "detailsBody": "Yolcu profili bu rezervasyona eklenmiştir ve iumrah veritabanıyla eşitlenir.",
+    "profileCardTitle": "Yolcu profili",
+    "editProfile": "Bilgileri düzenle",
+    "saveSuccess": "Bilgiler veritabanında güncellendi ve kaydedildi.",
+    "saveError": "Rezervasyon bilgileri güncellenemedi.",
+    "notProvided": "Belirtilmedi",
+    "profileHint": "Değişiklikler hem arayüzde hem de rezervasyon veritabanında saklanır.",
+    "contactChannel": "İletişim bilgileri"
+  },
+  "packageDetail": {
+    "back": "Uçuşlar",
+    "pageTitleA": "Umreniz.",
+    "pageTitleB": "Uçuşunuz etrafında planlandı.",
+    "pageSubtitle": "Uçuş, otel, transfer ve iumrah Services tek bir paket olarak kalır. Seçimleri değiştirin, toplam fiyat sunucuda yeniden hesaplansın.",
+    "packageTitle": "Umre paketi",
+    "configurator": "iumrah Configurator",
+    "flights": "Uçuşlar",
+    "flightsSub": "Gidiş ve dönüş uçuşlarını yayınlanmış direkt seferlerle değiştirebilirsiniz.",
+    "hotels": "Oteller",
+    "hotelsSub": "Bu paketten çıkmadan oteli veya odayı değiştirin.",
+    "included": "Yolculuk için gereken her şey",
+    "includedSub": "Hizmetler aynı rota ve rezervasyonla bağlı kalır.",
+    "outbound": "Gidiş",
+    "inbound": "Dönüş",
+    "change": "Değiştir",
+    "direct": "direkt",
+    "days": "gün",
+    "nights": "gece",
+    "makkahOnly": "Yalnızca Mekke",
+    "makkahMadinah": "Mekke + Medine",
+    "packagePrice": "Toplam seyahat fiyatı",
+    "perPerson": "kişi başı",
+    "book": "Bu yolculuğu rezerve et",
+    "preparing": "Rezervasyon oluşturuluyor…",
+    "generated": "iumrah Configurator tarafından oluşturuldu",
+    "flightPickerOut": "Gidiş uçuşunu değiştir",
+    "flightPickerIn": "Dönüş uçuşunu değiştir",
+    "matching": "Uygun uçuşlar",
+    "other": "Diğer güncel uçuşlar",
+    "choose": "Seç",
+    "selected": "Seçildi",
+    "repricing": "Paket yeniden hesaplanıyor",
+    "noFlights": "Şu anda uygun uçuş bulunmuyor.",
+    "flightError": "Bu uçuş pakete uygulanamadı.",
+    "departureAirport": "Kalkış havalimanı",
+    "airportHint": "Güncel direkt uçuşları görmek için havalimanı seçin. Tekil bilet fiyatları gizli kalır; yalnızca toplam paket tutarı yeniden hesaplanır.",
+    "visa": "Visa turis elektronik",
+    "transfer": "Özel transfer",
+    "meals": "Yemekler",
+    "guide": "iumrah Guide",
+    "care": "iumrah Care",
+    "refund": "Umre paketi iade koşulları",
+    "trust": "Rezervasyon güvencesi ve onayı",
+    "details": "Ayrıntılar",
+    "done": "Tamam",
+    "refundSummary": "Koşullar hizmete göre değişir",
+    "trustSummary": "Kurucuyla doğrudan iletişim · fatura ve makbuz · otel ve iumrah Services için iumrah sorumluluğu",
+    "departure": "Kalkış",
+    "arrival": "Varış",
+    "duration": "Süre",
+    "cabin": "Kabin",
+    "flight": "Uçuş",
+    "bookingError": "Paket rezervasyona hazırlanamadı. Lütfen yeniden deneyin.",
+    "includedLabel": "Dâhil",
+    "travelers": "Yolcular",
+    "makkahZiyarat": "Mekke ziyaretleri",
+    "madinahZiyarat": "Medine ziyaretleri",
+    "rooms": "Odalar",
+    "adults": "Yetişkinler",
+    "children": "Çocuklar",
+    "infants": "Bebekler",
+    "childrenAge": "2–11 yaş",
+    "infantsAge": "2 yaş altı",
+    "hotelChange": "Otel veya oda değiştir",
+    "chooseHotel": "Otel seçin",
+    "room": "Oda",
+    "transferChange": "Aracı değiştir",
+    "transferSheetTitle": "iumrah Transfer",
+    "transferSheetBody": "Havalimanında karşılama, transferler ve güzergâhınız için araç seçin.",
+    "selectedVehicle": "Seçildi",
+    "breakfast": "Kahvaltı",
+    "lunch": "Öğle yemeği",
+    "dinner": "Akşam yemeği",
+    "includedNoExtra": "Dâhil · ek ücret yok",
+    "optionalMeal": "Pakete ekle",
+    "travelersBody": "Birlikte seyahat edecek kişileri ekleyin. Toplam paket fiyatı otomatik yeniden hesaplanır.",
+    "packageFor": "Paket:",
+    "people": "kişi",
+    "quoteError": "Fiyat güncellenemedi. Mevcut seçimleriniz korundu; yeniden deneyin.",
+    "quoteUpdating": "Toplam fiyat güncelleniyor…",
+    "shareHint": "Rezervasyondan önce tüm yolculuğun son kontrolünü göreceksiniz.",
+    "packageSummary": "Son yapılandırma",
+    "packageSummarySub": "Aşağıdaki her şey rezervasyon kontrolüne aktarılır."
+  },
+  "about": {
+    "whyBody": "Bu yol asla tamamlanmış sayılmaz. Her yolculuk, soru ve hacı adayının ihtiyacıyla Iumrah daha iyi olmalıdır.",
+    "principles": [
+      {
+        "body": "Hacı adayı bir gruba veya aracıya bağlı kalmadan, gereksiz karmaşa yaşamadan seyahat edebilsin."
+      },
+      {
+        "body": "Yolculuk sadece tur gruplarına değil, size ve sevdiklerinize göre planlansın."
+      },
+      {
+        "body": "Rota, uçuş, otel, transfer ve hizmetler tek, anlaşılır bir yolculukta birleşsin."
+      },
+      {
+        "body": "Teknoloji ibadetten uzaklaştırmamalı; Umre'den önce, sırasında ve sonrasında sakin destek sağlamalıdır."
+      }
+    ],
+    "promiseBody": "Iumrah sadece bir fikir veya hac içerikleri değildir. Allah'ın misafirleri için Umre yolunu daha açık, sakin ve saygın kılan gerçek bir platformdur."
+  },
+  "configuratorSystem": {
+    "body": "Ayrı sekmeler, siparişler ve onaylar yerine Iumrah tüm yolculuk bileşenlerini tek rezervasyon kimliği altında birleştirir.",
+    "sectionBody": "Iumrah Configurator sağlayıcıları ve hizmetleri birleştirir, siparişleri düzenler, paket fiyatını hesaplar ve uygulamaya tek sonuç gönderir."
+  },
+  "productConfigurator": {
+    "body": "Ayrı sekmeler, siparişler ve onaylar yerine Iumrah tüm yolculuk bileşenlerini tek rezervasyon kimliği altında birleştirir.",
+    "sectionBody": "Iumrah Configurator sağlayıcıları ve hizmetleri birleştirir, siparişleri düzenler, paket fiyatını hesaplar ve kullanıcıya tek sonuç gösterir."
+  },
+  "productAdvisor": {
+    "body": "Tavaf, Safa ve Merve ve Umre'nin tamamlanmasına kadar adım adım sesli rehberlik; hacı adayları ibadetlerinde yalnız kalmaz.",
+    "sectionBody": "Advisor Umre adımlarını takip eder: kısa yönergeler, doğru sonraki adım ve çoklu dil desteği.",
+    "modules": [
+      null,
+      {
+        "title": "Tavaf"
+      },
+      {
+        "title": "Safa ve Merve"
+      }
+    ],
+    "finalBody": "Iumrah Advisor basittir: bir adım, bir yönerge, ibadet boyunca sakin bir yol."
+  },
+  "chatgpt": {
+    "lead": "Entegrasyon Iumrah'ın herkese açık kataloğunda kalkış şehri, bütçe, kategori, tarih ve otele göre hazır paket arar.",
+    "demoPrompt": "Taşkent'ten 1.800 dolar altı Comfort paketleri bul.",
+    "demoAnswer": "ChatGPT güncel katalogdan tarih, rota, otel ve toplam fiyatla eşleşen seçenekleri listeler.",
+    "demoMeta": "Veriler ve fiyatlar Iumrah sunucusundan alınır",
+    "searchBody": "Kalkış havalimanı, bütçe, kategori, tarih ve otel adına göre sohbet içinde filtreleyin.",
+    "detailsBody": "Uçuş, otel ve rota bilgilerini ve Iumrah'a dönüş bağlantısını görüntüleyin.",
+    "airportsBody": "ChatGPT, Iumrah kataloğunun desteklediği güncel Özbekistan havalimanlarını sorgulayabilir.",
+    "trustBody": "Güncel sürüm salt okunurdur. Rezervasyon oluşturmaz ve özel Iumrah hesabınıza erişmez.",
+    "prompt1": "Taşkent'ten gelecek hafta için paketleri göster.",
+    "prompt2": "Harem'e yakın otelli 2.000 dolar altı Comfort bul.",
+    "prompt3": "Iumrah şu anda hangi kalkış şehirlerini destekliyor?"
+  },
+  "telegramProduct": {
+    "lead": "Durumlar, süreler, ödemeler, biletler ve belgeler; sayfayı yenilemeye veya yeniden giriş yapmaya gerek yok.",
+    "noBooking": "Önce Iumrah'da rezervasyon oluşturun, ardından Telegram'ı tek dokunuşla bağlayın.",
+    "demoBody": "iumrah uçuş, otel ve yolculuğunuzun diğer bölümlerinin uygunluğunu kontrol ediyor.",
+    "demoTimer": "Sonraki aşamaya kalan süre",
+    "demoRef": "Rezervasyon #0047",
+    "demoProductLabel": "iumrah Rezervasyon Durumu",
+    "benefit1Body": "Telegram iOS, Android ve Web'de kullanılan ortak sistemle aynı rezervasyon durumunu gösterir.",
+    "benefit2Body": "Uygunluk, fiyat kilidi, ödeme onayı veya belge hazırlığının kalan süresini görün.",
+    "benefit3Body": "Ödeme alındı, rezervasyon onaylandı, bilet hazır veya uçuş değişti: önemli olaylar mesaj olarak gelir.",
+    "step1Body": "Başarılı rezervasyondan sonra iumrah güvenli yolculuk referansını oluşturur.",
+    "step2Body": "Yalnızca 10 dakika geçerli tek kullanımlık bağlantı oluşturuyoruz.",
+    "step3Body": "Bağlandıktan sonra Telegram rezervasyonu otomatik tanır; yeniden giriş veya şifre gerekmez.",
+    "privacyBody": "Rezervasyonunuz merkezi iumrah sisteminde kalır. Telegram tek seyahat için korumalı bağlantı alır ve güncel durumu sunucudan sorgular.",
+    "connectBody": "Şimdi bağlayın. Telegram hesabınız bu yolculukla eşleştirilecektir."
+  },
+  "telegramConnect": {
+    "body": "Rezervasyonu bir kez bağlayın; yeniden giriş yapmadan durum, sayaç, ödeme onayı, bilet ve belge güncellemelerini alın.",
+    "note": "Tek kullanımlık bağlantı 10 dakika geçerlidir. Telegram yalnızca bu rezervasyona erişebilir."
+  },
+  "checkoutPolicy": {
+    "refundRules": [
+      {
+        "body": "Temel paket uygun fiyatlı uçak biletlerini kullanır. İade ve değişiklikler seçilen tarife ve havayolu kurallarına bağlıdır."
+      },
+      {
+        "body": "Seçilen seçenek ücretsiz iptal sunmuyorsa temel fiyat iadesiz otel tarifesidir. Kesin süreler ve ücretler ödeme öncesinde gösterilir."
+      },
+      {
+        "body": "Tam iade için transferi teslimden en az 120 saat önce iptal edin. Sonraki iptallerde 100 dolar kesinti vardır; hizmet başlayınca iade yoktur."
+      },
+      {
+        "body": "Kullanılmamış iumrah hizmetleri başlamadan önce tamamen iade edilebilir. Başlamış hizmet kullanılmış sayılır."
+      }
+    ],
+    "termsBody": "Belirli uçuş tarifesi, otel veya tedarikçi farklı koşullar sunarsa bunlar önceliklidir ve ödeme öncesinde gösterilir. Onaylanmış rezervasyon koşulları sonradan aleyhinize ağırlaştırılmaz.",
+    "paymentRules": [
+      {
+        "body": "Yalnızca rezervasyonunuzun korumalı ekranında gösterilen bilgilere ödeme yapın. Göndermeden önce numarayı, tutarı ve alıcıyı kontrol edin. iumrah PIN, CVV/CVC veya banka şifrenizi istemez."
+      },
+      {
+        "body": "Fatura rezervasyona özel oluşturulur ve PDF olarak kaydedilebilir. Manuel ödemeden sonra banka dekontunu yükleyin; dekont rezervasyona eklenerek ödemeyi doğrulamak için kullanılır."
+      },
+      {
+        "body": "İadeler uçuş, otel, transfer ve iumrah hizmetleri için ayrı hesaplanır. Her hizmetin koşulları ödeme öncesinde gösterilir."
+      }
+    ]
+  },
+  "policy-privacy": {
+    "subtitle": "Iumrah'ın hesap, rezervasyon, yolculuk ve destek için hangi bilgileri kullandığına dair açıklama.",
+    "sections": [
+      {
+        "title": "Kullandığımız veriler",
+        "body": "Profil ve iumrah ID bilgileri; hacı adayları ve yolculuk ayrıntıları; seyahat için sizin yüklediğiniz pasaport ve belgeler; iletişim bilgileri; rezervasyon verileri; ödeme dekontları; hesap güvenliği ve kötüye kullanımı önlemek için gerekli teknik veriler."
+      },
+      {
+        "title": "Kullanım amaçları",
+        "body": "Hesap oluşturup korumak, Umre paketi hazırlamak, seçilen hizmetleri düzenlemek, yolculuğunuz hakkında iletişim kurmak, destek vermek, ödemeyi doğrulamak, belgeleri hazırlamak ve rezervasyonu yerine getirmek için."
+      },
+      {
+        "title": "Sağlayıcılarla paylaşım",
+        "body": "Yolculuğun gerçekleştirilmesi için gerekli bilgiler ilgili havayolu, bilet sağlayıcısı, otel, transfer, vize veya diğer hizmet ortağıyla paylaşılabilir. iumrah gerekli olandan fazlasını paylaşmaz."
+      },
+      {
+        "title": "Veri güvenliği",
+        "body": "Uygulama iumrah'a HTTPS ile bağlanır. Hesap ve rezervasyonlara erişim iumrah ID kimlik doğrulaması, oturumlar ve rezervasyona özel anahtarlarla sınırlandırılır. Şifreler açık metin olarak saklanmaz. Belgeler ve dekontlar yalnızca güvenli hesap veya rezervasyon bağlamında erişilebilir."
+      },
+      {
+        "title": "Saklama ve silme",
+        "body": "Veriler yolculuk, destek, güvenlik ve zorunlu kayıtlar için gereken süre boyunca saklanır. Erişim, düzeltme veya silme talebinizi iumrah Care'e gönderebilirsiniz. Bazı kayıtlar muhasebe, anlaşmazlık, güvenlik veya yasal zorunluluklar nedeniyle daha uzun tutulabilir."
+      },
+      {
+        "title": "ChatGPT ve harici AI entegrasyonları",
+        "body": "Iumrah'ın herkese açık ChatGPT entegrasyonu yalnızca paket araması için gerekli arama parametrelerini alır ve katalog verilerini döndürür. Salt okunur sürüm pasaport, ödeme, özel hesap veya rezervasyon bilgilerini ChatGPT'ye iletmez. ChatGPT görüşmeleri OpenAI koşulları ve gizlilik politikasına tabidir."
+      },
+      {
+        "title": "Gizlilik iletişimi",
+        "body": "Gizlilik, verilere erişim, düzeltme veya silme talepleri için uygulama içinden iumrah Care'e başvurun. Güvenli doğrulama için talep hesabınız veya rezervasyonunuzla ilişkilendirilir."
+      }
+    ]
+  },
+  "policy-refund": {
+    "sections": [
+      {
+        "body": "Temel paket en uygun bilet tarifelerini kullanır. Seçilen tarife açıkça aksini belirtmedikçe bu biletler iadesiz kabul edilir. İade ve değişiklikler havayolu ve tarife kurallarına tabidir."
+      },
+      {
+        "body": "Özel seçenek ücretsiz iptal göstermedikçe temel paket iadesiz otel tarifesi kullanır. İptal mümkünse kesin son tarih ve ücret ödeme öncesinde gösterilir."
+      },
+      {
+        "body": "Transfer için araç tesliminden en az 5 gün (120 saat) önce iptal edilirse tam iade yapılır. Daha geç iptallerde 100 dolar kesilir ve kalan tutar iade edilir. Hizmet başladıktan sonra veya gelmeme halinde iade yapılmaz."
+      },
+      {
+        "body": "Kullanılmamış iumrah hizmetleri başlamadan önce tamamen iade edilebilir. Başlamış veya tamamlanmış hizmet kullanılmış kabul edilir ve ayrı değerlendirilir."
+      },
+      {
+        "body": "Belirli bir bilet, otel tarifesi veya sağlayıcının koşulları farklıysa bunlar önceliklidir ve ödeme öncesinde gösterilir. Kabul edilmiş rezervasyon koşulları onaydan sonra geriye dönük olarak ağırlaştırılmamalıdır."
+      }
+    ]
+  },
+  "policy-terms": {
+    "title": "Kullanım Koşulları",
+    "subtitle": "Bağımsız Umre yolculuğu aramak, planlamak ve düzenlemek için iumrah kullanım kuralları.",
+    "sections": [
+      {
+        "title": "iumrah'ın sundukları",
+        "body": "iumrah uçuş, otel, transfer ve ek hizmetler dahil Umre yolculuğunu arayıp oluşturmanıza yardımcı olur. Uygunluk, fiyat ve özel koşullar yalnızca ilgili teklif veya rezervasyon onaylandığında kesinleşir."
+      },
+      {
+        "title": "Fiyatlar ve ödeme",
+        "body": "Gösterilen paket fiyatları mevcut verilere ve seçilen seçeneklere göre hesaplanır. Ödemeden önce toplam tutarı, paket kapsamını, para birimini ve geçerli koşulları kontrol edin. Sağlayıcı fiyatı veya uygunluğu değişirse onaydan önce fiyat değişebilir."
+      },
+      {
+        "title": "Yolcu bilgileri",
+        "badge": "Onaydan önce kontrol edin",
+        "body": "Rezervasyon için doğru yolcu bilgilerini girip göndermeden önce kontrol etmelisiniz. İsim, belge, tarih veya diğer gerekli bilgilerdeki hatalar ek ücrete, sağlayıcı reddine veya hizmetin gerçekleştirilememesine neden olabilir."
+      },
+      {
+        "title": "Üçüncü taraf sağlayıcılar",
+        "body": "Havayolları, oteller, ulaşım şirketleri ve diğer ortaklar kendi tarife ve kurallarına göre hizmet verir. Belirli tarife veya sağlayıcının ayrı koşulları varsa ilgili rezervasyon bileşeninde bu koşullar geçerlidir ve iumrah'a sunulmuşsa ödeme öncesinde gösterilir."
+      },
+      {
+        "title": "ChatGPT ve AI entegrasyonları",
+        "body": "iumrah'ın ChatGPT entegrasyonu herkese açık paket bilgilerini bulmak ve görüntülemek içindir. Mevcut salt okunur sürüm rezervasyon oluşturmaz, ödeme almaz veya ChatGPT'ye pasaport, ödeme ya da özel hesap verilerini aktarmaz. AI yanıtları bilgileri özetleyebilir; satın almadan önce iumrah'daki nihai ayrıntılara güvenin."
+      },
+      {
+        "title": "İptal ve iadeler",
+        "body": "İptal ve iade koşulları her bileşene ve seçilen tarifeye bağlıdır. Ödeme öncesinde gösterilen ve rezervasyon için onaylanan koşullar geçerlidir. Özeti iumrah İade Politikası'nda bulabilirsiniz."
+      },
+      {
+        "title": "Kabul edilebilir kullanım",
+        "body": "iumrah dolandırıcılık, sağlayıcı kısıtlamalarını aşma, hizmete müdahale, kısıtlı verileri otomatik toplama veya geçerli kuralları ve başkalarının haklarını ihlal eden faaliyetler için kullanılamaz. Kötüye kullanım veya güvenlik riski tespit edilirse erişim kısıtlanabilir."
+      },
+      {
+        "title": "Değişiklikler ve destek",
+        "body": "iumrah ürün geliştikçe koşulları güncelleyebilir. Zorunlu kurallar aksini gerektirmedikçe onaylı rezervasyon yapıldığı tarihte kabul edilen koşullara tabidir. Hizmet soruları için iumrah Care'e başvurun."
+      }
+    ]
+  },
+  "visaInfo": {
+    "points": [
+      null,
+      {
+        "body": "Pasaport Suudi Arabistan vize koşullarını karşılamalı ve giriş tarihinde en az 6 ay geçerli olmalıdır."
+      }
+    ]
+  },
+  "refundInfo": {
+    "rules": [
+      {
+        "body": "Temel paket en uygun uçuş tarifelerini kullanır. Seçilen tarife aksini belirtmedikçe bu biletler iadesiz kabul edilir; iade ve değişiklikler havayolu kurallarına tabidir."
+      },
+      {
+        "body": "Belirli seçenek ücretsiz iptal sunmuyorsa temel pakette iadesiz otel tarifesi kullanılır. İptal mümkünse kesin süreler ve ücretler ödeme öncesinde gösterilir."
+      },
+      {
+        "body": "Transferi araç tesliminden en az 5 gün (120 saat) önce iptal ederseniz tam iade yapılır. Sonraki iptallerde 100 dolar kesilir ve kalan tutar iade edilir. Hizmet başladıktan sonra veya gelmeme halinde iade yoktur."
+      },
+      {
+        "body": "Kullanılmamış iumrah hizmetleri ilgili hizmet başlamadan önce iade edilebilir. Başlamış hizmet kullanılmış kabul edilir."
+      }
+    ],
+    "termsBody": "Bilet, otel veya sağlayıcının özel koşulları farklıysa bunlar önceliklidir ve ödeme öncesinde gösterilir. Rezervasyonda kabul edilmiş koşullar sonradan geriye dönük ağırlaştırılmamalıdır."
+  }
+}

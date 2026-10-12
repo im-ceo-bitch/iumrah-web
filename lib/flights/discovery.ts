@@ -1,6 +1,14 @@
 /** Web port of Sources/Services/AviasalesFlightDiscoveryService.swift.
  * The server facade speaks the same PackageEngine Data API as iOS.
  */
+export type VerifiedFlightSegment = {
+  originAirport: string;
+  destinationAirport: string;
+  departureAt: string;
+  arrivalAt: string;
+  airlineCode: string;
+  flightNumber: string;
+};
 export type FlightOffer = {
   id: string;
   origin: string;
@@ -19,6 +27,9 @@ export type FlightOffer = {
   durationMinutes: number;
   returnDurationMinutes: number | null;
   bookingUrl: string | null;
+  /** Optional authenticated provider itinerary. Absent on Travelpayouts cached fares. */
+  outboundSegments?: VerifiedFlightSegment[] | null;
+  inboundSegments?: VerifiedFlightSegment[] | null;
 };
 export type CalendarFare = FlightOffer & { date: string };
 export type FlightDataResponse = { ok: boolean; currency?: string; generatedAt?: string; offers?: FlightOffer[]; days?: CalendarFare[]; error?: string };
@@ -75,13 +86,41 @@ export function timeOf(iso: string | undefined | null) {
   const match = iso?.match(/T(\d{2}:\d{2})/);
   return match?.[1] ?? "—";
 }
-export function arrivalTime(iso: string, minutes: number) {
-  if (!minutes || !iso) return "—";
+/** Match iOS FlightReferenceCatalog: arrival time belongs to the destination airport.
+ * Unknown airport zone => suppress the estimate rather than incorrectly show UTC.
+ */
+const airportZones: Record<string, string> = {
+  TAS: "Asia/Tashkent", SKD: "Asia/Samarkand", BHK: "Asia/Samarkand", UGC: "Asia/Samarkand",
+  NMA: "Asia/Tashkent", FEG: "Asia/Tashkent", NCU: "Asia/Samarkand", TMJ: "Asia/Samarkand",
+  KSQ: "Asia/Samarkand", AZN: "Asia/Tashkent", NAV: "Asia/Samarkand",
+  JED: "Asia/Riyadh", MED: "Asia/Riyadh", RUH: "Asia/Riyadh", DMM: "Asia/Riyadh", TIF: "Asia/Riyadh",
+  IST: "Europe/Istanbul", SAW: "Europe/Istanbul", ESB: "Europe/Istanbul",
+  DXB: "Asia/Dubai", SHJ: "Asia/Dubai", AUH: "Asia/Dubai", DWC: "Asia/Dubai",
+  DOH: "Asia/Qatar", KWI: "Asia/Kuwait", GYD: "Asia/Baku", ALA: "Asia/Almaty", NQZ: "Asia/Almaty",
+  DYU: "Asia/Dushanbe", MCT: "Asia/Muscat", BAH: "Asia/Bahrain", CAI: "Africa/Cairo",
+  AMM: "Asia/Amman", TBS: "Asia/Tbilisi", FRU: "Asia/Bishkek", OSS: "Asia/Bishkek",
+  IKA: "Asia/Tehran", ISB: "Asia/Karachi", DEL: "Asia/Kolkata", BOM: "Asia/Kolkata",
+};
+export function arrivalTime(iso: string, minutes: number, destination?: string) {
+  if (minutes <= 0 || !iso) return "—";
+  const zone = destination ? airportZones[destination.toUpperCase()] : undefined;
+  if (!zone || !/(?:Z|[+-]\d{2}:\d{2})$/.test(iso)) return "—";
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "—";
-  return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(d.getTime() + minutes * 60000));
+  return new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(d.getTime() + minutes * 60000));
 }
-export function durationText(minutes: number) { return minutes > 0 ? `${Math.floor(minutes / 60)}ч ${minutes % 60}м` : "—"; }
+/** Localized visible duration; supplier durations remain numeric and unmodified. */
+export function durationText(minutes: number, locale = "ru-RU") {
+  if (minutes <= 0) return "—";
+  const tag = locale.toLowerCase();
+  const unit = tag.startsWith("ru") ? ["ч", "м"]
+    : tag.startsWith("uz") ? ["soat", "daq"]
+    : tag.startsWith("tr") ? ["sa.", "dk."]
+    : tag.startsWith("id") ? ["jam", "mnt"]
+    : tag.startsWith("ms") ? ["jam", "min"]
+    : ["h", "m"];
+  return `${Math.floor(minutes / 60)}${unit[0].length > 1 ? " " : ""}${unit[0]} ${minutes % 60}${unit[1].length > 1 ? " " : ""}${unit[1]}`;
+}
 export function uniqueOffers(offers: FlightOffer[]) {
   const result = new Map<string, FlightOffer>();
   for (const offer of offers) {

@@ -1,12 +1,13 @@
 "use client";
 
+import { localizeCopy } from "@/lib/web-locale-bridge";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Symbol } from "@/components/design/Symbol";
 import { PublicFilterSelect } from "@/components/public-ui";
 import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
-import type { SiteLocale } from "@/lib/site-i18n";
+import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
 import {
   STORE_ORIGINS,
   STOREFRONT_CACHE_REFRESHED_EVENT,
@@ -46,7 +47,7 @@ type Copy = {
   madinahHotels: string;
 };
 
-const COPY: Record<SiteLocale, Copy> = {
+const COPY: Record<LegacySiteLocale, Copy> = {
   ru: {
     pageTitle: "Отели",
     platform: "Iumrah",
@@ -165,6 +166,9 @@ function localeCode(locale: SiteLocale) {
   if (locale === "uz-Cyrl") return "uz-Cyrl-UZ";
   if (locale === "uz") return "uz-UZ";
   if (locale === "en") return "en-US";
+  if (locale === "tr") return "tr-TR";
+  if (locale === "id") return "id-ID";
+  if (locale === "ms") return "ms-MY";
   return "ru-RU";
 }
 
@@ -308,7 +312,7 @@ function sortHotels(values: HotelSummary[]) {
 
 export function HotelsPage() {
   const { locale } = useSiteLocale();
-  const copy = COPY[locale];
+  const copy = localizeCopy(COPY, locale, "hotels");
   const [packages, setPackages] = useState<StorefrontPackage[]>([]);
   const [catalogHotels, setCatalogHotels] = useState<HotelSummary[]>([]);
   const [loading, setLoading] = useState(true);

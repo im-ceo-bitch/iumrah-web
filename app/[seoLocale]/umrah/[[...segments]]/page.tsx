@@ -61,7 +61,7 @@ export default async function SeoPage(props: Props) {
   ] };
   return <main className={styles.page} lang={locale}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(json).replace(/</g, "\\u003c") }} />
-    <nav className={styles.languages} aria-label={c.languages}>{SEO_LOCALES.map((lang) => <Link key={lang} href={seoPath(lang, key)} hrefLang={lang} aria-current={lang === locale ? "page" : undefined}>{({ ru: "Русский", uz: "O‘zbekcha", en: "English", "uz-Cyrl": "Ўзбекча" })[lang]}</Link>)}</nav>
+    <nav className={styles.languages} aria-label={c.languages}>{SEO_LOCALES.map((lang) => <Link key={lang} href={seoPath(lang, key)} hrefLang={lang} aria-current={lang === locale ? "page" : undefined}>{({ ru: "Русский", uz: "O‘zbekcha", en: "English", "uz-Cyrl": "Ўзбекча", tr: "Türkçe", id: "Bahasa Indonesia", ms: "Bahasa Melayu" })[lang]}</Link>)}</nav>
     {key ? <Link href={seoPath(locale)}>{c.browse}</Link> : null}
     <header className={styles.heading}><h1>{title}</h1><p>{c.intro}</p></header>
     {group?.items.length ? <>

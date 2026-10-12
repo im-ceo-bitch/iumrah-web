@@ -1,4 +1,4 @@
-export const languages = ["ru", "uz", "uz-cyrl", "en"] as const;
+export const languages = ["ru", "uz", "uz-cyrl", "en", "tr", "id", "ms"] as const;
 export type Language = (typeof languages)[number];
 export const defaultLanguage: Language = "ru";
 

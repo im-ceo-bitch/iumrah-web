@@ -1,5 +1,6 @@
 "use client";
 
+import { localizeCopy } from "@/lib/web-locale-bridge";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -7,7 +8,7 @@ import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
 import { PublicButtonLink } from "@/components/public-ui";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
-import type { SiteLocale } from "@/lib/site-i18n";
+import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
 import styles from "./HomePage.module.css";
 
 type AudienceItem = {
@@ -79,7 +80,7 @@ const SERVICE_IMAGES = {
   care: ["/iumrah/home/care-showcase.jpeg"],
 } as const;
 
-const COPY: Record<SiteLocale, HomeCopy> = {
+const COPY: Record<LegacySiteLocale, HomeCopy> = {
   ru: {
     platformTab: "Iumrah",
     flightsTab: "Flights",
@@ -257,7 +258,7 @@ type HomeEraCopy = {
   cards: EraCardCopy[];
 };
 
-const EXTRA_COPY: Record<SiteLocale, HomeExtraCopy> = {
+const EXTRA_COPY: Record<LegacySiteLocale, HomeExtraCopy> = {
   ru: {
     confidence: ["Отели", "Авиабилеты", "Iumrah Care"],
     philosophyTitle: "Не тур. Ваша собственная Умра.",
@@ -341,7 +342,7 @@ const EXTRA_COPY: Record<SiteLocale, HomeExtraCopy> = {
 };
 
 
-const ERA_COPY: Record<SiteLocale, HomeEraCopy> = {
+const ERA_COPY: Record<LegacySiteLocale, HomeEraCopy> = {
   ru: {
     eyebrow: "IUMRAH · A NEW WAY TO PILGRIMAGE",
     titleLead: "Новая эра",
@@ -649,9 +650,9 @@ function ProductCard({ type, copy }: { type: "system" | "advisor"; copy: Product
 
 export function HomePage() {
   const { locale } = useSiteLocale();
-  const copy = COPY[locale];
-  const extra = EXTRA_COPY[locale];
-  const era = ERA_COPY[locale];
+  const copy = localizeCopy(COPY, locale, "home");
+  const extra = localizeCopy(EXTRA_COPY, locale, "homeExtra");
+  const era = localizeCopy(ERA_COPY, locale, "homeEra");
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
 
   return (

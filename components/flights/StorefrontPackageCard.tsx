@@ -33,6 +33,9 @@ function intlLocale(locale: string) {
   if (locale === "uz-Cyrl") return "uz-Cyrl-UZ";
   if (locale === "uz") return "uz-UZ";
   if (locale === "en") return "en-US";
+  if (locale === "tr") return "tr-TR";
+  if (locale === "id") return "id-ID";
+  if (locale === "ms") return "ms-MY";
   return "ru-RU";
 }
 

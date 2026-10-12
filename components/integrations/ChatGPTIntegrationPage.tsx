@@ -1,9 +1,10 @@
 "use client";
 
+import { localizeCopy } from "@/lib/web-locale-bridge";
 import Link from "next/link";
 import { Symbol } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
-import type { SiteLocale } from "@/lib/site-i18n";
+import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
 import styles from "./ChatGPTIntegrationPage.module.css";
 
 type Copy = {
@@ -40,7 +41,7 @@ type Copy = {
   buildUmrah: string;
 };
 
-const COPY: Record<SiteLocale, Copy> = {
+const COPY: Record<LegacySiteLocale, Copy> = {
   ru: {
     eyebrow: "ИНТЕГРАЦИЯ · CHATGPT",
     titleA: "Спросите ChatGPT.",
@@ -177,7 +178,7 @@ const COPY: Record<SiteLocale, Copy> = {
 
 export function ChatGPTIntegrationPage() {
   const { locale } = useSiteLocale();
-  const t = COPY[locale];
+  const t = localizeCopy(COPY, locale, "chatgpt");
 
   return (
     <main className={styles.page}>

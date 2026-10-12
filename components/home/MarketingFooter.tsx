@@ -1,11 +1,12 @@
 "use client";
 
+import { localizeCopy } from "@/lib/web-locale-bridge";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PublicSegmentedNav } from "@/components/platform/PublicSegmentedNav";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
-import type { SiteLocale } from "@/lib/site-i18n";
+import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
 import styles from "./HomePage.module.css";
 import storeStyles from "./MarketingFooterStores.module.css";
 
@@ -44,9 +45,13 @@ type FooterCopy = {
   quickSupport: string;
   quickAccount: string;
   quickAria: string;
+  destinations: string;
+  copyright: string;
+  mobileAppAria: string;
+  sitemapAria: string;
 };
 
-const COPY: Record<SiteLocale, FooterCopy> = {
+const COPY: Record<LegacySiteLocale, FooterCopy> = {
   ru: {
     description: "Персональная Умра — перелёт, отели, трансфер и поддержка в одной платформе.",
     download: "Загрузить в", appStore: "App Store", googlePlay: "Google Play",
@@ -56,6 +61,11 @@ const COPY: Record<SiteLocale, FooterCopy> = {
     telegram: "Telegram", chatgpt: "ChatGPT",
     privacy: "Политика конфиденциальности", refund: "Политика возврата", terms: "Условия использования",
     quickHome: "Главное", quickHotels: "Отели", quickSupport: "Поддержка", quickAccount: "Аккаунт", quickAria: "Быстрая навигация",
+    destinations: "Направления умры",
+    copyright: "Все права защищены.",
+    mobileAppAria: "Мобильное приложение iumrah",
+    sitemapAria: "Карта сайта",
+
   },
   en: {
     description: "Private Umrah — flights, hotels, transfer and care in one platform.",
@@ -66,6 +76,11 @@ const COPY: Record<SiteLocale, FooterCopy> = {
     telegram: "Telegram", chatgpt: "ChatGPT",
     privacy: "Privacy Policy", refund: "Refund Policy", terms: "Terms of Use",
     quickHome: "Home", quickHotels: "Hotels", quickSupport: "Support", quickAccount: "Account", quickAria: "Quick navigation",
+    destinations: "Umrah destinations",
+    copyright: "All rights reserved.",
+    mobileAppAria: "iumrah mobile app",
+    sitemapAria: "Sitemap",
+
   },
   uz: {
     description: "Shaxsiy Umra — parvoz, mehmonxona, transfer va yordam bitta platformada.",
@@ -76,6 +91,11 @@ const COPY: Record<SiteLocale, FooterCopy> = {
     telegram: "Telegram", chatgpt: "ChatGPT",
     privacy: "Maxfiylik siyosati", refund: "Qaytarish siyosati", terms: "Foydalanish shartlari",
     quickHome: "Bosh sahifa", quickHotels: "Mehmonxona", quickSupport: "Yordam", quickAccount: "Akkaunt", quickAria: "Tezkor navigatsiya",
+    destinations: "Umra yo‘nalishlari",
+    copyright: "Barcha huquqlar himoyalangan.",
+    mobileAppAria: "iumrah mobil ilovasi",
+    sitemapAria: "Sayt xaritasi",
+
   },
   "uz-Cyrl": {
     description: "Шахсий Умра — парвоз, меҳмонхона, трансфер ва ёрдам битта платформада.",
@@ -86,13 +106,18 @@ const COPY: Record<SiteLocale, FooterCopy> = {
     telegram: "Telegram", chatgpt: "ChatGPT",
     privacy: "Махфийлик сиёсати", refund: "Қайтариш сиёсати", terms: "Фойдаланиш шартлари",
     quickHome: "Бош саҳифа", quickHotels: "Меҳмонхона", quickSupport: "Ёрдам", quickAccount: "Аккаунт", quickAria: "Тезкор навигация",
+    destinations: "Умра йўналишлари",
+    copyright: "Барча ҳуқуқлар ҳимояланган.",
+    mobileAppAria: "iumrah мобил иловаси",
+    sitemapAria: "Сайт харитаси",
+
   },
 };
 
 export function MarketingFooter() {
   const { locale } = useSiteLocale();
   const pathname = usePathname();
-  const copy = COPY[locale];
+  const copy = localizeCopy(COPY, locale, "footer");
   const activeQuickHref = pathname === "/"
     ? "/"
     : pathname.startsWith("/hotels")
@@ -120,7 +145,7 @@ export function MarketingFooter() {
         <div className={styles.footerBrandColumn}>
           <Image src="/iumrah-logo-clean.png" alt="iumrah" width={1792} height={704} className={styles.footerBrand} />
           <p>{copy.description}</p>
-          <div className={storeStyles.storeButtons} aria-label={locale === "ru" ? "Мобильное приложение iumrah" : "iumrah mobile app"}>
+          <div className={storeStyles.storeButtons} aria-label={copy.mobileAppAria}>
             <a className={storeStyles.storeButton} href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label={`${copy.download} ${copy.appStore}`}>
               <Image className={storeStyles.storeLogo} src="/store-logos/apple.png" alt="" aria-hidden="true" width={256} height={256} />
               <span className={storeStyles.storeLabel}>
@@ -138,12 +163,12 @@ export function MarketingFooter() {
           </div>
         </div>
 
-        <nav className={styles.footerNav} aria-label="Sitemap">
+        <nav className={styles.footerNav} aria-label={copy.sitemapAria}>
           <div>
             <strong>{copy.platform}</strong>
             <Link href="/">{copy.home}</Link>
             <Link href="/flights">{copy.flights}</Link>
-            <Link href={`/${locale}/umrah`}>{locale === "ru" ? "Направления умры" : locale === "en" ? "Umrah destinations" : locale === "uz" ? "Umra yo‘nalishlari" : "Умра йўналишлари"}</Link>
+            <Link href={`/${locale}/umrah`}>{copy.destinations}</Link>
             <Link href="/hotels">{copy.hotels}</Link>
             <Link href="/generator">{copy.configurator}</Link>
             <Link href="/booking">{copy.bookings}</Link>
@@ -181,7 +206,7 @@ export function MarketingFooter() {
       </div>
 
       <div className={styles.footerBottom}>
-        <span>© 2026 iumrah. {locale === "ru" ? "Все права защищены." : locale === "en" ? "All rights reserved." : locale === "uz" ? "Barcha huquqlar himoyalangan." : "Барча ҳуқуқлар ҳимояланган."}</span>
+        <span>© 2026 iumrah. {copy.copyright}</span>
         <span className={styles.footerDomains}>
           <a href="https://iumrah.uz">iumrah.uz</a>
           <a href="https://iumrahproject.com">iumrahproject.com</a>

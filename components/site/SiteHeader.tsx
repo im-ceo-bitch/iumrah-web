@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { SITE_LOCALES } from "@/lib/site-i18n";
+import { localizePhrase } from "@/lib/web-locale-bridge";
 import { useSiteDictionary, useSiteLocale } from "./SiteLocaleProvider";
 import styles from "./SiteHeader.module.css";
 
@@ -84,7 +85,7 @@ export function SiteHeader() {
             type="button"
             onClick={() => setActivePanel((current) => (current === "menu" ? null : "menu"))}
             aria-expanded={activePanel === "menu"}
-            aria-label={activePanel === "menu" ? "Close" : t.nav.menuTitle}
+            aria-label={activePanel === "menu" ? localizePhrase("Close", locale) : t.nav.menuTitle}
           >
             <Symbol name={activePanel === "menu" ? "close" : "menu"} size={23} />
           </button>
@@ -143,7 +144,7 @@ export function SiteHeader() {
         data-open={open ? "true" : "false"}
         type="button"
         onClick={close}
-        aria-label="Close"
+        aria-label={localizePhrase("Close", locale)}
       />
     </>
   );

@@ -1,4 +1,6 @@
 "use client";
+import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
+import { localizeGeneratorText, generatorTemplate, generatorDateLocale } from "@/lib/generator-i18n";
 
 import Image from "next/image";
 import { type PointerEvent as ReactPointerEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -6,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { Symbol } from "@/components/design/Symbol";
 import { FinalPackageStep } from "./FinalPackageStep";
 import type { Airport } from "@/lib/airports/types";
+import type { SiteLocale } from "@/lib/site-i18n";
 import { parseFlightTicket, type FlightTicket } from "@/lib/flights/ticket-url";
 import { dateKey, displayDate, displayMoney } from "@/lib/flights/discovery";
 import {
@@ -143,6 +146,7 @@ const defaultAirport: Airport = {
 };
 
 function CupertinoGlyph({ name, size = 20, className }: { name: string; size?: number; className?: string }) {
+  const { locale } = useSiteLocale();
   return (
     <span
       aria-hidden="true"
@@ -155,7 +159,7 @@ function CupertinoGlyph({ name, size = 20, className }: { name: string; size?: n
         WebkitFontSmoothing: "antialiased", textRendering: "optimizeLegibility",
       }}
     >
-      {name}
+      {localizeGeneratorText(name, locale)}
     </span>
   );
 }
@@ -181,15 +185,15 @@ function monthGrid(month: Date) {
   ];
 }
 
-function monthTitle(date: Date) {
-  const value = new Intl.DateTimeFormat("ru-RU", { month: "long", year: "numeric" }).format(date);
+function monthTitle(date: Date, locale: SiteLocale) {
+  const value = new Intl.DateTimeFormat(generatorDateLocale(locale), { month: "long", year: "numeric" }).format(date);
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
-function shortRussianDate(value: string | null | undefined) {
+function shortRussianDate(value: string | null | undefined, locale: SiteLocale) {
   if (!value) return "Не выбрано";
   const date = new Date(`${value.slice(0, 10)}T12:00:00`);
-  return new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "short" }).format(date).replace(".", "");
+  return new Intl.DateTimeFormat(generatorDateLocale(locale), { day: "numeric", month: "short" }).format(date).replace(".", "");
 }
 
 type EstimatedSavings = {
@@ -242,8 +246,8 @@ function estimatedSavings({
   return { percent, totalSavings, perPersonSavings: totalSavings / count };
 }
 
-function savingsMoney(value: number) {
-  return new Intl.NumberFormat("ru-RU", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
+function savingsMoney(value: number, locale: SiteLocale) {
+  return new Intl.NumberFormat(generatorDateLocale(locale), { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
 }
 
 function friendlyGeneratorError(error: unknown, fallback: string) {
@@ -268,38 +272,42 @@ function remoteAirlineLogoSrc(code: string) {
 }
 
 function InlineRoute({ from, to, size = 11 }: { from: string; to: string; size?: number }) {
-  return <span className={styles.inlineRoute}><span>{from}</span><Symbol name="arrowRight" size={size} /><span>{to}</span></span>;
+  const { locale } = useSiteLocale();
+  return <span className={styles.inlineRoute}><span>{localizeGeneratorText(from, locale)}</span><Symbol name="arrowRight" size={size} /><span>{localizeGeneratorText(to, locale)}</span></span>;
 }
 
 function StarRating({ value, size = 10 }: { value: number; size?: number }) {
+  const { locale } = useSiteLocale();
   const count = Math.max(1, Math.min(5, value));
   return (
-    <span className={styles.starRating} aria-label={`${count} звёзд`}>
-      {Array.from({ length: count }, (_, index) => <Symbol key={index} name="star" size={size} />)}
+    <span className={styles.starRating} aria-label={generatorTemplate(locale)`${count} звёзд`}>
+      {localizeGeneratorText(Array.from({ length: count }, (_, index) => <Symbol key={index} name="star" size={size} />), locale)}
     </span>
   );
 }
 
 function AirlineMark({ name, code, size = 46 }: { name: string; code: string; size?: number }) {
+  const { locale } = useSiteLocale();
   const localSrc = localAirlineLogoSrc(code);
   const remoteSrc = remoteAirlineLogoSrc(code);
   const logoSrc = localSrc ?? remoteSrc;
   return (
-    <span className={styles.airlineMark} style={{ width: size, height: size }} aria-label={name || code || "Авиакомпания"}>
+    <span className={styles.airlineMark} style={{ width: size, height: size }} aria-label={name || code || localizeGeneratorText("Авиакомпания", locale)}>
       <span className={styles.airlineLogoFallback}><CupertinoGlyph name="airplane" size={Math.max(18, Math.round(size * 0.42))} /></span>
-      {logoSrc ? (
+      {localizeGeneratorText(logoSrc ? (
         localSrc ? (
-          <Image src={localSrc} alt={name || "Логотип авиакомпании"} width={size} height={size} className={styles.airlineLogo} />
+          <Image src={localSrc} alt={name || localizeGeneratorText("Логотип авиакомпании", locale)} width={size} height={size} className={styles.airlineLogo} />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={logoSrc} alt={name || "Логотип авиакомпании"} className={styles.airlineLogo} onError={(event) => { event.currentTarget.style.display = "none"; }} />
+          <img src={logoSrc} alt={name || localizeGeneratorText("Логотип авиакомпании", locale)} className={styles.airlineLogo} onError={(event) => { event.currentTarget.style.display = "none"; }} />
         )
-      ) : null}
+      ) : null, locale)}
     </span>
   );
 }
 
 function GeneratorHeader({ stage, onBack, currentPrice }: { stage: GeneratorStage; onBack: () => void; currentPrice?: string }) {
+  const { locale } = useSiteLocale();
   const activeIndex = generatorStageIndex[stage];
   const [lapOffset, setLapOffset] = useState(0);
   const [manualOffset, setManualOffset] = useState(0);
@@ -356,7 +364,7 @@ function GeneratorHeader({ stage, onBack, currentPrice }: { stage: GeneratorStag
   return (
     <header className={styles.generatorHeader}>
       <div className={styles.generatorHeaderTop}>
-        <button type="button" className={styles.nativeBackButton} onClick={onBack} aria-label="Назад">
+        <button type="button" className={styles.nativeBackButton} onClick={onBack} aria-label={localizeGeneratorText("Назад", locale)}>
           <CupertinoGlyph name="chevron_left" size={25} />
         </button>
         <div
@@ -368,7 +376,7 @@ function GeneratorHeader({ stage, onBack, currentPrice }: { stage: GeneratorStag
           onPointerCancel={onCarouselPointerEnd}
         >
           <span className={styles.stageAmbient} style={{ background: visualStages[activeIndex].color }} />
-          {visualStages.map((item, index) => {
+          {localizeGeneratorText(visualStages.map((item, index) => {
             const angle = ((index - carouselPosition) * Math.PI * 2) / visualStages.length;
             const depth = Math.cos(angle);
             const frontness = (depth + 1) / 2;
@@ -390,16 +398,16 @@ function GeneratorHeader({ stage, onBack, currentPrice }: { stage: GeneratorStag
                 <CupertinoGlyph name={item.icon} size={30} />
               </span>
             );
-          })}
+          }), locale)}
         </div>
       </div>
       <div className={styles.progressRow}>
         <div className={styles.progressMeta}>
-          <span>Шаг {activeIndex + 1} / 5</span>
-          {currentPrice ? <strong>{currentPrice}</strong> : <strong>{visualStages[activeIndex].label}</strong>}
+          <span>{localizeGeneratorText("Шаг ", locale)}{localizeGeneratorText(activeIndex + 1, locale)} / 5</span>
+          {localizeGeneratorText(currentPrice ? <strong>{localizeGeneratorText(currentPrice, locale)}</strong> : <strong>{localizeGeneratorText(visualStages[activeIndex].label, locale)}</strong>, locale)}
         </div>
         <div className={styles.progressSegments}>
-          {visualStages.map((item, index) => <span key={item.id} className={index <= activeIndex ? styles.progressDone : ""} />)}
+          {localizeGeneratorText(visualStages.map((item, index) => <span key={item.id} className={index <= activeIndex ? styles.progressDone : ""} />), locale)}
         </div>
       </div>
     </header>
@@ -407,12 +415,13 @@ function GeneratorHeader({ stage, onBack, currentPrice }: { stage: GeneratorStag
 }
 
 function Counter({ label, subtitle, value, min, max, onChange }: { label: string; subtitle?: string; value: number; min: number; max: number; onChange: (next: number) => void }) {
+  const { locale } = useSiteLocale();
   return (
     <div className={styles.counterRow}>
-      <div><strong>{label}</strong>{subtitle ? <small>{subtitle}</small> : null}</div>
+      <div><strong>{localizeGeneratorText(label, locale)}</strong>{localizeGeneratorText(subtitle ? <small>{localizeGeneratorText(subtitle, locale)}</small> : null, locale)}</div>
       <div className={styles.counterControl}>
         <button type="button" onClick={() => onChange(Math.max(min, value - 1))} disabled={value <= min}><Symbol name="minus" size={16} /></button>
-        <b>{value}</b>
+        <b>{localizeGeneratorText(value, locale)}</b>
         <button type="button" onClick={() => onChange(Math.min(max, value + 1))} disabled={value >= max}><Symbol name="plus" size={16} /></button>
       </div>
     </div>
@@ -431,6 +440,7 @@ function DirectFlightCard({
   direction: "outbound" | "return";
   onSelect: () => void;
 }) {
+  const { locale } = useSiteLocale();
   const leg = recommendation.outbound;
   return (
     <button
@@ -443,29 +453,29 @@ function DirectFlightCard({
         <span className={styles.directFlightIdentity}>
           <AirlineMark name={leg.airline} code={leg.airline_code} size={42} />
           <span>
-            <strong>{leg.airline || "Авиакомпания"}</strong>
-            <small>{leg.flight_number}</small>
+            <strong>{localizeGeneratorText(leg.airline || localizeGeneratorText("Авиакомпания", locale), locale)}</strong>
+            <small>{localizeGeneratorText(leg.flight_number, locale)}</small>
           </span>
         </span>
-        <span className={styles.directFlightBadge}>ПРЯМОЙ</span>
+        <span className={styles.directFlightBadge}>{localizeGeneratorText("ПРЯМОЙ", locale)}</span>
       </span>
 
       <span className={styles.directFlightRoute}>
         <CupertinoGlyph name={direction === "outbound" ? "airplane" : "airplane"} size={18} />
-        <b>{leg.origin}</b>
+        <b>{localizeGeneratorText(leg.origin, locale)}</b>
         <CupertinoGlyph name="arrow_right" size={15} />
-        <b>{leg.destination}</b>
-        <em>{shortRussianDate(recommendation.outboundDate)}</em>
+        <b>{localizeGeneratorText(leg.destination, locale)}</b>
+        <em>{localizeGeneratorText(shortRussianDate(recommendation.outboundDate, locale), locale)}</em>
       </span>
 
       <span className={styles.directFlightTimes}>
-        <span><small>Вылет</small><strong>{formatTime(leg.departure_at)}</strong></span>
+        <span><small>{localizeGeneratorText("Вылет", locale)}</small><strong>{localizeGeneratorText(formatTime(leg.departure_at), locale)}</strong></span>
         <span className={styles.directFlightLine}><i /><CupertinoGlyph name="airplane" size={13} /><i /></span>
-        <span><small>Прилёт</small><strong>{formatTime(leg.arrival_at)}</strong></span>
+        <span><small>{localizeGeneratorText("Прилёт", locale)}</small><strong>{localizeGeneratorText(formatTime(leg.arrival_at), locale)}</strong></span>
       </span>
 
       <span className={styles.directFlightAction}>
-        <strong>{selected ? "Выбрано" : "Выбрать рейс"}</strong>
+        <strong>{localizeGeneratorText(selected ? localizeGeneratorText("Выбрано", locale) : localizeGeneratorText("Выбрать рейс", locale), locale)}</strong>
         <span data-selected={selected ? "true" : "false"}>
           <CupertinoGlyph name={selected ? "checkmark" : "arrow_right"} size={15} />
         </span>
@@ -483,6 +493,7 @@ function CompleteDirectFlightCard({
   selected: boolean;
   onSelect: () => void;
 }) {
+  const { locale } = useSiteLocale();
   const inbound = recommendation.inbound;
   if (!inbound) return null;
   return (
@@ -495,14 +506,14 @@ function CompleteDirectFlightCard({
       <span className={styles.directFlightTop}>
         <span className={styles.directFlightIdentity}>
           <AirlineMark name={recommendation.outbound.airline} code={recommendation.outbound.airline_code} size={42} />
-          <span><strong>{recommendation.outbound.airline || "Авиакомпания"}</strong><small>{recommendation.flightNumbers.join(" · ")}</small></span>
+          <span><strong>{localizeGeneratorText(recommendation.outbound.airline || localizeGeneratorText("Авиакомпания", locale), locale)}</strong><small>{localizeGeneratorText(recommendation.flightNumbers.join(" · "), locale)}</small></span>
         </span>
-        <span className={styles.directFlightBadge}>ТУДА · ОБРАТНО</span>
+        <span className={styles.directFlightBadge}>{localizeGeneratorText("ТУДА · ОБРАТНО", locale)}</span>
       </span>
-      <span className={styles.completeDirectLeg}><small>Туда</small><b>{recommendation.outbound.origin} → {recommendation.outbound.destination}</b><em>{shortRussianDate(recommendation.outboundDate)}</em></span>
-      <span className={styles.completeDirectLeg}><small>Обратно</small><b>{inbound.origin} → {inbound.destination}</b><em>{shortRussianDate(recommendation.inboundDate)}</em></span>
+      <span className={styles.completeDirectLeg}><small>{localizeGeneratorText("Туда", locale)}</small><b>{localizeGeneratorText(recommendation.outbound.origin, locale)} → {localizeGeneratorText(recommendation.outbound.destination, locale)}</b><em>{localizeGeneratorText(shortRussianDate(recommendation.outboundDate, locale), locale)}</em></span>
+      <span className={styles.completeDirectLeg}><small>{localizeGeneratorText("Обратно", locale)}</small><b>{localizeGeneratorText(inbound.origin, locale)} → {localizeGeneratorText(inbound.destination, locale)}</b><em>{localizeGeneratorText(shortRussianDate(recommendation.inboundDate, locale), locale)}</em></span>
       <span className={styles.directFlightAction}>
-        <strong>{selected ? "Даты выбраны" : "Выбрать пару"}</strong>
+        <strong>{localizeGeneratorText(selected ? localizeGeneratorText("Даты выбраны", locale) : localizeGeneratorText("Выбрать пару", locale), locale)}</strong>
         <span data-selected={selected ? "true" : "false"}><CupertinoGlyph name={selected ? "checkmark" : "arrow_right"} size={15} /></span>
       </span>
     </button>
@@ -522,39 +533,40 @@ function MealPlan({
   mealUnit: number;
   onChange: (next: MealSelection) => void;
 }) {
+  const { locale } = useSiteLocale();
   const rows: Array<{ key: keyof MealSelection; title: string }> = city === "makkah"
-    ? [{ key: "makkahLunch", title: "Обед" }, { key: "makkahDinner", title: "Ужин" }]
-    : [{ key: "madinahDinner", title: "Ужин" }];
+    ? [{ key: "makkahLunch", title: localizeGeneratorText("Обед", locale) }, { key: "makkahDinner", title: localizeGeneratorText("Ужин", locale) }]
+    : [{ key: "madinahDinner", title: localizeGeneratorText("Ужин", locale) }];
   const selectable = tier === "comfort" || tier === "luxury";
   return (
     <div className={styles.hotelMealPlan}>
       <div className={styles.hotelMealHeader}>
         <span className={styles.mealIcon}><CupertinoGlyph name="leaf_arrow_circlepath" size={15} /></span>
-        <div><strong>Питание в отеле</strong><small>{city === "makkah" ? "Мекка · завтрак, обед и ужин" : "Медина · завтрак и ужин"}</small></div>
+        <div><strong>{localizeGeneratorText("Питание в отеле", locale)}</strong><small>{localizeGeneratorText(city === "makkah" ? localizeGeneratorText("Мекка · завтрак, обед и ужин", locale) : localizeGeneratorText("Медина · завтрак и ужин", locale), locale)}</small></div>
       </div>
       <div className={styles.hotelMealRow}>
-        <div><b><CupertinoGlyph name="sunrise_fill" size={14} /></b><p><strong>Завтрак</strong><small>Включено · без доплаты</small></p></div>
+        <div><b><CupertinoGlyph name="sunrise_fill" size={14} /></b><p><strong>{localizeGeneratorText("Завтрак", locale)}</strong><small>{localizeGeneratorText("Включено · без доплаты", locale)}</small></p></div>
         <span className={styles.includedCheck}><CupertinoGlyph name="checkmark" size={11} /></span>
       </div>
-      {!selectable ? rows.map((row) => (
+      {localizeGeneratorText(!selectable ? rows.map((row) => (
         <div className={styles.hotelMealRow} key={row.key}>
-          <div><b><CupertinoGlyph name={row.title === "Ужин" ? "moon_stars_fill" : "sun_max_fill"} size={13} /></b><p><strong>{row.title}</strong><small>Включено · без доплаты</small></p></div>
+          <div><b><CupertinoGlyph name={row.title === localizeGeneratorText("Ужин", locale) ? "moon_stars_fill" : "sun_max_fill"} size={13} /></b><p><strong>{localizeGeneratorText(row.title, locale)}</strong><small>{localizeGeneratorText("Включено · без доплаты", locale)}</small></p></div>
           <span className={styles.includedCheck}><CupertinoGlyph name="checkmark" size={11} /></span>
         </div>
-      )) : null}
-      {!selectable ? (
+      )) : null, locale)}
+      {localizeGeneratorText(!selectable ? (
         <div className={styles.hotelMealStaticNote}>
           <span className={styles.includedCheck}><CupertinoGlyph name="checkmark_circle_fill" size={12} /></span>
-          <p>{city === "makkah" ? "Для Economy и Standard в пакет включено трёхразовое питание в Мекке: завтрак, обед и ужин." : "Для Economy и Standard в пакет включено двухразовое питание в Медине: завтрак и ужин."}</p>
+          <p>{localizeGeneratorText(city === "makkah" ? localizeGeneratorText("Для Economy и Standard в пакет включено трёхразовое питание в Мекке: завтрак, обед и ужин.", locale) : localizeGeneratorText("Для Economy и Standard в пакет включено двухразовое питание в Медине: завтрак и ужин.", locale), locale)}</p>
         </div>
-      ) : null}
-      {selectable ? rows.map((row) => (
+      ) : null, locale)}
+      {localizeGeneratorText(selectable ? rows.map((row) => (
         <label className={styles.hotelMealRow} key={row.key}>
-          <div><b><CupertinoGlyph name={row.title === "Ужин" ? "moon_stars_fill" : "sun_max_fill"} size={13} /></b><p><strong>{row.title}</strong><small>${mealUnit} · за человека / день</small></p></div>
+          <div><b><CupertinoGlyph name={row.title === localizeGeneratorText("Ужин", locale) ? "moon_stars_fill" : "sun_max_fill"} size={13} /></b><p><strong>{localizeGeneratorText(row.title, locale)}</strong><small>${localizeGeneratorText(mealUnit, locale)} {localizeGeneratorText(" · за человека / день", locale)}</small></p></div>
           <input type="checkbox" checked={meals[row.key]} onChange={(event) => onChange({ ...meals, [row.key]: event.target.checked })} />
           <i />
         </label>
-      )) : null}
+      )) : null, locale)}
     </div>
   );
 }
@@ -586,6 +598,7 @@ function HotelCard({
   onChangeHotel: () => void;
   onRefundPolicy: () => void;
 }) {
+  const { locale } = useSiteLocale();
   const cover = hotel.images.find((image) => image.isCover)?.url ?? hotel.images[0]?.url ?? "/iumrah/hotels-showcase.jpeg";
   const room = hotel.rooms.find((item) => item.id === roomId);
   return (
@@ -599,28 +612,28 @@ function HotelCard({
       </div>
       <div className={styles.hotelInfo}>
         <div className={styles.hotelRecommendationRow}>
-          <span className={styles.recommendBadge}><CupertinoGlyph name="sparkles" size={12} /> Рекомендуем iumrah</span>
+          <span className={styles.recommendBadge}><CupertinoGlyph name="sparkles" size={12} /> {localizeGeneratorText(" Рекомендуем iumrah", locale)}</span>
           <span className={styles.hotelSelectedSeal}><CupertinoGlyph name="checkmark_circle_fill" size={20} /></span>
         </div>
         <div className={styles.hotelIdentity}>
-          <small className={styles.hotelMeta}>PRIMARY HOTEL <StarRating value={hotel.stars ?? 3} size={9} /> <span>· {city}</span></small>
-          <h2>{hotel.name}</h2>
+          <small className={styles.hotelMeta}>{localizeGeneratorText("PRIMARY HOTEL", locale)} <StarRating value={hotel.stars ?? 3} size={9} /> <span>· {localizeGeneratorText(city, locale)}</span></small>
+          <h2>{localizeGeneratorText(hotel.name, locale)}</h2>
         </div>
         <div className={styles.hotelFacts}>
-          <span><CupertinoGlyph name="location_fill" size={13} /> {hotel.city || city}</span>
-          <span><CupertinoGlyph name="bed_double_fill" size={13} /> {room?.name ?? "Подходящий номер"}</span>
-          <span>{nights} ноч.</span>
+          <span><CupertinoGlyph name="location_fill" size={13} /> {localizeGeneratorText(hotel.city || city, locale)}</span>
+          <span><CupertinoGlyph name="bed_double_fill" size={13} /> {localizeGeneratorText(room?.name ?? localizeGeneratorText("Подходящий номер", locale), locale)}</span>
+          <span>{localizeGeneratorText(nights, locale)} {localizeGeneratorText(" ноч.", locale)}</span>
         </div>
         <MealPlan city={role} tier={tier} meals={meals} mealUnit={mealUnit} onChange={onMealsChange} />
         <div className={styles.hotelActions}>
-          <button type="button" onClick={onDetails}><CupertinoGlyph name="info_circle" size={15} /> Посмотреть отель</button>
-          <button type="button" onClick={onChangeHotel}><CupertinoGlyph name="arrow_2_circlepath" size={15} /> Изменить отель</button>
+          <button type="button" onClick={onDetails}><CupertinoGlyph name="info_circle" size={15} /> {localizeGeneratorText(" Посмотреть отель", locale)}</button>
+          <button type="button" onClick={onChangeHotel}><CupertinoGlyph name="arrow_2_circlepath" size={15} /> {localizeGeneratorText(" Изменить отель", locale)}</button>
         </div>
         <button type="button" className={styles.hotelRefundButton} onClick={onRefundPolicy}>
           <span className={styles.hotelRefundButtonIcon}><CupertinoGlyph name="arrow_uturn_left_circle_fill" size={18} /></span>
           <span className={styles.hotelRefundButtonText}>
-            <strong>Политика возврата</strong>
-            <small>Условия отмены и возврата по отелю</small>
+            <strong>{localizeGeneratorText("Политика возврата", locale)}</strong>
+            <small>{localizeGeneratorText("Условия отмены и возврата по отелю", locale)}</small>
           </span>
           <CupertinoGlyph name="chevron_right" size={15} />
         </button>
@@ -652,7 +665,8 @@ function HotelSheet({
   onSelect: (hotel: HotelSummary) => void;
   onRefundOpen: () => void;
 }) {
-  const city = role === "makkah" ? "Мекка" : "Медина";
+  const { locale } = useSiteLocale();
+  const city = role === "makkah" ? localizeGeneratorText("Мекка", locale) : localizeGeneratorText("Медина", locale);
   const images = current.images.length ? current.images : [{ id: "fallback", url: "/iumrah/hotels-showcase.jpeg", isCover: true, position: 0 }];
   const primaryStars = selectableHotelStarsForTier(tier)[0];
   const primaryChoices = choices.filter((hotel) => hotel.stars === primaryStars);
@@ -666,111 +680,112 @@ function HotelSheet({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={cover} alt="" />
         </span>
-        <span className={styles.hotelChoiceText}><small>{hotel.stars ?? "—"} зв. · {hotel.city || city}</small><strong>{hotel.name}</strong><em>{hotel.rating ? `${hotel.rating.toFixed(1)} рейтинг` : "iumrah Hotels"}</em></span>
-        <span className={styles.hotelChoiceAction}>{selecting === hotel.id ? <span className={styles.spinnerDark} /> : <CupertinoGlyph name={selected ? "checkmark" : "chevron_right"} size={13} />}</span>
+        <span className={styles.hotelChoiceText}><small>{localizeGeneratorText(hotel.stars ?? "—", locale)} {localizeGeneratorText(" зв. · ", locale)}{localizeGeneratorText(hotel.city || city, locale)}</small><strong>{localizeGeneratorText(hotel.name, locale)}</strong><em>{localizeGeneratorText(hotel.rating ? generatorTemplate(locale)`${hotel.rating.toFixed(1)} рейтинг` : "iumrah Hotels", locale)}</em></span>
+        <span className={styles.hotelChoiceAction}>{localizeGeneratorText(selecting === hotel.id ? <span className={styles.spinnerDark} /> : <CupertinoGlyph name={selected ? "checkmark" : "chevron_right"} size={13} />, locale)}</span>
       </button>
     );
   };
   return (
     <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}>
-      <section className={styles.hotelSheet} role="dialog" aria-modal="true" aria-label={mode === "detail" ? current.name : `Изменить отель · ${city}`}>
+      <section className={styles.hotelSheet} role="dialog" aria-modal="true" aria-label={mode === "detail" ? current.name : generatorTemplate(locale)`Изменить отель · ${city}`}>
         <div className={styles.sheetHandle} />
         <div className={styles.sheetTopbar}>
           <button type="button" className={styles.sheetClose} onClick={onClose}><CupertinoGlyph name="xmark" size={19} /></button>
-          <strong>{mode === "detail" ? "Отель" : `Выбор · ${city}`}</strong>
+          <strong>{localizeGeneratorText(mode === "detail" ? localizeGeneratorText("Отель", locale) : generatorTemplate(locale)`Выбор · ${city}`, locale)}</strong>
           <span />
         </div>
-        {mode === "detail" ? (
+        {localizeGeneratorText(mode === "detail" ? (
           <div className={styles.hotelDetailContent}>
             <div className={styles.hotelGallery}>
-              {images.slice(0, 6).map((image) => (
+              {localizeGeneratorText(images.slice(0, 6).map((image) => (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img key={image.id} src={image.url} alt="" />
-              ))}
+              )), locale)}
             </div>
             <div className={styles.hotelDetailIdentity}>
               <StarRating value={current.stars ?? 3} size={12} />
-              <h2>{current.name}</h2>
-              <p><CupertinoGlyph name="location_fill" size={13} /> {current.address || current.city || city}</p>
+              <h2>{localizeGeneratorText(current.name, locale)}</h2>
+              <p><CupertinoGlyph name="location_fill" size={13} /> {localizeGeneratorText(current.address || current.city || city, locale)}</p>
             </div>
             <div className={styles.hotelDetailBody}>
-              <h3>Об отеле</h3>
-              <p>{current.description || "Этот отель опубликован в каталоге iumrah и доступен для выбранного уровня поездки."}</p>
-              {current.amenities.length ? <div className={styles.amenityChips}>{current.amenities.slice(0, 10).map((item) => <span key={item}>{item}</span>)}</div> : null}
+              <h3>{localizeGeneratorText("Об отеле", locale)}</h3>
+              <p>{localizeGeneratorText(current.description || localizeGeneratorText("Этот отель опубликован в каталоге iumrah и доступен для выбранного уровня поездки.", locale), locale)}</p>
+              {localizeGeneratorText(current.amenities.length ? <div className={styles.amenityChips}>{localizeGeneratorText(current.amenities.slice(0, 10).map((item) => <span key={item}>{localizeGeneratorText(item, locale)}</span>), locale)}</div> : null, locale)}
             </div>
-            <button type="button" className={styles.sheetPrimary} onClick={onClose}>Готово</button>
+            <button type="button" className={styles.sheetPrimary} onClick={onClose}>{localizeGeneratorText("Готово", locale)}</button>
           </div>
         ) : (
           <div className={styles.hotelChoiceContent}>
-            <div className={styles.sheetIntro}><span>{tier.toUpperCase()} · {selectableHotelStarsForTier(tier).join(" / ")} зв.</span><h2>Выберите отель в городе {city}</h2><p>Показываем только уровень проживания, который соответствует выбранной категории пакета.</p></div>
+            <div className={styles.sheetIntro}><span>{localizeGeneratorText(tier.toUpperCase(), locale)} · {localizeGeneratorText(selectableHotelStarsForTier(tier).join(" / "), locale)} {localizeGeneratorText(" зв.", locale)}</span><h2>{localizeGeneratorText("Выберите отель в городе ", locale)}{localizeGeneratorText(city, locale)}</h2><p>{localizeGeneratorText("Показываем только уровень проживания, который соответствует выбранной категории пакета.", locale)}</p></div>
             <button type="button" className={styles.hotelRefundCard} onClick={onRefundOpen}>
               <span><CupertinoGlyph name="building_2_fill" size={18} /></span>
-              <p><strong>Отель</strong><small>По умолчанию без возврата · условия конкретного тарифа показываются до оплаты</small></p>
+              <p><strong>{localizeGeneratorText("Отель", locale)}</strong><small>{localizeGeneratorText("По умолчанию без возврата · условия конкретного тарифа показываются до оплаты", locale)}</small></p>
               <CupertinoGlyph name="chevron_right" size={14} />
             </button>
-            {loading ? <div className={styles.sheetLoading}><span className={styles.spinnerDark} /> Загружаем каталог…</div> : null}
-            {!loading && !choices.length ? <div className={styles.sheetLoading}>Для этой категории сейчас нет опубликованных вариантов.</div> : null}
-            {!loading && primaryChoices.length ? (
+            {localizeGeneratorText(loading ? <div className={styles.sheetLoading}><span className={styles.spinnerDark} /> {localizeGeneratorText(" Загружаем каталог…", locale)}</div> : null, locale)}
+            {localizeGeneratorText(!loading && !choices.length ? <div className={styles.sheetLoading}>{localizeGeneratorText("Для этой категории сейчас нет опубликованных вариантов.", locale)}</div> : null, locale)}
+            {localizeGeneratorText(!loading && primaryChoices.length ? (
               <section className={styles.hotelChoiceSection}>
-                {tier === "economy" ? <div className={styles.hotelChoiceSectionTitle}><strong>Эконом · 2★</strong><small>Основной выбор категории — практичные 2★ отели.</small></div> : null}
-                <div className={styles.hotelChoiceList}>{primaryChoices.map(hotelChoice)}</div>
+                {localizeGeneratorText(tier === "economy" ? <div className={styles.hotelChoiceSectionTitle}><strong>{localizeGeneratorText("Эконом · 2★", locale)}</strong><small>{localizeGeneratorText("Основной выбор категории — практичные 2★ отели.", locale)}</small></div> : null, locale)}
+                <div className={styles.hotelChoiceList}>{localizeGeneratorText(primaryChoices.map(hotelChoice), locale)}</div>
               </section>
-            ) : null}
-            {!loading && superEconomyChoices.length ? (
+            ) : null, locale)}
+            {localizeGeneratorText(!loading && superEconomyChoices.length ? (
               <section className={styles.hotelChoiceSection}>
-                <div className={styles.hotelChoiceSectionTitle}><strong>Super Economy · 1★</strong><small>Если важнее минимальная стоимость пакета — доступны и 1★ варианты.</small></div>
-                <div className={styles.hotelChoiceList}>{superEconomyChoices.map(hotelChoice)}</div>
+                <div className={styles.hotelChoiceSectionTitle}><strong>{localizeGeneratorText("Super Economy \u00b7 1\u2605", locale)}</strong><small>{localizeGeneratorText("Если важнее минимальная стоимость пакета — доступны и 1★ варианты.", locale)}</small></div>
+                <div className={styles.hotelChoiceList}>{localizeGeneratorText(superEconomyChoices.map(hotelChoice), locale)}</div>
               </section>
-            ) : null}
+            ) : null, locale)}
           </div>
-        )}
+        ), locale)}
       </section>
     </div>
   );
 }
 
 function HotelRefundModal({ onClose }: { onClose: () => void }) {
+  const { locale } = useSiteLocale();
   return (
     <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}>
-      <section className={styles.hotelSheet} role="dialog" aria-modal="true" aria-label="Политика возврата отеля">
+      <section className={styles.hotelSheet} role="dialog" aria-modal="true" aria-label={localizeGeneratorText("Политика возврата отеля", locale)}>
         <div className={styles.sheetHandle} />
         <div className={styles.sheetTopbar}>
           <button type="button" className={styles.sheetClose} onClick={onClose}><CupertinoGlyph name="xmark" size={19} /></button>
-          <strong>Политика возврата</strong>
+          <strong>{localizeGeneratorText("Политика возврата", locale)}</strong>
           <span />
         </div>
         <div className={styles.hotelChoiceContent}>
           <div className={styles.sheetIntro}>
-            <span>ОТЕЛИ · ВОЗВРАТ</span>
-            <h2>Понятные условия отмены по проживанию</h2>
-            <p>Для пакета по умолчанию используется самый доступный опубликованный тариф. Если конкретный вариант поддерживает возврат, точный срок и возможный штраф всегда показываются до оплаты.</p>
+            <span>{localizeGeneratorText("ОТЕЛИ · ВОЗВРАТ", locale)}</span>
+            <h2>{localizeGeneratorText("Понятные условия отмены по проживанию", locale)}</h2>
+            <p>{localizeGeneratorText("Для пакета по умолчанию используется самый доступный опубликованный тариф. Если конкретный вариант поддерживает возврат, точный срок и возможный штраф всегда показываются до оплаты.", locale)}</p>
           </div>
 
           <div className={styles.refundPolicyStack}>
             <article className={styles.refundPolicyCard}>
               <span className={styles.refundPolicyIcon}><CupertinoGlyph name="clock_fill" size={18} /></span>
               <div>
-                <strong>До оплаты</strong>
-                <p>Вы свободно выбираете или меняете отель внутри своей категории. Никакие штрафы не применяются, пока пакет не оплачен.</p>
+                <strong>{localizeGeneratorText("До оплаты", locale)}</strong>
+                <p>{localizeGeneratorText("Вы свободно выбираете или меняете отель внутри своей категории. Никакие штрафы не применяются, пока пакет не оплачен.", locale)}</p>
               </div>
             </article>
             <article className={styles.refundPolicyCard}>
               <span className={styles.refundPolicyIcon}><CupertinoGlyph name="xmark_circle_fill" size={18} /></span>
               <div>
-                <strong>Базовый тариф</strong>
-                <p>По умолчанию используется невозвратный тариф отеля. Это позволяет держать итоговую цену вашего пакета ниже.</p>
+                <strong>{localizeGeneratorText("Базовый тариф", locale)}</strong>
+                <p>{localizeGeneratorText("По умолчанию используется невозвратный тариф отеля. Это позволяет держать итоговую цену вашего пакета ниже.", locale)}</p>
               </div>
             </article>
             <article className={styles.refundPolicyCard}>
               <span className={styles.refundPolicyIcon}><CupertinoGlyph name="checkmark_circle_fill" size={18} /></span>
               <div>
-                <strong>Если доступен возврат</strong>
-                <p>Когда поставщик или конкретный тариф позволяет бесплатную отмену, точное окно возврата и все условия будут отдельно показаны перед подтверждением бронирования.</p>
+                <strong>{localizeGeneratorText("Если доступен возврат", locale)}</strong>
+                <p>{localizeGeneratorText("Когда поставщик или конкретный тариф позволяет бесплатную отмену, точное окно возврата и все условия будут отдельно показаны перед подтверждением бронирования.", locale)}</p>
               </div>
             </article>
           </div>
 
-          <button type="button" className={styles.sheetPrimary} onClick={onClose}>Понятно</button>
+          <button type="button" className={styles.sheetPrimary} onClick={onClose}>{localizeGeneratorText("Понятно", locale)}</button>
         </div>
       </section>
     </div>
@@ -778,7 +793,8 @@ function HotelRefundModal({ onClose }: { onClose: () => void }) {
 }
 
 function PrimaryCTA({ children, disabled, busy, onClick }: { children: React.ReactNode; disabled?: boolean; busy?: boolean; onClick: () => void }) {
-  return <button type="button" className={styles.primaryCTA} disabled={disabled || busy} onClick={onClick}>{busy ? <span className={styles.spinner} /> : null}<span>{children}</span>{!busy ? <span className={styles.ctaArrow}><Symbol name="chevron" size={15} /></span> : null}</button>;
+  const { locale } = useSiteLocale();
+  return <button type="button" className={styles.primaryCTA} disabled={disabled || busy} onClick={onClick}>{localizeGeneratorText(busy ? <span className={styles.spinner} /> : null, locale)}<span>{localizeGeneratorText(children, locale)}</span>{localizeGeneratorText(!busy ? <span className={styles.ctaArrow}><Symbol name="chevron" size={15} /></span> : null, locale)}</button>;
 }
 
 function TransferSearchExperience({
@@ -792,18 +808,19 @@ function TransferSearchExperience({
   travelers: number;
   route: string;
 }) {
+  const { locale } = useSiteLocale();
   const progress = Math.max(0, Math.min(100, Math.round((second / Math.max(duration, 1)) * 100)));
   const status = second < 5
-    ? "Сканируем дороги рядом с Харамом"
+    ? localizeGeneratorText("Сканируем дороги рядом с Харамом", locale)
     : second < 10
-      ? "Проверяем доступность водителей"
+      ? localizeGeneratorText("Проверяем доступность водителей", locale)
       : second < 15
-        ? "Сопоставляем ваши даты"
+        ? localizeGeneratorText("Сопоставляем ваши даты", locale)
         : second < 20
-          ? "Учитываем гостей и багаж"
+          ? localizeGeneratorText("Учитываем гостей и багаж", locale)
           : second < 25
-            ? "Проверяем маршрут Мекка — Медина"
-            : "Закрепляем лучший доступный вариант";
+            ? localizeGeneratorText("Проверяем маршрут Мекка — Медина", locale)
+            : localizeGeneratorText("Закрепляем лучший доступный вариант", locale);
   const nearby = Math.min(11, 2 + Math.floor(second / 3));
 
   return (
@@ -811,7 +828,7 @@ function TransferSearchExperience({
       <div className={styles.transferMapShell}>
         <iframe
           className={styles.transferMapFrame}
-          title="Поиск трансфера в Мекке"
+          title={localizeGeneratorText("Поиск трансфера в Мекке", locale)}
           src="https://www.openstreetmap.org/export/embed.html?bbox=39.789%2C21.389%2C39.900%2C21.480&layer=mapnik"
           loading="eager"
           tabIndex={-1}
@@ -821,31 +838,32 @@ function TransferSearchExperience({
         <span className={`${styles.transferMapPulse} ${styles.transferMapPulseTwo}`}><i><CupertinoGlyph name="car_fill" size={13} /></i></span>
         <span className={`${styles.transferMapPulse} ${styles.transferMapPulseThree}`}><i><CupertinoGlyph name="car_fill" size={14} /></i></span>
         <span className={styles.transferMapCenter}><CupertinoGlyph name="location_fill" size={20} /></span>
-        <div className={styles.transferSearchRoutePill}><CupertinoGlyph name="map_fill" size={14} /><span>{route}</span></div>
+        <div className={styles.transferSearchRoutePill}><CupertinoGlyph name="map_fill" size={14} /><span>{localizeGeneratorText(route, locale)}</span></div>
       </div>
 
       <div className={styles.transferSearchSheet}>
         <div className={styles.transferSearchHeader}>
           <span className={styles.transferSearchIcon}><CupertinoGlyph name="car_fill" size={20} /></span>
           <div>
-            <strong>Ищем свободный трансфер</strong>
-            <small>{status}</small>
+            <strong>{localizeGeneratorText("Ищем свободный трансфер", locale)}</strong>
+            <small>{localizeGeneratorText(status, locale)}</small>
           </div>
-          <span className={styles.transferSearchTimer}><b>{second}s</b><small>идёт поиск</small></span>
+          <span className={styles.transferSearchTimer}><b>{localizeGeneratorText(second, locale)}s</b><small>{localizeGeneratorText("идёт поиск", locale)}</small></span>
         </div>
         <div className={styles.transferSearchProgress}><i style={{ width: `${progress}%` }} /></div>
         <div className={styles.transferSearchChips}>
-          <span><CupertinoGlyph name="location_fill" size={13} /> {route}</span>
-          <span><CupertinoGlyph name="person_2_fill" size={13} /> {travelers}</span>
-          <span><CupertinoGlyph name="car_fill" size={13} /> {nearby} рядом</span>
+          <span><CupertinoGlyph name="location_fill" size={13} /> {localizeGeneratorText(route, locale)}</span>
+          <span><CupertinoGlyph name="person_2_fill" size={13} /> {localizeGeneratorText(travelers, locale)}</span>
+          <span><CupertinoGlyph name="car_fill" size={13} /> {localizeGeneratorText(nearby, locale)} {localizeGeneratorText(" рядом", locale)}</span>
         </div>
-        <p>Проверяем автомобили в Мекке, маршрут поездки, количество гостей и багаж. После проверки iumrah предложит подходящий свободный автомобиль.</p>
+        <p>{localizeGeneratorText("Проверяем автомобили в Мекке, маршрут поездки, количество гостей и багаж. После проверки iumrah предложит подходящий свободный автомобиль.", locale)}</p>
       </div>
     </section>
   );
 }
 
 export function FixedDatesGenerator() {
+  const { locale } = useSiteLocale();
   const router = useRouter();
   const [stage, setStage] = useState<GeneratorStage>("trip");
   const [origin, setOrigin] = useState<Airport>(defaultAirport);
@@ -984,7 +1002,7 @@ export function FixedDatesGenerator() {
       setSelection({ completeID: null, outboundID: null, returnID: null });
     } catch (requestError) {
       setRecommendations([]);
-      setError(friendlyGeneratorError(requestError, "Не удалось загрузить опубликованные рейсы. Попробуйте ещё раз."));
+      setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось загрузить опубликованные рейсы. Попробуйте ещё раз.", locale)));
     } finally {
       setLoadingFlights(false);
     }
@@ -1212,7 +1230,7 @@ export function FixedDatesGenerator() {
       setStage("hotel");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (requestError) {
-      setError(friendlyGeneratorError(requestError, "Не удалось подготовить следующий шаг. Попробуйте ещё раз."));
+      setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось подготовить следующий шаг. Попробуйте ещё раз.", locale)));
     } finally { setLoadingStage(false); }
   }
 
@@ -1237,7 +1255,7 @@ export function FixedDatesGenerator() {
         });
       setHotelChoices(filtered);
     } catch (requestError) {
-      setError(friendlyGeneratorError(requestError, "Не удалось загрузить каталог отелей. Попробуйте ещё раз."));
+      setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось загрузить каталог отелей. Попробуйте ещё раз.", locale)));
     } finally {
       setHotelChoicesLoading(false);
     }
@@ -1262,7 +1280,7 @@ export function FixedDatesGenerator() {
       setComparisons({});
       setHotelSheet(null);
     } catch (requestError) {
-      setError(friendlyGeneratorError(requestError, "Не удалось выбрать этот отель. Попробуйте ещё раз."));
+      setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось выбрать этот отель. Попробуйте ещё раз.", locale)));
     } finally {
       setSelectingHotel(null);
     }
@@ -1288,7 +1306,7 @@ export function FixedDatesGenerator() {
       });
       setQuote(nextQuote);
     } catch (requestError) {
-      setError(friendlyGeneratorError(requestError, "Не удалось обновить пакет. Попробуйте ещё раз."));
+      setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось обновить пакет. Попробуйте ещё раз.", locale)));
     } finally { setQuoteLoading(false); }
   }
 
@@ -1319,7 +1337,7 @@ export function FixedDatesGenerator() {
         madinahHotelId: hotels.madinahHotel.id, madinahRoomId: hotels.madinahRoomId,
       });
       setQuote(nextQuote);
-    } catch (requestError) { setError(friendlyGeneratorError(requestError, "Не удалось пересчитать пакет. Попробуйте ещё раз.")); }
+    } catch (requestError) { setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось пересчитать пакет. Попробуйте ещё раз.", locale))); }
     finally { setQuoteLoading(false); }
   }, [journey, hotels, stay, stage, tier, travelers, effectiveMeals, transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount]);
 
@@ -1398,7 +1416,7 @@ export function FixedDatesGenerator() {
       setStage("ready");
       window.scrollTo({ top: 0, behavior: "smooth" });
       void loadComparisons(draft);
-    } catch (requestError) { setError(friendlyGeneratorError(requestError, "Не удалось собрать пакет. Попробуйте ещё раз.")); }
+    } catch (requestError) { setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось собрать пакет. Попробуйте ещё раз.", locale))); }
     finally { setLoadingStage(false); }
   }
 
@@ -1425,66 +1443,66 @@ export function FixedDatesGenerator() {
       <div className={styles.content}>
         <GeneratorHeader key={stage} stage={stage} onBack={stage === "trip" ? () => router.push("/") : back} currentPrice={quote ? formatMoney(quote.totalPackagePrice, quote.currency) : undefined} />
 
-        {stage === "trip" ? (
+        {localizeGeneratorText(stage === "trip" ? (
           <div className={`${styles.stageContent} ${styles.tripStage}`}>
             <section className={styles.tripIntro}>
-              <span>СОБЕРИТЕ СВОЮ УМРУ</span>
-              <h1>Соберите свою Умру</h1>
-              <p>Личный пакет только для вас и ваших близких — без группы из 30–50 человек и без турфирмы. Вы выбираете удобный рейс и уровень поездки, а iumrah Services и персональный гид организуют остальное.</p>
+              <span>{localizeGeneratorText("СОБЕРИТЕ СВОЮ УМРУ", locale)}</span>
+              <h1>{localizeGeneratorText("Соберите свою Умру", locale)}</h1>
+              <p>{localizeGeneratorText("Личный пакет только для вас и ваших близких — без группы из 30–50 человек и без турфирмы. Вы выбираете удобный рейс и уровень поездки, а iumrah Services и персональный гид организуют остальное.", locale)}</p>
             </section>
 
             <section className={`${styles.card} ${styles.tripNativeCard}`}>
               <div className={styles.tripCardHeading}>
                 <CupertinoGlyph name="airplane" size={25} />
-                <h2>Откуда начинается поездка</h2>
+                <h2>{localizeGeneratorText("Откуда начинается поездка", locale)}</h2>
               </div>
 
               <button type="button" className={styles.airportTrigger} onClick={openAirportSheet}>
                 <span className={styles.airportIconCircle}><CupertinoGlyph name="airplane" size={21} /></span>
                 <span className={styles.airportTriggerCopy}>
-                  <small>Аэропорт вылета</small>
-                  <strong>{origin.iata} · {origin.city}</strong>
-                  <em>{origin.name}</em>
+                  <small>{localizeGeneratorText("Аэропорт вылета", locale)}</small>
+                  <strong>{localizeGeneratorText(origin.iata, locale)} · {localizeGeneratorText(origin.city, locale)}</strong>
+                  <em>{localizeGeneratorText(origin.name, locale)}</em>
                 </span>
                 <span className={styles.locateButton}><CupertinoGlyph name="location_fill" size={19} /></span>
               </button>
 
               <div className={styles.destinationBlock}>
-                <span>Куда хотите отправиться</span>
+                <span>{localizeGeneratorText("Куда хотите отправиться", locale)}</span>
                 <div className={styles.tripSegmented}>
-                  <button type="button" data-active={routeScope === "makkah" ? "true" : "false"} onClick={() => chooseRouteScope("makkah")}>Только Мекка</button>
-                  <button type="button" data-active={routeScope === "both" ? "true" : "false"} onClick={() => chooseRouteScope("both")}>Мекка + Медина</button>
+                  <button type="button" data-active={routeScope === "makkah" ? "true" : "false"} onClick={() => chooseRouteScope("makkah")}>{localizeGeneratorText("Только Мекка", locale)}</button>
+                  <button type="button" data-active={routeScope === "both" ? "true" : "false"} onClick={() => chooseRouteScope("both")}>{localizeGeneratorText("Мекка + Медина", locale)}</button>
                 </div>
               </div>
 
-              {routeScope === "both" ? (
+              {localizeGeneratorText(routeScope === "both" ? (
                 <div className={styles.arrivalBlock}>
-                  <span>Куда прилететь сначала</span>
+                  <span>{localizeGeneratorText("Куда прилететь сначала", locale)}</span>
                   <div className={styles.tripSegmented}>
-                    <button type="button" data-active={arrivalAirport === "JED" ? "true" : "false"} onClick={() => chooseArrivalAirport("JED")}>Джидда</button>
-                    <button type="button" data-active={arrivalAirport === "MED" ? "true" : "false"} onClick={() => chooseArrivalAirport("MED")}>Медина</button>
+                    <button type="button" data-active={arrivalAirport === "JED" ? "true" : "false"} onClick={() => chooseArrivalAirport("JED")}>{localizeGeneratorText("Джидда", locale)}</button>
+                    <button type="button" data-active={arrivalAirport === "MED" ? "true" : "false"} onClick={() => chooseArrivalAirport("MED")}>{localizeGeneratorText("Медина", locale)}</button>
                   </div>
-                  <p>{arrivalAirport === "JED" ? "Сначала Мекка через Джидду. Обратный перелёт будем искать из Медины." : "Сначала Медина. После неё — Мекка, обратный перелёт будем искать из Джидды."}</p>
+                  <p>{localizeGeneratorText(arrivalAirport === "JED" ? localizeGeneratorText("Сначала Мекка через Джидду. Обратный перелёт будем искать из Медины.", locale) : localizeGeneratorText("Сначала Медина. После неё — Мекка, обратный перелёт будем искать из Джидды.", locale), locale)}</p>
                 </div>
-              ) : null}
+              ) : null, locale)}
             </section>
 
-            {importedDiscovery && <section className={styles.card} style={{ borderRadius: 23, padding: 17 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 9 }}><CupertinoGlyph name="airplane" size={21} /><b>Сохранённый авиабилет Aviasales</b></div>
-              <p style={{ fontSize: 14, fontWeight: 740, marginBottom: 5 }}>{importedDiscovery.offer.origin} → {importedDiscovery.offer.destination} · {displayDate(importedDiscovery.offer.departureAt, "ru-RU")}</p>
-              <p style={{ fontSize: 15, fontWeight: 750, marginBottom: 8 }}>{displayMoney(importedDiscovery.offer.price, importedDiscovery.currency)} · ориентировочная цена</p>
-              <p style={{ fontSize: 12, color: "#7b808b", lineHeight: 1.5 }}>Это недавно найденное предложение, а не подтверждённый рейс iumrah Scanner. Для расчёта пакета ниже выберите опубликованный рейс или гибкие даты. Цена Aviasales не добавляется в смету автоматически.</p>
-              <button type="button" style={{ marginTop: 10, background: "#f5f5f7", border: 0, borderRadius: 99, padding: "9px 15px", fontWeight: 700, cursor: "pointer" }} onClick={() => { setImportedDiscovery(null); try { sessionStorage.removeItem("iumrah.flights.selected.offer.v1"); } catch { /* optional */ } }}>Убрать из подборки</button>
-            </section>}
+            {localizeGeneratorText(importedDiscovery && <section className={styles.card} style={{ borderRadius: 23, padding: 17 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 9 }}><CupertinoGlyph name="airplane" size={21} /><b>{localizeGeneratorText("Сохранённый авиабилет Aviasales", locale)}</b></div>
+              <p style={{ fontSize: 14, fontWeight: 740, marginBottom: 5 }}>{localizeGeneratorText(importedDiscovery.offer.origin, locale)} → {localizeGeneratorText(importedDiscovery.offer.destination, locale)} · {localizeGeneratorText(displayDate(importedDiscovery.offer.departureAt, generatorDateLocale(locale)), locale)}</p>
+              <p style={{ fontSize: 15, fontWeight: 750, marginBottom: 8 }}>{localizeGeneratorText(displayMoney(importedDiscovery.offer.price, importedDiscovery.currency), locale)} {localizeGeneratorText(" · ориентировочная цена", locale)}</p>
+              <p style={{ fontSize: 12, color: "#7b808b", lineHeight: 1.5 }}>{localizeGeneratorText("Это недавно найденное предложение, а не подтверждённый рейс iumrah Scanner. Для расчёта пакета ниже выберите опубликованный рейс или гибкие даты. Цена Aviasales не добавляется в смету автоматически.", locale)}</p>
+              <button type="button" style={{ marginTop: 10, background: "#f5f5f7", border: 0, borderRadius: 99, padding: "9px 15px", fontWeight: 700, cursor: "pointer" }} onClick={() => { setImportedDiscovery(null); try { sessionStorage.removeItem("iumrah.flights.selected.offer.v1"); } catch { /* optional */ } }}>{localizeGeneratorText("Убрать из подборки", locale)}</button>
+            </section>, locale)}
 
             <section className={`${styles.card} ${styles.tripNativeCard}`}>
               <div className={styles.tripCardHeading}>
                 <CupertinoGlyph name="airplane" size={25} />
-                <h2>Сначала выберите перелёт</h2>
+                <h2>{localizeGeneratorText("Сначала выберите перелёт", locale)}</h2>
               </div>
-              <p className={styles.tripCardBody}>Выберите прямой рейс с подходящими датами. Если даты важнее конкретного рейса, используйте календарь.</p>
+              <p className={styles.tripCardBody}>{localizeGeneratorText("Выберите прямой рейс с подходящими датами. Если даты важнее конкретного рейса, используйте календарь.", locale)}</p>
 
-              <div className={styles.flightModeTabs} role="tablist" aria-label="Способ выбора перелёта">
+              <div className={styles.flightModeTabs} role="tablist" aria-label={localizeGeneratorText("Способ выбора перелёта", locale)}>
                 <button
                   type="button"
                   role="tab"
@@ -1492,7 +1510,7 @@ export function FixedDatesGenerator() {
                   data-active={flightPathMode === "direct" ? "true" : "false"}
                   onClick={() => setFlightPathMode("direct")}
                 >
-                  <CupertinoGlyph name="airplane" size={16} /><span>Прямые</span>
+                  <CupertinoGlyph name="airplane" size={16} /><span>{localizeGeneratorText("Прямые", locale)}</span>
                 </button>
                 <button
                   type="button"
@@ -1501,7 +1519,7 @@ export function FixedDatesGenerator() {
                   data-active={flightPathMode === "dates" ? "true" : "false"}
                   onClick={openCalendarSheet}
                 >
-                  <CupertinoGlyph name="calendar_badge_plus" size={16} /><span>Гибкие даты</span>
+                  <CupertinoGlyph name="calendar_badge_plus" size={16} /><span>{localizeGeneratorText("Гибкие даты", locale)}</span>
                 </button>
                 <button
                   type="button"
@@ -1510,72 +1528,72 @@ export function FixedDatesGenerator() {
                   data-active={flightPathMode === "weekend" ? "true" : "false"}
                   onClick={() => { setFlightPathMode("weekend"); resetFlightSelection(); }}
                 >
-                  <CupertinoGlyph name="calendar" size={15} /><span>Выходные</span>
+                  <CupertinoGlyph name="calendar" size={15} /><span>{localizeGeneratorText("Выходные", locale)}</span>
                 </button>
               </div>
 
-              {flightPathMode === "direct" ? (
+              {localizeGeneratorText(flightPathMode === "direct" ? (
                 <div className={`${styles.directStatus} ${styles.directScannerStatus}`}>
                   <CupertinoGlyph name="checkmark_seal_fill" size={19} />
-                  <span>Рейсы ниже найдены iumrah Scanner. Выберите билет туда и обратно — цена войдёт в итоговую стоимость личного пакета.</span>
+                  <span>{localizeGeneratorText("Рейсы ниже найдены iumrah Scanner. Выберите билет туда и обратно — цена войдёт в итоговую стоимость личного пакета.", locale)}</span>
                 </div>
-              ) : null}
+              ) : null, locale)}
 
-              {flightPathMode === "dates" ? (
+              {localizeGeneratorText(flightPathMode === "dates" ? (
                 <>
                   <button type="button" className={styles.flightDateTrigger} onClick={openCalendarSheet}>
                     <span>
-                      <small>Вылет</small>
-                      <strong>{shortRussianDate(selectedDepartureDate)}</strong>
-                      <em>{origin.iata} → {outboundDestination}</em>
+                      <small>{localizeGeneratorText("Вылет", locale)}</small>
+                      <strong>{localizeGeneratorText(shortRussianDate(selectedDepartureDate, locale), locale)}</strong>
+                      <em>{localizeGeneratorText(origin.iata, locale)} → {localizeGeneratorText(outboundDestination, locale)}</em>
                     </span>
                     <CupertinoGlyph name="arrow_right" size={18} />
                     <span>
-                      <small>Обратно</small>
-                      <strong>{shortRussianDate(selectedReturnDate)}</strong>
-                      <em>{returnOrigin} → {origin.iata}</em>
+                      <small>{localizeGeneratorText("Обратно", locale)}</small>
+                      <strong>{localizeGeneratorText(shortRussianDate(selectedReturnDate, locale), locale)}</strong>
+                      <em>{localizeGeneratorText(returnOrigin, locale)} → {localizeGeneratorText(origin.iata, locale)}</em>
                     </span>
                     <span className={styles.dateChevron}><CupertinoGlyph name="chevron_right" size={17} /></span>
                   </button>
 
-                  {loadingFlights ? (
-                    <div className={styles.directStatus}><span className={styles.spinnerDark} /><span>Проверяем опубликованные прямые рейсы…</span></div>
+                  {localizeGeneratorText(loadingFlights ? (
+                    <div className={styles.directStatus}><span className={styles.spinnerDark} /><span>{localizeGeneratorText("Проверяем опубликованные прямые рейсы…", locale)}</span></div>
                   ) : tripComplete ? (
-                    <div className={`${styles.directStatus} ${styles.directStatusOk}`}><CupertinoGlyph name="checkmark_seal_fill" size={19} /><span>Прямой перелёт выбран. Стоимость войдёт в итоговую цену личного пакета.</span></div>
+                    <div className={`${styles.directStatus} ${styles.directStatusOk}`}><CupertinoGlyph name="checkmark_seal_fill" size={19} /><span>{localizeGeneratorText("Прямой перелёт выбран. Стоимость войдёт в итоговую цену личного пакета.", locale)}</span></div>
                   ) : (
-                    <button type="button" className={styles.directStatus} onClick={openCalendarSheet}><CupertinoGlyph name="calendar" size={19} /><span>Откройте календарь и выберите зелёные даты прямого перелёта.</span></button>
-                  )}
+                    <button type="button" className={styles.directStatus} onClick={openCalendarSheet}><CupertinoGlyph name="calendar" size={19} /><span>{localizeGeneratorText("Откройте календарь и выберите зелёные даты прямого перелёта.", locale)}</span></button>
+                  ), locale)}
                 </>
-              ) : null}
+              ) : null, locale)}
 
-              {flightPathMode === "weekend" ? (
+              {localizeGeneratorText(flightPathMode === "weekend" ? (
                 <div className={styles.weekendPlaceholder}>
                   <span><CupertinoGlyph name="calendar" size={20} /></span>
-                  <div><strong>Умра на выходные</strong><small>Режим уже заложен в интерфейс. Подбор выходных маршрутов подключим следующим этапом.</small></div>
+                  <div><strong>{localizeGeneratorText("Умра на выходные", locale)}</strong><small>{localizeGeneratorText("Режим уже заложен в интерфейс. Подбор выходных маршрутов подключим следующим этапом.", locale)}</small></div>
                 </div>
-              ) : null}
+              ) : null, locale)}
             </section>
 
-            {flightPathMode === "direct" ? (
+            {localizeGeneratorText(flightPathMode === "direct" ? (
               <section className={styles.directFlightsPanel}>
                 <div className={styles.directFlightsHeader}>
                   <span className={styles.directFlightsIcon}><CupertinoGlyph name="airplane" size={21} /></span>
-                  <span><strong>Найденные прямые рейсы</strong><small>Найдено с помощью iumrah Scanner</small></span>
+                  <span><strong>{localizeGeneratorText("Найденные прямые рейсы", locale)}</strong><small>{localizeGeneratorText("Найдено с помощью iumrah Scanner", locale)}</small></span>
                   <b>iumrah</b>
                 </div>
 
-                {loadingFlights ? (
-                  <div className={styles.directFlightsLoading}><span className={styles.spinnerDark} /> Ищем прямые рейсы через iumrah Scanner…</div>
+                {localizeGeneratorText(loadingFlights ? (
+                  <div className={styles.directFlightsLoading}><span className={styles.spinnerDark} /> {localizeGeneratorText(" Ищем прямые рейсы через iumrah Scanner…", locale)}</div>
                 ) : groups.outbound.length || groups.returns.length ? (
                   <div className={styles.directFlightsRows}>
                     <div className={styles.directFlightsRow}>
                       <div className={styles.directFlightsRowTitle}>
-                        <span><strong>Туда</strong><small>{origin.iata} → {outboundDestination}</small></span>
-                        <b>{groups.outbound.length}</b>
+                        <span><strong>{localizeGeneratorText("Туда", locale)}</strong><small>{localizeGeneratorText(origin.iata, locale)} → {localizeGeneratorText(outboundDestination, locale)}</small></span>
+                        <b>{localizeGeneratorText(groups.outbound.length, locale)}</b>
                       </div>
-                      {groups.outbound.length ? (
+                      {localizeGeneratorText(groups.outbound.length ? (
                         <div className={styles.directFlightsRail}>
-                          {groups.outbound.map((recommendation) => (
+                          {localizeGeneratorText(groups.outbound.map((recommendation) => (
                             <DirectFlightCard
                               key={recommendation.id}
                               recommendation={recommendation}
@@ -1583,21 +1601,21 @@ export function FixedDatesGenerator() {
                               selected={selection.outboundID === recommendation.id}
                               onSelect={() => selectDirectOutbound(recommendation)}
                             />
-                          ))}
+                          )), locale)}
                         </div>
-                      ) : <div className={styles.directFlightsEmpty}>Пока нет опубликованных прямых рейсов туда.</div>}
+                      ) : <div className={styles.directFlightsEmpty}>{localizeGeneratorText("Пока нет опубликованных прямых рейсов туда.", locale)}</div>, locale)}
                     </div>
 
                     <div className={styles.directFlightsDivider} />
 
                     <div className={styles.directFlightsRow}>
                       <div className={styles.directFlightsRowTitle}>
-                        <span><strong>Обратно</strong><small>{returnOrigin} → {origin.iata}</small></span>
-                        <b>{availableReturnFlights.length}</b>
+                        <span><strong>{localizeGeneratorText("Обратно", locale)}</strong><small>{localizeGeneratorText(returnOrigin, locale)} → {localizeGeneratorText(origin.iata, locale)}</small></span>
+                        <b>{localizeGeneratorText(availableReturnFlights.length, locale)}</b>
                       </div>
-                      {availableReturnFlights.length ? (
+                      {localizeGeneratorText(availableReturnFlights.length ? (
                         <div className={styles.directFlightsRail}>
-                          {availableReturnFlights.map((recommendation) => (
+                          {localizeGeneratorText(availableReturnFlights.map((recommendation) => (
                             <DirectFlightCard
                               key={recommendation.id}
                               recommendation={recommendation}
@@ -1605,78 +1623,78 @@ export function FixedDatesGenerator() {
                               selected={selection.returnID === recommendation.id}
                               onSelect={() => selectDirectReturn(recommendation)}
                             />
-                          ))}
+                          )), locale)}
                         </div>
-                      ) : <div className={styles.directFlightsEmpty}>{selectedOutbound ? "На даты после выбранного вылета пока нет опубликованных обратных рейсов." : "Сначала выберите рейс туда или дождитесь публикации обратных рейсов."}</div>}
+                      ) : <div className={styles.directFlightsEmpty}>{localizeGeneratorText(selectedOutbound ? localizeGeneratorText("На даты после выбранного вылета пока нет опубликованных обратных рейсов.", locale) : localizeGeneratorText("Сначала выберите рейс туда или дождитесь публикации обратных рейсов.", locale), locale)}</div>, locale)}
                     </div>
                   </div>
                 ) : groups.complete.length ? (
                   <div className={styles.directFlightsRow}>
                     <div className={styles.directFlightsRowTitle}>
-                      <span><strong>Готовые пары</strong><small>{origin.iata} → {outboundDestination} · {returnOrigin} → {origin.iata}</small></span>
-                      <b>{groups.complete.length}</b>
+                      <span><strong>{localizeGeneratorText("Готовые пары", locale)}</strong><small>{localizeGeneratorText(origin.iata, locale)} → {localizeGeneratorText(outboundDestination, locale)} · {localizeGeneratorText(returnOrigin, locale)} → {localizeGeneratorText(origin.iata, locale)}</small></span>
+                      <b>{localizeGeneratorText(groups.complete.length, locale)}</b>
                     </div>
                     <div className={styles.directFlightsRail}>
-                      {groups.complete.map((recommendation) => (
+                      {localizeGeneratorText(groups.complete.map((recommendation) => (
                         <CompleteDirectFlightCard
                           key={recommendation.id}
                           recommendation={recommendation}
                           selected={selection.completeID === recommendation.id}
                           onSelect={() => selectCompleteDirect(recommendation)}
                         />
-                      ))}
+                      )), locale)}
                     </div>
                   </div>
                 ) : (
-                  <div className={styles.directFlightsEmpty}>Для выбранного маршрута пока нет опубликованных прямых рейсов. Можно открыть «Гибкие даты» и проверить календарь.</div>
-                )}
+                  <div className={styles.directFlightsEmpty}>{localizeGeneratorText("Для выбранного маршрута пока нет опубликованных прямых рейсов. Можно открыть «Гибкие даты» и проверить календарь.", locale)}</div>
+                ), locale)}
               </section>
-            ) : null}
+            ) : null, locale)}
 
             <section className={`${styles.card} ${styles.tripNativeCard}`}>
               <div className={styles.tripCardHeading}>
                 <CupertinoGlyph name="person_2" size={25} />
-                <h2>Кто путешествует</h2>
+                <h2>{localizeGeneratorText("Кто путешествует", locale)}</h2>
               </div>
-              <p className={styles.tripCardBody}>Добавьте взрослых, детей и младенцев. До 9 паломников можно собрать в один личный пакет.</p>
-              {travelerCount === 1 ? (
+              <p className={styles.tripCardBody}>{localizeGeneratorText("Добавьте взрослых, детей и младенцев. До 9 паломников можно собрать в один личный пакет.", locale)}</p>
+              {localizeGeneratorText(travelerCount === 1 ? (
                 <div className={`${styles.savingsCard} ${styles.savingsSolo}`}>
                   <div className={styles.savingsSoloHeading}>
                     <CupertinoGlyph name="person_2_fill" size={19} />
-                    <strong>Для одного человека пакет дороже</strong>
+                    <strong>{localizeGeneratorText("Для одного человека пакет дороже", locale)}</strong>
                   </div>
-                  <p>{twoPersonSavings ? `Если ехать вдвоём, цена на человека сейчас ниже примерно на ${twoPersonSavings.percent}%. Вместе двое экономят ${savingsMoney(twoPersonSavings.totalSavings)} по сравнению с двумя отдельными такими поездками.` : "Совместная поездка обычно снижает цену на человека, потому что номер, трансфер, сопровождение и часть сервисов распределяются на группу."}</p>
+                  <p>{localizeGeneratorText(twoPersonSavings ? generatorTemplate(locale)`Если ехать вдвоём, цена на человека сейчас ниже примерно на ${twoPersonSavings.percent}%. Вместе двое экономят ${savingsMoney(twoPersonSavings.totalSavings, locale)} по сравнению с двумя отдельными такими поездками.` : localizeGeneratorText("Совместная поездка обычно снижает цену на человека, потому что номер, трансфер, сопровождение и часть сервисов распределяются на группу.", locale), locale)}</p>
                 </div>
               ) : groupSavings ? (
                 <div className={`${styles.savingsCard} ${travelerCount === 2 ? styles.savingsFamily : styles.savingsFriends}`}>
                   <div className={styles.savingsTopRow}>
                     <span>
-                      <strong>{travelerCount === 2 ? "iumrah Family Package" : "iumrah Friends Package"}</strong>
-                      <small>Сравнение с таким же пакетом для 1 паломника</small>
+                      <strong>{localizeGeneratorText(travelerCount === 2 ? "iumrah Family Package" : "iumrah Friends Package", locale)}</strong>
+                      <small>{localizeGeneratorText("Сравнение с таким же пакетом для 1 паломника", locale)}</small>
                     </span>
-                    <b>−{groupSavings.percent}%</b>
+                    <b>−{localizeGeneratorText(groupSavings.percent, locale)}%</b>
                   </div>
                   <div className={styles.savingsBottomRow}>
-                    <strong>Экономия группы {savingsMoney(groupSavings.totalSavings)}</strong>
-                    <small>{savingsMoney(groupSavings.perPersonSavings)} на человека</small>
+                    <strong>{localizeGeneratorText("Экономия группы ", locale)}{localizeGeneratorText(savingsMoney(groupSavings.totalSavings, locale), locale)}</strong>
+                    <small>{localizeGeneratorText(savingsMoney(groupSavings.perPersonSavings, locale), locale)} {localizeGeneratorText(" на человека", locale)}</small>
                   </div>
                 </div>
-              ) : null}
+              ) : null, locale)}
               <div className={styles.nativeCounterList}>
-                <Counter label="Взрослые" value={travelers.adults} min={1} max={9 - travelers.children - travelers.infants} onChange={(value) => updateTraveler("adults", value)} />
-                <Counter label="Дети" subtitle="2–11 лет" value={travelers.children} min={0} max={9 - travelers.adults - travelers.infants} onChange={(value) => updateTraveler("children", value)} />
-                <Counter label="Младенцы" subtitle="до 2 лет" value={travelers.infants} min={0} max={Math.min(4, travelers.adults, 9 - travelers.adults - travelers.children)} onChange={(value) => updateTraveler("infants", value)} />
-                <Counter label="Номера" value={travelers.rooms} min={1} max={6} onChange={(value) => updateTraveler("rooms", value)} />
+                <Counter label={localizeGeneratorText("Взрослые", locale)} value={travelers.adults} min={1} max={9 - travelers.children - travelers.infants} onChange={(value) => updateTraveler("adults", value)} />
+                <Counter label={localizeGeneratorText("Дети", locale)} subtitle={localizeGeneratorText("2–11 лет", locale)} value={travelers.children} min={0} max={9 - travelers.adults - travelers.infants} onChange={(value) => updateTraveler("children", value)} />
+                <Counter label={localizeGeneratorText("Младенцы", locale)} subtitle={localizeGeneratorText("до 2 лет", locale)} value={travelers.infants} min={0} max={Math.min(4, travelers.adults, 9 - travelers.adults - travelers.children)} onChange={(value) => updateTraveler("infants", value)} />
+                <Counter label={localizeGeneratorText("Номера", locale)} value={travelers.rooms} min={1} max={6} onChange={(value) => updateTraveler("rooms", value)} />
               </div>
             </section>
 
             <section className={`${styles.card} ${styles.tripNativeCard}`}>
               <div className={styles.tripCardHeading}>
                 <CupertinoGlyph name="square_grid_2x2" size={25} />
-                <h2>Уровень поездки</h2>
+                <h2>{localizeGeneratorText("Уровень поездки", locale)}</h2>
               </div>
               <div className={styles.nativeTierList}>
-                {tiers.map((item) => {
+                {localizeGeneratorText(tiers.map((item) => {
                   const selected = tier === item.id;
                   return (
                     <button
@@ -1690,116 +1708,116 @@ export function FixedDatesGenerator() {
                         <span className={styles.packageTierIcon}><CupertinoGlyph name={selected ? "checkmark_circle_fill" : item.icon} size={19} /></span>
                         <span className={styles.packageTierIdentity}>
                           <span className={styles.packageTierTitleLine}>
-                            <strong>{item.title}</strong>
-                            {item.popular ? <em>Популярный</em> : null}
+                            <strong>{localizeGeneratorText(item.title, locale)}</strong>
+                            {localizeGeneratorText(item.popular ? <em>{localizeGeneratorText("Популярный", locale)}</em> : null, locale)}
                           </span>
-                          <small>{item.headline}</small>
+                          <small>{localizeGeneratorText(item.headline, locale)}</small>
                         </span>
                         <span className={styles.packageTierMeta}>
-                          <b>{item.stars}</b>
-                          {selected ? <small>Текущий</small> : null}
+                          <b>{localizeGeneratorText(item.stars, locale)}</b>
+                          {localizeGeneratorText(selected ? <small>{localizeGeneratorText("Текущий", locale)}</small> : null, locale)}
                         </span>
                       </span>
-                      <span className={styles.packageTierBody}>{item.body}</span>
+                      <span className={styles.packageTierBody}>{localizeGeneratorText(item.body, locale)}</span>
                       <span className={styles.packageTierBullets}>
-                        {item.bullets.map((benefit) => <span key={benefit}><CupertinoGlyph name="checkmark_circle_fill" size={13} /><span>{benefit}</span></span>)}
+                        {localizeGeneratorText(item.bullets.map((benefit) => <span key={benefit}><CupertinoGlyph name="checkmark_circle_fill" size={13} /><span>{localizeGeneratorText(benefit, locale)}</span></span>), locale)}
                       </span>
                       <span className={styles.packageTierFooter}>
-                        <span>{selected ? "Этот уровень уже выбран" : "Выбрать этот уровень"}</span>
+                        <span>{localizeGeneratorText(selected ? localizeGeneratorText("Этот уровень уже выбран", locale) : localizeGeneratorText("Выбрать этот уровень", locale), locale)}</span>
                         <CupertinoGlyph name={selected ? "checkmark" : "arrow_right"} size={13} />
                       </span>
                     </button>
                   );
-                })}
+                }), locale)}
               </div>
             </section>
 
-            {error ? <div className={styles.errorCard}>{error}</div> : null}
-            <PrimaryCTA onClick={() => void continueToHotels()} disabled={!tripComplete} busy={loadingStage}>Продолжить</PrimaryCTA>
+            {localizeGeneratorText(error ? <div className={styles.errorCard}>{localizeGeneratorText(error, locale)}</div> : null, locale)}
+            <PrimaryCTA onClick={() => void continueToHotels()} disabled={!tripComplete} busy={loadingStage}>{localizeGeneratorText("Продолжить", locale)}</PrimaryCTA>
           </div>
-        ) : null}
+        ) : null, locale)}
 
-        {stage === "hotel" && journey && hotels && stay ? (
+        {localizeGeneratorText(stage === "hotel" && journey && hotels && stay ? (
           <div className={`${styles.stageContent} ${styles.hotelStage}`}>
             <section className={`${styles.intro} ${styles.hotelIntro}`}>
-              <span>ВАШИ ОТЕЛИ</span>
-              <h1>Отели для вашей поездки</h1>
-              <p>iumrah уже подобрал основные варианты. Проверьте Мекку{routeScope === "both" ? " и Медину" : ""} — любой отель можно заменить до бронирования.</p>
+              <span>{localizeGeneratorText("ВАШИ ОТЕЛИ", locale)}</span>
+              <h1>{localizeGeneratorText("Отели для вашей поездки", locale)}</h1>
+              <p>{localizeGeneratorText("iumrah уже подобрал основные варианты. Проверьте Мекку", locale)}{localizeGeneratorText(routeScope === "both" ? localizeGeneratorText(" и Медину", locale) : "", locale)} {localizeGeneratorText(" — любой отель можно заменить до бронирования.", locale)}</p>
             </section>
 
             <div className={styles.hotelStack}>
               <HotelCard
-                role="makkah" city="Мекка" hotel={hotels.makkahHotel} nights={stay.makkahNights} roomId={hotels.makkahRoomId}
+                role="makkah" city={localizeGeneratorText("Мекка", locale)} hotel={hotels.makkahHotel} nights={stay.makkahNights} roomId={hotels.makkahRoomId}
                 tier={tier} meals={meals} mealUnit={mealUnit} onMealsChange={setMeals}
                 onDetails={() => void openHotelSheet("detail", "makkah")} onChangeHotel={() => void openHotelSheet("select", "makkah")} onRefundPolicy={() => setHotelRefundOpen(true)}
               />
-              {routeScope === "both" ? (
+              {localizeGeneratorText(routeScope === "both" ? (
                 <HotelCard
-                  role="madinah" city="Медина" hotel={hotels.madinahHotel} nights={stay.madinahNights} roomId={hotels.madinahRoomId}
+                  role="madinah" city={localizeGeneratorText("Медина", locale)} hotel={hotels.madinahHotel} nights={stay.madinahNights} roomId={hotels.madinahRoomId}
                   tier={tier} meals={meals} mealUnit={mealUnit} onMealsChange={setMeals}
                   onDetails={() => void openHotelSheet("detail", "madinah")} onChangeHotel={() => void openHotelSheet("select", "madinah")} onRefundPolicy={() => setHotelRefundOpen(true)}
                 />
-              ) : null}
+              ) : null, locale)}
             </div>
-            {error ? <div className={styles.errorCard}>{error}</div> : null}
-            <PrimaryCTA onClick={() => void continueToTransfer()}>Продолжить к трансферу</PrimaryCTA>
+            {localizeGeneratorText(error ? <div className={styles.errorCard}>{localizeGeneratorText(error, locale)}</div> : null, locale)}
+            <PrimaryCTA onClick={() => void continueToTransfer()}>{localizeGeneratorText("Продолжить к трансферу", locale)}</PrimaryCTA>
           </div>
-        ) : null}
+        ) : null, locale)}
 
-        {stage === "transfer" && journey && hotels && stay ? (
+        {localizeGeneratorText(stage === "transfer" && journey && hotels && stay ? (
           <div className={`${styles.stageContent} ${styles.transferStage}`}>
-            {matching ? (
+            {localizeGeneratorText(matching ? (
               <TransferSearchExperience second={transferSearchSecond} duration={transferSearchDuration} travelers={travelerCount} route={transferRouteTitle} />
             ) : (
               <>
                 <section className={`${styles.intro} ${styles.transferIntro}`}>
-                  <span>ТРАНСФЕР НАЙДЕН · {vehicles.findIndex((item) => item.id === transferVehicle) + 1} / {vehicles.length}</span>
-                  <h1>{transferVehicle === "yukon" ? "VIP трансфер" : "Мы нашли свободный автомобиль"}</h1>
-                  <p>{transferRouteTitle}. Выберите подходящий автомобиль — базовый iumrah Transfer уже входит в пакет.</p>
+                  <span>{localizeGeneratorText("ТРАНСФЕР НАЙДЕН · ", locale)}{localizeGeneratorText(vehicles.findIndex((item) => item.id === transferVehicle) + 1, locale)} / {localizeGeneratorText(vehicles.length, locale)}</span>
+                  <h1>{localizeGeneratorText(transferVehicle === "yukon" ? localizeGeneratorText("VIP трансфер", locale) : localizeGeneratorText("Мы нашли свободный автомобиль", locale), locale)}</h1>
+                  <p>{localizeGeneratorText(transferRouteTitle, locale)}{localizeGeneratorText(". Выберите подходящий автомобиль — базовый iumrah Transfer уже входит в пакет.", locale)}</p>
                 </section>
 
-                <div className={styles.vehicleScroller}>{vehicles.map((vehicle) => { const selected = vehicle.id === transferVehicle; return <button type="button" key={vehicle.id} className={`${styles.vehicleCard} ${selected ? styles.vehicleSelected : ""} ${vehicle.id === "yukon" ? styles.vehicleVip : ""}`} onClick={() => setTransferVehicle(vehicle.id)}><div className={styles.vehicleBackdrop}><span>{vehicle.className}</span><b>{String(vehicles.findIndex((item) => item.id === vehicle.id) + 1).padStart(2, "0")}</b><Image src={vehicle.image} alt={vehicle.title} width={680} height={420} className={styles.vehicleImage} /></div><div className={styles.vehicleInfo}><div><small>{vehicle.className}</small><h3>{vehicle.title}</h3></div><span className={selected ? styles.vehicleAvailable : styles.vehicleChoice}>{selected ? <><Symbol name="check" size={11} /> Выбрано</> : <>Выбрать <Symbol name="chevron" size={10} /></>}</span><p>{vehicle.description}</p><div className={styles.vehicleMetrics}><span><Symbol name="person" size={15} /> до {vehicle.people}</span><span><CupertinoGlyph name="bag_fill" size={13} /> {vehicle.luggage} багажа</span><strong>{transferVehicleDelta(vehicle.id) ? `+$${transferVehicleDelta(vehicle.id)}` : "+$0"}</strong></div></div></button>; })}</div>
+                <div className={styles.vehicleScroller}>{localizeGeneratorText(vehicles.map((vehicle) => { const selected = vehicle.id === transferVehicle; return <button type="button" key={vehicle.id} className={`${styles.vehicleCard} ${selected ? styles.vehicleSelected : ""} ${vehicle.id === "yukon" ? styles.vehicleVip : ""}`} onClick={() => setTransferVehicle(vehicle.id)}><div className={styles.vehicleBackdrop}><span>{localizeGeneratorText(vehicle.className, locale)}</span><b>{localizeGeneratorText(String(vehicles.findIndex((item) => item.id === vehicle.id) + 1).padStart(2, "0"), locale)}</b><Image src={vehicle.image} alt={vehicle.title} width={680} height={420} className={styles.vehicleImage} /></div><div className={styles.vehicleInfo}><div><small>{localizeGeneratorText(vehicle.className, locale)}</small><h3>{localizeGeneratorText(vehicle.title, locale)}</h3></div><span className={selected ? styles.vehicleAvailable : styles.vehicleChoice}>{localizeGeneratorText(selected ? <><Symbol name="check" size={11} /> {localizeGeneratorText(" Выбрано", locale)}</> : <>{localizeGeneratorText("Выбрать ", locale)}<Symbol name="chevron" size={10} /></>, locale)}</span><p>{localizeGeneratorText(vehicle.description, locale)}</p><div className={styles.vehicleMetrics}><span><Symbol name="person" size={15} /> {localizeGeneratorText(" до ", locale)}{localizeGeneratorText(vehicle.people, locale)}</span><span><CupertinoGlyph name="bag_fill" size={13} /> {localizeGeneratorText(vehicle.luggage, locale)} {localizeGeneratorText(" багажа", locale)}</span><strong>{localizeGeneratorText(transferVehicleDelta(vehicle.id) ? `+$${transferVehicleDelta(vehicle.id)}` : "+$0", locale)}</strong></div></div></button>; }), locale)}</div>
 
-                <section className={styles.transferPriceRail} aria-label="Доплата за класс автомобиля">
-                  {vehicles.map((vehicle) => { const selected = vehicle.id === transferVehicle; const delta = transferVehicleDelta(vehicle.id); return <button type="button" key={vehicle.id} data-selected={selected ? "true" : "false"} onClick={() => setTransferVehicle(vehicle.id)}><span>{vehicle.className}</span><strong>{delta > 0 ? `+$${delta}` : "+$0"}</strong><small>{vehicle.title}</small></button>; })}
+                <section className={styles.transferPriceRail} aria-label={localizeGeneratorText("Доплата за класс автомобиля", locale)}>
+                  {localizeGeneratorText(vehicles.map((vehicle) => { const selected = vehicle.id === transferVehicle; const delta = transferVehicleDelta(vehicle.id); return <button type="button" key={vehicle.id} data-selected={selected ? "true" : "false"} onClick={() => setTransferVehicle(vehicle.id)}><span>{localizeGeneratorText(vehicle.className, locale)}</span><strong>{localizeGeneratorText(delta > 0 ? `+$${delta}` : "+$0", locale)}</strong><small>{localizeGeneratorText(vehicle.title, locale)}</small></button>; }), locale)}
                 </section>
 
                 <section className={`${styles.transferVehicleSummary} ${transferVehicle === "yukon" ? styles.transferVehicleSummaryVip : ""}`}>
                   <div className={styles.transferVehicleSummaryTop}>
-                    <div><span>{currentVehicle.className}</span><h2>{currentVehicle.title}</h2></div>
-                    <span className={styles.vehicleAvailable}><CupertinoGlyph name="checkmark_circle_fill" size={14} /> Свободен на ваши даты</span>
+                    <div><span>{localizeGeneratorText(currentVehicle.className, locale)}</span><h2>{localizeGeneratorText(currentVehicle.title, locale)}</h2></div>
+                    <span className={styles.vehicleAvailable}><CupertinoGlyph name="checkmark_circle_fill" size={14} /> {localizeGeneratorText(" Свободен на ваши даты", locale)}</span>
                   </div>
-                  <p>{currentVehicle.description}</p>
+                  <p>{localizeGeneratorText(currentVehicle.description, locale)}</p>
                   <div className={styles.transferCoverage}>
-                    <span><CupertinoGlyph name="person_2_fill" size={14} /> до {currentVehicle.people}</span>
-                    <span><CupertinoGlyph name="bag_fill" size={14} /> ≤ {currentVehicle.luggage}</span>
-                    <span><CupertinoGlyph name="map_fill" size={14} /> весь маршрут</span>
+                    <span><CupertinoGlyph name="person_2_fill" size={14} /> {localizeGeneratorText(" до ", locale)}{localizeGeneratorText(currentVehicle.people, locale)}</span>
+                    <span><CupertinoGlyph name="bag_fill" size={14} /> ≤ {localizeGeneratorText(currentVehicle.luggage, locale)}</span>
+                    <span><CupertinoGlyph name="map_fill" size={14} /> {localizeGeneratorText(" весь маршрут", locale)}</span>
                   </div>
                   <div className={styles.transferPricingRow}>
-                    <div><small>Изменение пакета</small><strong>{transferVehicleDelta(transferVehicle) ? `+$${transferVehicleDelta(transferVehicle)}` : "+$0"}</strong></div>
-                    <div><small>Итог сейчас</small><strong>{quoteLoading ? "Пересчитываем…" : quote ? formatMoney(quote.totalPackagePrice, quote.currency) : "—"}</strong></div>
+                    <div><small>{localizeGeneratorText("Изменение пакета", locale)}</small><strong>{localizeGeneratorText(transferVehicleDelta(transferVehicle) ? `+$${transferVehicleDelta(transferVehicle)}` : "+$0", locale)}</strong></div>
+                    <div><small>{localizeGeneratorText("Итог сейчас", locale)}</small><strong>{localizeGeneratorText(quoteLoading ? localizeGeneratorText("Пересчитываем…", locale) : quote ? formatMoney(quote.totalPackagePrice, quote.currency) : "—", locale)}</strong></div>
                   </div>
                 </section>
 
-                {routeScope === "both" ? (
+                {localizeGeneratorText(routeScope === "both" ? (
                   <section className={styles.haramainCard}>
-                    <div className={styles.haramainHero}><Image src="/iumrah/haramain-hero.jpg" alt="Haramain High Speed Railway" fill sizes="(max-width: 760px) 100vw, 760px" className={styles.haramainPhoto} /><div className={styles.haramainShade} /><Image src="/iumrah/haramain-mark.png" alt="" width={52} height={52} className={styles.haramainMark} /><div><span><InlineRoute from="Медина" to="Мекка" size={9} /></span><h2>Haramain High Speed Railway</h2></div></div>
+                    <div className={styles.haramainHero}><Image src="/iumrah/haramain-hero.jpg" alt="Haramain High Speed Railway" fill sizes="(max-width: 760px) 100vw, 760px" className={styles.haramainPhoto} /><div className={styles.haramainShade} /><Image src="/iumrah/haramain-mark.png" alt="" width={52} height={52} className={styles.haramainMark} /><div><span><InlineRoute from={localizeGeneratorText("Медина", locale)} to={localizeGeneratorText("Мекка", locale)} size={9} /></span><h2>Haramain High Speed Railway</h2></div></div>
                     <div className={styles.haramainBody}>
-                      <div className={styles.switchRow}><div><strong>Междугородний участок поездом</strong><span>По умолчанию выключен и не входит в стоимость. Добавьте поезд только если хотите заменить участок Мекка ↔ Медина.</span></div><button type="button" aria-pressed={haramainEnabled} onClick={() => setHaramainEnabled((value) => !value)} className={`${styles.switch} ${haramainEnabled ? styles.switchOn : ""}`}><i /></button></div>
-                      {haramainEnabled ? <><div className={styles.trainFacts}><span>300 km/h</span><span>≈ 2 ч 20 мин</span><span>Wi‑Fi</span></div><div className={styles.fareSegment}><button type="button" className={haramainFareClass === "economy" ? styles.segmentActive : ""} onClick={() => setHaramainFareClass("economy")}>Standard · $150</button><button type="button" className={haramainFareClass === "business" ? styles.segmentActive : ""} onClick={() => setHaramainFareClass("business")}>Business · $200</button></div><p className={styles.trainPriceNote}>{haramainTicketCount} билет(а) · +${haramainTicketCount * (haramainFareClass === "business" ? 200 : 150)} к пакету</p></> : <button type="button" className={styles.addTrainButton} onClick={() => setHaramainEnabled(true)}><CupertinoGlyph name="plus_circle_fill" size={19} /><span><strong>Добавить поезд к поездке</strong><small>+${haramainTicketCount * 150} · Standard для вашей группы</small></span><CupertinoGlyph name="arrow_right" size={15} /></button>}
+                      <div className={styles.switchRow}><div><strong>{localizeGeneratorText("Междугородний участок поездом", locale)}</strong><span>{localizeGeneratorText("По умолчанию выключен и не входит в стоимость. Добавьте поезд только если хотите заменить участок Мекка ↔ Медина.", locale)}</span></div><button type="button" aria-pressed={haramainEnabled} onClick={() => setHaramainEnabled((value) => !value)} className={`${styles.switch} ${haramainEnabled ? styles.switchOn : ""}`}><i /></button></div>
+                      {localizeGeneratorText(haramainEnabled ? <><div className={styles.trainFacts}><span>300 km/h</span><span>{localizeGeneratorText("≈ 2 ч 20 мин", locale)}</span><span>Wi‑Fi</span></div><div className={styles.fareSegment}><button type="button" className={haramainFareClass === "economy" ? styles.segmentActive : ""} onClick={() => setHaramainFareClass("economy")}>{localizeGeneratorText("Standard \u00b7 $150", locale)}</button><button type="button" className={haramainFareClass === "business" ? styles.segmentActive : ""} onClick={() => setHaramainFareClass("business")}>{localizeGeneratorText("Business \u00b7 $200", locale)}</button></div><p className={styles.trainPriceNote}>{localizeGeneratorText(haramainTicketCount, locale)} {localizeGeneratorText(" билет(а) · +$", locale)}{localizeGeneratorText(haramainTicketCount * (haramainFareClass === "business" ? 200 : 150), locale)} {localizeGeneratorText(" к пакету", locale)}</p></> : <button type="button" className={styles.addTrainButton} onClick={() => setHaramainEnabled(true)}><CupertinoGlyph name="plus_circle_fill" size={19} /><span><strong>{localizeGeneratorText("Добавить поезд к поездке", locale)}</strong><small>+${localizeGeneratorText(haramainTicketCount * 150, locale)} {localizeGeneratorText(" · Standard для вашей группы", locale)}</small></span><CupertinoGlyph name="arrow_right" size={15} /></button>, locale)}
                     </div>
                   </section>
-                ) : null}
+                ) : null, locale)}
 
-                <section className={styles.liveTotal}><div><span>Текущий пакет</span><strong>{quoteLoading ? "Пересчитываем…" : quote ? formatMoney(quote.totalPackagePrice, quote.currency) : "—"}</strong><small>{quote ? `${formatMoney(quote.pricePerPerson, quote.currency)} / человек` : "Цена приходит с PackageEngine"}</small></div><span className={styles.verifiedPill}><Symbol name="shield" size={15} /> Server price</span></section>
-                {error ? <div className={styles.errorCard}>{error}</div> : null}
-                <PrimaryCTA onClick={() => void finishPackage()} disabled={!quote || quoteLoading} busy={loadingStage}>Подтвердить и собрать пакет</PrimaryCTA>
+                <section className={styles.liveTotal}><div><span>{localizeGeneratorText("Текущий пакет", locale)}</span><strong>{localizeGeneratorText(quoteLoading ? localizeGeneratorText("Пересчитываем…", locale) : quote ? formatMoney(quote.totalPackagePrice, quote.currency) : "—", locale)}</strong><small>{localizeGeneratorText(quote ? generatorTemplate(locale)`${formatMoney(quote.pricePerPerson, quote.currency)} / человек` : localizeGeneratorText("Цена приходит с PackageEngine", locale), locale)}</small></div><span className={styles.verifiedPill}><Symbol name="shield" size={15} /> {localizeGeneratorText("Server price", locale)}</span></section>
+                {localizeGeneratorText(error ? <div className={styles.errorCard}>{localizeGeneratorText(error, locale)}</div> : null, locale)}
+                <PrimaryCTA onClick={() => void finishPackage()} disabled={!quote || quoteLoading} busy={loadingStage}>{localizeGeneratorText("Подтвердить и собрать пакет", locale)}</PrimaryCTA>
               </>
-            )}
+            ), locale)}
           </div>
-        ) : null}
+        ) : null, locale)}
 
-        {stage === "ready" && journey && hotels && stay && quote ? (
+        {localizeGeneratorText(stage === "ready" && journey && hotels && stay && quote ? (
           <FinalPackageStep
             draft={makeDraft(tier, hotels, quote)!}
             comparisons={comparisons}
@@ -1807,79 +1825,79 @@ export function FixedDatesGenerator() {
             currentTier={tier}
             onSelectComparison={selectComparison}
           />
-        ) : null}
+        ) : null, locale)}
 
-        {airportSheetOpen ? (
+        {localizeGeneratorText(airportSheetOpen ? (
           <div className={styles.nativeSheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setAirportSheetOpen(false); }}>
-            <section className={`${styles.nativeSheet} ${styles.airportSheet}`} role="dialog" aria-modal="true" aria-label="Аэропорт вылета">
+            <section className={`${styles.nativeSheet} ${styles.airportSheet}`} role="dialog" aria-modal="true" aria-label={localizeGeneratorText("Аэропорт вылета", locale)}>
               <div className={styles.airportSheetHeader}>
-                <button type="button" className={styles.globeButton} aria-label="Выбрать на карте"><CupertinoGlyph name="globe" size={25} /></button>
-                <h2>Аэропорт вылета</h2>
-                <button type="button" className={styles.closeTextButton} onClick={() => setAirportSheetOpen(false)}>Закрыть</button>
+                <button type="button" className={styles.globeButton} aria-label={localizeGeneratorText("Выбрать на карте", locale)}><CupertinoGlyph name="globe" size={25} /></button>
+                <h2>{localizeGeneratorText("Аэропорт вылета", locale)}</h2>
+                <button type="button" className={styles.closeTextButton} onClick={() => setAirportSheetOpen(false)}>{localizeGeneratorText("Закрыть", locale)}</button>
               </div>
               <div className={styles.airportSearch}>
                 <CupertinoGlyph name="search" size={24} />
-                <input autoFocus value={airportQuery} onChange={(event) => setAirportQuery(event.target.value.toUpperCase())} placeholder="Город или код аэропорта" aria-label="Поиск аэропорта" />
-                {airportQuery ? <button type="button" onClick={() => { setAirportQuery(""); setAirportResults([]); }} aria-label="Очистить"><CupertinoGlyph name="xmark_circle_fill" size={22} /></button> : null}
+                <input autoFocus value={airportQuery} onChange={(event) => setAirportQuery(event.target.value.toUpperCase())} placeholder={localizeGeneratorText("Город или код аэропорта", locale)} aria-label={localizeGeneratorText("Поиск аэропорта", locale)} />
+                {localizeGeneratorText(airportQuery ? <button type="button" onClick={() => { setAirportQuery(""); setAirportResults([]); }} aria-label={localizeGeneratorText("Очистить", locale)}><CupertinoGlyph name="xmark_circle_fill" size={22} /></button> : null, locale)}
               </div>
               <div className={styles.airportList}>
-                {airportResults.map((airport) => (
+                {localizeGeneratorText(airportResults.map((airport) => (
                   <button key={`${airport.iata}-${airport.name}`} type="button" className={styles.airportResultRow} onClick={() => chooseAirport(airport)}>
-                    <strong>{airport.iata}</strong>
-                    <span><b>{airport.city}</b><small>{airport.name} · {airport.country}</small></span>
+                    <strong>{localizeGeneratorText(airport.iata, locale)}</strong>
+                    <span><b>{localizeGeneratorText(airport.city, locale)}</b><small>{localizeGeneratorText(airport.name, locale)} · {localizeGeneratorText(airport.country, locale)}</small></span>
                   </button>
-                ))}
-                {!airportResults.length && airportQuery.trim().length >= 2 ? <div className={styles.sheetEmpty}>Ищем аэропорты…</div> : null}
+                )), locale)}
+                {localizeGeneratorText(!airportResults.length && airportQuery.trim().length >= 2 ? <div className={styles.sheetEmpty}>{localizeGeneratorText("Ищем аэропорты…", locale)}</div> : null, locale)}
               </div>
             </section>
           </div>
-        ) : null}
+        ) : null, locale)}
 
-        {calendarSheetOpen ? (
+        {localizeGeneratorText(calendarSheetOpen ? (
           <div className={styles.nativeSheetBackdrop} role="presentation">
-            <section className={`${styles.nativeSheet} ${styles.calendarSheet}`} role="dialog" aria-modal="true" aria-label="Выберите даты">
+            <section className={`${styles.nativeSheet} ${styles.calendarSheet}`} role="dialog" aria-modal="true" aria-label={localizeGeneratorText("Выберите даты", locale)}>
               <div className={styles.calendarTopbar}>
-                <button type="button" className={styles.calendarClose} onClick={() => setCalendarSheetOpen(false)} aria-label="Закрыть"><CupertinoGlyph name="xmark" size={27} /></button>
+                <button type="button" className={styles.calendarClose} onClick={() => setCalendarSheetOpen(false)} aria-label={localizeGeneratorText("Закрыть", locale)}><CupertinoGlyph name="xmark" size={27} /></button>
                 <Image src="/iumrah/generator/iumrah-flights-calendar-logo.png" alt="iumrah Flights" width={180} height={46} className={styles.calendarLogo} />
                 <span />
               </div>
               <div className={styles.calendarScroll}>
                 <header className={styles.calendarIntro}>
-                  <h2>Выберите даты</h2>
-                  <p>Зелёные дни — опубликованные прямые рейсы iumrah</p>
+                  <h2>{localizeGeneratorText("Выберите даты", locale)}</h2>
+                  <p>{localizeGeneratorText("Зелёные дни — опубликованные прямые рейсы iumrah", locale)}</p>
                 </header>
 
                 <div className={styles.calendarRoute}>
-                  <b>{origin.iata}</b><CupertinoGlyph name="arrow_right" size={19} /><b>{outboundDestination}</b>
+                  <b>{localizeGeneratorText(origin.iata, locale)}</b><CupertinoGlyph name="arrow_right" size={19} /><b>{localizeGeneratorText(outboundDestination, locale)}</b>
                   <CupertinoGlyph name="arrow_left_right" size={21} />
-                  <b>{returnOrigin}</b><CupertinoGlyph name="arrow_right" size={19} /><b>{origin.iata}</b>
+                  <b>{localizeGeneratorText(returnOrigin, locale)}</b><CupertinoGlyph name="arrow_right" size={19} /><b>{localizeGeneratorText(origin.iata, locale)}</b>
                 </div>
 
                 <div className={styles.calendarLegend}>
                   <span className={styles.legendIcon}><CupertinoGlyph name="sparkles" size={20} /></span>
-                  <span><strong>Рекомендует AI Umra</strong><small>{loadingFlights ? "Проверяем опубликованные рейсы…" : "Прямые даты отмечены зелёным."}</small></span>
+                  <span><strong>{localizeGeneratorText("Рекомендует AI Umra", locale)}</strong><small>{localizeGeneratorText(loadingFlights ? localizeGeneratorText("Проверяем опубликованные рейсы…", locale) : localizeGeneratorText("Прямые даты отмечены зелёным.", locale), locale)}</small></span>
                 </div>
 
-                {calendarSelectionNeedsFlexible ? (
+                {localizeGeneratorText(calendarSelectionNeedsFlexible ? (
                   <div className={styles.calendarWarning}>
                     <CupertinoGlyph name="exclamationmark_triangle_fill" size={22} />
-                    <span><strong>На эти даты нет прямых рейсов</strong><small>Выберите зелёные даты, чтобы продолжить с опубликованным прямым перелётом.</small></span>
+                    <span><strong>{localizeGeneratorText("На эти даты нет прямых рейсов", locale)}</strong><small>{localizeGeneratorText("Выберите зелёные даты, чтобы продолжить с опубликованным прямым перелётом.", locale)}</small></span>
                   </div>
-                ) : null}
+                ) : null, locale)}
 
                 <div className={styles.calendarSelectionSummary}>
-                  <span><small>Вылет</small><strong>{shortRussianDate(calendarDeparture)}</strong></span>
+                  <span><small>{localizeGeneratorText("Вылет", locale)}</small><strong>{localizeGeneratorText(shortRussianDate(calendarDeparture, locale), locale)}</strong></span>
                   <CupertinoGlyph name="arrow_right" size={17} />
-                  <span><small>Обратно</small><strong>{shortRussianDate(calendarReturn)}</strong></span>
+                  <span><small>{localizeGeneratorText("Обратно", locale)}</small><strong>{localizeGeneratorText(shortRussianDate(calendarReturn, locale), locale)}</strong></span>
                 </div>
 
                 <div className={styles.calendarMonths}>
-                  {calendarMonths.map((month) => (
+                  {localizeGeneratorText(calendarMonths.map((month) => (
                     <section key={`${month.getFullYear()}-${month.getMonth()}`} className={styles.calendarMonth}>
-                      <h3>{monthTitle(month)}</h3>
-                      <div className={styles.weekdays}>{["П", "В", "С", "Ч", "П", "С", "В"].map((day, index) => <span key={`${day}-${index}`}>{day}</span>)}</div>
+                      <h3>{localizeGeneratorText(monthTitle(month, locale), locale)}</h3>
+                      <div className={styles.weekdays}>{localizeGeneratorText(Array.from({ length: 7 }, (_, index) => new Intl.DateTimeFormat(generatorDateLocale(locale), { weekday: "narrow" }).format(new Date(2026, 10, 2 + index))).map((day, index) => <span key={`${day}-${index}`}>{localizeGeneratorText(day, locale)}</span>), locale)}</div>
                       <div className={styles.monthGrid}>
-                        {monthGrid(month).map((date, index) => {
+                        {localizeGeneratorText(monthGrid(month).map((date, index) => {
                           if (!date) return <span key={`blank-${index}`} className={styles.dayBlank} />;
                           const key = localDateKey(date);
                           const disabled = key < todayKey;
@@ -1898,24 +1916,24 @@ export function FixedDatesGenerator() {
                               disabled={disabled}
                               onClick={() => chooseCalendarDay(key)}
                             >
-                              {date.getDate()}
+                              {localizeGeneratorText(date.getDate(), locale)}
                             </button>
                           );
-                        })}
+                        }), locale)}
                       </div>
                     </section>
-                  ))}
+                  )), locale)}
                 </div>
               </div>
               <div className={styles.calendarBottomBar}>
-                <button type="button" className={styles.resetDates} onClick={() => { setCalendarDeparture(null); setCalendarReturn(null); }}>Сбросить</button>
-                <button type="button" className={styles.applyDates} disabled={!calendarPairIsDirect} onClick={applyCalendarSelection}>Продолжить</button>
+                <button type="button" className={styles.resetDates} onClick={() => { setCalendarDeparture(null); setCalendarReturn(null); }}>{localizeGeneratorText("Сбросить", locale)}</button>
+                <button type="button" className={styles.applyDates} disabled={!calendarPairIsDirect} onClick={applyCalendarSelection}>{localizeGeneratorText("Продолжить", locale)}</button>
               </div>
             </section>
           </div>
-        ) : null}
+        ) : null, locale)}
 
-        {hotelSheet && hotels ? (
+        {localizeGeneratorText(hotelSheet && hotels ? (
           <HotelSheet
             mode={hotelSheet.mode}
             role={hotelSheet.role}
@@ -1928,9 +1946,9 @@ export function FixedDatesGenerator() {
             onSelect={(hotel) => void selectHotel(hotelSheet.role, hotel)}
             onRefundOpen={() => setHotelRefundOpen(true)}
           />
-        ) : null}
+        ) : null, locale)}
 
-        {hotelRefundOpen ? <HotelRefundModal onClose={() => setHotelRefundOpen(false)} /> : null}
+        {localizeGeneratorText(hotelRefundOpen ? <HotelRefundModal onClose={() => setHotelRefundOpen(false)} /> : null, locale)}
       </div>
     </div>
   );

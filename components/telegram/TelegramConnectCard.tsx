@@ -1,9 +1,10 @@
 "use client";
 
+import { localizeCopy } from "@/lib/web-locale-bridge";
 import Link from "next/link";
 import { useState } from "react";
 import { Symbol } from "@/components/design/Symbol";
-import type { SiteLocale } from "@/lib/site-i18n";
+import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
 import styles from "./TelegramConnectCard.module.css";
 
 type Props = {
@@ -33,7 +34,7 @@ type Copy = {
   codeLabel: string;
 };
 
-const COPY: Record<SiteLocale, Copy> = {
+const COPY: Record<LegacySiteLocale, Copy> = {
   ru: {
     eyebrow: "ИНТЕГРАЦИЯ · TELEGRAM",
     title: "Ваша бронь — прямо в Telegram.",
@@ -101,7 +102,7 @@ const COPY: Record<SiteLocale, Copy> = {
 };
 
 export function TelegramConnectCard({ bookingId, bookingToken, locale, bookingLabel, compact = false, disabled = false, showDetailsLink = true }: Props) {
-  const copy = COPY[locale];
+  const copy = localizeCopy(COPY, locale, "telegramConnect");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [errorCode, setErrorCode] = useState("");

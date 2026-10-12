@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { getDictionary, type SiteLocale } from "@/lib/site-i18n";
+import { getDictionary, SITE_LOCALES, type SiteLocale } from "@/lib/site-i18n";
 
 type SiteLocaleContextValue = {
   locale: SiteLocale;
@@ -14,7 +14,8 @@ const LOCALE_EVENT = "iumrah:locale-change";
 const SiteLocaleContext = createContext<SiteLocaleContextValue | null>(null);
 
 function normalizeLocale(value: string | null): SiteLocale {
-  if (value === "ru" || value === "en" || value === "uz" || value === "uz-Cyrl") return value;
+  if (value && SITE_LOCALES.some((item) => item.code === value)) return value as SiteLocale;
+  if (value?.toLowerCase() === "uz-cyrl") return "uz-Cyrl";
   return "ru";
 }
 
@@ -42,7 +43,7 @@ function subscribeLocale(onStoreChange: () => void) {
 export function SiteLocaleProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const pathLocale = /^\/(ru|uz|en|uz-Cyrl)\/umrah(?:\/|$)/.exec(pathname)?.[1] as SiteLocale | undefined;
+  const pathLocale = /^\/(ru|uz|en|uz-Cyrl|tr|id|ms)\/umrah(?:\/|$)/.exec(pathname)?.[1] as SiteLocale | undefined;
   const storedLocale = useSyncExternalStore(subscribeLocale, getLocaleSnapshot, () => "ru" as SiteLocale);
 
   const locale = pathLocale ?? storedLocale;

@@ -1,11 +1,12 @@
 "use client";
 
+import { localizeCopy } from "@/lib/web-locale-bridge";
 import Image from "next/image";
 import Link from "next/link";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { PublicButtonLink } from "@/components/public-ui";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
-import type { SiteLocale } from "@/lib/site-i18n";
+import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
 import styles from "./ProductStoryPage.module.css";
 
 type ProductKind = "configurator" | "advisor";
@@ -26,7 +27,7 @@ type ProductCopy = {
 
 const APP_STORE_URL = "https://apps.apple.com/uz/app/iumrah-%D0%BF%D1%80%D0%B8%D0%B2%D0%B0%D1%82%D0%BD%D0%B0%D1%8F-%D1%83%D0%BC%D1%80%D0%B0/id6759577859?l=ru";
 
-const CONFIGURATOR_COPY: Record<SiteLocale, ProductCopy> = {
+const CONFIGURATOR_COPY: Record<LegacySiteLocale, ProductCopy> = {
   ru: {
     eyebrow: "ЕДИНАЯ ИНФРАСТРУКТУРА ПОЕЗДКИ",
     title: "Одно бронирование. Одна оплата. Одна поездка.",
@@ -109,7 +110,7 @@ const CONFIGURATOR_COPY: Record<SiteLocale, ProductCopy> = {
   },
 };
 
-const ADVISOR_COPY: Record<SiteLocale, ProductCopy> = {
+const ADVISOR_COPY: Record<LegacySiteLocale, ProductCopy> = {
   ru: {
     eyebrow: "IUMRAH ADVISOR · ГОЛОСОВОЙ ГИД",
     title: "Advisor ведёт через Умру голосом.",
@@ -206,7 +207,7 @@ function AdvisorAura({ large = false }: { large?: boolean }) {
 
 export function ProductStoryPage({ kind }: { kind: ProductKind }) {
   const { locale } = useSiteLocale();
-  const copy = kind === "configurator" ? CONFIGURATOR_COPY[locale] : ADVISOR_COPY[locale];
+  const copy = kind === "configurator" ? localizeCopy(CONFIGURATOR_COPY, locale, "productConfigurator") : localizeCopy(ADVISOR_COPY, locale, "productAdvisor");
 
   return (
     <div className={styles.page} data-product={kind}>

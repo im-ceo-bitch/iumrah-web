@@ -1,3 +1,6 @@
+import trWeb from "@/data/web-tr-overrides.json";
+import idWeb from "@/data/web-id-overrides.json";
+import msWeb from "@/data/web-ms-overrides.json";
 import { cache } from "react";
 import { getStorefrontDb } from "@/lib/storefront-cache";
 import type { HotelSummary } from "@/lib/web-package";
@@ -105,6 +108,9 @@ export const HOTEL_COPY: Record<SeoLocale, {
   en: { title: "Hotels in Makkah and Madinah for Umrah", intro: "Explore current Makkah and Madinah hotels in the iumrah catalog. Hotel information is sourced from the property catalog; availability and prices are checked when you plan your trip.", makkah: "Makkah", madinah: "Madinah", hotelIn: "Hotel in", back: "All hotels", compare: "Explore Umrah packages", stars: "Star category", rating: "Rating", reviews: "Reviews", amenities: "Amenities", address: "Address", details: "Hotel information", cta: "Plan your trip", note: "Room availability and final prices are confirmed when building and booking a trip. Visiting this page is not a reservation.", language: "Page language" },
   uz: { title: "Umra uchun Makka va Madina mehmonxonalari", intro: "iumrah katalogidagi Makka va Madinadagi mehmonxonalarni ko‘ring. Ma’lumotlar mehmonxonalar katalogidan olinadi; mavjudlik va narx safar tanlashda tekshiriladi.", makkah: "Makka", madinah: "Madina", hotelIn: "Mehmonxona —", back: "Barcha mehmonxonalar", compare: "Umra paketlarini ko‘rish", stars: "Yulduzli toifa", rating: "Baho", reviews: "Sharhlar", amenities: "Qulayliklar", address: "Manzil", details: "Mehmonxona haqida", cta: "Safarni tanlash", note: "Xonalar mavjudligi va yakuniy narx safarni tanlash va bron qilishda tasdiqlanadi. Sahifani ochish bron qilish hisoblanmaydi.", language: "Sahifa tili" },
   "uz-Cyrl": { title: "Умра учун Макка ва Мадина меҳмонхоналари", intro: "iumrah каталоги орқали Макка ва Мадина меҳмонхоналарини кўринг. Маълумотлар меҳмонхоналар каталогидан олинади; мавжудлик ва нарх сафар танлашда текширилади.", makkah: "Макка", madinah: "Мадина", hotelIn: "Меҳмонхона —", back: "Барча меҳмонхоналар", compare: "Умра пакетларини кўриш", stars: "Юлдузли тоифа", rating: "Баҳо", reviews: "Шарҳлар", amenities: "Қулайликлар", address: "Манзил", details: "Меҳмонхона ҳақида", cta: "Сафарни танлаш", note: "Хоналар мавжудлиги ва якуний нарх сафар танлаш ҳамда брон қилишда тасдиқланади. Саҳифани очиш брон қилиш ҳисобланмайди.", language: "Саҳифа тили" },
+  tr: trWeb.seoHotels,
+  id: idWeb.seoHotels,
+  ms: msWeb.seoHotels,
 };
 
 export const fetchPublishedHotelDetail = cache(async (id: string): Promise<HotelSummary | null> => {

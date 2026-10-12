@@ -1,4 +1,7 @@
 "use client";
+import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
+import type { SiteLocale } from "@/lib/site-i18n";
+import { localizeGeneratorText, generatorTemplate, generatorDateLocale } from "@/lib/generator-i18n";
 /* eslint-disable @next/next/no-img-element */
 
 import Image from "next/image";
@@ -9,7 +12,6 @@ import {
   clearPackageDraft,
   formatMoney,
   formatTime,
-  formatTripDate,
   reconcileStoredBooking,
   saveBooking,
   type BookingContactProfile,
@@ -78,10 +80,10 @@ function cover(hotel: HotelSummary) {
   return hotel.images.find((image) => image.isCover)?.url ?? hotel.images[0]?.url ?? "/iumrah/hotels-showcase.jpeg";
 }
 
-function bookingPayload(draft: WebPackageDraft, profile: BookingContactProfile) {
+function bookingPayload(draft: WebPackageDraft, profile: BookingContactProfile, locale: SiteLocale) {
   const trace = buildGeneratorTrace(draft);
   return {
-    lang: "ru",
+    lang: locale === "uz-Cyrl" ? "uz-cyrl" : locale,
     booking: {
       planId: draft.tier,
       totalUsd: draft.quote.totalPackagePrice,
@@ -113,61 +115,63 @@ function bookingPayload(draft: WebPackageDraft, profile: BookingContactProfile) 
 }
 
 function PackageSheet({ kind, onClose }: { kind: Exclude<SheetKind, null>; onClose: () => void }) {
+  const { locale } = useSiteLocale();
   const content: Record<Exclude<SheetKind, null>, { eyebrow: string; title: string; subtitle: string; icon: string; rows: Array<[string, string, string]> }> = {
     visa: {
-      eyebrow: "ВИЗА UMRAH-ПОЕЗДКИ", title: "Туристическая eVisa", subtitle: "Что входит в пакет и какие правила важно знать заранее.", icon: "doc_text_fill",
-      rows: [["calendar", "Срок действия", "Туристическая eVisa обычно действует 1 год с даты выдачи."], ["arrow_2_circlepath", "Въезд", "Как правило, виза предусматривает многократный въезд, если в самой визе не указано иное."], ["clock_fill", "Пребывание", "Разрешённый срок пребывания — до 90 дней."]],
+      eyebrow: localizeGeneratorText("ВИЗА UMRAH-ПОЕЗДКИ", locale), title: localizeGeneratorText("Туристическая eVisa", locale), subtitle: localizeGeneratorText("Что входит в пакет и какие правила важно знать заранее.", locale), icon: "doc_text_fill",
+      rows: [["calendar", localizeGeneratorText("Срок действия", locale), localizeGeneratorText("Туристическая eVisa обычно действует 1 год с даты выдачи.", locale)], ["arrow_2_circlepath", localizeGeneratorText("Въезд", locale), localizeGeneratorText("Как правило, виза предусматривает многократный въезд, если в самой визе не указано иное.", locale)], ["clock_fill", localizeGeneratorText("Пребывание", locale), localizeGeneratorText("Разрешённый срок пребывания — до 90 дней.", locale)]],
     },
     guide: {
-      eyebrow: "IUMRAH GUIDE", title: "Персональное сопровождение", subtitle: "Не массовая группа, а поддержка вокруг Вашего собственного маршрута.", icon: "person_2_fill",
-      rows: [["airplane", "Встреча по маршруту", "Помощь по прибытию, первые ориентиры и логика перемещений по Вашей программе."], ["building_2_fill", "Поддержка по отелю", "Заселение, ключевые точки поездки и координация по маршруту."], ["person_2_fill", "Индивидуальный формат", "Guide привязан к Вашему бронированию как персональное сопровождение."]],
+      eyebrow: "IUMRAH GUIDE", title: localizeGeneratorText("Персональное сопровождение", locale), subtitle: localizeGeneratorText("Не массовая группа, а поддержка вокруг Вашего собственного маршрута.", locale), icon: "person_2_fill",
+      rows: [["airplane", localizeGeneratorText("Встреча по маршруту", locale), localizeGeneratorText("Помощь по прибытию, первые ориентиры и логика перемещений по Вашей программе.", locale)], ["building_2_fill", localizeGeneratorText("Поддержка по отелю", locale), localizeGeneratorText("Заселение, ключевые точки поездки и координация по маршруту.", locale)], ["person_2_fill", localizeGeneratorText("Индивидуальный формат", locale), localizeGeneratorText("Guide привязан к Вашему бронированию как персональное сопровождение.", locale)]],
     },
     care: {
-      eyebrow: "IUMRAH CARE", title: "Как iumrah собирает вашу поездку", subtitle: "iumrah — не просто сервис бронирования. Перелёты, проживание, трансферы, сопровождение и ключевые этапы Umrah собираются как одна связанная поездка.", icon: "heart_fill",
-      rows: [["square_stack_3d_up_fill", "Поездка просчитывается как единая система", "Даты, число паломников, ночи в Мекке и Медине и выбранные услуги связываются заранее, чтобы избежать лишних ночей и разрывов маршрута."], ["airplane", "Рейс оценивается внутри всей поездки", "Если даты гибкие или выбранный рейс заметно повышает цену, iumrah Care помогает найти более сбалансированный маршрут."], ["building_2_fill", "Отели закрепляются под реальные ночи", "Отель связан с точными ночами поездки ещё во время расчёта и оформляется как часть одного Umrah-пакета."], ["person_2_fill", "Сопровождение привязано к вашей Umrah", "Трансферы и Guide координируются вокруг Вашего фактического маршрута: прилёта, городов, Umrah и вылета домой."]],
+      eyebrow: "IUMRAH CARE", title: localizeGeneratorText("Как iumrah собирает вашу поездку", locale), subtitle: localizeGeneratorText("iumrah — не просто сервис бронирования. Перелёты, проживание, трансферы, сопровождение и ключевые этапы Umrah собираются как одна связанная поездка.", locale), icon: "heart_fill",
+      rows: [["square_stack_3d_up_fill", localizeGeneratorText("Поездка просчитывается как единая система", locale), localizeGeneratorText("Даты, число паломников, ночи в Мекке и Медине и выбранные услуги связываются заранее, чтобы избежать лишних ночей и разрывов маршрута.", locale)], ["airplane", localizeGeneratorText("Рейс оценивается внутри всей поездки", locale), localizeGeneratorText("Если даты гибкие или выбранный рейс заметно повышает цену, iumrah Care помогает найти более сбалансированный маршрут.", locale)], ["building_2_fill", localizeGeneratorText("Отели закрепляются под реальные ночи", locale), localizeGeneratorText("Отель связан с точными ночами поездки ещё во время расчёта и оформляется как часть одного Umrah-пакета.", locale)], ["person_2_fill", localizeGeneratorText("Сопровождение привязано к вашей Umrah", locale), localizeGeneratorText("Трансферы и Guide координируются вокруг Вашего фактического маршрута: прилёта, городов, Umrah и вылета домой.", locale)]],
     },
     refund: {
-      eyebrow: "ПОЛИТИКА ВОЗВРАТА", title: "Возврат Umrah-пакета", subtitle: "Каждый компонент рассчитывается отдельно по своим условиям.", icon: "arrow_uturn_left_circle_fill",
-      rows: [["airplane", "Авиабилеты", "По базовому тарифу невозвратные, если конкретный тариф не предусматривает иное."], ["building_2_fill", "Отели", "Базовая ставка невозвратная, если у выбранного тарифа нет бесплатной отмены."], ["car_fill", "Трансфер", "Полный возврат при отмене минимум за 120 часов; позже применяется сбор $100."], ["checkmark_circle_fill", "Сервисы iumrah", "Неиспользованные услуги возвращаются полностью до начала конкретной услуги."]],
+      eyebrow: localizeGeneratorText("ПОЛИТИКА ВОЗВРАТА", locale), title: localizeGeneratorText("Возврат Umrah-пакета", locale), subtitle: localizeGeneratorText("Каждый компонент рассчитывается отдельно по своим условиям.", locale), icon: "arrow_uturn_left_circle_fill",
+      rows: [["airplane", localizeGeneratorText("Авиабилеты", locale), localizeGeneratorText("По базовому тарифу невозвратные, если конкретный тариф не предусматривает иное.", locale)], ["building_2_fill", localizeGeneratorText("Отели", locale), localizeGeneratorText("Базовая ставка невозвратная, если у выбранного тарифа нет бесплатной отмены.", locale)], ["car_fill", localizeGeneratorText("Трансфер", locale), localizeGeneratorText("Полный возврат при отмене минимум за 120 часов; позже применяется сбор $100.", locale)], ["checkmark_circle_fill", localizeGeneratorText("Сервисы iumrah", locale), localizeGeneratorText("Неиспользованные услуги возвращаются полностью до начала конкретной услуги.", locale)]],
     },
     payment: {
-      eyebrow: "ПЕРВЫЕ 35 ДНЕЙ ЗАПУСКА", title: "Как защищена ручная оплата", subtitle: "Платёжный провайдер проходит серверное подключение. До его включения платёж фиксируется внутри Вашего бронирования.", icon: "wrench_fill",
-      rows: [["doc_text_fill", "Инвойс", "Реквизиты и сумма привязаны к конкретному номеру бронирования."], ["checkmark_seal_fill", "Подтверждение", "После оплаты чек прикрепляется к поездке и проверяется iumrah."], ["shield_fill", "История", "Статус, сумма и подтверждение остаются в истории бронирования."]],
+      eyebrow: localizeGeneratorText("ПЕРВЫЕ 35 ДНЕЙ ЗАПУСКА", locale), title: localizeGeneratorText("Как защищена ручная оплата", locale), subtitle: localizeGeneratorText("Платёжный провайдер проходит серверное подключение. До его включения платёж фиксируется внутри Вашего бронирования.", locale), icon: "wrench_fill",
+      rows: [["doc_text_fill", localizeGeneratorText("Инвойс", locale), localizeGeneratorText("Реквизиты и сумма привязаны к конкретному номеру бронирования.", locale)], ["checkmark_seal_fill", localizeGeneratorText("Подтверждение", locale), localizeGeneratorText("После оплаты чек прикрепляется к поездке и проверяется iumrah.", locale)], ["shield_fill", localizeGeneratorText("История", locale), localizeGeneratorText("Статус, сумма и подтверждение остаются в истории бронирования.", locale)]],
     },
   };
   const item = content[kind];
   return <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event: MouseEvent<HTMLDivElement>) => { if (event.currentTarget === event.target) onClose(); }}>
     <section className={styles.infoSheet} role="dialog" aria-modal="true" aria-label={item.title}>
       <span className={styles.sheetHandle} />
-      <div className={styles.sheetTopbar}><button type="button" onClick={onClose} aria-label="Закрыть"><Cupertino name="xmark" size={20} /></button><strong>{item.eyebrow}</strong><span /></div>
-      <div className={styles.sheetHero}><span><Cupertino name={item.icon} size={22} /></span><h2>{item.title}</h2><p>{item.subtitle}</p></div>
-      {kind === "care" ? <Image src="/iumrah/care-price-support.jpeg" alt="iumrah Care" width={1200} height={650} className={styles.sheetCareImage} /> : null}
-      <div className={styles.sheetRows}>{item.rows.map(([icon, title, body]) => <article key={title}><span><Cupertino name={icon} size={17} /></span><div><strong>{title}</strong><p>{body}</p></div></article>)}</div>
-      {kind === "visa" ? <p className={styles.sheetLegal}>Итоговое решение о выдаче визы и разрешении на въезд всегда остаётся за компетентными органами Саудовской Аравии.</p> : null}
-      {kind === "care" ? <div className={styles.sheetCareNote}><strong>Наша задача — забота, а не просто бронь</strong><p>Основная сборка поездки выполняется системой автоматически. iumrah Care подключается как дополнительный уровень заботы, когда Вам нужно сбалансировать цену, рейс, отель или маршрут.</p></div> : null}
-      <button type="button" className={styles.sheetDone} onClick={onClose}>Готово</button>
+      <div className={styles.sheetTopbar}><button type="button" onClick={onClose} aria-label={localizeGeneratorText("Закрыть", locale)}><Cupertino name="xmark" size={20} /></button><strong>{localizeGeneratorText(item.eyebrow, locale)}</strong><span /></div>
+      <div className={styles.sheetHero}><span><Cupertino name={item.icon} size={22} /></span><h2>{localizeGeneratorText(item.title, locale)}</h2><p>{localizeGeneratorText(item.subtitle, locale)}</p></div>
+      {localizeGeneratorText(kind === "care" ? <Image src="/iumrah/care-price-support.jpeg" alt="iumrah Care" width={1200} height={650} className={styles.sheetCareImage} /> : null, locale)}
+      <div className={styles.sheetRows}>{localizeGeneratorText(item.rows.map(([icon, title, body]) => <article key={title}><span><Cupertino name={icon} size={17} /></span><div><strong>{localizeGeneratorText(title, locale)}</strong><p>{localizeGeneratorText(body, locale)}</p></div></article>), locale)}</div>
+      {localizeGeneratorText(kind === "visa" ? <p className={styles.sheetLegal}>{localizeGeneratorText("Итоговое решение о выдаче визы и разрешении на въезд всегда остаётся за компетентными органами Саудовской Аравии.", locale)}</p> : null, locale)}
+      {localizeGeneratorText(kind === "care" ? <div className={styles.sheetCareNote}><strong>{localizeGeneratorText("Наша задача — забота, а не просто бронь", locale)}</strong><p>{localizeGeneratorText("Основная сборка поездки выполняется системой автоматически. iumrah Care подключается как дополнительный уровень заботы, когда Вам нужно сбалансировать цену, рейс, отель или маршрут.", locale)}</p></div> : null, locale)}
+      <button type="button" className={styles.sheetDone} onClick={onClose}>{localizeGeneratorText("Готово", locale)}</button>
     </section>
   </div>;
 }
 
 function ProfileSheet({ busy, onClose, onContinue }: { busy: boolean; onClose: () => void; onContinue: (profile: BookingContactProfile) => void }) {
+  const { locale } = useSiteLocale();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [telegram, setTelegram] = useState("");
   const valid = Boolean(firstName.trim() && lastName.trim() && whatsapp.trim().length >= 6);
   return <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event: MouseEvent<HTMLDivElement>) => { if (event.currentTarget === event.target) onClose(); }}>
-    <section className={`${styles.infoSheet} ${styles.profileSheet}`} role="dialog" aria-modal="true" aria-label="Данные паломника">
+    <section className={`${styles.infoSheet} ${styles.profileSheet}`} role="dialog" aria-modal="true" aria-label={localizeGeneratorText("Данные паломника", locale)}>
       <span className={styles.sheetHandle} />
-      <div className={styles.sheetTopbar}><button type="button" onClick={onClose} aria-label="Закрыть"><Cupertino name="xmark" size={20} /></button><strong>ДАННЫЕ ПАЛОМНИКА</strong><span /></div>
-      <div className={styles.sheetHero}><span><Cupertino name="person_crop_circle_fill" size={24} /></span><h2>Как с Вами связаться?</h2><p>Имя и контакт нужны iumrah Care только для этой поездки.</p></div>
+      <div className={styles.sheetTopbar}><button type="button" onClick={onClose} aria-label={localizeGeneratorText("Закрыть", locale)}><Cupertino name="xmark" size={20} /></button><strong>{localizeGeneratorText("ДАННЫЕ ПАЛОМНИКА", locale)}</strong><span /></div>
+      <div className={styles.sheetHero}><span><Cupertino name="person_crop_circle_fill" size={24} /></span><h2>{localizeGeneratorText("Как с Вами связаться?", locale)}</h2><p>{localizeGeneratorText("Имя и контакт нужны iumrah Care только для этой поездки.", locale)}</p></div>
       <div className={styles.profileFields}>
-        <label><span>Имя</span><input value={firstName} onChange={(e: ChangeEvent<HTMLInputElement>) => setFirstName(e.target.value)} autoComplete="given-name" placeholder="Ваше имя" /></label>
-        <label><span>Фамилия</span><input value={lastName} onChange={(e: ChangeEvent<HTMLInputElement>) => setLastName(e.target.value)} autoComplete="family-name" placeholder="Ваша фамилия" /></label>
+        <label><span>{localizeGeneratorText("Имя", locale)}</span><input value={firstName} onChange={(e: ChangeEvent<HTMLInputElement>) => setFirstName(e.target.value)} autoComplete="given-name" placeholder={localizeGeneratorText("Ваше имя", locale)} /></label>
+        <label><span>{localizeGeneratorText("Фамилия", locale)}</span><input value={lastName} onChange={(e: ChangeEvent<HTMLInputElement>) => setLastName(e.target.value)} autoComplete="family-name" placeholder={localizeGeneratorText("Ваша фамилия", locale)} /></label>
         <label><span>WhatsApp</span><input value={whatsapp} onChange={(e: ChangeEvent<HTMLInputElement>) => setWhatsapp(e.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label>
-        <label><span>Telegram</span><input value={telegram} onChange={(e: ChangeEvent<HTMLInputElement>) => setTelegram(e.target.value)} autoCapitalize="none" placeholder="@username (необязательно)" /></label>
+        <label><span>Telegram</span><input value={telegram} onChange={(e: ChangeEvent<HTMLInputElement>) => setTelegram(e.target.value)} autoCapitalize="none" placeholder={localizeGeneratorText("@username (необязательно)", locale)} /></label>
       </div>
-      <button type="button" className={styles.sheetDone} disabled={!valid || busy} onClick={() => onContinue({ firstName: firstName.trim(), lastName: lastName.trim(), whatsapp: whatsapp.trim(), telegram: telegram.trim() })}>{busy ? "Создаём бронирование…" : "Сохранить и продолжить"}</button>
+      <button type="button" className={styles.sheetDone} disabled={!valid || busy} onClick={() => onContinue({ firstName: firstName.trim(), lastName: lastName.trim(), whatsapp: whatsapp.trim(), telegram: telegram.trim() })}>{localizeGeneratorText(busy ? localizeGeneratorText("Создаём бронирование…", locale) : localizeGeneratorText("Сохранить и продолжить", locale), locale)}</button>
     </section>
   </div>;
 }
@@ -179,6 +183,8 @@ function bookingReference(booking: StoredWebBooking) {
 }
 
 function BookingCelebration({ booking, onOpen, onHome }: { booking: StoredWebBooking; onOpen: () => void; onHome: () => void }) {
+  const { locale } = useSiteLocale();
+  const comingSoon = { ru: "Скоро", en: "Coming soon", uz: "Tez kunda", "uz-Cyrl": "Тез кунда", tr: "Yakında", id: "Segera hadir", ms: "Akan datang" }[locale];
   const [now, setNow] = useState(() => Date.now());
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -211,56 +217,56 @@ function BookingCelebration({ booking, onOpen, onHome }: { booking: StoredWebBoo
 
   return <section className={styles.celebration}>
     <div className={styles.successMark}><Cupertino name="checkmark" size={28} /></div>
-    <span className={styles.celebrationEyebrow}>БРОНИРОВАНИЕ СОЗДАНО</span>
-    <h1>Ваша Umrah создана</h1>
-    <p className={styles.celebrationLead}>Бронирование передано на проверку наличия. Статус обновится автоматически — продолжать поездку удобнее в мобильном приложении iumrah.</p>
+    <span className={styles.celebrationEyebrow}>{localizeGeneratorText("БРОНИРОВАНИЕ СОЗДАНО", locale)}</span>
+    <h1>{localizeGeneratorText("Ваша Umrah создана", locale)}</h1>
+    <p className={styles.celebrationLead}>{localizeGeneratorText("Бронирование передано на проверку наличия. Статус обновится автоматически — продолжать поездку удобнее в мобильном приложении iumrah.", locale)}</p>
 
     <div className={styles.availabilityTimer}>
-      <span>ПРОВЕРКА НАЛИЧИЯ</span>
-      <strong>{countdown}</strong>
-      <p>После проверки наличия iumrah обновит статус рейсов, отелей и остальных компонентов бронирования.</p>
+      <span>{localizeGeneratorText("ПРОВЕРКА НАЛИЧИЯ", locale)}</span>
+      <strong>{localizeGeneratorText(countdown, locale)}</strong>
+      <p>{localizeGeneratorText("После проверки наличия iumrah обновит статус рейсов, отелей и остальных компонентов бронирования.", locale)}</p>
     </div>
 
     <section className={styles.bookingReferenceCard}>
       <div className={styles.bookingReferenceTop}>
-        <div><span>НОМЕР БРОНИРОВАНИЯ</span><strong>{reference}</strong></div>
-        <button type="button" onClick={() => void copyBookingReference()} aria-label="Скопировать номер бронирования"><Cupertino name={copied ? "checkmark" : "doc_on_doc"} size={19} />{copied ? "Скопировано" : "Копировать"}</button>
+        <div><span>{localizeGeneratorText("НОМЕР БРОНИРОВАНИЯ", locale)}</span><strong>{localizeGeneratorText(reference, locale)}</strong></div>
+        <button type="button" onClick={() => void copyBookingReference()} aria-label={localizeGeneratorText("Скопировать номер бронирования", locale)}><Cupertino name={copied ? "checkmark" : "doc_on_doc"} size={19} />{localizeGeneratorText(copied ? localizeGeneratorText("Скопировано", locale) : localizeGeneratorText("Копировать", locale), locale)}</button>
       </div>
-      <p>Сохраните этот номер. В мобильном приложении вставьте его в разделе подключения бронирования, затем войдите или зарегистрируйте email — существующий iumrah ID будет связан с вашим единым аккаунтом.</p>
+      <p>{localizeGeneratorText("Сохраните этот номер. В мобильном приложении вставьте его в разделе подключения бронирования, затем войдите или зарегистрируйте email — существующий iumrah ID будет связан с вашим единым аккаунтом.", locale)}</p>
       <div className={styles.bookingReferenceMeta}>
-        <span>Web ID <b>{booking.id}</b></span>
-        {iumrahID ? <span>iumrah ID <b>{iumrahID}</b></span> : null}
+        <span>Web ID <b>{localizeGeneratorText(booking.id, locale)}</b></span>
+        {localizeGeneratorText(iumrahID ? <span>iumrah ID <b>{localizeGeneratorText(iumrahID, locale)}</b></span> : null, locale)}
       </div>
     </section>
 
     <section className={styles.mobileContinueCard}>
       <div className={styles.mobileContinueHead}>
         <Image src="/iumrah/booking-app-icon.png" alt="iumrah" width={132} height={132} className={styles.mobileAppIcon} priority />
-        <div><span>ПРОДОЛЖИТЬ В ПРИЛОЖЕНИИ</span><h2>Вся поездка — всегда с вами</h2><p>В приложении удобнее получать обновления и хранить всё, что относится к вашей Umrah.</p></div>
+        <div><span>{localizeGeneratorText("ПРОДОЛЖИТЬ В ПРИЛОЖЕНИИ", locale)}</span><h2>{localizeGeneratorText("Вся поездка — всегда с вами", locale)}</h2><p>{localizeGeneratorText("В приложении удобнее получать обновления и хранить всё, что относится к вашей Umrah.", locale)}</p></div>
       </div>
       <div className={styles.mobileBenefits}>
-        <span><Cupertino name="bell_fill" size={17} /> Статусы бронирования и уведомления</span>
-        <span><Cupertino name="airplane" size={17} /> Изменения и статусы авиарейсов</span>
-        <span><Cupertino name="doc_text_fill" size={17} /> Документы и номера подтверждений</span>
-        <span><Cupertino name="person_crop_circle_fill" size={17} /> Активация iumrah ID и единого аккаунта</span>
+        <span><Cupertino name="bell_fill" size={17} /> {localizeGeneratorText(" Статусы бронирования и уведомления", locale)}</span>
+        <span><Cupertino name="airplane" size={17} /> {localizeGeneratorText(" Изменения и статусы авиарейсов", locale)}</span>
+        <span><Cupertino name="doc_text_fill" size={17} /> {localizeGeneratorText(" Документы и номера подтверждений", locale)}</span>
+        <span><Cupertino name="person_crop_circle_fill" size={17} /> {localizeGeneratorText(" Активация iumrah ID и единого аккаунта", locale)}</span>
       </div>
       <div className={styles.mobileSteps}>
-        <span><b>1</b><em>Установите iumrah</em></span>
-        <span><b>2</b><em>Выберите «У меня есть бронирование»</em></span>
-        <span><b>3</b><em>Вставьте номер {reference}</em></span>
+        <span><b>1</b><em>{localizeGeneratorText("Установите iumrah", locale)}</em></span>
+        <span><b>2</b><em>{localizeGeneratorText("Выберите «У меня есть бронирование»", locale)}</em></span>
+        <span><b>3</b><em>{localizeGeneratorText("Вставьте номер ", locale)}{localizeGeneratorText(reference, locale)}</em></span>
       </div>
       <div className={styles.storeActions}>
-        <a href={APP_STORE_URL} target="_blank" rel="noreferrer" className={styles.appStoreButton}><span className={styles.appleMark}></span><span><small>Загрузить в</small><strong>App Store</strong></span></a>
-        <button type="button" className={styles.googlePlayButton} disabled><Cupertino name="play_fill" size={18} /><span><small>Google Play</small><strong>Coming soon</strong></span></button>
+        <a href={APP_STORE_URL} target="_blank" rel="noreferrer" className={styles.appStoreButton}><span className={styles.appleMark}></span><span><small>{localizeGeneratorText("Загрузить в", locale)}</small><strong>App Store</strong></span></a>
+        <button type="button" className={styles.googlePlayButton} disabled><Cupertino name="play_fill" size={18} /><span><small>Google Play</small><strong>{comingSoon}</strong></span></button>
       </div>
     </section>
 
     <div className={styles.celebrationActions}>
-      <button type="button" className={styles.celebrationPrimary} onClick={onOpen}>Открыть бронирование <Cupertino name="arrow_right" size={16} /></button>
-      <button type="button" className={styles.celebrationHome} onClick={onHome}><Cupertino name="house_fill" size={15} /> На главную</button>
+      <button type="button" className={styles.celebrationPrimary} onClick={onOpen}>{localizeGeneratorText("Открыть бронирование ", locale)}<Cupertino name="arrow_right" size={16} /></button>
+      <button type="button" className={styles.celebrationHome} onClick={onHome}><Cupertino name="house_fill" size={15} /> {localizeGeneratorText(" На главную", locale)}</button>
     </div>
 
-    {copied ? <div className={styles.copyToast} role="status"><span><Cupertino name="checkmark_circle_fill" size={18} /></span><div><strong>Номер бронирования скопирован</strong><small>Вставьте этот номер брони в мобильном приложении iumrah.</small></div></div> : null}
+    {localizeGeneratorText(copied ? <div className={styles.copyToast} role="status"><span><Cupertino name="checkmark_circle_fill" size={18} /></span><div><strong>{localizeGeneratorText("Номер бронирования скопирован", locale)}</strong><small>{localizeGeneratorText("Вставьте этот номер брони в мобильном приложении iumrah.", locale)}</small></div></div> : null, locale)}
   </section>;
 }
 
@@ -277,6 +283,7 @@ export function FinalPackageStep({
   currentTier: PackageTier;
   onSelectComparison: (option: ComparisonOptionLike) => void;
 }) {
+  const { locale } = useSiteLocale();
   const router = useRouter();
   const carouselRef = useRef<HTMLDivElement>(null);
   const [focusedTier, setFocusedTier] = useState<PackageTier>(currentTier);
@@ -289,7 +296,7 @@ export function FinalPackageStep({
   const [notificationAllowed, setNotificationAllowed] = useState(false);
 
   const people = draft.travelers.adults + draft.travelers.children + draft.travelers.infants;
-  const focusedOption = comparisons[focusedTier] ?? (focusedTier === currentTier ? { tier: currentTier, quote: draft.quote, hotels: { makkahHotel: draft.makkahHotel, madinahHotel: draft.madinahHotel, makkahRoomId: draft.makkahRoomId, madinahRoomId: draft.madinahRoomId } } : undefined);
+  const focusedOption = useMemo(() => comparisons[focusedTier] ?? (focusedTier === currentTier ? { tier: currentTier, quote: draft.quote, hotels: { makkahHotel: draft.makkahHotel, madinahHotel: draft.madinahHotel, makkahRoomId: draft.makkahRoomId, madinahRoomId: draft.madinahRoomId } } : undefined), [comparisons, focusedTier, currentTier, draft.quote, draft.makkahHotel, draft.madinahHotel, draft.makkahRoomId, draft.madinahRoomId]);
   const focusedMeta = tierMeta[focusedTier];
   const currentQuote = draft.quote;
   const differenceTarget = useMemo(() => {
@@ -320,8 +327,8 @@ export function FinalPackageStep({
     const selectable = currentTier === "comfort" || currentTier === "luxury";
     const makkah = selectable ? 1 + Number(draft.meals.makkahLunch) + Number(draft.meals.makkahDinner) : 3;
     const madinah = selectable ? 1 + Number(draft.meals.madinahDinner) : 2;
-    return draft.stay.madinahNights > 0 ? `Мекка · ${makkah}×/день · Медина · ${madinah}×/день` : `Мекка · ${makkah}×/день`;
-  }, [currentTier, draft.meals, draft.stay.madinahNights]);
+    return draft.stay.madinahNights > 0 ? generatorTemplate(locale)`Мекка · ${makkah}×/день · Медина · ${madinah}×/день` : generatorTemplate(locale)`Мекка · ${makkah}×/день`;
+  }, [currentTier, draft.meals, draft.stay.madinahNights, locale]);
 
   function focusFromScroll() {
     const scroller = carouselRef.current;
@@ -361,7 +368,7 @@ export function FinalPackageStep({
     setSubmitting(true);
     setBookingError("");
     try {
-      const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(bookingPayload(draft, profile)) });
+      const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(bookingPayload(draft, profile, locale)) });
       const result = await response.json() as { booking?: { id?: string }; accessToken?: string; error?: string };
       const id = result.booking?.id ?? "";
       const accessToken = result.accessToken ?? "";
@@ -381,7 +388,7 @@ export function FinalPackageStep({
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
       const raw = error instanceof Error ? error.message : "";
-      setBookingError(raw && !raw.includes("BOOKING_") ? raw : "Не удалось создать бронирование. Проверьте соединение и попробуйте ещё раз.");
+      setBookingError(raw && !raw.includes("BOOKING_") ? raw : localizeGeneratorText("Не удалось создать бронирование. Проверьте соединение и попробуйте ещё раз.", locale));
     } finally { setSubmitting(false); }
   }
 
@@ -390,129 +397,137 @@ export function FinalPackageStep({
   return <div className={styles.finalPage}>
     <header className={styles.finalHeader}>
       <span className={styles.readySeal}><Cupertino name="checkmark" size={22} /></span>
-      <span className={styles.eyebrow}>ПАКЕТ ГОТОВ</span>
-      <h1>Ваша приватная Umrah собрана.</h1>
-      <p>Все компоненты проверены сервером. Сравните уровни поездки и закрепите выбранный пакет бронированием.</p>
+      <span className={styles.eyebrow}>{localizeGeneratorText("ПАКЕТ ГОТОВ", locale)}</span>
+      <h1>{localizeGeneratorText("Ваша приватная Umrah собрана.", locale)}</h1>
+      <p>{localizeGeneratorText("Все компоненты проверены сервером. Сравните уровни поездки и закрепите выбранный пакет бронированием.", locale)}</p>
     </header>
 
     <section className={styles.tierSection}>
-      <div className={styles.sectionHeading}><h2>Уровень поездки</h2><span>Свайпните для сравнения</span></div>
+      <div className={styles.sectionHeading}><h2>{localizeGeneratorText("Уровень поездки", locale)}</h2><span>{localizeGeneratorText("Свайпните для сравнения", locale)}</span></div>
       <div className={styles.carouselBleed}>
         <div className={styles.tierCarousel} ref={carouselRef} onScroll={focusFromScroll}>
-          {(["economy", "standard", "comfort", "luxury"] as PackageTier[]).map((tier) => {
+          {localizeGeneratorText((["economy", "standard", "comfort", "luxury"] as PackageTier[]).map((tier) => {
             const meta = tierMeta[tier];
             const option = comparisons[tier] ?? (tier === currentTier ? { tier, quote: draft.quote, hotels: { makkahHotel: draft.makkahHotel, madinahHotel: draft.madinahHotel, makkahRoomId: draft.makkahRoomId, madinahRoomId: draft.madinahRoomId } } : undefined);
             const isCurrent = tier === currentTier;
             const isFocused = tier === focusedTier;
             const delta = option ? option.quote.totalPackagePrice - currentQuote.totalPackagePrice : null;
             return <article key={tier} data-tier={tier} className={`${styles.tierCard} ${meta.className} ${isFocused ? styles.tierFocused : ""} ${isCurrent ? styles.tierCurrent : ""}`} onClick={() => setFocusedTier(tier)}>
-              <div className={styles.tierTop}><span>{meta.title.toUpperCase()}</span>{isCurrent ? <b>Ваш пакет</b> : null}<em><Cupertino name="person_fill" size={11} /> {people}</em></div>
-              {option ? <>
-                <strong className={styles.tierPrice}>{formatMoney(option.quote.totalPackagePrice, option.quote.currency)}</strong>
-                <span className={styles.tierPer}>{formatMoney(option.quote.pricePerPerson, option.quote.currency)} / чел. · пакет для {people}</span>
-                {!isCurrent && delta !== null ? <span className={styles.tierDelta}>{delta > 0 ? `+${formatMoney(delta, option.quote.currency)} к Вашему пакету` : `Экономия ${formatMoney(-delta, option.quote.currency)}`}</span> : null}
-              </> : <><strong className={styles.tierUnavailable}>Цена обновляется</strong><span className={styles.tierPer}>Для этого уровня сейчас нет подтверждённой цены Primary Hotel.</span></>}
-              <h3>{meta.position}</h3><p>{meta.body}</p>
-              <ul>{meta.benefits.map((benefit) => <li key={benefit}><Cupertino name="checkmark_circle_fill" size={14} /><span>{benefit}</span></li>)}</ul>
+              <div className={styles.tierTop}><span>{localizeGeneratorText(meta.title.toUpperCase(), locale)}</span>{localizeGeneratorText(isCurrent ? <b>{localizeGeneratorText("Ваш пакет", locale)}</b> : null, locale)}<em><Cupertino name="person_fill" size={11} /> {localizeGeneratorText(people, locale)}</em></div>
+              {localizeGeneratorText(option ? <>
+                <strong className={styles.tierPrice}>{localizeGeneratorText(formatMoney(option.quote.totalPackagePrice, option.quote.currency), locale)}</strong>
+                <span className={styles.tierPer}>{localizeGeneratorText(formatMoney(option.quote.pricePerPerson, option.quote.currency), locale)} {localizeGeneratorText(" / чел. · пакет для ", locale)}{localizeGeneratorText(people, locale)}</span>
+                {localizeGeneratorText(!isCurrent && delta !== null ? <span className={styles.tierDelta}>{localizeGeneratorText(delta > 0 ? generatorTemplate(locale)`+${formatMoney(delta, option.quote.currency)} к Вашему пакету` : generatorTemplate(locale)`Экономия ${formatMoney(-delta, option.quote.currency)}`, locale)}</span> : null, locale)}
+              </> : <><strong className={styles.tierUnavailable}>{localizeGeneratorText("Цена обновляется", locale)}</strong><span className={styles.tierPer}>{localizeGeneratorText("Для этого уровня сейчас нет подтверждённой цены Primary Hotel.", locale)}</span></>, locale)}
+              <h3>{localizeGeneratorText(meta.position, locale)}</h3><p>{localizeGeneratorText(meta.body, locale)}</p>
+              <ul>{localizeGeneratorText(meta.benefits.map((benefit) => <li key={benefit}><Cupertino name="checkmark_circle_fill" size={14} /><span>{localizeGeneratorText(benefit, locale)}</span></li>), locale)}</ul>
               <div className={styles.tierSpacer} />
-              {isCurrent ? <div className={styles.continueBelow}><Cupertino name="arrow_down_circle_fill" size={15} /> Продолжение — внизу страницы</div> : option ? <button type="button" className={styles.tierChoose} onClick={(event: MouseEvent<HTMLButtonElement>) => { event.stopPropagation(); applyComparison(option); }}>Выбрать {meta.title}<Cupertino name="arrow_right" size={13} /></button> : null}
+              {localizeGeneratorText(isCurrent ? <div className={styles.continueBelow}><Cupertino name="arrow_down_circle_fill" size={15} /> {localizeGeneratorText(" Продолжение — внизу страницы", locale)}</div> : option ? <button type="button" className={styles.tierChoose} onClick={(event: MouseEvent<HTMLButtonElement>) => { event.stopPropagation(); applyComparison(option); }}>{localizeGeneratorText("Выбрать ", locale)}{localizeGeneratorText(meta.title, locale)}<Cupertino name="arrow_right" size={13} /></button> : null, locale)}
             </article>;
-          })}
+          }), locale)}
         </div>
       </div>
-      <div className={styles.tierIndicator}>{(["economy", "standard", "comfort", "luxury"] as PackageTier[]).map((tier) => <button key={tier} type="button" data-active={tier === focusedTier ? "true" : "false"} onClick={() => scrollToTier(tier)}>{tierMeta[tier].title}</button>)}</div>
-      <div className={styles.fixedFlightNote}><Cupertino name="airplane" size={14} /> Выбранный авиабилет и даты не меняются при сравнении</div>
-      {comparisonLoading ? <div className={styles.comparisonLoading}><span /> Сравниваем уровни по Вашим датам…</div> : null}
+      <div className={styles.tierIndicator}>{(["economy", "standard", "comfort", "luxury"] as PackageTier[]).map((tier) => <button key={tier} type="button" data-active={tier === focusedTier ? "true" : "false"} onClick={() => scrollToTier(tier)}>{localizeGeneratorText(tierMeta[tier].title, locale)}</button>)}</div>
+      <div className={styles.fixedFlightNote}><Cupertino name="airplane" size={14} /> {localizeGeneratorText(" Выбранный авиабилет и даты не меняются при сравнении", locale)}</div>
+      {localizeGeneratorText(comparisonLoading ? <div className={styles.comparisonLoading}><span /> {localizeGeneratorText(" Сравниваем уровни по Вашим датам…", locale)}</div> : null, locale)}
     </section>
 
     <section className={styles.recommendationCard}>
-      <div><Cupertino name="sparkles" size={15} /><strong>РЕКОМЕНДАЦИЯ IUMRAH</strong>{focusedTier === currentTier ? <span>Ваш пакет</span> : null}</div>
-      <h2>{focusedMeta.position}</h2>
-      <p>{focusedTier === "economy" ? "Если приоритет — минимальная цена, Economy сохраняет ключевые сервисы и упрощает проживание." : focusedTier === "standard" ? "Standard даёт лучший баланс стоимости, логистики и уровня размещения для большинства самостоятельных паломников." : focusedTier === "comfort" ? "Comfort повышает уровень отелей и ежедневный комфорт, не переводя поездку в премиальный бюджет Luxury." : "Luxury выбирают, когда расположение, класс отелей и максимальный комфорт важнее экономии."}</p>
+      <div><Cupertino name="sparkles" size={15} /><strong>{localizeGeneratorText("РЕКОМЕНДАЦИЯ IUMRAH", locale)}</strong>{localizeGeneratorText(focusedTier === currentTier ? <span>{localizeGeneratorText("Ваш пакет", locale)}</span> : null, locale)}</div>
+      <h2>{localizeGeneratorText(focusedMeta.position, locale)}</h2>
+      <p>{localizeGeneratorText(focusedTier === "economy" ? localizeGeneratorText("Если приоритет — минимальная цена, Economy сохраняет ключевые сервисы и упрощает проживание.", locale) : focusedTier === "standard" ? localizeGeneratorText("Standard даёт лучший баланс стоимости, логистики и уровня размещения для большинства самостоятельных паломников.", locale) : focusedTier === "comfort" ? localizeGeneratorText("Comfort повышает уровень отелей и ежедневный комфорт, не переводя поездку в премиальный бюджет Luxury.", locale) : localizeGeneratorText("Luxury выбирают, когда расположение, класс отелей и максимальный комфорт важнее экономии.", locale), locale)}</p>
     </section>
 
-    {differenceTarget ? <section className={styles.differenceCard}>
-      <div className={styles.cardHeading}><div><h2>Что изменится с {tierMeta[differenceTarget.tier].title}</h2>{differenceTarget.quote ? <span>{differenceTarget.quote.totalPackagePrice >= currentQuote.totalPackagePrice ? `+${formatMoney(differenceTarget.quote.totalPackagePrice - currentQuote.totalPackagePrice, differenceTarget.quote.currency)}` : `−${formatMoney(currentQuote.totalPackagePrice - differenceTarget.quote.totalPackagePrice, differenceTarget.quote.currency)}`}</span> : null}</div><Cupertino name={differenceTarget.quote && differenceTarget.quote.totalPackagePrice >= currentQuote.totalPackagePrice ? "arrow_up_right" : "arrow_down_right"} size={18} /></div>
-      <div className={styles.differenceRows}><div><small>Отель в Мекке</small><p><span>{draft.makkahHotel.name}</span><Cupertino name="arrow_right" size={12} /><strong>{differenceTarget.hotels.makkahHotel.name}</strong></p></div>{draft.stay.madinahNights > 0 ? <div><small>Отель в Медине</small><p><span>{draft.madinahHotel.name}</span><Cupertino name="arrow_right" size={12} /><strong>{differenceTarget.hotels.madinahHotel.name}</strong></p></div> : null}<div><small>Уровень проживания</small><p><span>{tierMeta[currentTier].stars}</span><Cupertino name="arrow_right" size={12} /><strong>{tierMeta[differenceTarget.tier].stars}</strong></p></div><div><small>Питание</small><p><span>{currentTier === "comfort" || currentTier === "luxury" ? "Завтрак включён" : "Питание в пакете"}</span><Cupertino name="arrow_right" size={12} /><strong>{differenceTarget.tier === "comfort" || differenceTarget.tier === "luxury" ? "Завтрак включён" : "Питание в пакете"}</strong></p></div></div>
-    </section> : null}
+    {localizeGeneratorText(differenceTarget ? <section className={styles.differenceCard}>
+      <div className={styles.cardHeading}><div><h2>{localizeGeneratorText("Что изменится с ", locale)}{localizeGeneratorText(tierMeta[differenceTarget.tier].title, locale)}</h2>{localizeGeneratorText(differenceTarget.quote ? <span>{localizeGeneratorText(differenceTarget.quote.totalPackagePrice >= currentQuote.totalPackagePrice ? `+${formatMoney(differenceTarget.quote.totalPackagePrice - currentQuote.totalPackagePrice, differenceTarget.quote.currency)}` : `−${formatMoney(currentQuote.totalPackagePrice - differenceTarget.quote.totalPackagePrice, differenceTarget.quote.currency)}`, locale)}</span> : null, locale)}</div><Cupertino name={differenceTarget.quote && differenceTarget.quote.totalPackagePrice >= currentQuote.totalPackagePrice ? "arrow_up_right" : "arrow_down_right"} size={18} /></div>
+      <div className={styles.differenceRows}><div><small>{localizeGeneratorText("Отель в Мекке", locale)}</small><p><span>{localizeGeneratorText(draft.makkahHotel.name, locale)}</span><Cupertino name="arrow_right" size={12} /><strong>{localizeGeneratorText(differenceTarget.hotels.makkahHotel.name, locale)}</strong></p></div>{localizeGeneratorText(draft.stay.madinahNights > 0 ? <div><small>{localizeGeneratorText("Отель в Медине", locale)}</small><p><span>{localizeGeneratorText(draft.madinahHotel.name, locale)}</span><Cupertino name="arrow_right" size={12} /><strong>{localizeGeneratorText(differenceTarget.hotels.madinahHotel.name, locale)}</strong></p></div> : null, locale)}<div><small>{localizeGeneratorText("Уровень проживания", locale)}</small><p><span>{localizeGeneratorText(tierMeta[currentTier].stars, locale)}</span><Cupertino name="arrow_right" size={12} /><strong>{localizeGeneratorText(tierMeta[differenceTarget.tier].stars, locale)}</strong></p></div><div><small>{localizeGeneratorText("Питание", locale)}</small><p><span>{localizeGeneratorText(currentTier === "comfort" || currentTier === "luxury" ? localizeGeneratorText("Завтрак включён", locale) : localizeGeneratorText("Питание в пакете", locale), locale)}</span><Cupertino name="arrow_right" size={12} /><strong>{localizeGeneratorText(differenceTarget.tier === "comfort" || differenceTarget.tier === "luxury" ? localizeGeneratorText("Завтрак включён", locale) : localizeGeneratorText("Питание в пакете", locale), locale)}</strong></p></div></div>
+    </section> : null, locale)}
 
     <section className={styles.supportCard}>
-      <h2>Важные пояснения по поездке</h2><p>Если хотите заранее понять детали, откройте пояснения по визе, iumrah Care и iumrah Guide.</p>
+      <h2>{localizeGeneratorText("Важные пояснения по поездке", locale)}</h2><p>{localizeGeneratorText("Если хотите заранее понять детали, откройте пояснения по визе, iumrah Care и iumrah Guide.", locale)}</p>
       <div className={styles.supportButtons}>
-        <button type="button" onClick={() => setSheet("visa")}><span><Cupertino name="doc_text_fill" size={16} /></span><p><strong>Виза для поездки</strong><small>Срок действия, въезд и что именно входит в Ваш пакет.</small></p><Cupertino name="arrow_up_right" size={14} /></button>
-        <button type="button" onClick={() => setSheet("care")}><span><Cupertino name="heart_fill" size={16} /></span><p><strong>iumrah Care</strong><small>Как работает дополнительная поддержка по Вашей поездке.</small></p><Cupertino name="arrow_up_right" size={14} /></button>
-        <button type="button" onClick={() => setSheet("guide")}><span><Cupertino name="person_2_fill" size={16} /></span><p><strong>iumrah Guide</strong><small>Что включает персональное сопровождение по маршруту.</small></p><Cupertino name="arrow_up_right" size={14} /></button>
+        <button type="button" onClick={() => setSheet("visa")}><span><Cupertino name="doc_text_fill" size={16} /></span><p><strong>{localizeGeneratorText("Виза для поездки", locale)}</strong><small>{localizeGeneratorText("Срок действия, въезд и что именно входит в Ваш пакет.", locale)}</small></p><Cupertino name="arrow_up_right" size={14} /></button>
+        <button type="button" onClick={() => setSheet("care")}><span><Cupertino name="heart_fill" size={16} /></span><p><strong>iumrah Care</strong><small>{localizeGeneratorText("Как работает дополнительная поддержка по Вашей поездке.", locale)}</small></p><Cupertino name="arrow_up_right" size={14} /></button>
+        <button type="button" onClick={() => setSheet("guide")}><span><Cupertino name="person_2_fill" size={16} /></span><p><strong>iumrah Guide</strong><small>{localizeGeneratorText("Что включает персональное сопровождение по маршруту.", locale)}</small></p><Cupertino name="arrow_up_right" size={14} /></button>
       </div>
     </section>
 
     <section className={styles.includedCard}>
-      <h2>Включено в пакет</h2>
-      <ServiceRow icon="airplane" title="Перелёт туда" subtitle={`${draft.journey.outbound.airline} · ${draft.journey.outbound.flight_number}`} expanded={expanded === "outbound"} onToggle={() => setExpanded(expanded === "outbound" ? null : "outbound")}>
+      <h2>{localizeGeneratorText("Включено в пакет", locale)}</h2>
+      <ServiceRow icon="airplane" title={localizeGeneratorText("Перелёт туда", locale)} subtitle={`${draft.journey.outbound.airline} · ${draft.journey.outbound.flight_number}`} expanded={expanded === "outbound"} onToggle={() => setExpanded(expanded === "outbound" ? null : "outbound")}>
         <FlightDetail leg={draft.journey.outbound} />
       </ServiceRow>
-      <ServiceRow icon="building_2_fill" title="Отель в Мекке" subtitle={draft.makkahHotel.name} expanded={expanded === "makkah"} onToggle={() => setExpanded(expanded === "makkah" ? null : "makkah")}><HotelDetail hotel={draft.makkahHotel} city="Makkah" room={roomName(draft.makkahHotel, draft.makkahRoomId)} /></ServiceRow>
-      {draft.stay.madinahNights > 0 ? <ServiceRow icon="building_2_fill" title="Отель в Медине" subtitle={draft.madinahHotel.name} expanded={expanded === "madinah"} onToggle={() => setExpanded(expanded === "madinah" ? null : "madinah")}><HotelDetail hotel={draft.madinahHotel} city="Madinah" room={roomName(draft.madinahHotel, draft.madinahRoomId)} /></ServiceRow> : null}
-      <ServiceRow icon="airplane" title="Перелёт обратно" subtitle={`${draft.journey.inbound.airline} · ${draft.journey.inbound.flight_number}`} expanded={expanded === "return"} onToggle={() => setExpanded(expanded === "return" ? null : "return")}><FlightDetail leg={draft.journey.inbound} /></ServiceRow>
-      <ServiceRow icon="car_fill" title="Полный трансфер" subtitle={currentVehicle.name} expanded={expanded === "transfer"} onToggle={() => setExpanded(expanded === "transfer" ? null : "transfer")}><TransferDetail vehicle={currentVehicle} journey={draft.journey} includesMadinah={draft.stay.madinahNights > 0} train={draft.haramainEnabled} /></ServiceRow>
-      {draft.haramainEnabled ? <ServiceRow icon="train_style_one" title="Haramain High Speed Railway" subtitle={`Мекка ↔ Медина · ${draft.haramainFareClass === "business" ? "Business" : "Standard"} · ${draft.haramainTicketCount} бил.`} expanded={expanded === "haramain"} onToggle={() => setExpanded(expanded === "haramain" ? null : "haramain")}><HaramainDetail count={draft.haramainTicketCount} fare={draft.haramainFareClass} /></ServiceRow> : null}
-      <StaticService icon="location_fill" title="Зиярат · Мекка" />
-      {draft.stay.madinahNights > 0 ? <StaticService icon="location_fill" title="Зиярат · Медина" /> : null}
+      <ServiceRow icon="building_2_fill" title={localizeGeneratorText("Отель в Мекке", locale)} subtitle={draft.makkahHotel.name} expanded={expanded === "makkah"} onToggle={() => setExpanded(expanded === "makkah" ? null : "makkah")}><HotelDetail hotel={draft.makkahHotel} city="Makkah" room={roomName(draft.makkahHotel, draft.makkahRoomId)} /></ServiceRow>
+      {localizeGeneratorText(draft.stay.madinahNights > 0 ? <ServiceRow icon="building_2_fill" title={localizeGeneratorText("Отель в Медине", locale)} subtitle={draft.madinahHotel.name} expanded={expanded === "madinah"} onToggle={() => setExpanded(expanded === "madinah" ? null : "madinah")}><HotelDetail hotel={draft.madinahHotel} city="Madinah" room={roomName(draft.madinahHotel, draft.madinahRoomId)} /></ServiceRow> : null, locale)}
+      <ServiceRow icon="airplane" title={localizeGeneratorText("Перелёт обратно", locale)} subtitle={`${draft.journey.inbound.airline} · ${draft.journey.inbound.flight_number}`} expanded={expanded === "return"} onToggle={() => setExpanded(expanded === "return" ? null : "return")}><FlightDetail leg={draft.journey.inbound} /></ServiceRow>
+      <ServiceRow icon="car_fill" title={localizeGeneratorText("Полный трансфер", locale)} subtitle={currentVehicle.name} expanded={expanded === "transfer"} onToggle={() => setExpanded(expanded === "transfer" ? null : "transfer")}><TransferDetail vehicle={currentVehicle} journey={draft.journey} includesMadinah={draft.stay.madinahNights > 0} train={draft.haramainEnabled} /></ServiceRow>
+      {localizeGeneratorText(draft.haramainEnabled ? <ServiceRow icon="train_style_one" title="Haramain High Speed Railway" subtitle={generatorTemplate(locale)`Мекка ↔ Медина · ${localizeGeneratorText(draft.haramainFareClass === "business" ? "Business" : "Standard", locale)} · ${draft.haramainTicketCount} бил.`} expanded={expanded === "haramain"} onToggle={() => setExpanded(expanded === "haramain" ? null : "haramain")}><HaramainDetail count={draft.haramainTicketCount} fare={draft.haramainFareClass} /></ServiceRow> : null, locale)}
+      <StaticService icon="location_fill" title={localizeGeneratorText("Зиярат · Мекка", locale)} />
+      {localizeGeneratorText(draft.stay.madinahNights > 0 ? <StaticService icon="location_fill" title={localizeGeneratorText("Зиярат · Медина", locale)} /> : null, locale)}
       <StaticService icon="heart_fill" title="iumrah Care" />
       <StaticService icon="person_2_fill" title="iumrah Guide" />
-      <ServiceRow icon="doc_text_fill" title="Виза" subtitle="Включено" expanded={expanded === "visa"} onToggle={() => setExpanded(expanded === "visa" ? null : "visa")}><VisaDetail /></ServiceRow>
-      <ServiceRow icon="leaf_arrow_circlepath" title="Питание" subtitle={mealSummary} expanded={expanded === "meals"} onToggle={() => setExpanded(expanded === "meals" ? null : "meals")}><MealsDetail meals={draft.meals} tier={currentTier} includesMadinah={draft.stay.madinahNights > 0} /></ServiceRow>
-      <div className={styles.staticService}><span className={styles.checkCircle}><Cupertino name="checkmark" size={11} /></span><Image src="/iumrah/umrah-mobile-logo.png" alt="iumrah Mobile" width={38} height={30} /><p><strong>iumrah Mobile eSIM</strong><small>Включено</small></p></div>
+      <ServiceRow icon="doc_text_fill" title={localizeGeneratorText("Виза", locale)} subtitle={localizeGeneratorText("Включено", locale)} expanded={expanded === "visa"} onToggle={() => setExpanded(expanded === "visa" ? null : "visa")}><VisaDetail /></ServiceRow>
+      <ServiceRow icon="leaf_arrow_circlepath" title={localizeGeneratorText("Питание", locale)} subtitle={mealSummary} expanded={expanded === "meals"} onToggle={() => setExpanded(expanded === "meals" ? null : "meals")}><MealsDetail meals={draft.meals} tier={currentTier} includesMadinah={draft.stay.madinahNights > 0} /></ServiceRow>
+      <div className={styles.staticService}><span className={styles.checkCircle}><Cupertino name="checkmark" size={11} /></span><Image src="/iumrah/umrah-mobile-logo.png" alt="iumrah Mobile" width={38} height={30} /><p><strong>iumrah Mobile eSIM</strong><small>{localizeGeneratorText("Включено", locale)}</small></p></div>
     </section>
 
-    <button type="button" className={styles.refundCard} onClick={() => setSheet("refund")}><span><Cupertino name="arrow_uturn_left_circle_fill" size={19} /></span><p><strong>Возврат Umrah-пакета</strong><small>Каждый компонент рассчитывается отдельно по своим условиям.</small></p><Cupertino name="chevron_right" size={15} /></button>
+    <button type="button" className={styles.refundCard} onClick={() => setSheet("refund")}><span><Cupertino name="arrow_uturn_left_circle_fill" size={19} /></span><p><strong>{localizeGeneratorText("Возврат Umrah-пакета", locale)}</strong><small>{localizeGeneratorText("Каждый компонент рассчитывается отдельно по своим условиям.", locale)}</small></p><Cupertino name="chevron_right" size={15} /></button>
 
-    <section className={styles.paymentNotice}><span><Cupertino name="wrench_fill" size={18} /></span><div><small>ПЕРВЫЕ 35 ДНЕЙ ЗАПУСКА</small><h2>Временная ручная оплата</h2><p>Платёжный провайдер проходит серверное подключение и будет включён в следующем обновлении. Пока оплата выполняется вручную только по реквизитам внутри Вашего бронирования.</p><div className={styles.paymentChips}><span><Cupertino name="doc_text_fill" size={12} /> Инвойс</span><span><Cupertino name="checkmark_seal_fill" size={12} /> Чек</span></div><button type="button" onClick={() => setSheet("payment")}>Как защищена ручная оплата <Cupertino name="chevron_right" size={12} /></button></div></section>
+    <section className={styles.paymentNotice}><span><Cupertino name="wrench_fill" size={18} /></span><div><small>{localizeGeneratorText("ПЕРВЫЕ 35 ДНЕЙ ЗАПУСКА", locale)}</small><h2>{localizeGeneratorText("Временная ручная оплата", locale)}</h2><p>{localizeGeneratorText("Платёжный провайдер проходит серверное подключение и будет включён в следующем обновлении. Пока оплата выполняется вручную только по реквизитам внутри Вашего бронирования.", locale)}</p><div className={styles.paymentChips}><span><Cupertino name="doc_text_fill" size={12} /> {localizeGeneratorText(" Инвойс", locale)}</span><span><Cupertino name="checkmark_seal_fill" size={12} /> {localizeGeneratorText(" Чек", locale)}</span></div><button type="button" onClick={() => setSheet("payment")}>{localizeGeneratorText("Как защищена ручная оплата ", locale)}<Cupertino name="chevron_right" size={12} /></button></div></section>
 
-    <section className={styles.careCard}><Image src="/iumrah/care-price-support.jpeg" alt="iumrah Care" width={1200} height={650} className={styles.careImage} /><div><span><Cupertino name="heart_fill" size={12} /> iumrah Care</span><h2>Мы проверим баланс цены и маршрута</h2><p>Если текущая цена выше ожидаемой или даты гибкие, специалисты iumrah Care дополнительно проверят более удобные прямые рейсы, логичное распределение ночей и отели ближе к ключевым местам — без потери качества поездки.</p><button type="button" onClick={() => setSheet("care")}>Как это работает <Cupertino name="arrow_up_right" size={14} /></button></div></section>
+    <section className={styles.careCard}><Image src="/iumrah/care-price-support.jpeg" alt="iumrah Care" width={1200} height={650} className={styles.careImage} /><div><span><Cupertino name="heart_fill" size={12} /> iumrah Care</span><h2>{localizeGeneratorText("Мы проверим баланс цены и маршрута", locale)}</h2><p>{localizeGeneratorText("Если текущая цена выше ожидаемой или даты гибкие, специалисты iumrah Care дополнительно проверят более удобные прямые рейсы, логичное распределение ночей и отели ближе к ключевым местам — без потери качества поездки.", locale)}</p><button type="button" onClick={() => setSheet("care")}>{localizeGeneratorText("Как это работает ", locale)}<Cupertino name="arrow_up_right" size={14} /></button></div></section>
 
-    <section className={styles.notificationCard}><span><Cupertino name={notificationAllowed ? "bell_fill" : "bell"} size={19} /></span><div><strong>Уведомления по бронированию</strong><p>{notificationAllowed ? "Уведомления разрешены. iumrah сможет сообщить об изменении статуса поездки." : "Разрешите уведомления, чтобы не пропустить подтверждение наличия и изменения по поездке."}</p></div>{!notificationAllowed ? <button type="button" onClick={() => void requestNotifications()}><Cupertino name="arrow_up_right" size={14} /></button> : null}</section>
+    <section className={styles.notificationCard}><span><Cupertino name={notificationAllowed ? "bell_fill" : "bell"} size={19} /></span><div><strong>{localizeGeneratorText("Уведомления по бронированию", locale)}</strong><p>{localizeGeneratorText(notificationAllowed ? localizeGeneratorText("Уведомления разрешены. iumrah сможет сообщить об изменении статуса поездки.", locale) : localizeGeneratorText("Разрешите уведомления, чтобы не пропустить подтверждение наличия и изменения по поездке.", locale), locale)}</p></div>{localizeGeneratorText(!notificationAllowed ? <button type="button" onClick={() => void requestNotifications()}><Cupertino name="arrow_up_right" size={14} /></button> : null, locale)}</section>
 
-    {bookingError ? <div className={styles.error}>{bookingError}</div> : null}
+    {localizeGeneratorText(bookingError ? <div className={styles.error}>{localizeGeneratorText(bookingError, locale)}</div> : null, locale)}
 
-    {focusedTier === currentTier ? <button type="button" className={styles.primaryAction} onClick={() => setProfileOpen(true)} disabled={submitting}><span>{submitting ? "Создаём бронирование…" : "Продолжить бронирование"}</span><Cupertino name="arrow_right" size={15} /></button> : focusedOption ? <button type="button" className={styles.primaryAction} onClick={() => applyComparison(focusedOption)}><span>Выбрать {tierMeta[focusedTier].title}{focusedOption.quote ? ` · ${focusedOption.quote.totalPackagePrice >= currentQuote.totalPackagePrice ? "+" : "−"}${formatMoney(Math.abs(focusedOption.quote.totalPackagePrice - currentQuote.totalPackagePrice), focusedOption.quote.currency)}` : ""}</span><Cupertino name="arrow_right" size={15} /></button> : null}
+    {localizeGeneratorText(focusedTier === currentTier ? <button type="button" className={styles.primaryAction} onClick={() => setProfileOpen(true)} disabled={submitting}><span>{localizeGeneratorText(submitting ? localizeGeneratorText("Создаём бронирование…", locale) : localizeGeneratorText("Продолжить бронирование", locale), locale)}</span><Cupertino name="arrow_right" size={15} /></button> : focusedOption ? <button type="button" className={styles.primaryAction} onClick={() => applyComparison(focusedOption)}><span>{localizeGeneratorText("Выбрать ", locale)}{localizeGeneratorText(tierMeta[focusedTier].title, locale)}{localizeGeneratorText(focusedOption.quote ? ` · ${focusedOption.quote.totalPackagePrice >= currentQuote.totalPackagePrice ? "+" : "−"}${formatMoney(Math.abs(focusedOption.quote.totalPackagePrice - currentQuote.totalPackagePrice), focusedOption.quote.currency)}` : "", locale)}</span><Cupertino name="arrow_right" size={15} /></button> : null, locale)}
 
-    {sheet ? <PackageSheet kind={sheet} onClose={() => setSheet(null)} /> : null}
-    {profileOpen ? <ProfileSheet busy={submitting} onClose={() => setProfileOpen(false)} onContinue={(profile) => void createBooking(profile)} /> : null}
+    {localizeGeneratorText(sheet ? <PackageSheet kind={sheet} onClose={() => setSheet(null)} /> : null, locale)}
+    {localizeGeneratorText(profileOpen ? <ProfileSheet busy={submitting} onClose={() => setProfileOpen(false)} onContinue={(profile) => void createBooking(profile)} /> : null, locale)}
   </div>;
 }
 
 function ServiceRow({ icon, title, subtitle, expanded, onToggle, children }: { icon: string; title: string; subtitle: string; expanded: boolean; onToggle: () => void; children: ReactNode }) {
-  return <div className={`${styles.serviceRow} ${expanded ? styles.serviceExpanded : ""}`}><button type="button" onClick={onToggle}><span className={styles.checkCircle}><Cupertino name="checkmark" size={11} /></span><span className={styles.serviceIcon}><Cupertino name={icon} size={16} /></span><p><strong>{title}</strong><small>{subtitle}</small></p><span className={styles.expandCircle}><Cupertino name={expanded ? "chevron_up" : "chevron_down"} size={13} /></span></button>{expanded ? <div className={styles.serviceBody}>{children}</div> : null}</div>;
+  const { locale } = useSiteLocale();
+  return <div className={`${styles.serviceRow} ${expanded ? styles.serviceExpanded : ""}`}><button type="button" onClick={onToggle}><span className={styles.checkCircle}><Cupertino name="checkmark" size={11} /></span><span className={styles.serviceIcon}><Cupertino name={icon} size={16} /></span><p><strong>{localizeGeneratorText(title, locale)}</strong><small>{localizeGeneratorText(subtitle, locale)}</small></p><span className={styles.expandCircle}><Cupertino name={expanded ? "chevron_up" : "chevron_down"} size={13} /></span></button>{localizeGeneratorText(expanded ? <div className={styles.serviceBody}>{localizeGeneratorText(children, locale)}</div> : null, locale)}</div>;
 }
 
 function StaticService({ icon, title }: { icon: string; title: string }) {
-  return <div className={styles.staticService}><span className={styles.checkCircle}><Cupertino name="checkmark" size={11} /></span><span className={styles.serviceIcon}><Cupertino name={icon} size={16} /></span><p><strong>{title}</strong><small>Включено</small></p></div>;
+  const { locale } = useSiteLocale();
+  return <div className={styles.staticService}><span className={styles.checkCircle}><Cupertino name="checkmark" size={11} /></span><span className={styles.serviceIcon}><Cupertino name={icon} size={16} /></span><p><strong>{localizeGeneratorText(title, locale)}</strong><small>{localizeGeneratorText("Включено", locale)}</small></p></div>;
 }
 
 function FlightDetail({ leg }: { leg: DirectJourneyOption["outbound"] }) {
-  return <div className={styles.flightDetail}><div><span><strong>{leg.origin}</strong><small>{formatTripDate(leg.departure_at)}</small><b>{formatTime(leg.departure_at)}</b></span><span className={styles.flightCenter}><Cupertino name="airplane" size={17} /><small>{Math.floor(leg.duration_minutes / 60)}ч {leg.duration_minutes % 60 ? `${leg.duration_minutes % 60}м` : ""}</small></span><span className={styles.flightEnd}><strong>{leg.destination}</strong><small>{formatTripDate(leg.arrival_at)}</small><b>{formatTime(leg.arrival_at)}</b></span></div><div className={styles.detailChips}><span><Cupertino name="airplane" size={13} /> {leg.stops === 0 ? "Прямой" : `${leg.stops} перес.`}</span>{leg.cabin_class ? <span><Cupertino name="person_crop_rectangle" size={13} /> {leg.cabin_class}</span> : null}</div></div>;
+  const { locale } = useSiteLocale();
+  return <div className={styles.flightDetail}><div><span><strong>{localizeGeneratorText(leg.origin, locale)}</strong><small>{localizeGeneratorText(new Intl.DateTimeFormat(generatorDateLocale(locale), { day: "numeric", month: "short" }).format(new Date(leg.departure_at)), locale)}</small><b>{localizeGeneratorText(formatTime(leg.departure_at), locale)}</b></span><span className={styles.flightCenter}><Cupertino name="airplane" size={17} /><small>{localizeGeneratorText(Math.floor(leg.duration_minutes / 60), locale)}{localizeGeneratorText(locale === "tr" ? "sa. " : locale === "id" ? "jam " : locale === "ms" ? "jam " : locale === "en" ? "h " : locale === "uz" || locale === "uz-Cyrl" ? "soat " : "ч ", locale)}{localizeGeneratorText(leg.duration_minutes % 60 ? generatorTemplate(locale)`${leg.duration_minutes % 60}м` : "", locale)}</small></span><span className={styles.flightEnd}><strong>{localizeGeneratorText(leg.destination, locale)}</strong><small>{localizeGeneratorText(new Intl.DateTimeFormat(generatorDateLocale(locale), { day: "numeric", month: "short" }).format(new Date(leg.arrival_at)), locale)}</small><b>{localizeGeneratorText(formatTime(leg.arrival_at), locale)}</b></span></div><div className={styles.detailChips}><span><Cupertino name="airplane" size={13} /> {localizeGeneratorText(leg.stops === 0 ? localizeGeneratorText("Прямой", locale) : generatorTemplate(locale)`${leg.stops} перес.`, locale)}</span>{localizeGeneratorText(leg.cabin_class ? <span><Cupertino name="person_crop_rectangle" size={13} /> {localizeGeneratorText(leg.cabin_class, locale)}</span> : null, locale)}</div></div>;
 }
 
 function HotelDetail({ hotel, city, room }: { hotel: HotelSummary; city: string; room: string }) {
-  return <div className={styles.hotelDetail}><img src={cover(hotel)} alt="" /><div><span><strong>{hotel.name}</strong><small>{city}</small></span><em><Cupertino name="star_fill" size={12} /> {hotel.stars ?? "—"}</em></div><span className={styles.detailChip}><Cupertino name="bed_double_fill" size={13} /> {room}</span></div>;
+  const { locale } = useSiteLocale();
+  return <div className={styles.hotelDetail}><img src={cover(hotel)} alt="" /><div><span><strong>{localizeGeneratorText(hotel.name, locale)}</strong><small>{localizeGeneratorText(city, locale)}</small></span><em><Cupertino name="star_fill" size={12} /> {localizeGeneratorText(hotel.stars ?? "—", locale)}</em></div><span className={styles.detailChip}><Cupertino name="bed_double_fill" size={13} /> {localizeGeneratorText(room, locale)}</span></div>;
 }
 
 function TransferDetail({ vehicle, journey, includesMadinah, train }: { vehicle: { name: string; asset: string; people: number; luggage: number; label: string }; journey: DirectJourneyOption; includesMadinah: boolean; train: boolean }) {
-  return <div className={styles.transferDetail}><div className={styles.transferVisual}><Image src={vehicle.asset} alt={vehicle.name} width={700} height={430} /></div><div className={styles.transferIdentity}><span><strong>{vehicle.name}</strong><small>{vehicle.label}</small></span><em><Cupertino name="person_2_fill" size={13} /> {vehicle.people}</em></div><div className={styles.routeStrip}><span><Cupertino name="airplane" size={14} />{journey.outbound.destination}</span><i /> <span><Cupertino name="building_2_fill" size={14} />Makkah</span>{includesMadinah ? <><i /><span><Cupertino name={train ? "train_style_one" : "car_fill"} size={14} />{train ? "Train" : "Intercity"}</span><i /><span><Cupertino name="building_2_fill" size={14} />Madinah</span></> : null}<i /><span><Cupertino name="airplane" size={14} />{journey.inbound.destination}</span></div></div>;
+  const { locale } = useSiteLocale();
+  return <div className={styles.transferDetail}><div className={styles.transferVisual}><Image src={vehicle.asset} alt={vehicle.name} width={700} height={430} /></div><div className={styles.transferIdentity}><span><strong>{localizeGeneratorText(vehicle.name, locale)}</strong><small>{localizeGeneratorText(vehicle.label, locale)}</small></span><em><Cupertino name="person_2_fill" size={13} /> {localizeGeneratorText(vehicle.people, locale)}</em></div><div className={styles.routeStrip}><span><Cupertino name="airplane" size={14} />{localizeGeneratorText(journey.outbound.destination, locale)}</span><i /> <span><Cupertino name="building_2_fill" size={14} />Makkah</span>{localizeGeneratorText(includesMadinah ? <><i /><span><Cupertino name={train ? "train_style_one" : "car_fill"} size={14} />{localizeGeneratorText(train ? "Train" : "Intercity", locale)}</span><i /><span><Cupertino name="building_2_fill" size={14} />Madinah</span></> : null, locale)}<i /><span><Cupertino name="airplane" size={14} />{localizeGeneratorText(journey.inbound.destination, locale)}</span></div></div>;
 }
 
 function HaramainDetail({ count, fare }: { count: number; fare: "economy" | "business" }) {
-  return <div className={styles.haramainDetail}><div className={styles.haramainGallery}>{["/iumrah/haramain-hero.jpg", "/iumrah/haramain-gallery-station.jpg", "/iumrah/haramain-gallery-interior.jpg", "/iumrah/haramain-gallery-train.png"].map((src) => <Image key={src} src={src} alt="" width={420} height={250} />)}</div><div className={styles.detailChips}><span><Cupertino name="speedometer" size={13} />300 km/h</span><span><Cupertino name="clock_fill" size={13} />≈ 2ч 20м</span><span><Cupertino name="wifi" size={13} />Wi‑Fi</span></div><div className={styles.trainCost}><span><strong>{fare === "business" ? "Business" : "Standard"}</strong><small>{count} × ${fare === "business" ? 200 : 150}</small></span><b>+${count * (fare === "business" ? 200 : 150)}</b></div></div>;
+  const { locale } = useSiteLocale();
+  return <div className={styles.haramainDetail}><div className={styles.haramainGallery}>{localizeGeneratorText(["/iumrah/haramain-hero.jpg", "/iumrah/haramain-gallery-station.jpg", "/iumrah/haramain-gallery-interior.jpg", "/iumrah/haramain-gallery-train.png"].map((src) => <Image key={src} src={src} alt="" width={420} height={250} />), locale)}</div><div className={styles.detailChips}><span><Cupertino name="speedometer" size={13} />300 km/h</span><span><Cupertino name="clock_fill" size={13} />{localizeGeneratorText("≈ 2ч 20м", locale)}</span><span><Cupertino name="wifi" size={13} />Wi‑Fi</span></div><div className={styles.trainCost}><span><strong>{localizeGeneratorText(fare === "business" ? "Business" : "Standard", locale)}</strong><small>{localizeGeneratorText(count, locale)} × ${localizeGeneratorText(fare === "business" ? 200 : 150, locale)}</small></span><b>+${localizeGeneratorText(count * (fare === "business" ? 200 : 150), locale)}</b></div></div>;
 }
 
 function VisaDetail() {
-  return <div className={styles.visaDetail}><strong><Cupertino name="checkmark_seal_fill" size={16} /> Туристическая eVisa</strong><p>Электронная туристическая виза Саудовской Аравии действует один год с даты выдачи и предусматривает многократный въезд, если в самой визе не указано иное.</p><div className={styles.detailChips}><span><Cupertino name="calendar" size={13} />1 год</span><span><Cupertino name="arrow_2_circlepath" size={13} />Многократный въезд</span><span><Cupertino name="clock_fill" size={13} />до 90 дней</span></div></div>;
+  const { locale } = useSiteLocale();
+  return <div className={styles.visaDetail}><strong><Cupertino name="checkmark_seal_fill" size={16} /> {localizeGeneratorText(" Туристическая eVisa", locale)}</strong><p>{localizeGeneratorText("Электронная туристическая виза Саудовской Аравии действует один год с даты выдачи и предусматривает многократный въезд, если в самой визе не указано иное.", locale)}</p><div className={styles.detailChips}><span><Cupertino name="calendar" size={13} />{localizeGeneratorText("1 год", locale)}</span><span><Cupertino name="arrow_2_circlepath" size={13} />{localizeGeneratorText("Многократный въезд", locale)}</span><span><Cupertino name="clock_fill" size={13} />{localizeGeneratorText("до 90 дней", locale)}</span></div></div>;
 }
 
 function MealsDetail({ meals, tier, includesMadinah }: { meals: MealSelection; tier: PackageTier; includesMadinah: boolean }) {
+  const { locale } = useSiteLocale();
   const selectable = tier === "comfort" || tier === "luxury";
   const makkah = selectable ? 1 + Number(meals.makkahLunch) + Number(meals.makkahDinner) : 3;
   const madinah = selectable ? 1 + Number(meals.madinahDinner) : 2;
   const urls = ["https://images.unsplash.com/photo-1679312061521-d7d619a8cfb7?auto=format&fit=crop&w=900&q=78", "https://images.unsplash.com/photo-1679312182375-28464cfc00d7?auto=format&fit=crop&w=900&q=78", "https://images.unsplash.com/photo-1760594308930-06b631dd916b?auto=format&fit=crop&w=900&q=78"];
-  return <div className={styles.mealsDetail}><div className={styles.mealGallery}>{urls.map((url) => <img key={url} src={url} alt="" />)}</div><div className={styles.detailChips}><span><Cupertino name="leaf_arrow_circlepath" size={13} />Мекка · {makkah}×</span>{includesMadinah ? <span><Cupertino name="leaf_arrow_circlepath" size={13} />Медина · {madinah}×</span> : null}</div><p>{selectable ? "Завтрак включён без доплаты. В цену пакета входят только выбранные Вами обеды и ужины." : "Питание включено в программу пакета. Конкретные рестораны и время приёмов пищи подтверждаются в деталях поездки."}</p></div>;
+  return <div className={styles.mealsDetail}><div className={styles.mealGallery}>{localizeGeneratorText(urls.map((url) => <img key={url} src={url} alt="" />), locale)}</div><div className={styles.detailChips}><span><Cupertino name="leaf_arrow_circlepath" size={13} />{localizeGeneratorText("Мекка · ", locale)}{localizeGeneratorText(makkah, locale)}×</span>{localizeGeneratorText(includesMadinah ? <span><Cupertino name="leaf_arrow_circlepath" size={13} />{localizeGeneratorText("Медина · ", locale)}{localizeGeneratorText(madinah, locale)}×</span> : null, locale)}</div><p>{localizeGeneratorText(selectable ? localizeGeneratorText("Завтрак включён без доплаты. В цену пакета входят только выбранные Вами обеды и ужины.", locale) : localizeGeneratorText("Питание включено в программу пакета. Конкретные рестораны и время приёмов пищи подтверждаются в деталях поездки.", locale), locale)}</p></div>;
 }

@@ -1,5 +1,9 @@
 "use client";
 
+import type { SiteLocale } from "@/lib/site-i18n";
+
+import type { LegacySiteLocale } from "@/lib/site-i18n";
+import { localizeCopy } from "@/lib/web-locale-bridge";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { useRouter } from "next/navigation";
@@ -30,6 +34,8 @@ import {
 } from "@/lib/web-package";
 import styles from "./PackageDetailPage.module.css";
 
+const DETAILS_A11Y: Record<SiteLocale, { share: string; close: string }> = {"ru": {"share": "Поделиться", "close": "Закрыть"}, "en": {"share": "Share", "close": "Close"}, "uz": {"share": "Ulashish", "close": "Yopish"}, "uz-Cyrl": {"share": "Улашиш", "close": "Ёпиш"}, "tr": {"share": "Paylaş", "close": "Kapat"}, "id": {"share": "Bagikan", "close": "Tutup"}, "ms": {"share": "Kongsi", "close": "Tutup"}};
+
 type Direction = "outbound" | "inbound";
 type InfoKind = "visa" | "guide" | "care" | "refund" | "trust";
 type HotelCity = "Makkah" | "Madinah";
@@ -57,7 +63,7 @@ type Copy = {
   quoteError: string; quoteUpdating: string; shareHint: string; packageSummary: string; packageSummarySub: string;
 };
 
-const COPY: Record<"ru" | "en" | "uz" | "uz-Cyrl", Copy> = {
+const COPY: Record<LegacySiteLocale, Copy> = {
   ru: {
     back: "Авиабилеты", kicker: "FLIGHT FIRST · IUMRAH CONFIGURATOR", pageTitleA: "Ваша Умра.", pageTitleB: "Собрана вокруг рейса.", pageSubtitle: "Рейс, отель, трансфер и iumrah Services остаются одним пакетом. Меняйте детали — итоговая цена пересчитывается сервером.",
     packageTitle: "Пакет Умры", configurator: "iumrah Configurator", flights: "Перелёты", flightsSub: "Туда и обратно — с возможностью заменить опубликованный прямой рейс.", hotels: "Отели", hotelsSub: "Отели и номер можно заменить внутри этого же пакета.", included: "Всё для поездки", includedSub: "Сервисы уже связаны с Вашим маршрутом и бронированием.",
@@ -119,7 +125,8 @@ const TRANSFERS: Record<TransferVehicle, { title: string; subtitle: string; asse
 };
 
 
-function packageParityCopy(locale: "ru" | "en" | "uz" | "uz-Cyrl") {
+function packageParityCopy(locale: SiteLocale) {
+  locale = locale === "tr" || locale === "id" || locale === "ms" ? "en" : locale;
   if (locale === "ru") return {
     visaSummary: "eVisa · 1 год · многократный въезд · до 90 дней",
     guideTitle: "iumrah Guide · сопровождение",
@@ -186,6 +193,9 @@ function localeCode(locale: string) {
   if (locale === "uz-Cyrl") return "uz-Cyrl-UZ";
   if (locale === "uz") return "uz-UZ";
   if (locale === "en") return "en-US";
+  if (locale === "tr") return "tr-TR";
+  if (locale === "id") return "id-ID";
+  if (locale === "ms") return "ms-MY";
   return "ru-RU";
 }
 
@@ -244,14 +254,15 @@ function hotelStars(hotel: HotelSummary | null) {
   return "★".repeat(Math.max(1, Math.min(5, hotel.stars)));
 }
 
-function hotelFirstPageCopy(locale: "ru" | "en" | "uz" | "uz-Cyrl") {
+function hotelFirstPageCopy(locale: SiteLocale) {
+  locale = locale === "tr" || locale === "id" || locale === "ms" ? "en" : locale;
   if (locale === "ru") return { back: "Отели", kicker: "HOTEL FIRST · IUMRAH CONFIGURATOR", a: "Ваша Умра.", b: "Собрана вокруг отеля.", sub: "Выберите длительность поездки. Отель остаётся основой пакета, а сервер подбирает подходящий обратный рейс и пересчитывает всю поездку.", title: "Варианты поездки", hint: "Один отель · разные даты возвращения · отдельный Package ID для каждого варианта", current: "Выбран", short: "Короткая", balanced: "Сбалансированная", extended: "Дольше" };
   if (locale === "en") return { back: "Hotels", kicker: "HOTEL FIRST · IUMRAH CONFIGURATOR", a: "Your Umrah.", b: "Built around this hotel.", sub: "Choose the trip length. The hotel remains the package anchor while the server selects a matching return flight and recalculates the whole journey.", title: "Trip options", hint: "One hotel · different return dates · a separate Package ID for every option", current: "Selected", short: "Short", balanced: "Balanced", extended: "Extended" };
   if (locale === "uz") return { back: "Mehmonxonalar", kicker: "HOTEL FIRST · IUMRAH CONFIGURATOR", a: "Umrangiz.", b: "Shu mehmonxona atrofida yig‘ilgan.", sub: "Safar davomiyligini tanlang. Mehmonxona paketning asosi bo‘lib qoladi, server esa mos qaytish reysini topib, butun safarni qayta hisoblaydi.", title: "Safar variantlari", hint: "Bitta mehmonxona · turli qaytish sanalari · har bir variant uchun alohida Package ID", current: "Tanlangan", short: "Qisqa", balanced: "Muvozanatli", extended: "Uzunroq" };
   return { back: "Меҳмонхоналар", kicker: "HOTEL FIRST · IUMRAH CONFIGURATOR", a: "Умрангиз.", b: "Шу меҳмонхона атрофида йиғилган.", sub: "Сафар давомийлигини танланг. Меҳмонхона пакетнинг асоси бўлиб қолади, сервер эса мос қайтиш рейсини топиб, бутун сафарни қайта ҳисоблайди.", title: "Сафар вариантлари", hint: "Битта меҳмонхона · турли қайтиш саналари · ҳар бир вариант учун алоҳида Package ID", current: "Танланган", short: "Қисқа", balanced: "Мувозанатли", extended: "Узунроқ" };
 }
 
-function hotelVariantTitle(item: StorefrontPackage, locale: "ru" | "en" | "uz" | "uz-Cyrl") {
+function hotelVariantTitle(item: StorefrontPackage, locale: SiteLocale) {
   const copy = hotelFirstPageCopy(locale);
   if (item.hotelFirstVariant === "short") return copy.short;
   if (item.hotelFirstVariant === "extended") return copy.extended;
@@ -317,7 +328,7 @@ function quoteFromPackage(packageItem: StorefrontPackage): PackageQuote | null {
 export function PackageDetailPage({ packageId }: { packageId: string }) {
   const router = useRouter();
   const { locale } = useSiteLocale();
-  const t = COPY[locale];
+  const t = localizeCopy(COPY, locale, "packageDetail");
   const intl = localeCode(locale);
   const [item, setItem] = useState<StorefrontPackage | null>(null);
   const [loading, setLoading] = useState(true);
@@ -685,8 +696,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
 
   async function sharePackage(invitation = false) {
     if (!item || typeof window === "undefined" || !currentQuote) return;
-    const title = locale === "ru" ? "Пакет Умры iumrah" : locale === "en" ? "iumrah Umrah package" : locale === "uz" ? "iumrah Umra paketi" : "iumrah Умра пакети";
-    const invite = locale === "ru" ? "Присоединяйтесь к моей поездке в iumrah" : locale === "en" ? "Join my Umrah trip in iumrah" : locale === "uz" ? "iumrah safarimga qo‘shiling" : "iumrah сафаримга қўшилинг";
+    const [title, invite] = ({"ru": ["Пакет Умры iumrah", "Присоединяйтесь к моей поездке в iumrah"], "en": ["iumrah Umrah package", "Join my Umrah trip in iumrah"], "uz": ["iumrah Umra paketi", "iumrah safarimga qo‘shiling"], "uz-Cyrl": ["iumrah Умра пакети", "iumrah сафаримга қўшилинг"], "tr": ["iumrah Umre paketi", "iumrah ile Umre yolculuğuma katılın"], "id": ["Paket Umrah iumrah", "Bergabunglah dengan perjalanan Umrah saya di iumrah"], "ms": ["Pakej Umrah iumrah", "Sertai perjalanan Umrah saya melalui iumrah"]} as Record<SiteLocale, [string, string]>)[locale];
 
     const currentConfig: NonNullable<StorefrontPackage["configuration"]> = {
       adults: travelers.adults,
@@ -859,7 +869,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
         <div className={styles.pageTop}>
           <Link href={isHotelFirst ? "/hotels" : "/flights"} className={styles.backButton}><Symbol name="chevron" size={18} /><span>{isHotelFirst ? hotelFirstCopy.back : t.back}</span></Link>
           <span className={styles.pageTitle}>{t.packageTitle}</span>
-          <button type="button" className={styles.shareButton} onClick={() => void sharePackage(false)} aria-label="Share"><Symbol name="share" size={17} /></button>
+          <button type="button" className={styles.shareButton} onClick={() => void sharePackage(false)} aria-label={DETAILS_A11Y[locale].share}><Symbol name="share" size={17} /></button>
         </div>
 
         <header className={styles.editorialHeader}>
@@ -1012,7 +1022,7 @@ function FlightLegCard({ leg, title, expanded, onToggle, onChange, changeText, d
       <button type="button" className={styles.flightSummary} onClick={onToggle}>
         <span className={styles.airlineLogo}>{logo ? <span style={{ backgroundImage: `url("${logo}")` }} /> : <Symbol name="airplane" size={20} />}</span>
         <span className={styles.flightCopy}><small>{title}</small><strong>{leg.origin} → {leg.destination}</strong><span>{leg.airline} {leg.flightNumber}</span><b>{shortDate(leg.departureAt, locale)} · {new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(leg.departureAt))}</b></span>
-        <span className={styles.flightDirect}><Symbol name="airplane" size={17} /><small>{leg.stops === 0 ? directText : `${leg.stops} stop`}</small><Symbol name="chevronDown" size={14} /></span>
+        <span className={styles.flightDirect}><Symbol name="airplane" size={17} /><small>{leg.stops === 0 ? directText : `${leg.stops} ${flightStopLabel(locale)}`}</small><Symbol name="chevronDown" size={14} /></span>
       </button>
       <button type="button" className={styles.changeButton} onClick={onChange}>{changeText}</button>
     </div>
@@ -1028,10 +1038,18 @@ function FlightLegCard({ leg, title, expanded, onToggle, onChange, changeText, d
   </article>;
 }
 
+function flightStopLabel(locale: string) {
+  const lang = locale.toLowerCase();
+  return lang.startsWith("ru") ? "перес." : lang.startsWith("uz") ? "tranzit" : lang.startsWith("tr") ? "aktarma" : lang.startsWith("id") || lang.startsWith("ms") ? "transit" : "stops";
+}
+
 function flightAirportLabel(locale: string, departure: boolean) {
   const lang = locale.toLowerCase();
   if (lang.startsWith("ru")) return departure ? "Аэропорт вылета" : "Аэропорт прилёта";
   if (lang.startsWith("uz")) return departure ? "Jo‘nash aeroporti" : "Yetib borish aeroporti";
+  if (lang.startsWith("tr")) return departure ? "Kalkış havalimanı" : "Varış havalimanı";
+  if (lang.startsWith("id")) return departure ? "Bandara keberangkatan" : "Bandara kedatangan";
+  if (lang.startsWith("ms")) return departure ? "Lapangan terbang berlepas" : "Lapangan terbang ketibaan";
   return departure ? "Departure airport" : "Arrival airport";
 }
 
@@ -1105,18 +1123,22 @@ function HotelPickerSheet({ city, selectedHotel, selectedRoomId, travelers, t, o
   const [rooms, setRooms] = useState<Record<string, RoomCategory[]>>({});
   useEffect(() => { let cancelled = false; fetchHotelsByCity(city).then((values) => { if (!cancelled) setHotels(values.filter((hotel) => cityMatches(hotel, city))); }).finally(() => { if (!cancelled) setLoading(false); }); return () => { cancelled = true; }; }, [city]);
   async function toggleHotel(hotel: HotelSummary) { setExpanded((value) => value === hotel.id ? null : hotel.id); if (!rooms[hotel.id]) { try { const categories = await fetchRoomCategories(hotel.id); setRooms((current) => ({ ...current, [hotel.id]: categories })); } catch { setRooms((current) => ({ ...current, [hotel.id]: [] })); } } }
+  const { locale } = useSiteLocale();
+  const maxLabel = ({ tr: "en fazla", id: "maks.", ms: "maks.", ru: "макс.", en: "max", uz: "ko‘pi bilan", "uz-Cyrl": "кўпи билан" } as Record<SiteLocale, string>)[locale];
   const perRoom = Math.ceil((travelers.adults + travelers.children) / Math.max(1, travelers.rooms));
-  return <Sheet onClose={onClose} title={`${t.chooseHotel} · ${city}`}><div className={styles.sheetScroll}>{loading ? <div className={styles.sheetLoading}><span className={styles.spinner} /> {t.repricing}</div> : null}<div className={styles.hotelPickerList}>{hotels.map((hotel) => { const active = selectedHotel?.id === hotel.id; const categories = rooms[hotel.id] ?? []; return <article className={styles.hotelPickerCard} key={hotel.id} data-active={active ? "true" : "false"}><button type="button" className={styles.hotelPickerMain} onClick={() => void toggleHotel(hotel)}><span className={styles.hotelPickerImage} style={{ backgroundImage: `url("${hotelCover(hotel).replace(/"/g, "%22")}")` }} /><span><small>{hotelStars(hotel)} · {hotel.city}</small><strong>{hotel.name}</strong><em>{hotel.rating ? `${hotel.rating.toFixed(1)} · ${hotel.reviewCount ?? 0}` : t.details}</em></span><Symbol name="chevronDown" size={15} /></button>{expanded === hotel.id ? <div className={styles.roomList}>{categories.length ? categories.map((room) => <button type="button" key={room.id} data-selected={active && selectedRoomId === room.id ? "true" : "false"} disabled={room.maxGuests < perRoom} onClick={() => onSelect(hotel, room.id)}><span><strong>{room.displayName}</strong><small>{t.room} · max {room.maxGuests}</small></span>{active && selectedRoomId === room.id ? <Symbol name="check" size={14} /> : <Symbol name="chevronRight" size={14} />}</button>) : <button type="button" onClick={() => onSelect(hotel, null)}><span><strong>{t.choose}</strong><small>{t.hotelChange}</small></span><Symbol name="chevronRight" size={14} /></button>}</div> : null}</article>; })}</div></div></Sheet>;
+  return <Sheet onClose={onClose} title={`${t.chooseHotel} · ${city}`}><div className={styles.sheetScroll}>{loading ? <div className={styles.sheetLoading}><span className={styles.spinner} /> {t.repricing}</div> : null}<div className={styles.hotelPickerList}>{hotels.map((hotel) => { const active = selectedHotel?.id === hotel.id; const categories = rooms[hotel.id] ?? []; return <article className={styles.hotelPickerCard} key={hotel.id} data-active={active ? "true" : "false"}><button type="button" className={styles.hotelPickerMain} onClick={() => void toggleHotel(hotel)}><span className={styles.hotelPickerImage} style={{ backgroundImage: `url("${hotelCover(hotel).replace(/"/g, "%22")}")` }} /><span><small>{hotelStars(hotel)} · {hotel.city}</small><strong>{hotel.name}</strong><em>{hotel.rating ? `${hotel.rating.toFixed(1)} · ${hotel.reviewCount ?? 0}` : t.details}</em></span><Symbol name="chevronDown" size={15} /></button>{expanded === hotel.id ? <div className={styles.roomList}>{categories.length ? categories.map((room) => <button type="button" key={room.id} data-selected={active && selectedRoomId === room.id ? "true" : "false"} disabled={room.maxGuests < perRoom} onClick={() => onSelect(hotel, room.id)}><span><strong>{room.displayName}</strong><small>{t.room} · {maxLabel} {room.maxGuests}</small></span>{active && selectedRoomId === room.id ? <Symbol name="check" size={14} /> : <Symbol name="chevronRight" size={14} />}</button>) : <button type="button" onClick={() => onSelect(hotel, null)}><span><strong>{t.choose}</strong><small>{t.hotelChange}</small></span><Symbol name="chevronRight" size={14} /></button>}</div> : null}</article>; })}</div></div></Sheet>;
 }
 
 function TransferPickerSheet({ selected, t, onClose, onSelect }: { selected: TransferVehicle; t: Copy; onClose: () => void; onSelect: (vehicle: TransferVehicle) => void }) {
-  return <Sheet onClose={onClose} title={t.transferSheetTitle}><div className={styles.transferSheetIntro}><p>{t.transferSheetBody}</p></div><div className={styles.transferGrid}>{(Object.keys(TRANSFERS) as TransferVehicle[]).map((id) => { const vehicle = TRANSFERS[id]; const active = id === selected; return <button type="button" key={id} className={styles.transferCard} data-active={active ? "true" : "false"} onClick={() => onSelect(id)}><span className={styles.transferVisual} style={{ backgroundImage: `url("${vehicle.asset}")` }} /><span className={styles.transferCopy}><small>{vehicle.subtitle}</small><strong>{vehicle.title}</strong><span><Symbol name="people" size={14} /> {vehicle.people} · {vehicle.luggage} bags</span></span><em>{active ? t.selectedVehicle : t.choose}</em></button>; })}</div></Sheet>;
+  const { locale } = useSiteLocale();
+  const bagsLabel = ({ tr: "valiz", id: "bagasi", ms: "bagasi", ru: "чемодана", en: "bags", uz: "yuk", "uz-Cyrl": "юк" } as Record<SiteLocale, string>)[locale];
+  return <Sheet onClose={onClose} title={t.transferSheetTitle}><div className={styles.transferSheetIntro}><p>{t.transferSheetBody}</p></div><div className={styles.transferGrid}>{(Object.keys(TRANSFERS) as TransferVehicle[]).map((id) => { const vehicle = TRANSFERS[id]; const active = id === selected; return <button type="button" key={id} className={styles.transferCard} data-active={active ? "true" : "false"} onClick={() => onSelect(id)}><span className={styles.transferVisual} style={{ backgroundImage: `url("${vehicle.asset}")` }} /><span className={styles.transferCopy}><small>{vehicle.subtitle}</small><strong>{vehicle.title}</strong><span><Symbol name="people" size={14} /> {vehicle.people} · {vehicle.luggage} {bagsLabel}</span></span><em>{active ? t.selectedVehicle : t.choose}</em></button>; })}</div></Sheet>;
 }
 
-type SheetLocale = "ru" | "en" | "uz" | "uz-Cyrl";
+type SheetLocale = SiteLocale;
 type InfoPointItem = { icon: SymbolName; title: string; body: string; badge?: string };
 
-const VISA_INFO: Record<SheetLocale, { title: string; subtitle: string; official: string; chips: string[]; points: InfoPointItem[]; action: string }> = {
+const VISA_INFO: Record<LegacySiteLocale, { title: string; subtitle: string; official: string; chips: string[]; points: InfoPointItem[]; action: string }> = {
   ru: { title: "Saudi eVisa для Умры", subtitle: "Коротко о визе, которая используется для этой поездки.", official: "Официальная туристическая eVisa Саудовской Аравии", chips: ["1 год", "Многократная", "До 90 дней"], points: [
     { icon: "shield", title: "Для Умры", body: "Туристическая eVisa подходит для Умры. Для Хаджа она не используется." },
     { icon: "person", title: "Паспорт", body: "Паспорт должен соответствовать требованиям Saudi Visa и иметь не менее 6 месяцев действия на дату въезда." },
@@ -1139,7 +1161,7 @@ const VISA_INFO: Record<SheetLocale, { title: string; subtitle: string; official
   ], action: "Saudi Visa’ни очиш" },
 };
 
-const GUIDE_INFO: Record<SheetLocale, { title: string; subtitle: string; introTitle: string; introBody: string; points: InfoPointItem[] }> = {
+const GUIDE_INFO: Record<LegacySiteLocale, { title: string; subtitle: string; introTitle: string; introBody: string; points: InfoPointItem[] }> = {
   ru: { title: "iumrah Guide", subtitle: "Персональная команда сопровождения на месте в Саудовской Аравии — от прилёта до обратного вылета.", introTitle: "Команда iumrah в Саудовской Аравии", introBody: "К вашей семье или группе привязывается персональное сопровождение на месте. Это операционная команда поездки, а не общий чат поддержки.", points: [
     { icon: "airplane", title: "Встреча после прилёта", body: "Встречают в аэропорту и помогают пройти первые организационные шаги поездки." },
     { icon: "bed", title: "Заселение и язык", body: "Помогают с заселением, общением на арабском и вопросами к отелю." },
@@ -1170,14 +1192,14 @@ const GUIDE_INFO: Record<SheetLocale, { title: string; subtitle: string; introTi
   ] },
 };
 
-const CARE_INFO: Record<SheetLocale, { title: string; subtitle: string; body: string; founder: string; founderRole: string; telegram: string; call: string }> = {
+const CARE_INFO: Record<LegacySiteLocale, { title: string; subtitle: string; body: string; founder: string; founderRole: string; telegram: string; call: string }> = {
   ru: { title: "iumrah Care", subtitle: "Прямой контакт с основателем iumrah по пакету, бронированию и вашей поездке.", founder: "Абдулазиз", founderRole: "Основатель iumrah · iumrah Care", body: "До бронирования и во время поездки вы можете напрямую обсудить со мной пакет, отель, сезон, оплату, изменения или любой вопрос по вашей Умре. Я контролирую поддержку поездки и остаюсь доверенным контактом со стороны iumrah.", telegram: "Написать Абдулазизу", call: "Позвонить" },
   en: { title: "iumrah Care", subtitle: "Direct contact with the iumrah founder about your package, booking and trip.", founder: "Abdulaziz", founderRole: "Founder of iumrah · iumrah Care", body: "Before booking and during the trip, you can contact me directly about the package, hotel, season, payment, changes or any question about your Umrah. I oversee trip support and remain your trusted iumrah contact.", telegram: "Message Abdulaziz", call: "Call" },
   uz: { title: "iumrah Care", subtitle: "Paket, bron va safaringiz bo‘yicha iumrah asoschisi bilan bevosita aloqa.", founder: "Abdulaziz", founderRole: "iumrah asoschisi · iumrah Care", body: "Bron qilishdan oldin va safar davomida paket, mehmonxona, mavsum, to‘lov, o‘zgarishlar yoki Umrangiz bo‘yicha istalgan savolni men bilan bevosita muhokama qilishingiz mumkin. Men safar yordamini nazorat qilaman va iumrah tomonidan ishonchli aloqangiz bo‘lib qolaman.", telegram: "Abdulazizga yozish", call: "Qo‘ng‘iroq qilish" },
   "uz-Cyrl": { title: "iumrah Care", subtitle: "Пакет, брон ва сафарингиз бўйича iumrah асосчиси билан бевосита алоқа.", founder: "Абдулазиз", founderRole: "iumrah асосчиси · iumrah Care", body: "Брон қилишдан олдин ва сафар давомида пакет, меҳмонхона, мавсум, тўлов, ўзгаришлар ёки Умрангиз бўйича исталган саволни мен билан бевосита муҳокама қилишингиз мумкин. Мен сафар ёрдамини назорат қиламан ва iumrah томонидан ишончли алоқангиз бўлиб қоламан.", telegram: "Абдулазизга ёзиш", call: "Қўнғироқ қилиш" },
 };
 
-const REFUND_INFO: Record<SheetLocale, { title: string; subtitle: string; rules: InfoPointItem[]; termsTitle: string; termsBody: string }> = {
+const REFUND_INFO: Record<LegacySiteLocale, { title: string; subtitle: string; rules: InfoPointItem[]; termsTitle: string; termsBody: string }> = {
   ru: { title: "Политика возврата", subtitle: "Каждый компонент поездки имеет собственные условия. iumrah показывает их до оплаты и применяет к конкретному бронированию.", rules: [
     { icon: "airplane", title: "Авиабилет", badge: "По умолчанию без возврата", body: "В базовый пакет включаются наиболее доступные тарифы. Такие билеты считаются невозвратными, если на конкретном тарифе прямо не указано иное. Возврат или изменение возможны только по правилам выбранного тарифа и авиакомпании." },
     { icon: "bed", title: "Отель", badge: "По умолчанию без возврата", body: "Базовая цена пакета использует невозвратный тариф отеля, если в карточке конкретного варианта не указана бесплатная отмена. Если отмена разрешена, точный срок и удержание показываются до оплаты." },
@@ -1204,7 +1226,7 @@ const REFUND_INFO: Record<SheetLocale, { title: string; subtitle: string; rules:
   ], termsTitle: "Шартлар брон пайтида белгиланади", termsBody: "Агар аниқ тариф, меҳмонхона ёки ҳамкор бошқа шартларни кўрсатса, улар устувор бўлади ва тўловдан олдин кўрсатилади. Тасдиқланган брон шартлари кейинчалик ёмонлаштирилмайди." },
 };
 
-const TRUST_INFO: Record<SheetLocale, { title: string; subtitle: string; points: InfoPointItem[]; refundTitle: string; refundBody: string; refundAction: string }> = {
+const TRUST_INFO: Record<LegacySiteLocale, { title: string; subtitle: string; points: InfoPointItem[]; refundTitle: string; refundBody: string; refundAction: string }> = {
   ru: { title: "Доверие перед бронированием", subtitle: "Кто отвечает за вашу поездку, какие документы вы получаете и где проходит граница ответственности авиакомпании.", points: [
     { icon: "person", title: "Живой контакт до оплаты", body: "Перед бронированием можно напрямую обсудить пакет и оплату с основателем iumrah — Абдулазизом." },
     { icon: "creditCard", title: "Инвойс и чек", body: "Сумма и состав заказа фиксируются в инвойсе; после подтверждения оплаты вы получаете подтверждение и чек оплаты." },
@@ -1233,7 +1255,7 @@ const TRUST_INFO: Record<SheetLocale, { title: string; subtitle: string; points:
 
 function InfoSheet({ kind, locale, done, onClose, onNavigate }: { kind: InfoKind; locale: SheetLocale; done: string; onClose: () => void; onNavigate?: (kind: InfoKind) => void }) {
   if (kind === "visa") {
-    const content = VISA_INFO[locale];
+    const content = localizeCopy(VISA_INFO, locale, "visaInfo");
     return <Sheet onClose={onClose} title={content.title} confirmationLabel={done}><div className={styles.infoBody}>
       <div className={styles.infoHero} style={{ backgroundImage: "linear-gradient(180deg,rgba(0,0,0,.01),rgba(0,0,0,.7)),url('/iumrah/mobile-reference/saudi-visa-riyadh-hero.jpeg')" }}><div><strong>{content.title}</strong><p>{content.subtitle}</p></div></div>
       <div className={styles.visaOfficial}><span style={{ backgroundImage: "url('/iumrah/mobile-reference/saudi-evisa-logo.png')" }} /><strong>{content.official}</strong></div>
@@ -1244,7 +1266,7 @@ function InfoSheet({ kind, locale, done, onClose, onNavigate }: { kind: InfoKind
   }
 
   if (kind === "guide") {
-    const content = GUIDE_INFO[locale];
+    const content = localizeCopy(GUIDE_INFO, locale);
     return <Sheet onClose={onClose} title={content.title} confirmationLabel={done}><div className={styles.infoBody}>
       <div className={styles.nativeSheetHero}><span className={styles.nativeSheetHeroIcon}><Symbol name="people" size={20} /></span><h3>{content.title}</h3><p>{content.subtitle}</p></div>
       <div className={styles.infoIntroCard}><div className={styles.guideIntroTitle}><Symbol name="people" size={17} /><strong>{content.introTitle}</strong></div><p>{content.introBody}</p></div>
@@ -1253,7 +1275,7 @@ function InfoSheet({ kind, locale, done, onClose, onNavigate }: { kind: InfoKind
   }
 
   if (kind === "care") {
-    const content = CARE_INFO[locale];
+    const content = localizeCopy(CARE_INFO, locale);
     return <Sheet onClose={onClose} title={content.title} confirmationLabel={done}><div className={styles.infoBody}>
       <div className={styles.nativeSheetHero}><span className={`${styles.nativeSheetHeroIcon} ${styles.nativeCareHeroIcon}`}><Symbol name="heart" size={20} /></span><h3>{content.title}</h3><p>{content.subtitle}</p></div>
       <div className={styles.careIdentity}><span style={{ backgroundImage: "url('/iumrah/mobile-reference/care-chat-avatar.png')" }} /><div><strong>{content.founder}</strong><small>{content.founderRole}</small></div></div>
@@ -1264,7 +1286,7 @@ function InfoSheet({ kind, locale, done, onClose, onNavigate }: { kind: InfoKind
   }
 
   if (kind === "refund") {
-    const content = REFUND_INFO[locale];
+    const content = localizeCopy(REFUND_INFO, locale, "refundInfo");
     return <Sheet onClose={onClose} title={content.title} confirmationLabel={done}><div className={styles.infoBody}>
       <div className={styles.policyHero}><span className={`${styles.infoLeadIcon} ${styles.refundLeadIcon}`}><Symbol name="refund" size={21} /></span><div><strong>{content.title}</strong><p>{content.subtitle}</p></div></div>
       <div className={styles.policyRuleGrid}>{content.rules.map((rule) => <PolicyRuleCard key={rule.title} rule={rule} />)}</div>
@@ -1272,7 +1294,7 @@ function InfoSheet({ kind, locale, done, onClose, onNavigate }: { kind: InfoKind
     </div></Sheet>;
   }
 
-  const content = TRUST_INFO[locale];
+  const content = localizeCopy(TRUST_INFO, locale);
   return <Sheet onClose={onClose} title={content.title} confirmationLabel={done}><div className={styles.infoBody}>
     <div className={styles.nativeSheetHero}><span className={styles.nativeSheetHeroIcon}><Symbol name="shieldCheck" size={20} /></span><h3>{content.title}</h3><p>{content.subtitle}</p></div>
     <div className={styles.infoPointCard}>{content.points.map((point) => <InfoPointRow key={point.title} point={point} />)}</div>
@@ -1289,5 +1311,6 @@ function PolicyRuleCard({ rule }: { rule: InfoPointItem }) {
 }
 
 function Sheet({ title, onClose, confirmationLabel, children }: { title: string; onClose: () => void; confirmationLabel?: string; children: ReactNode }) {
-  return <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={title}><span className={styles.sheetHandle} />{confirmationLabel ? <div className={`${styles.sheetHeader} ${styles.sheetConfirmationBar}`}><span /><button type="button" className={styles.sheetDoneAction} onClick={onClose}>{confirmationLabel}</button></div> : <div className={styles.sheetHeader}><h2>{title}</h2><button type="button" onClick={onClose} aria-label="Close"><Symbol name="close" size={18} /></button></div>}{children}</section></div>;
+  const { locale } = useSiteLocale();
+  return <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event) => { if (event.currentTarget === event.target) onClose(); }}><section className={styles.sheet} role="dialog" aria-modal="true" aria-label={title}><span className={styles.sheetHandle} />{confirmationLabel ? <div className={`${styles.sheetHeader} ${styles.sheetConfirmationBar}`}><span /><button type="button" className={styles.sheetDoneAction} onClick={onClose}>{confirmationLabel}</button></div> : <div className={styles.sheetHeader}><h2>{title}</h2><button type="button" onClick={onClose} aria-label={DETAILS_A11Y[locale].close}><Symbol name="close" size={18} /></button></div>}{children}</section></div>;
 }

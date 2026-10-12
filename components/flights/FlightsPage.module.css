@@ -228,3 +228,9 @@
 @media (max-width: 600px) {
   .sheet { height: calc(100dvh - 78px); max-height: calc(100dvh - 78px); }
 }
+
+/* Native empty-state controls and accessible 375pt/414pt mobile layout. */
+.retryActions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.retryButton { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 0 18px; background: white; color: #17191e; border: 1px solid #e2e5e9; border-radius: 16px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.page :is(button,a):focus-visible { outline: 2px solid #2674ed; outline-offset: 3px; }
+@media (max-width: 414px) { .flightContent { min-width: 0; } .ticketGrid { grid-template-columns: minmax(0,1fr); } .ticketCard { min-width: 0; } .retryActions > :is(button,a) { flex: 1 1 118px; } }

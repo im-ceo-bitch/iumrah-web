@@ -1,7 +1,7 @@
 import type { StorefrontPackage } from "@/lib/storefront-packages";
 
 export const SEO_ORIGIN = "https://iumrah.app";
-export const SEO_LOCALES = ["ru", "uz", "en", "uz-Cyrl"] as const;
+export const SEO_LOCALES = ["ru", "uz", "en", "uz-Cyrl", "tr", "id", "ms"] as const;
 export type SeoLocale = (typeof SEO_LOCALES)[number];
 export type SeoDescriptor = { key: string; kind: "all" | "origin" | "route" | "month" | "hotel" | "city"; origin?: string; originCity?: string; destination?: string; month?: string; hotelId?: string; hotelName?: string; city?: "makkah" | "madinah" };
 export type SeoGroup = { descriptor: SeoDescriptor; items: StorefrontPackage[]; updatedAt?: string };

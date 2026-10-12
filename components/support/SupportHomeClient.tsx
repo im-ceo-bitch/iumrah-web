@@ -1,5 +1,7 @@
 "use client";
 
+import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
+import { localizePhrase } from "@/lib/web-locale-bridge";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -58,6 +60,8 @@ const answers = [
 ] as const;
 
 export function SupportHomeClient() {
+  const { locale } = useSiteLocale();
+  const t = (text: string) => localizePhrase(text, locale);
   const [booking, setBooking] = useState<StoredWebBooking | null>(null);
 
   useEffect(() => {
@@ -76,8 +80,8 @@ export function SupportHomeClient() {
       <div className={styles.container}>
         <header className={styles.intro}>
           <span className={styles.eyebrow}>IUMRAH CARE</span>
-          <h1>Поможем собрать и оформить вашу Умру</h1>
-          <p>Если не хочется разбираться во всём самостоятельно, iumrah Care поможет подобрать маршрут, отель и услуги, проверить детали и довести бронирование до готовой поездки.</p>
+          <h1>{t('Поможем собрать и оформить вашу Умру')}</h1>
+          <p>{t('Если не хочется разбираться во всём самостоятельно, iumrah Care поможет подобрать маршрут, отель и услуги, проверить детали и довести бронирование до готовой поездки.')}</p>
         </header>
 
         <section className={styles.heroCard}>
@@ -90,28 +94,28 @@ export function SupportHomeClient() {
           <div className={styles.heroBody}>
             <div className={styles.heroTitle}>
               <h2>iumrah Care</h2>
-              <p>Помощь до, во время и после поездки</p>
+              <p>{t('Помощь до, во время и после поездки')}</p>
             </div>
 
             <div className={styles.actions}>
               {booking ? (
                 <Link href="/support/chat" className={styles.actionTile}>
                   <span className={styles.actionIcon}><CupertinoIcon name="chat_bubble_fill" size={21} /></span>
-                  <strong>Чат</strong>
-                  <small>Доступен</small>
+                  <strong>{t('Чат')}</strong>
+                  <small>{t('Доступен')}</small>
                 </Link>
               ) : (
                 <div className={`${styles.actionTile} ${styles.actionDisabled}`}>
                   <span className={styles.actionIcon}><CupertinoIcon name="lock_fill" size={20} /></span>
-                  <strong>Чат</strong>
-                  <small>После брони</small>
+                  <strong>{t('Чат')}</strong>
+                  <small>{t('После брони')}</small>
                 </div>
               )}
 
               <a href="tel:+998508898845" className={styles.actionTile}>
                 <span className={styles.actionIcon}><CupertinoIcon name="phone_fill" size={20} /></span>
-                <strong>Позвонить</strong>
-                <small>Узбекистан</small>
+                <strong>{t('Позвонить')}</strong>
+                <small>{t('Узбекистан')}</small>
               </a>
 
               <a href="https://t.me/saudiclub966" target="_blank" rel="noreferrer" className={styles.actionTile}>
@@ -125,7 +129,7 @@ export function SupportHomeClient() {
               <Link href="/support/chat" className={styles.bookingContext}>
                 <span className={styles.bookingDot}><i /></span>
                 <span className={styles.bookingText}>
-                  <strong>Care привязан к вашей активной поездке</strong>
+                  <strong>{t('Care привязан к вашей активной поездке')}</strong>
                   <small>№ {shortID} · {route} · {booking.draft.tier}</small>
                 </span>
                 <CupertinoIcon name="chevron_right" size={15} />
@@ -133,7 +137,7 @@ export function SupportHomeClient() {
             ) : (
               <div className={styles.lockedNote}>
                 <span><CupertinoIcon name="lock_fill" size={13} /></span>
-                <p>Личный чат с iumrah Care откроется автоматически, когда появится активное бронирование. До этого можно позвонить или написать в Telegram.</p>
+                <p>{t('Личный чат с iumrah Care откроется автоматически, когда появится активное бронирование. До этого можно позвонить или написать в Telegram.')}</p>
               </div>
             )}
           </div>
@@ -141,14 +145,14 @@ export function SupportHomeClient() {
 
         <section className={styles.section}>
           <div className={styles.sectionHeading}>
-            <h2>Чем мы можем помочь</h2>
-            <p>Один контакт для практических вопросов по вашей поездке.</p>
+            <h2>{t('Чем мы можем помочь')}</h2>
+            <p>{t('Один контакт для практических вопросов по вашей поездке.')}</p>
           </div>
           <div className={styles.listCard}>
             {helpTopics.map(([icon, title]) => (
               <div className={styles.topicRow} key={title}>
                 <span className={styles.topicIcon}><CupertinoIcon name={icon} size={18} /></span>
-                <strong>{title}</strong>
+                <strong>{t(title)}</strong>
               </div>
             ))}
           </div>
@@ -156,16 +160,16 @@ export function SupportHomeClient() {
 
         <section className={styles.section}>
           <div className={styles.sectionHeading}>
-            <h2>Быстрые ответы</h2>
-            <p>Самое важное до обращения в Care.</p>
+            <h2>{t('Быстрые ответы')}</h2>
+            <p>{t('Самое важное до обращения в Care.')}</p>
           </div>
           <div className={styles.listCard}>
             {answers.map((item) => (
               <article className={styles.answerRow} key={item.title}>
                 <span className={styles.answerIcon}><CupertinoIcon name={item.icon} size={17} /></span>
                 <div>
-                  <strong>{item.title}</strong>
-                  <p>{item.body}</p>
+                  <strong>{t(item.title)}</strong>
+                  <p>{t(item.body)}</p>
                 </div>
               </article>
             ))}

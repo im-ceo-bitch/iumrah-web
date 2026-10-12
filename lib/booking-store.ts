@@ -249,7 +249,7 @@ export function dollars(value: number) {
 }
 
 export function normalizeLanguage(value: unknown): Language {
-  return value === "uz" || value === "uz-cyrl" || value === "en" ? value : "ru";
+  return value === "uz" || value === "uz-cyrl" || value === "en" || value === "tr" || value === "id" || value === "ms" ? value : "ru";
 }
 
 export function rowToSummary(row: Record<string, unknown>): BookingSummary {

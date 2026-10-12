@@ -81,3 +81,15 @@
 .timelineStops strong { font-size: 14px; font-weight: 760; }
 .timelineStops small { font-size: 12px; color: #878990; }
 @media (max-width: 420px) { .legRole { max-width: 84px; text-align: right; } }
+
+/* Verified itinerary rows mirror iOS flightLegCard; only appear with provider-confirmed segments. */
+.verifiedRoute { display: flex; flex-direction: column; gap: 12px; padding: 4px 0; }
+.verifiedLeg { display: flex; flex-direction: column; gap: 9px; }
+.verifiedLegHeader { display: flex; align-items: center; gap: 11px; }
+.verifiedLegHeader > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.verifiedLegHeader b { font-size: 14px; font-weight: 750; }
+.verifiedLegHeader small { font-size: 12px; color: #83868e; }
+.verifiedLegTimes { display: flex; align-items: center; justify-content: space-between; gap: 9px; border-radius: 16px; background: #f5f5f7; padding: 14px; font-variant-numeric: tabular-nums; font-size: 14px; font-weight: 750; }
+.verifiedLegTimes span { white-space: nowrap; }
+.layover { display: flex; align-items: center; gap: 7px; margin: 5px 0 0; padding: 10px 12px; background: #fff4e8; border-radius: 14px; color: #936026; font-size: 12px; }
+@media (max-width: 374px) { .verifiedLegTimes { padding: 11px 9px; font-size: 12px; } }

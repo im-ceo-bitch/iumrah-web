@@ -1,8 +1,9 @@
 "use client";
 
+import { localizeCopy } from "@/lib/web-locale-bridge";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
-import type { SiteLocale } from "@/lib/site-i18n";
+import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
 import { ConfiguratorNetwork } from "./ConfiguratorNetwork";
 import styles from "./ConfiguratorSystemPage.module.css";
 
@@ -18,7 +19,7 @@ type Copy = {
   finalBody: string;
 };
 
-const COPY: Record<SiteLocale, Copy> = {
+const COPY: Record<LegacySiteLocale, Copy> = {
   ru: {
     eyebrow: "ЕДИНАЯ ИНФРАСТРУКТУРА ПОЕЗДКИ",
     title: "Одно бронирование. Одна оплата. Одна поездка.",
@@ -101,7 +102,7 @@ const COPY: Record<SiteLocale, Copy> = {
 
 export function ConfiguratorSystemPage() {
   const { locale } = useSiteLocale();
-  const copy = COPY[locale];
+  const copy = localizeCopy(COPY, locale, "configuratorSystem");
 
   return (
     <main className={styles.page}>
