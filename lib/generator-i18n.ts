@@ -4,11 +4,16 @@
  * Keeping translations out of package-engine data avoids accidental mutations.
  */
 import type { SiteLocale } from "./site-i18n";
+import en from "@/data/generator-en.json";
 import tr from "@/data/generator-tr.json";
 import id from "@/data/generator-id.json";
 import ms from "@/data/generator-ms.json";
+import uz from "@/data/generator-uz.json";
+import uzCyrl from "@/data/generator-uz-cyrl.json";
 
-const COPY: Partial<Record<SiteLocale, Record<string, string>>> = { tr, id, ms };
+// Generator catalogues contain exact display-copy phrases, not IDs or fares.
+// English must never fall back to Russian on this Russian-source UI.
+const COPY: Partial<Record<SiteLocale, Record<string, string>>> = { en, tr, id, ms, uz, "uz-Cyrl": uzCyrl };
 
 const DYNAMIC_COPY: Record<string, Partial<Record<SiteLocale, string>>> = {
   "{0} звёзд": { tr: "{0} yıldız", id: "{0} bintang", ms: "{0} bintang" },
@@ -44,7 +49,7 @@ export function localizeGeneratorText<T>(value: T, locale: SiteLocale): T {
 /** Translate a full interpolated phrase, preserving all runtime placeholders. */
 export function localizeGeneratorTemplate(locale: SiteLocale, parts: TemplateStringsArray, ...values: unknown[]): string {
   const source = parts.reduce((acc, piece, index) => index === 0 ? piece : `${acc}{${index - 1}}${piece}`, "");
-  const template = DYNAMIC_COPY[source]?.[locale];
+  const template = DYNAMIC_COPY[source]?.[locale] ?? COPY[locale]?.[source];
   if (template) return template.replace(/\{(\d+)\}/g, (_, number: string) => String(values[Number(number)] ?? ""));
   return parts.reduce((acc, piece, index) => index === 0 ? piece : `${acc}${String(values[index - 1] ?? "")}${piece}`, "");
 }

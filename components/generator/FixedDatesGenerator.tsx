@@ -191,7 +191,7 @@ function monthTitle(date: Date, locale: SiteLocale) {
 }
 
 function shortRussianDate(value: string | null | undefined, locale: SiteLocale) {
-  if (!value) return "Не выбрано";
+  if (!value) return localizeGeneratorText("Не выбрано", locale);
   const date = new Date(`${value.slice(0, 10)}T12:00:00`);
   return new Intl.DateTimeFormat(generatorDateLocale(locale), { day: "numeric", month: "short" }).format(date).replace(".", "");
 }
@@ -250,17 +250,16 @@ function savingsMoney(value: number, locale: SiteLocale) {
   return new Intl.NumberFormat(generatorDateLocale(locale), { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
 }
 
-function friendlyGeneratorError(error: unknown, fallback: string) {
+function friendlyGeneratorError(error: unknown, fallback: string, locale: SiteLocale) {
   const raw = error instanceof Error ? error.message.trim() : "";
   if (!raw) return fallback;
-  // Safari may surface a broken network URL or a non-JSON response with this
-  // generic English DOMException. Show an actionable localized step error.
-  if (/string did not match the expected pattern|invalid url|failed to fetch|load failed|networkerror|unexpected token|invalid json|syntaxerror/i.test(raw)) return fallback;
   if (/D1_ERROR|SQLITE_ERROR|near \"%\"|INTERNAL_SERVER_ERROR|WORKER_EXCEPTION/i.test(raw)) return fallback;
-  if (/PRIMARY_HOTEL|HOTEL.*UNAVAILABLE|HOTELS_UNAVAILABLE/i.test(raw)) return "Сейчас не удалось загрузить актуальные отели. Попробуйте ещё раз через несколько секунд.";
-  if (/FLIGHT|RECOMMENDATION|PUBLISHED/i.test(raw)) return "Сейчас не удалось обновить опубликованные рейсы. Попробуйте ещё раз.";
-  if (/QUOTE|PRICE|PRICING/i.test(raw)) return "Не удалось получить актуальную цену пакета. Попробуйте пересчитать ещё раз.";
-  return raw;
+  if (/PRIMARY_HOTEL|HOTEL.*UNAVAILABLE|HOTELS_UNAVAILABLE/i.test(raw)) return localizeGeneratorText("Сейчас не удалось загрузить актуальные отели. Попробуйте ещё раз через несколько секунд.", locale);
+  if (/FLIGHT|RECOMMENDATION|PUBLISHED/i.test(raw)) return localizeGeneratorText("Сейчас не удалось обновить опубликованные рейсы. Попробуйте ещё раз.", locale);
+  if (/QUOTE|PRICE|PRICING/i.test(raw)) return localizeGeneratorText("Не удалось получить актуальную цену пакета. Попробуйте пересчитать ещё раз.", locale);
+  // API diagnostics may arrive in any language, contain internal details or
+  // have no public translation. Never put them directly into the UI.
+  return fallback;
 }
 
 function localAirlineLogoSrc(code: string) {
@@ -1005,7 +1004,7 @@ export function FixedDatesGenerator() {
       setSelection({ completeID: null, outboundID: null, returnID: null });
     } catch (requestError) {
       setRecommendations([]);
-      setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось загрузить опубликованные рейсы. Попробуйте ещё раз.", locale)));
+      setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось загрузить опубликованные рейсы. Попробуйте ещё раз.", locale), locale));
     } finally {
       setLoadingFlights(false);
     }
@@ -1233,7 +1232,7 @@ export function FixedDatesGenerator() {
       setStage("hotel");
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (requestError) {
-      setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось подготовить следующий шаг. Попробуйте ещё раз.", locale)));
+      setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось подготовить следующий шаг. Попробуйте ещё раз.", locale), locale));
     } finally { setLoadingStage(false); }
   }
 
@@ -1258,7 +1257,7 @@ export function FixedDatesGenerator() {
         });
       setHotelChoices(filtered);
     } catch (requestError) {
-      setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось загрузить каталог отелей. Попробуйте ещё раз.", locale)));
+      setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось загрузить каталог отелей. Попробуйте ещё раз.", locale), locale));
     } finally {
       setHotelChoicesLoading(false);
     }
@@ -1283,7 +1282,7 @@ export function FixedDatesGenerator() {
       setComparisons({});
       setHotelSheet(null);
     } catch (requestError) {
-      setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось выбрать этот отель. Попробуйте ещё раз.", locale)));
+      setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось выбрать этот отель. Попробуйте ещё раз.", locale), locale));
     } finally {
       setSelectingHotel(null);
     }
@@ -1309,7 +1308,7 @@ export function FixedDatesGenerator() {
       });
       setQuote(nextQuote);
     } catch (requestError) {
-      setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось обновить пакет. Попробуйте ещё раз.", locale)));
+      setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось обновить пакет. Попробуйте ещё раз.", locale), locale));
     } finally { setQuoteLoading(false); }
   }
 
@@ -1340,7 +1339,7 @@ export function FixedDatesGenerator() {
         madinahHotelId: hotels.madinahHotel.id, madinahRoomId: hotels.madinahRoomId,
       });
       setQuote(nextQuote);
-    } catch (requestError) { setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось пересчитать пакет. Попробуйте ещё раз.", locale))); }
+    } catch (requestError) { setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось пересчитать пакет. Попробуйте ещё раз.", locale), locale)); }
     finally { setQuoteLoading(false); }
   }, [journey, hotels, stay, stage, tier, travelers, effectiveMeals, transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount]);
 
@@ -1419,7 +1418,7 @@ export function FixedDatesGenerator() {
       setStage("ready");
       window.scrollTo({ top: 0, behavior: "smooth" });
       void loadComparisons(draft);
-    } catch (requestError) { setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось собрать пакет. Попробуйте ещё раз.", locale))); }
+    } catch (requestError) { setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось собрать пакет. Попробуйте ещё раз.", locale), locale)); }
     finally { setLoadingStage(false); }
   }
 

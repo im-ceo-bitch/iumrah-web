@@ -151,8 +151,8 @@ export function SupportClient() {
         headers: { "content-type": "application/json", "x-booking-token": current.accessToken },
         body: "{}",
       }).catch(() => undefined);
-    } catch (requestError) {
-      if (!silent) setError(requestError instanceof Error && !/^[A-Z_]+$/.test(requestError.message) ? requestError.message : t("Чат временно недоступен."));
+    } catch {
+      if (!silent) setError(t("Чат временно недоступен."));
     } finally {
       if (!silent) setLoading(false);
     }
@@ -260,9 +260,9 @@ export function SupportClient() {
       if (!response.ok || !body.message) throw new Error(body.error || "MESSAGE_SEND_FAILED");
       setMessages((current) => current.map((item) => item.id === localID ? body.message as ChatMessage : item));
       await loadMessages(booking, true);
-    } catch (requestError) {
+    } catch {
       setMessages((current) => current.map((item) => item.id === localID ? { ...item, localState: "failed" } : item));
-      setError(requestError instanceof Error && !/^[A-Z_]+$/.test(requestError.message) ? requestError.message : t("Не удалось отправить сообщение."));
+      setError(t("Не удалось отправить сообщение."));
     } finally {
       setSending(false);
       window.requestAnimationFrame(() => composerRef.current?.focus());

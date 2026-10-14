@@ -153,7 +153,7 @@ const COPY: Record<LegacySiteLocale, HomeCopy> = {
   },
   uz: {
     platformTab: "Iumrah",
-    flightsTab: "Flights",
+    flightsTab: "Aviabiletlar",
     hotelsTab: "Mehmonxonalar",
     audienceTitle: "Iumrah kimlar uchun",
     audience: [
@@ -167,7 +167,7 @@ const COPY: Record<LegacySiteLocale, HomeCopy> = {
       { id: "transfer", icon: "car", badge: "Paketda", title: "Iumrah Transfer", body: "Aeroportdan kutib olish va yo‘nalishning muhim nuqtalari orasida safaringizga mos xususiy transport.", images: [...SERVICE_IMAGES.transfer] },
       { id: "ziyarat", icon: "map", badge: "Yo‘nalishlar", title: "Iumrah Ziyarat", body: "Makka va Madina ziyorat joylari bitta yo‘nalishda: ma’lumot, navigatsiya va tushunarli tashrif tartibi.", images: [...SERVICE_IMAGES.ziyarat] },
       { id: "esim", icon: "globe", badge: "Internet", title: "Iumrah eSIM", body: "Saudiya Arabistonida internet qo‘nganingizdan boshlab tayyor — aeroportda SIM-karta izlash shart emas.", images: [...SERVICE_IMAGES.esim] },
-      { id: "flights", icon: "airplane", badge: "Live status", title: "Iumrah Flights", body: "Parvoz holati real vaqtda: vaqt o‘zgarishi, kechikish va safar uchun muhim yangilanishlar bir joyda.", images: [...SERVICE_IMAGES.flights], href: "/flights" },
+      { id: "flights", icon: "airplane", badge: "Parvoz holati", title: "Iumrah Flights", body: "Parvoz holati real vaqtda: vaqt o‘zgarishi, kechikish va safar uchun muhim yangilanishlar bir joyda.", images: [...SERVICE_IMAGES.flights], href: "/flights" },
       { id: "care", icon: "heart", badge: "Yordam", title: "Iumrah Care", body: "Kerak bo‘lgan paytda insoniy yordam — safardan oldin, Saudiya Arabistonida va uyga qaytishda.", images: [...SERVICE_IMAGES.care], href: "/support" },
     ],
     buildTitle: "Umrangizni tuzing",
@@ -188,7 +188,7 @@ const COPY: Record<LegacySiteLocale, HomeCopy> = {
   },
   "uz-Cyrl": {
     platformTab: "Iumrah",
-    flightsTab: "Flights",
+    flightsTab: "Авиачипталар",
     hotelsTab: "Меҳмонхоналар",
     audienceTitle: "Iumrah кимлар учун",
     audience: [
@@ -202,7 +202,7 @@ const COPY: Record<LegacySiteLocale, HomeCopy> = {
       { id: "transfer", icon: "car", badge: "Пакетда", title: "Iumrah Transfer", body: "Аэропортдан кутиб олиш ва йўналишнинг муҳим нуқталари орасида сафарингизга мос хусусий транспорт.", images: [...SERVICE_IMAGES.transfer] },
       { id: "ziyarat", icon: "map", badge: "Йўналишлар", title: "Iumrah Ziyarat", body: "Макка ва Мадина зиёрат жойлари битта йўналишда: маълумот, навигация ва тушунарли ташриф тартиби.", images: [...SERVICE_IMAGES.ziyarat] },
       { id: "esim", icon: "globe", badge: "Интернет", title: "Iumrah eSIM", body: "Саудия Арабистонида интернет қўнганингиздан бошлаб тайёр — аэропортда SIM-карта излаш шарт эмас.", images: [...SERVICE_IMAGES.esim] },
-      { id: "flights", icon: "airplane", badge: "Live status", title: "Iumrah Flights", body: "Парвоз ҳолати реал вақтда: вақт ўзгариши, кечикиш ва сафар учун муҳим янгиланишлар бир жойда.", images: [...SERVICE_IMAGES.flights], href: "/flights" },
+      { id: "flights", icon: "airplane", badge: "Парвоз ҳолати", title: "Iumrah Flights", body: "Парвоз ҳолати реал вақтда: вақт ўзгариши, кечикиш ва сафар учун муҳим янгиланишлар бир жойда.", images: [...SERVICE_IMAGES.flights], href: "/flights" },
       { id: "care", icon: "heart", badge: "Ёрдам", title: "Iumrah Care", body: "Керак бўлган пайтда инсоний ёрдам — сафардан олдин, Саудия Арабистонида ва уйга қайтишда.", images: [...SERVICE_IMAGES.care], href: "/support" },
     ],
     buildTitle: "Умрангизни тузинг",
@@ -275,7 +275,7 @@ const EXTRA_COPY: Record<LegacySiteLocale, HomeExtraCopy> = {
       { id: "family", question: "Можно поехать только с семьёй или друзьями?", answer: "Да. Пакет можно собрать для одного человека, пары, семьи или друзей. В поездке остаются только те люди, которых вы сами добавили." },
       { id: "care", question: "А если я не хочу собирать всё самостоятельно?", answer: "Обратитесь в Iumrah Care. Мы поможем подобрать вариант, проверить детали и оформить поездку, сохранив персональный формат без обязательной большой группы." },
     ],
-    aboutEyebrow: "SINCE 2026 · BORN IN MAKKAH",
+    aboutEyebrow: "С 2026 ГОДА · ОСНОВАНО В МЕККЕ",
     aboutBody: "Iumrah — проект персональной и независимой Умры: собрать маршрут, отель, трансфер и сопровождение в одной спокойной платформе.",
     aboutCta: "О проекте Iumrah",
   },
@@ -315,7 +315,7 @@ const EXTRA_COPY: Record<LegacySiteLocale, HomeExtraCopy> = {
       { id: "family", question: "Faqat oilam yoki do‘stlarim bilan bora olamanmi?", answer: "Ha. Paketni bir kishi, juftlik, oila yoki do‘stlar uchun tuzish mumkin. Safarda faqat o‘zingiz qo‘shgan insonlar bo‘ladi." },
       { id: "care", question: "Hammasini o‘zim tuzishni istamasam-chi?", answer: "Iumrah Care’ga murojaat qiling. Biz variant tanlash, tafsilotlarni tekshirish va safarni rasmiylashtirishga yordam beramiz — majburiy katta guruhsiz." },
     ],
-    aboutEyebrow: "SINCE 2026 · BORN IN MAKKAH",
+    aboutEyebrow: "2026-YILDAN · MAKKADA ASOS SOLINGAN",
     aboutBody: "Iumrah — shaxsiy va mustaqil Umra loyihasi: yo‘nalish, mehmonxona, transfer va yordamni bitta sokin platformada jamlash uchun yaratilgan.",
     aboutCta: "Iumrah Project haqida",
   },
@@ -335,7 +335,7 @@ const EXTRA_COPY: Record<LegacySiteLocale, HomeExtraCopy> = {
       { id: "family", question: "Фақат оилам ёки дўстларим билан бора оламанми?", answer: "Ҳа. Пакетни бир киши, жуфтлик, оила ёки дўстлар учун тузиш мумкин. Сафарда фақат ўзингиз қўшган инсонлар бўлади." },
       { id: "care", question: "Ҳаммасини ўзим тузишни истамасам-чи?", answer: "Iumrah Care’га мурожаат қилинг. Биз вариант танлаш, тафсилотларни текшириш ва сафарни расмийлаштиришга ёрдам берамиз — мажбурий катта гуруҳсиз." },
     ],
-    aboutEyebrow: "SINCE 2026 · BORN IN MAKKAH",
+    aboutEyebrow: "2026 ЙИЛДАН · МАККАДА АСОС СОЛИНГАН",
     aboutBody: "Iumrah — шахсий ва мустақил Умра лойиҳаси: йўналиш, меҳмонхона, трансфер ва ёрдамни битта сокин платформада жамлаш учун яратилган.",
     aboutCta: "Iumrah Project ҳақида",
   },
@@ -344,14 +344,14 @@ const EXTRA_COPY: Record<LegacySiteLocale, HomeExtraCopy> = {
 
 const ERA_COPY: Record<LegacySiteLocale, HomeEraCopy> = {
   ru: {
-    eyebrow: "IUMRAH · A NEW WAY TO PILGRIMAGE",
+    eyebrow: "IUMRAH · НОВЫЙ ПОДХОД К УМРЕ",
     titleLead: "Новая эра",
     titleAccent: "Умры.",
     subtitle: "Персональная поездка, собранная вокруг Вас. Iumrah соединяет планирование, сервисы и сопровождение в одну спокойную систему — чтобы меньше думать об организации и больше о самой Умре.",
     cards: [
       {
         id: "journey",
-        eyebrow: "YOUR UMRAH · YOUR WAY",
+        eyebrow: "ВАША УМРА · ВАШИ ПРАВИЛА",
         title: "Умра по-новому.",
         body: "Не подстраивайтесь под готовый тур. Выбирайте даты, с кем едете и уровень комфорта — Iumrah собирает перелёт, отель, трансфер и сервисы вокруг Вашей поездки.",
         image: "/iumrah/home/new-era-journey.png",
@@ -369,7 +369,7 @@ const ERA_COPY: Record<LegacySiteLocale, HomeEraCopy> = {
       },
       {
         id: "worship",
-        eyebrow: "LESS WORRY · MORE WORSHIP",
+        eyebrow: "МЕНЬШЕ ЗАБОТ · БОЛЬШЕ ПОКЛОНЕНИЯ",
         title: "Меньше забот. Больше поклонения.",
         body: "Вы сохраняете контроль над поездкой, а Iumrah связывает её детали и берёт на себя организационную нагрузку. Больше внимания остаётся для поклонения, а не для логистики.",
         image: "/iumrah/home/new-era-app.png",
@@ -414,14 +414,14 @@ const ERA_COPY: Record<LegacySiteLocale, HomeEraCopy> = {
     ],
   },
   uz: {
-    eyebrow: "IUMRAH · A NEW WAY TO PILGRIMAGE",
+    eyebrow: "IUMRAH · UMRA SAFARIGA YANGICHA YONDASHUV",
     titleLead: "Umraning",
     titleAccent: "yangi davri.",
     subtitle: "Sizning atrofingizda qurilgan shaxsiy safar. Iumrah rejalashtirish, servislar va yordamni bitta sokin tizimga birlashtiradi — tashkiliy ishlar kamroq, Umraning o‘ziga e’tibor ko‘proq.",
     cards: [
       {
         id: "journey",
-        eyebrow: "YOUR UMRAH · YOUR WAY",
+        eyebrow: "SIZNING UMRANGIZ · SIZNING TANLOVINGIZ",
         title: "Umra — yangi usulda.",
         body: "Tayyor turga moslashmang. Sanalarni, kim bilan borishingizni va qulaylik darajasini o‘zingiz tanlang — Iumrah parvoz, mehmonxona, transfer va servislarni safaringiz atrofida birlashtiradi.",
         image: "/iumrah/home/new-era-journey.png",
@@ -439,7 +439,7 @@ const ERA_COPY: Record<LegacySiteLocale, HomeEraCopy> = {
       },
       {
         id: "worship",
-        eyebrow: "LESS WORRY · MORE WORSHIP",
+        eyebrow: "KAMROQ TASHVISH · KO‘PROQ IBODAT",
         title: "Kamroq tashvish. Ko‘proq ibodat.",
         body: "Safar ustidan nazorat Sizda qoladi, Iumrah esa tafsilotlarni bog‘laydi va tashkiliy yukni kamaytiradi. E’tiboringiz logistika emas, ibodat uchun qoladi.",
         image: "/iumrah/home/new-era-app.png",
@@ -449,14 +449,14 @@ const ERA_COPY: Record<LegacySiteLocale, HomeEraCopy> = {
     ],
   },
   "uz-Cyrl": {
-    eyebrow: "IUMRAH · A NEW WAY TO PILGRIMAGE",
+    eyebrow: "IUMRAH · УМРА САФАРИГА ЯНГИЧА ЁНДАШУВ",
     titleLead: "Умранинг",
     titleAccent: "янги даври.",
     subtitle: "Сизнинг атрофингизда қурилган шахсий сафар. Iumrah режалаштириш, сервислар ва ёрдамни битта сокин тизимга бирлаштиради — ташкилий ишлар камроқ, Умранинг ўзига эътибор кўпроқ.",
     cards: [
       {
         id: "journey",
-        eyebrow: "YOUR UMRAH · YOUR WAY",
+        eyebrow: "СИЗНИНГ УМРАНГИЗ · СИЗНИНГ ТАНЛОВИНГИЗ",
         title: "Умра — янги усулда.",
         body: "Тайёр турга мослашманг. Саналарни, ким билан боришингизни ва қулайлик даражасини ўзингиз танланг — Iumrah парвоз, меҳмонхона, трансфер ва сервисларни сафарингиз атрофида бирлаштиради.",
         image: "/iumrah/home/new-era-journey.png",
@@ -474,7 +474,7 @@ const ERA_COPY: Record<LegacySiteLocale, HomeEraCopy> = {
       },
       {
         id: "worship",
-        eyebrow: "LESS WORRY · MORE WORSHIP",
+        eyebrow: "КАМРОҚ ТАШВИШ · КЎПРОҚ ИБОДАТ",
         title: "Камроқ ташвиш. Кўпроқ ибодат.",
         body: "Сафар устидан назорат Сизда қолади, Iumrah эса тафсилотларни боғлайди ва ташкилий юкни камайтиради. Эътиборингиз логистика эмас, ибодат учун қолади.",
         image: "/iumrah/home/new-era-app.png",

@@ -142,7 +142,7 @@ const COPY: Record<LegacySiteLocale, Copy> = {
     buildUmrah: "Umra yaratish",
   },
   "uz-Cyrl": {
-    eyebrow: "ИНТЕГРАЦИЯ · CHATGPT",
+    eyebrow: "УЛАШ · CHATGPT",
     titleA: "ChatGPTдан сўранг.",
     titleB: "Iumrah пакетни топади.",
     lead: "Интеграция iumrahнинг очиқ каталогини ўқийди ва жўнаш шаҳри, бюджет, сафар даражаси, саналар ҳамда меҳмонхона бўйича тайёр пакетларни топишга ёрдам беради.",

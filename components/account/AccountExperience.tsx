@@ -133,7 +133,7 @@ const COPY: Record<string, Copy> = {
     createTitle: "Iumrah ID ҳали йўқми?", createBody: "Email, Apple ёки Google орқали битта доимий Iumrah ID яратинг. Шу email билан сафар аллақачон мавжуд бўлса, тизим уни айнан шу ID билан хавфсиз боғлайди.", createCta: "Биринчи Умрани йиғиш",
     permanent: "Доимий рақамли ID", verified: "Тасдиқланган Iumrah ID", copyID: "ID нусхалаш", copied: "ID нусхаланди", shareCard: "Оммавий ID-картани очиш",
     activeTrip: "Фаол сафар", previousTrips: "Олдинги сафарлар", noTrips: "Ҳозирча сафар йўқ", noTripsBody: "Брон қилганингиздан сўнг йўналиш, меҳмонхоналар, рейс ва ҳолат шу ерда автоматик кўринади.",
-    hotelMakkah: "Макка меҳмонхонаси", hotelMadinah: "Мадина меҳмонхонаси", flight: "Авиабилет", route: "Йўналиш", dates: "Саналар", status: "Ҳолат", signOut: "Чиқиш", loading: "Iumrah ID юкланмоқда…", secure: "Аккаунт токени HttpOnly cookie’да ҳимояланган ва браузер хотирасида сақланмайди.", configMissing: "Бу провайдер учун Web OAuth ҳали созланмаган.",
+    hotelMakkah: "Макка меҳмонхонаси", hotelMadinah: "Мадина меҳмонхонаси", flight: "Авиачипта", route: "Йўналиш", dates: "Саналар", status: "Ҳолат", signOut: "Чиқиш", loading: "Iumrah ID юкланмоқда…", secure: "Аккаунт токени HttpOnly cookie’да ҳимояланган ва браузер хотирасида сақланмайди.", configMissing: "Бу провайдер учун Web OAuth ҳали созланмаган.",
   },
 };
 
@@ -163,7 +163,7 @@ const AUTH_COPY: Record<string, AuthModeCopy> = {
     passwordChanged: "Parol yangilandi. Endi yangi parol bilan kiring.",
   },
   "uz-Cyrl": {
-    signInTab: "Кириш", registerTab: "Рўйхатдан ўтиш", firstName: "Исм", lastName: "Фамилия", email: "Email",
+    signInTab: "Кириш", registerTab: "Рўйхатдан ўтиш", firstName: "Исм", lastName: "Фамилияси", email: "Email",
     confirmPassword: "Паролни такрорланг", verificationCode: "Email коди", sendCode: "Код олиш", createAccount: "Iumrah ID яратиш",
     forgotPassword: "Паролни унутдингизми?", recoveryTitle: "Киришни тиклаш", recoveryBody: "Тасдиқланган emailingизга олти хонали код юборамиз.",
     newPassword: "Янги парол", resetPassword: "Янги паролни сақлаш", backToSignIn: "Киришга қайтиш", codeSent: "Код emailingизга юборилди.",
@@ -216,6 +216,14 @@ function statusLabel(value: string, locale: string) {
   const key = value.toLowerCase();
   const ru: Record<string, string> = { availability_check: "Проверяем доступность", payment_pending: "Ожидает оплаты", booking_confirmed: "Подтверждено", ready_to_travel: "Готово к поездке", in_trip: "Вы в поездке", completed: "Завершено", cancelled: "Отменено" };
   const en: Record<string, string> = { availability_check: "Availability check", payment_pending: "Payment pending", booking_confirmed: "Confirmed", ready_to_travel: "Ready to travel", in_trip: "In trip", completed: "Completed", cancelled: "Cancelled" };
+  const uz: Record<string, string> = {
+    availability_check: "Mavjudlik tekshirilmoqda", payment_pending: "To‘lov kutilmoqda", booking_confirmed: "Tasdiqlangan",
+    ready_to_travel: "Safarga tayyor", in_trip: "Safardasiz", completed: "Yakunlangan", cancelled: "Bekor qilingan",
+  };
+  const uzCyrl: Record<string, string> = {
+    availability_check: "Мавжудлик текширилмоқда", payment_pending: "Тўлов кутилмоқда", booking_confirmed: "Тасдиқланган",
+    ready_to_travel: "Сафарга тайёр", in_trip: "Сафардасиз", completed: "Якунланган", cancelled: "Бекор қилинган",
+  };
   const extra: Record<string, string[]> = {
     tr: ["Uygunluk kontrol ediliyor", "Ödeme bekleniyor", "Onaylandı", "Yolculuğa hazır", "Yolculukta", "Tamamlandı", "İptal edildi"],
     id: ["Pemeriksaan ketersediaan", "Menunggu pembayaran", "Dikonfirmasi", "Siap berangkat", "Sedang dalam perjalanan", "Selesai", "Dibatalkan"],
@@ -223,6 +231,8 @@ function statusLabel(value: string, locale: string) {
   };
   const statusOrder = ["availability_check", "payment_pending", "booking_confirmed", "ready_to_travel", "in_trip", "completed", "cancelled"];
   const index = statusOrder.indexOf(key);
+  if (locale === "uz") return uz[key] ?? "Holat aniqlanmoqda";
+  if (locale === "uz-Cyrl") return uzCyrl[key] ?? "Ҳолат аниқланмоқда";
   return index >= 0 && extra[locale] ? extra[locale][index] : (locale === "ru" ? ru[key] : en[key]) ?? value.replaceAll("_", " ");
 }
 
@@ -258,6 +268,42 @@ function errorMessage(code: string, locale: string) {
     APPLE_TOKEN_INVALID: "Apple sign in could not be verified.", GOOGLE_AUTH_NOT_CONFIGURED: "Google sign in is not configured for web yet.",
     NAME_REQUIRED: "Enter your first and last name.", ACCOUNT_ALREADY_ACTIVE: "This Iumrah ID already has an active account.",
   };
+  const uz: Record<string, string> = {
+    ACCOUNT_NOT_FOUND: "Akkaunt topilmadi. Iumrah ID yoki emailni tekshiring.",
+    INVALID_CREDENTIALS: "Iumrah ID/email yoki parol noto‘g‘ri.",
+    ACCOUNT_PASSWORD_INVALID: "Parol noto‘g‘ri.",
+    DEVICE_INVALID: "Brauzerni ro‘yxatdan o‘tkazib bo‘lmadi. Sahifani yangilab, qayta urinib ko‘ring.",
+    GOOGLE_AUTH_NOT_CONFIGURED: "Google orqali kirish hali sozlanmagan.",
+    APPLE_TOKEN_INVALID: "Apple orqali kirish tasdiqlanmadi.",
+    EMAIL_INVALID: "To‘g‘ri email manzilini kiriting.",
+    EMAIL_ALREADY_CONNECTED: "Bu email Iumrah ID bilan bog‘langan. Tizimga kiring yoki parolni tiklang.",
+    EMAIL_RATE_LIMITED: "Kod so‘rovlari juda ko‘p. Keyinroq qayta urinib ko‘ring.",
+    EMAIL_DELIVERY_NOT_CONFIGURED: "Tasdiqlash emailini yuborish hali sozlanmagan.",
+    EMAIL_DELIVERY_UNAVAILABLE: "Emailni yuborib bo‘lmadi. Qayta urinib ko‘ring.",
+    VERIFICATION_CODE_INVALID: "Kod noto‘g‘ri yoki muddati tugagan.",
+    PASSWORD_TOO_WEAK: "Parol kamida 8 ta belgidan iborat bo‘lishi kerak.",
+    ACCOUNT_ALREADY_ACTIVE: "Bu Iumrah ID uchun akkaunt allaqachon faollashtirilgan.",
+    NAME_REQUIRED: "Ism va familiyangizni kiriting.",
+  };
+  const uzCyrl: Record<string, string> = {
+    ACCOUNT_NOT_FOUND: "Аккаунт топилмади. Iumrah ID ёки emailни текширинг.",
+    INVALID_CREDENTIALS: "Iumrah ID/email ёки парол нотўғри.",
+    ACCOUNT_PASSWORD_INVALID: "Парол нотўғри.",
+    DEVICE_INVALID: "Браузерни рўйхатдан ўтказиб бўлмади. Саҳифани янгилаб, қайта уриниб кўринг.",
+    GOOGLE_AUTH_NOT_CONFIGURED: "Google орқали кириш ҳали созланмаган.",
+    APPLE_TOKEN_INVALID: "Apple орқали кириш тасдиқланмади.",
+    EMAIL_INVALID: "Тўғри email манзилини киритинг.",
+    EMAIL_ALREADY_CONNECTED: "Бу email Iumrah ID билан боғланган. Тизимга киринг ёки паролни тикланг.",
+    EMAIL_RATE_LIMITED: "Код сўровлари жуда кўп. Кейинроқ қайта уриниб кўринг.",
+    EMAIL_DELIVERY_NOT_CONFIGURED: "Тасдиқлаш emailини юбориш ҳали созланмаган.",
+    EMAIL_DELIVERY_UNAVAILABLE: "Emailни юбориб бўлмади. Қайта уриниб кўринг.",
+    VERIFICATION_CODE_INVALID: "Код нотўғри ёки муддати тугаган.",
+    PASSWORD_TOO_WEAK: "Парол камида 8 та белгидан иборат бўлиши керак.",
+    ACCOUNT_ALREADY_ACTIVE: "Бу Iumrah ID учун аккаунт аллақачон фаоллаштирилган.",
+    NAME_REQUIRED: "Исм ва фамилиянгизни киритинг.",
+  };
+  if (locale === "uz") return uz[code] ?? "Amalni bajarib bo‘lmadi. Qayta urinib ko‘ring.";
+  if (locale === "uz-Cyrl") return uzCyrl[code] ?? "Амални бажариб бўлмади. Қайта уриниб кўринг.";
   return locale === "ru" ? (ru[code] ?? "Не удалось выполнить действие. Попробуйте ещё раз.") : (en[code] ?? "We couldn't complete that action. Please try again.");
 }
 
@@ -269,7 +315,7 @@ function TripCard({ trip, copy, locale }: { trip: DashboardTrip; copy: Copy; loc
     <article className={styles.tripCard}>
       <div className={styles.tripTop}>
         <div>
-          <span>{trip.bookingDisplayNumber || "Iumrah trip"}</span>
+          <span>{trip.bookingDisplayNumber || (({ ru: "Поездка Iumrah", en: "Iumrah trip", uz: "Iumrah safari", "uz-Cyrl": "Iumrah сафари", tr: "Iumrah seyahati", id: "Perjalanan Iumrah", ms: "Perjalanan Iumrah" } as Record<string, string>)[locale] ?? "Iumrah trip")}</span>
           <strong>{route}</strong>
         </div>
         <span className={styles.statusPill} data-status={trip.status.toLowerCase()}>{statusLabel(trip.status, locale)}</span>
@@ -637,7 +683,13 @@ export function PublicIdentityExperience({ id, shareToken }: { id: string; share
   const identity = data?.identity;
   const active = data?.trips.find((trip) => !isPastTrip(trip)) ?? null;
   const previous = data?.trips.filter(isPastTrip) ?? [];
-  const name = identity?.displayName || (locale === "ru" ? "Паломник Iumrah" : "Iumrah pilgrim");
+  const publicLabels = {
+    ru: { name: "Паломник Iumrah", card: "Защищённая Iumrah ID-карта", linked: "Эта ссылка подтверждена Iumrah и показывает только безопасную часть маршрута — без контактов, паспорта, платежей и приватных документов.", closed: "Данные поездки открываются только по подписанной QR-ссылке владельца. По одному номеру ID приватная информация не раскрывается." },
+    en: { name: "Iumrah pilgrim", card: "Protected Iumrah ID card", linked: "This Iumrah link shows only a safe trip summary — never contact, passport, payment or private-document data.", closed: "Trip data opens only through the owner’s signed QR link. A numeric ID alone never exposes private travel data." },
+    uz: { name: "Iumrah ziyoratchisi", card: "Himoyalangan Iumrah ID kartasi", linked: "Bu havola Iumrah tomonidan tasdiqlangan va faqat safarning xavfsiz qismini ko‘rsatadi — aloqa, pasport, to‘lov va shaxsiy hujjatlarsiz.", closed: "Safar ma’lumotlari faqat egasining tasdiqlangan QR havolasi orqali ochiladi. ID raqamining o‘zi maxfiy ma’lumotlarni ko‘rsatmaydi." },
+    "uz-Cyrl": { name: "Iumrah зиёратчиси", card: "Ҳимояланган Iumrah ID картаси", linked: "Бу ҳавола Iumrah томонидан тасдиқланган ва фақат сафарнинг хавфсиз қисмини кўрсатади — алоқа, паспорт, тўлов ва шахсий ҳужжатларсиз.", closed: "Сафар маълумотлари фақат эгасининг тасдиқланган QR ҳаволаси орқали очилади. ID рақамининг ўзи махфий маълумотларни кўрсатмайди." },
+  }[locale === "tr" || locale === "id" || locale === "ms" ? "en" : locale];
+  const name = identity?.displayName || publicLabels.name;
 
   return (
     <main className={styles.page}>
@@ -649,9 +701,9 @@ export function PublicIdentityExperience({ id, shareToken }: { id: string; share
           <div className={styles.identityBottom}><span><Symbol name="shield" size={16} />{identity?.verified ? copy.verified : "Iumrah ID"}</span><small>iumrah.app</small></div>
         </div>
         <div className={styles.publicCopy}>
-          <span className={styles.eyebrow}>IUMRAH DIGITAL PILGRIM IDENTITY</span>
-          <h2>{loading ? copy.loading : identity ? name : (locale === "ru" ? "Защищённая Iumrah ID-карта" : "Protected Iumrah ID card")}</h2>
-          <p>{identity ? (locale === "ru" ? "Эта ссылка подтверждена Iumrah и показывает только безопасную часть маршрута — без контактов, паспорта, платежей и приватных документов." : "This Iumrah link shows only a safe trip summary — never contact, passport, payment or private-document data.") : (locale === "ru" ? "Данные поездки открываются только по подписанной QR-ссылке владельца. По одному номеру ID приватная информация не раскрывается." : "Trip data opens only through the owner’s signed QR link. A numeric ID alone never exposes private travel data.")}</p>
+          <span className={styles.eyebrow}>{({ ru: "ЦИФРОВОЙ ID ПАЛОМНИКА", en: "DIGITAL PILGRIM ID", uz: "ZIYORATCHINING RAQAMLI ID KARTASI", "uz-Cyrl": "ЗИЁРАТЧИНИНГ РАҚАМЛИ ID КАРТАСИ", tr: "DİJİTAL HACI KİMLİĞİ", id: "IDENTITAS DIGITAL JAMAAH", ms: "IDENTITI DIGITAL JEMAAH" } as Record<string, string>)[locale]}</span>
+          <h2>{loading ? copy.loading : identity ? name : publicLabels.card}</h2>
+          <p>{identity ? publicLabels.linked : publicLabels.closed}</p>
           {identity ? <PublicButton tone="quiet" size="compact" onClick={() => { void navigator.clipboard.writeText(identity.iumrahID); setPublicCopied(true); window.setTimeout(() => setPublicCopied(false), 1400); }}>{publicCopied ? copy.copied : copy.copyID}</PublicButton> : <PublicButtonLink href={`/account?id=${encodeURIComponent(normalized)}`} trailingIcon="arrowRight">{copy.signIn}</PublicButtonLink>}
         </div>
       </section>

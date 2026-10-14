@@ -130,7 +130,7 @@ export function SupportHomeClient() {
                 <span className={styles.bookingDot}><i /></span>
                 <span className={styles.bookingText}>
                   <strong>{t('Care привязан к вашей активной поездке')}</strong>
-                  <small>№ {shortID} · {route} · {booking.draft.tier}</small>
+                  <small>№ {shortID} · {route} · {({ economy: { ru: "Эконом", en: "Economy", uz: "Tejamkor", "uz-Cyrl": "Тежамкор" }, standard: { ru: "Стандарт", en: "Standard", uz: "Standart", "uz-Cyrl": "Стандарт" }, comfort: { ru: "Комфорт", en: "Comfort", uz: "Qulaylik", "uz-Cyrl": "Қулайлик" }, luxury: { ru: "Люкс", en: "Luxury", uz: "Lyuks", "uz-Cyrl": "Люкс" } } as Record<string, Record<string, string>>)[booking.draft.tier]?.[locale] ?? booking.draft.tier}</small>
                 </span>
                 <CupertinoIcon name="chevron_right" size={15} />
               </Link>

@@ -72,8 +72,8 @@ function Cupertino({ name, size = 18 }: { name: string; size?: number }) {
   return <span aria-hidden="true" style={{ width: size, height: size, flex: `0 0 ${size}px`, display: "inline-flex", alignItems: "center", justifyContent: "center", fontFamily: "IumrahCupertinoIcons", fontSize: size, lineHeight: 1, fontWeight: 400, fontStyle: "normal", fontFeatureSettings: '"liga"', WebkitFontFeatureSettings: '"liga"', WebkitFontSmoothing: "antialiased" }}>{name}</span>;
 }
 
-function roomName(hotel: HotelSummary, roomId: string | null) {
-  return hotel.rooms.find((room) => room.id === roomId)?.name ?? "Подходящий номер";
+function roomName(hotel: HotelSummary, roomId: string | null, locale: SiteLocale) {
+  return hotel.rooms.find((room) => room.id === roomId)?.name ?? localizeGeneratorText("Подходящий номер", locale);
 }
 
 function cover(hotel: HotelSummary) {
@@ -386,9 +386,9 @@ export function FinalPackageStep({
         // The booking itself is already saved; reconciliation can retry later from /booking.
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (error) {
-      const raw = error instanceof Error ? error.message : "";
-      setBookingError(raw && !raw.includes("BOOKING_") ? raw : localizeGeneratorText("Не удалось создать бронирование. Проверьте соединение и попробуйте ещё раз.", locale));
+    } catch {
+      // Server diagnostics must never appear untranslated (or expose internals).
+      setBookingError(localizeGeneratorText("Не удалось создать бронирование. Проверьте соединение и попробуйте ещё раз.", locale));
     } finally { setSubmitting(false); }
   }
 
@@ -457,8 +457,8 @@ export function FinalPackageStep({
       <ServiceRow icon="airplane" title={localizeGeneratorText("Перелёт туда", locale)} subtitle={`${draft.journey.outbound.airline} · ${draft.journey.outbound.flight_number}`} expanded={expanded === "outbound"} onToggle={() => setExpanded(expanded === "outbound" ? null : "outbound")}>
         <FlightDetail leg={draft.journey.outbound} />
       </ServiceRow>
-      <ServiceRow icon="building_2_fill" title={localizeGeneratorText("Отель в Мекке", locale)} subtitle={draft.makkahHotel.name} expanded={expanded === "makkah"} onToggle={() => setExpanded(expanded === "makkah" ? null : "makkah")}><HotelDetail hotel={draft.makkahHotel} city="Makkah" room={roomName(draft.makkahHotel, draft.makkahRoomId)} /></ServiceRow>
-      {localizeGeneratorText(draft.stay.madinahNights > 0 ? <ServiceRow icon="building_2_fill" title={localizeGeneratorText("Отель в Медине", locale)} subtitle={draft.madinahHotel.name} expanded={expanded === "madinah"} onToggle={() => setExpanded(expanded === "madinah" ? null : "madinah")}><HotelDetail hotel={draft.madinahHotel} city="Madinah" room={roomName(draft.madinahHotel, draft.madinahRoomId)} /></ServiceRow> : null, locale)}
+      <ServiceRow icon="building_2_fill" title={localizeGeneratorText("Отель в Мекке", locale)} subtitle={draft.makkahHotel.name} expanded={expanded === "makkah"} onToggle={() => setExpanded(expanded === "makkah" ? null : "makkah")}><HotelDetail hotel={draft.makkahHotel} city="Makkah" room={roomName(draft.makkahHotel, draft.makkahRoomId, locale)} /></ServiceRow>
+      {localizeGeneratorText(draft.stay.madinahNights > 0 ? <ServiceRow icon="building_2_fill" title={localizeGeneratorText("Отель в Медине", locale)} subtitle={draft.madinahHotel.name} expanded={expanded === "madinah"} onToggle={() => setExpanded(expanded === "madinah" ? null : "madinah")}><HotelDetail hotel={draft.madinahHotel} city="Madinah" room={roomName(draft.madinahHotel, draft.madinahRoomId, locale)} /></ServiceRow> : null, locale)}
       <ServiceRow icon="airplane" title={localizeGeneratorText("Перелёт обратно", locale)} subtitle={`${draft.journey.inbound.airline} · ${draft.journey.inbound.flight_number}`} expanded={expanded === "return"} onToggle={() => setExpanded(expanded === "return" ? null : "return")}><FlightDetail leg={draft.journey.inbound} /></ServiceRow>
       <ServiceRow icon="car_fill" title={localizeGeneratorText("Полный трансфер", locale)} subtitle={currentVehicle.name} expanded={expanded === "transfer"} onToggle={() => setExpanded(expanded === "transfer" ? null : "transfer")}><TransferDetail vehicle={currentVehicle} journey={draft.journey} includesMadinah={draft.stay.madinahNights > 0} train={draft.haramainEnabled} /></ServiceRow>
       {localizeGeneratorText(draft.haramainEnabled ? <ServiceRow icon="train_style_one" title="Haramain High Speed Railway" subtitle={generatorTemplate(locale)`Мекка ↔ Медина · ${localizeGeneratorText(draft.haramainFareClass === "business" ? "Business" : "Standard", locale)} · ${draft.haramainTicketCount} бил.`} expanded={expanded === "haramain"} onToggle={() => setExpanded(expanded === "haramain" ? null : "haramain")}><HaramainDetail count={draft.haramainTicketCount} fare={draft.haramainFareClass} /></ServiceRow> : null, locale)}
@@ -500,7 +500,7 @@ function StaticService({ icon, title }: { icon: string; title: string }) {
 
 function FlightDetail({ leg }: { leg: DirectJourneyOption["outbound"] }) {
   const { locale } = useSiteLocale();
-  return <div className={styles.flightDetail}><div><span><strong>{localizeGeneratorText(leg.origin, locale)}</strong><small>{localizeGeneratorText(new Intl.DateTimeFormat(generatorDateLocale(locale), { day: "numeric", month: "short" }).format(new Date(leg.departure_at)), locale)}</small><b>{localizeGeneratorText(formatTime(leg.departure_at), locale)}</b></span><span className={styles.flightCenter}><Cupertino name="airplane" size={17} /><small>{localizeGeneratorText(Math.floor(leg.duration_minutes / 60), locale)}{localizeGeneratorText(locale === "tr" ? "sa. " : locale === "id" ? "jam " : locale === "ms" ? "jam " : locale === "en" ? "h " : locale === "uz" || locale === "uz-Cyrl" ? "soat " : "ч ", locale)}{localizeGeneratorText(leg.duration_minutes % 60 ? generatorTemplate(locale)`${leg.duration_minutes % 60}м` : "", locale)}</small></span><span className={styles.flightEnd}><strong>{localizeGeneratorText(leg.destination, locale)}</strong><small>{localizeGeneratorText(new Intl.DateTimeFormat(generatorDateLocale(locale), { day: "numeric", month: "short" }).format(new Date(leg.arrival_at)), locale)}</small><b>{localizeGeneratorText(formatTime(leg.arrival_at), locale)}</b></span></div><div className={styles.detailChips}><span><Cupertino name="airplane" size={13} /> {localizeGeneratorText(leg.stops === 0 ? localizeGeneratorText("Прямой", locale) : generatorTemplate(locale)`${leg.stops} перес.`, locale)}</span>{localizeGeneratorText(leg.cabin_class ? <span><Cupertino name="person_crop_rectangle" size={13} /> {localizeGeneratorText(leg.cabin_class, locale)}</span> : null, locale)}</div></div>;
+  return <div className={styles.flightDetail}><div><span><strong>{localizeGeneratorText(leg.origin, locale)}</strong><small>{localizeGeneratorText(new Intl.DateTimeFormat(generatorDateLocale(locale), { day: "numeric", month: "short" }).format(new Date(leg.departure_at)), locale)}</small><b>{localizeGeneratorText(formatTime(leg.departure_at), locale)}</b></span><span className={styles.flightCenter}><Cupertino name="airplane" size={17} /><small>{localizeGeneratorText(Math.floor(leg.duration_minutes / 60), locale)}{localizeGeneratorText(locale === "tr" ? "sa. " : locale === "id" ? "jam " : locale === "ms" ? "jam " : locale === "en" ? "h " : locale === "uz" ? "soat " : locale === "uz-Cyrl" ? "соат " : "ч ", locale)}{localizeGeneratorText(leg.duration_minutes % 60 ? generatorTemplate(locale)`${leg.duration_minutes % 60}м` : "", locale)}</small></span><span className={styles.flightEnd}><strong>{localizeGeneratorText(leg.destination, locale)}</strong><small>{localizeGeneratorText(new Intl.DateTimeFormat(generatorDateLocale(locale), { day: "numeric", month: "short" }).format(new Date(leg.arrival_at)), locale)}</small><b>{localizeGeneratorText(formatTime(leg.arrival_at), locale)}</b></span></div><div className={styles.detailChips}><span><Cupertino name="airplane" size={13} /> {localizeGeneratorText(leg.stops === 0 ? localizeGeneratorText("Прямой", locale) : generatorTemplate(locale)`${leg.stops} перес.`, locale)}</span>{localizeGeneratorText(leg.cabin_class ? <span><Cupertino name="person_crop_rectangle" size={13} /> {localizeGeneratorText(leg.cabin_class, locale)}</span> : null, locale)}</div></div>;
 }
 
 function HotelDetail({ hotel, city, room }: { hotel: HotelSummary; city: string; room: string }) {
