@@ -253,6 +253,9 @@ function savingsMoney(value: number, locale: SiteLocale) {
 function friendlyGeneratorError(error: unknown, fallback: string) {
   const raw = error instanceof Error ? error.message.trim() : "";
   if (!raw) return fallback;
+  // Safari may surface a broken network URL or a non-JSON response with this
+  // generic English DOMException. Show an actionable localized step error.
+  if (/string did not match the expected pattern|invalid url|failed to fetch|load failed|networkerror|unexpected token|invalid json|syntaxerror/i.test(raw)) return fallback;
   if (/D1_ERROR|SQLITE_ERROR|near \"%\"|INTERNAL_SERVER_ERROR|WORKER_EXCEPTION/i.test(raw)) return fallback;
   if (/PRIMARY_HOTEL|HOTEL.*UNAVAILABLE|HOTELS_UNAVAILABLE/i.test(raw)) return "Сейчас не удалось загрузить актуальные отели. Попробуйте ещё раз через несколько секунд.";
   if (/FLIGHT|RECOMMENDATION|PUBLISHED/i.test(raw)) return "Сейчас не удалось обновить опубликованные рейсы. Попробуйте ещё раз.";

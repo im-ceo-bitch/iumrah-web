@@ -283,9 +283,9 @@ export async function fetchCuratedRecommendations(origin: string, baseUrl?: stri
     ? apiUrl(`/api/package/flights/recommendations?${params.toString()}`, baseUrl)
     : `/api/storefront/flight-recommendations?${params.toString()}`;
   const response = await fetch(endpoint, { cache: "no-store" });
-  const body = await response.json() as { ok?: boolean; recommendations?: CuratedFlightRecommendation[]; error?: string };
-  if (!response.ok || !body.ok) throw new Error(body.error || "FLIGHTS_UNAVAILABLE");
-  return (body.recommendations ?? []).filter((item) => item.nonstop);
+  const body = await response.json().catch(() => null) as { ok?: boolean; recommendations?: CuratedFlightRecommendation[]; error?: string } | null;
+  if (!response.ok || !body?.ok) throw new Error(body?.error || "FLIGHTS_UNAVAILABLE");
+  return (Array.isArray(body.recommendations) ? body.recommendations : []).filter((item) => item.nonstop);
 }
 
 export async function fetchStorefrontFlightBoard(origin = "TAS", baseUrl?: string): Promise<StorefrontFlightBoardResponse> {
@@ -422,9 +422,17 @@ export async function resolvePublishedSelection(input: {
   outboundDestination?: "JED" | "MED";
   returnOrigin?: "JED" | "MED";
 }, baseUrl?: string): Promise<DirectJourneyOption> {
-  const response = await fetch(apiUrl("/api/package/flights/recommendations/resolve", baseUrl), {
+  // The customer-facing generator is served from iumrah.uz as well as
+  // iumrah.app. Resolve selected flights through the same-origin Next proxy,
+  // like recommendations and quotes, instead of posting to a route that only
+  // exists on the canonical PackageEngine worker.
+  const endpoint = baseUrl
+    ? apiUrl("/api/package/flights/recommendations/resolve", baseUrl)
+    : "/api/storefront/flight-resolve";
+  const response = await fetch(endpoint, {
     method: "POST",
     headers: { "content-type": "application/json" },
+    cache: "no-store",
     body: JSON.stringify({
       completeID: input.selection.completeID,
       outboundID: input.selection.outboundID,
@@ -436,8 +444,12 @@ export async function resolvePublishedSelection(input: {
       returnDestination: input.origin.toUpperCase(),
     }),
   });
-  const body = await response.json() as ResolveResponse;
-  if (!response.ok || !body.ok) throw new Error(body.error || "FLIGHT_SELECTION_UNAVAILABLE");
+  // Safari can surface an HTML error page as an opaque parsing exception.
+  // Keep UI failures machine-readable and do not proceed with an invalid fare.
+  const body = await response.json().catch(() => null) as ResolveResponse | null;
+  if (!response.ok || !body?.ok || !body.providerItineraryID || !body.outbound || !body.inbound) {
+    throw new Error(body?.error || "FLIGHT_SELECTION_UNAVAILABLE");
+  }
   return {
     id: body.providerItineraryID,
     providerItineraryId: body.providerItineraryID,
@@ -455,8 +467,8 @@ export async function fetchPrimaryHotel(tier: PackageTier, city: "Makkah" | "Mad
   const path = `/api/package/primary-hotel?tier=${tier}&stars=${stars}&city=${encodeURIComponent(city)}`;
   const url = baseUrl ? apiUrl(path, baseUrl) : `/api/storefront/primary-hotel?tier=${tier}&stars=${stars}&city=${encodeURIComponent(city)}`;
   const response = await fetch(url, { cache: "no-store" });
-  const body = await response.json() as PrimaryHotelResolution & { error?: string };
-  if (!response.ok || !body.ok) throw new Error(body.error || "HOTEL_UNAVAILABLE");
+  const body = await response.json().catch(() => null) as (PrimaryHotelResolution & { error?: string }) | null;
+  if (!response.ok || !body?.ok) throw new Error(body?.error || "HOTEL_UNAVAILABLE");
   return body;
 }
 
@@ -465,8 +477,8 @@ export async function fetchHotelDetail(id: string, baseUrl?: string): Promise<Ho
     ? apiUrl(`/api/catalog/hotels/${encodeURIComponent(id)}`, baseUrl)
     : `/api/storefront/hotel-detail?id=${encodeURIComponent(id)}`;
   const response = await fetch(url, { cache: "no-store" });
-  const body = await response.json() as { ok?: boolean; hotel?: HotelSummary; error?: string };
-  if (!response.ok || !body.hotel) throw new Error(body.error || "HOTEL_DETAIL_UNAVAILABLE");
+  const body = await response.json().catch(() => null) as { ok?: boolean; hotel?: HotelSummary; error?: string } | null;
+  if (!response.ok || !body?.hotel) throw new Error(body?.error || "HOTEL_DETAIL_UNAVAILABLE");
   return body.hotel;
 }
 
@@ -475,8 +487,8 @@ export async function fetchRoomCategories(hotelId: string, baseUrl?: string): Pr
     ? apiUrl(`/api/package/hotel/${encodeURIComponent(hotelId)}/room-categories`, baseUrl)
     : `/api/storefront/hotel-rooms?id=${encodeURIComponent(hotelId)}`;
   const response = await fetch(url, { cache: "no-store" });
-  const body = await response.json() as { ok?: boolean; categories?: RoomCategory[]; error?: string };
-  if (!response.ok || !body.ok) throw new Error(body.error || "ROOMS_UNAVAILABLE");
+  const body = await response.json().catch(() => null) as { ok?: boolean; categories?: RoomCategory[]; error?: string } | null;
+  if (!response.ok || !body?.ok) throw new Error(body?.error || "ROOMS_UNAVAILABLE");
   return body.categories ?? [];
 }
 
@@ -567,8 +579,8 @@ export async function requestPackageQuote(input: {
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
   });
-  const result = await response.json() as { ok?: boolean; quote?: PackageQuote; error?: string };
-  if (!response.ok || !result.ok || !result.quote) throw new Error(result.error || "QUOTE_UNAVAILABLE");
+  const result = await response.json().catch(() => null) as { ok?: boolean; quote?: PackageQuote; error?: string } | null;
+  if (!response.ok || !result?.ok || !result.quote) throw new Error(result?.error || "QUOTE_UNAVAILABLE");
   return result.quote;
 }
 
