@@ -11,6 +11,8 @@ import {
   type BookingStatus,
 } from "@/lib/booking-store";
 
+import { deliverTelegramNotice, queueTelegramNotice } from "@/lib/telegram-booking";
+
 export const dynamic = "force-dynamic";
 
 type Params = { params: Promise<{ id: string }> };
@@ -88,6 +90,11 @@ export async function PATCH(request: Request, { params }: Params) {
       db.prepare("INSERT INTO booking_events (booking_id, status, actor_type, actor_id, note, created_at) VALUES (?, ?, 'staff', ?, ?, ?)")
         .bind(id, requested, session.sub, `Status moved to ${requested}`, now),
     ]);
+    // A notification is attached to the committed status change, not to a UI action.
+    try {
+      await queueTelegramNotice(db, id, requested);
+      await deliverTelegramNotice(db, id, requested);
+    } catch (noticeError) { console.error("telegram-booking-status-notice-failed", noticeError); }
     return NextResponse.json({ ok: true, status: requested, updatedAt: now }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("admin-booking-status-failed", error);

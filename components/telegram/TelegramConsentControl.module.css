@@ -1,0 +1,21 @@
+.control {
+  border: 1px solid rgba(0,136,204,.16);
+  border-radius: 18px;
+  padding: 15px;
+  background: linear-gradient(135deg,#f7fcff,#fff);
+  color: #172638;
+}
+.control[data-compact="true"] { margin-top: 15px; }
+.heading { display: flex; align-items: flex-start; gap: 12px; }
+.icon { flex: 0 0 36px; width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: #e9f6fd; color: #168dca; font-size: 21px; }
+.heading strong { display: block; font-weight: 750; font-size: 14px; }
+.heading p { margin: 5px 0 12px; color: #586f7d; font-size: 12px; line-height: 1.5; }
+.button { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; border: none; border-radius: 12px; background: #229ed9; color: #fff; font-weight: 750; font-size: 13px; cursor: pointer; }
+.button:disabled { cursor: default; opacity: .6; }
+.note,.confirmed,.unavailable { display: block; margin-top: 10px; font-size: 11px; line-height: 1.5; color: #687a87; }
+.confirmed { color: #168049; }
+.error { margin-top: 10px; color: #a33232; font-size: 12px; }
+.error button { color: #a33232; border: 0; background: none; text-decoration: underline; cursor: pointer; }
+
+.disconnect { display:block; margin: 9px auto 0; border: 0; padding: 4px; background: transparent; color: #607583; text-decoration: underline; font-size: 11px; cursor: pointer; }
+.disconnect:disabled { opacity: .55; }

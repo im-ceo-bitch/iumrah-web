@@ -24,6 +24,8 @@ import {
   type BookingTravelerDetails,
 } from "@/lib/booking-store";
 
+import { consentStatements, deliverTelegramNotice, ensureTelegramBookingSchema, findValidConsent, queueTelegramNotice } from "@/lib/telegram-booking";
+
 export const dynamic = "force-dynamic";
 
 const plans = new Set<PlanId>(["economy", "standard", "comfort", "luxury"]);
@@ -183,12 +185,12 @@ export async function POST(request: Request) {
   const length = Number(request.headers.get("content-length") ?? 0);
   if ((!multipart && length > 160_000) || (multipart && length > 70_000_000)) return NextResponse.json({ error: "PAYLOAD_TOO_LARGE" }, { status: 413 });
 
-  let rawBooking: unknown; let rawLang: unknown; let form: FormData | null = null;
+  let rawBooking: unknown; let rawLang: unknown; let rawConsent: unknown; let form: FormData | null = null;
   try {
     if (multipart) {
-      form = await request.formData(); rawLang = form.get("lang"); const raw = form.get("booking"); if (typeof raw !== "string") throw new Error("INVALID_BOOKING"); rawBooking = JSON.parse(raw) as unknown;
+      form = await request.formData(); rawLang = form.get("lang"); rawConsent = form.get("telegramConsentTicket"); const raw = form.get("booking"); if (typeof raw !== "string") throw new Error("INVALID_BOOKING"); rawBooking = JSON.parse(raw) as unknown;
     } else {
-      const body: unknown = await request.json(); rawBooking = record(body) ? body.booking : undefined; rawLang = record(body) ? body.lang : undefined;
+      const body: unknown = await request.json(); rawBooking = record(body) ? body.booking : undefined; rawLang = record(body) ? body.lang : undefined; rawConsent = record(body) ? body.telegramConsentTicket : undefined;
     }
   } catch { return NextResponse.json({ error: "INVALID_REQUEST" }, { status: 400 }); }
 
@@ -214,6 +216,17 @@ export async function POST(request: Request) {
   const uploadedKeys: string[] = [];
   try {
     await ensureBookingSchema(db);
+    const consentTicket = typeof rawConsent === "string" ? rawConsent : "";
+    let verifiedConsent: Awaited<ReturnType<typeof findValidConsent>> = null;
+    if (consentTicket) {
+      try {
+        await ensureTelegramBookingSchema(db);
+        verifiedConsent = await findValidConsent(db, consentTicket);
+      } catch (consentError) {
+        // An optional Telegram setup issue must never prevent checkout.
+        console.error("booking-telegram-consent-unavailable", consentError);
+      }
+    }
     const now = new Date().toISOString(); const id = makeBookingId(input.input.startDate.slice(0, 4)); const accessToken = makeBookingToken(); const accessTokenHash = await hashBookingToken(accessToken); const lang = normalizeLanguage(rawLang); const status = "AVAILABILITY_CHECK" as const;
     const booking: BookingPayload = { ...input, id, status, createdAt: now, updatedAt: now };
     const documentRows: Array<{ travelerIndex: number; key: string; fileName: string; contentType: string; size: number }> = [];
@@ -231,9 +244,19 @@ export async function POST(request: Request) {
         .bind(id, accessTokenHash, status, now, now, lang, input.planId, cents(input.totalUsd), cents(input.perPilgrimUsd), travelerCount, input.input.travelers.rooms, input.route.originCode, input.route.outboundDestination, input.route.returnOrigin, input.input.startDate, input.input.endDate, input.flight, input.hotelNames.makkah, input.hotelNames.madinah, JSON.stringify(booking)),
       db.prepare("INSERT INTO booking_events (booking_id, status, actor_type, actor_id, note, created_at) VALUES (?, ?, 'system', 'booking-api', ?, ?)").bind(id, status, input.travelerDetails ? "Traveller and passport details submitted; availability confirmation started." : "Booking submitted; availability confirmation started.", now),
       ...documentRows.map((doc) => db.prepare("INSERT INTO booking_documents (booking_id, traveler_index, kind, r2_key, file_name, content_type, size_bytes, created_at) VALUES (?, ?, 'passport', ?, ?, ?, ?, ?)").bind(id, doc.travelerIndex, doc.key, doc.fileName, doc.contentType, doc.size, now)),
+      ...(verifiedConsent ? consentStatements(db, id, verifiedConsent.ticketHash, now) : []),
     ];
     await db.batch(statements);
-    return NextResponse.json({ booking, accessToken }, { status: 201, headers: { "Cache-Control": "no-store" } });
+    // Delivery failures must never roll back a successfully committed booking.
+    let telegramNotification: "not_requested" | "sent" | "pending" = "not_requested";
+    if (verifiedConsent) {
+      telegramNotification = "pending";
+      try {
+        await queueTelegramNotice(db, id, status);
+        if (await deliverTelegramNotice(db, id, status)) telegramNotification = "sent";
+      } catch (noticeError) { console.error("telegram-booking-initial-notice-failed", noticeError); }
+    }
+    return NextResponse.json({ booking, accessToken, telegramNotification, telegramConsentExpired: Boolean(consentTicket && !verifiedConsent) }, { status: 201, headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (bucket) await Promise.allSettled(uploadedKeys.map((key) => bucket.delete(key)));
     console.error("booking-create-failed", error);

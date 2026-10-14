@@ -21,6 +21,7 @@ import {
   type WebPackageDraft,
 } from "@/lib/web-package";
 import styles from "./BookingClient.module.css";
+import { TelegramConsentControl } from "@/components/telegram/TelegramConsentControl";
 
 type Copy = {
   kicker: string; titleA: string; titleB: string; subtitle: string; packageLabel: string; pilgrims: string; pilgrim: string;
@@ -177,6 +178,7 @@ export function BookingClient() {
   const [phone, setPhone] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [telegram, setTelegram] = useState("");
+  const [telegramConsentTicket, setTelegramConsentTicket] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
   const [refundOpen, setRefundOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
@@ -224,8 +226,8 @@ export function BookingClient() {
     const profile: BookingContactProfile = { firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim(), telegram: telegram.trim(), whatsapp: whatsapp.trim() };
 
     try {
-      const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(bookingPayload(draft, profile, locale)) });
-      const result = await response.json() as { booking?: { id?: string }; accessToken?: string; error?: string };
+      const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...bookingPayload(draft, profile, locale), telegramConsentTicket }) });
+      const result = await response.json() as { booking?: { id?: string }; accessToken?: string; error?: string; telegramNotification?: string; telegramConsentExpired?: boolean };
       const bookingId = result.booking?.id ?? "";
       const accessToken = result.accessToken ?? "";
       if (!response.ok || !bookingId || !accessToken) throw new Error(result.error || "BOOKING_CREATE_FAILED");
@@ -241,6 +243,9 @@ export function BookingClient() {
       const reconciled = await reconcileStoredBooking(pending);
       setStored(reconciled.booking);
       if (!reconciled.commitOk || !reconciled.syncOk) setCommitWarning(t.syncWarning);
+      if (telegramConsentTicket && (result.telegramConsentExpired || result.telegramNotification !== "sent")) {
+        setCommitWarning(({ ru: "Бронирование создано, но Telegram не подтвердил доставку. Повторно разрешите уведомления ниже.", uz: "Bron yaratildi, lekin Telegram xabar yetkazilganini tasdiqlamadi. Quyida qayta ulang.", "uz-Cyrl": "Брон яратилди, лекин Telegram хабар етказилганини тасдиқламади. Қуйида қайта уланг.", en: "Booking created, but Telegram delivery was not confirmed. Reconnect below.", tr: "Rezervasyon oluşturuldu, ancak Telegram mesajın ulaştığını doğrulamadı. Aşağıdan yeniden bağlanın.", id: "Pemesanan dibuat, tetapi pengiriman pesan Telegram belum dikonfirmasi. Hubungkan kembali di bawah.", ms: "Tempahan dibuat, tetapi penghantaran mesej Telegram belum disahkan. Sambung semula di bawah." })[locale]);
+      }
     } catch {
       // Never expose provider diagnostics or untranslated API messages to customers.
       setError(t.createError);
@@ -295,6 +300,7 @@ export function BookingClient() {
 
     return <main className={styles.page}><div className={styles.container}><section className={`${styles.stateCard} ${styles.successState}`}><span className={`${styles.stateIcon} ${styles.successIcon}`}><Symbol name="check" size={26} /></span><span className={styles.eyebrow}>{t.successKicker}</span><h1>{t.successTitle}</h1><p>{t.successBody}</p><div className={styles.bookingNumber}><small>{t.bookingId}</small><strong>{stored.bookingDisplayNumber ?? stored.id}</strong></div><div className={styles.successRoute}><span>{formatTripDate(stored.draft.journey.outbound.departure_at)} — {formatTripDate(stored.draft.journey.inbound.departure_at)}</span><strong>{stored.draft.originCode} → {stored.draft.journey.outbound.destination}{medinahIncluded ? " · MED" : ""} → {stored.draft.originCode}</strong></div><div className={styles.successPrice}>{formatMoney(stored.draft.quote.totalPackagePrice, stored.draft.quote.currency)}</div>{(stored.pendingQuoteProof || commitWarning) ? <div className={styles.warning}>{commitWarning || t.syncing}</div> : null}<div className={styles.stateActions}><Link href="/support" className={styles.primaryLink}>iumrah Care <Symbol name="message" size={16} /></Link><Link href="/generator" className={styles.secondaryLink}>{t.newPackage}</Link></div></section>
 
+      <div style={{ marginTop: 18 }}><TelegramConsentControl locale={locale} bookingId={stored.id} bookingToken={stored.accessToken} /></div>
       <section className={styles.bookingDetailsSection}>
         <div className={styles.bookingDetailsHeader}>
           <div>
@@ -321,7 +327,7 @@ export function BookingClient() {
         </article>
       </section></div>
 
-      {profileOpen ? <ProfileCaptureSheet t={t} firstName={firstName} lastName={lastName} phone={phone} telegram={telegram} whatsapp={whatsapp} valid={valid} submitting={savingProfile} setFirstName={setFirstName} setLastName={setLastName} setPhone={setPhone} setTelegram={setTelegram} setWhatsapp={setWhatsapp} onClose={() => setProfileOpen(false)} onSubmit={() => void saveProfileChanges()} /> : null}</main>;
+      {profileOpen ? <ProfileCaptureSheet t={t} firstName={firstName} lastName={lastName} phone={phone} telegram={telegram} whatsapp={whatsapp} valid={valid} submitting={savingProfile} setFirstName={setFirstName} setLastName={setLastName} setPhone={setPhone} setTelegram={setTelegram} setWhatsapp={setWhatsapp} onTelegramTicket={setTelegramConsentTicket} bookingId={stored.id} bookingToken={stored.accessToken} locale={locale} onClose={() => setProfileOpen(false)} onSubmit={() => void saveProfileChanges()} /> : null}</main>;
   }
 
   if (!draft) return null;
@@ -379,7 +385,7 @@ export function BookingClient() {
 
       {refundOpen ? <RefundPolicySheet locale={locale} done={t.close} onClose={() => setRefundOpen(false)} /> : null}
       {paymentOpen ? <PaymentSecuritySheet locale={locale} t={t} onClose={() => setPaymentOpen(false)} /> : null}
-      {profileOpen ? <ProfileCaptureSheet t={t} firstName={firstName} lastName={lastName} phone={phone} telegram={telegram} whatsapp={whatsapp} valid={valid} submitting={submitting} setFirstName={setFirstName} setLastName={setLastName} setPhone={setPhone} setTelegram={setTelegram} setWhatsapp={setWhatsapp} onClose={() => setProfileOpen(false)} onSubmit={() => void submitBooking()} /> : null}
+      {profileOpen ? <ProfileCaptureSheet t={t} firstName={firstName} lastName={lastName} phone={phone} telegram={telegram} whatsapp={whatsapp} valid={valid} submitting={submitting} setFirstName={setFirstName} setLastName={setLastName} setPhone={setPhone} setTelegram={setTelegram} setWhatsapp={setWhatsapp} onTelegramTicket={setTelegramConsentTicket} locale={locale} onClose={() => setProfileOpen(false)} onSubmit={() => void submitBooking()} /> : null}
     </main>
   );
 }
@@ -479,12 +485,12 @@ function PolicyRule({ rule }: { rule: CheckoutPolicyPoint }) {
   return <article className={styles.policyRule}><div className={styles.policyRuleHead}><span><Symbol name={rule.icon} size={16} /></span><div><strong>{rule.title}</strong>{rule.badge ? <small>{rule.badge}</small> : null}</div></div><p>{rule.body}</p></article>;
 }
 
-function ProfileCaptureSheet({ t, firstName, lastName, phone, telegram, whatsapp, valid, submitting, setFirstName, setLastName, setPhone, setTelegram, setWhatsapp, onClose, onSubmit }: {
+function ProfileCaptureSheet({ t, firstName, lastName, phone, telegram, whatsapp, valid, submitting, setFirstName, setLastName, setPhone, setTelegram, setWhatsapp, onTelegramTicket, bookingId, bookingToken, locale, onClose, onSubmit }: {
   t: Copy; firstName: string; lastName: string; phone: string; telegram: string; whatsapp: string; valid: boolean; submitting: boolean;
-  setFirstName: (value: string) => void; setLastName: (value: string) => void; setPhone: (value: string) => void; setTelegram: (value: string) => void; setWhatsapp: (value: string) => void; onClose: () => void; onSubmit: () => void;
+  setFirstName: (value: string) => void; setLastName: (value: string) => void; setPhone: (value: string) => void; setTelegram: (value: string) => void; setWhatsapp: (value: string) => void; onTelegramTicket: (ticket: string) => void; bookingId?: string; bookingToken?: string; locale: SiteLocale; onClose: () => void; onSubmit: () => void;
 }) {
   const action = <button type="button" className={styles.sheetNavAction} disabled={!valid || submitting} onClick={onSubmit}>{submitting ? <span className={styles.spinner} /> : t.save}</button>;
-  return <BottomSheet title={t.profileTitle} onClose={onClose} action={action}><div className={styles.profileFormBody}><section className={styles.profileInfoSection}><p>{t.profileBody}</p></section><small className={styles.profileSectionTitle}>{t.profileSection}</small><div className={styles.form}><label><span>{t.firstName}</span><input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" /></label><label><span>{t.lastName}</span><input value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" /></label><label><span>{t.phone}</span><input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label><label><span>{t.telegram}</span><input value={telegram} onChange={(event) => setTelegram(event.target.value)} autoCapitalize="none" placeholder="@username" /></label><label><span>{t.whatsapp}</span><input value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label></div></div></BottomSheet>;
+  return <BottomSheet title={t.profileTitle} onClose={onClose} action={action}><div className={styles.profileFormBody}><section className={styles.profileInfoSection}><p>{t.profileBody}</p></section><small className={styles.profileSectionTitle}>{t.profileSection}</small><div className={styles.form}><label><span>{t.firstName}</span><input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" /></label><label><span>{t.lastName}</span><input value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" /></label><label><span>{t.phone}</span><input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label><label><span>{t.telegram}</span><input value={telegram} onChange={(event) => setTelegram(event.target.value)} autoCapitalize="none" placeholder="@username" /></label><label><span>{t.whatsapp}</span><input value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label></div><TelegramConsentControl locale={locale} bookingId={bookingId} bookingToken={bookingToken} compact onTicket={(ticket) => onTelegramTicket(ticket)} /></div></BottomSheet>;
 }
 
 function BottomSheet({ title, onClose, action, children }: { title: string; onClose: () => void; action?: ReactNode; children: ReactNode }) {

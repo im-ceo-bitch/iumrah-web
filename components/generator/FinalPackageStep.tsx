@@ -24,6 +24,7 @@ import {
   type WebPackageDraft,
 } from "@/lib/web-package";
 import styles from "./FinalPackageStep.module.css";
+import { TelegramConsentControl } from "@/components/telegram/TelegramConsentControl";
 
 type HotelBundleLike = {
   makkahHotel: HotelSummary;
@@ -153,12 +154,13 @@ function PackageSheet({ kind, onClose }: { kind: Exclude<SheetKind, null>; onClo
   </div>;
 }
 
-function ProfileSheet({ busy, onClose, onContinue }: { busy: boolean; onClose: () => void; onContinue: (profile: BookingContactProfile) => void }) {
+function ProfileSheet({ busy, onClose, onContinue }: { busy: boolean; onClose: () => void; onContinue: (profile: BookingContactProfile, ticket: string) => void }) {
   const { locale } = useSiteLocale();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [telegram, setTelegram] = useState("");
+  const [telegramConsentTicket, setTelegramConsentTicket] = useState("");
   const valid = Boolean(firstName.trim() && lastName.trim() && whatsapp.trim().length >= 6);
   return <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event: MouseEvent<HTMLDivElement>) => { if (event.currentTarget === event.target) onClose(); }}>
     <section className={`${styles.infoSheet} ${styles.profileSheet}`} role="dialog" aria-modal="true" aria-label={localizeGeneratorText("Данные паломника", locale)}>
@@ -171,7 +173,8 @@ function ProfileSheet({ busy, onClose, onContinue }: { busy: boolean; onClose: (
         <label><span>WhatsApp</span><input value={whatsapp} onChange={(e: ChangeEvent<HTMLInputElement>) => setWhatsapp(e.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label>
         <label><span>Telegram</span><input value={telegram} onChange={(e: ChangeEvent<HTMLInputElement>) => setTelegram(e.target.value)} autoCapitalize="none" placeholder={localizeGeneratorText("@username (необязательно)", locale)} /></label>
       </div>
-      <button type="button" className={styles.sheetDone} disabled={!valid || busy} onClick={() => onContinue({ firstName: firstName.trim(), lastName: lastName.trim(), whatsapp: whatsapp.trim(), telegram: telegram.trim() })}>{localizeGeneratorText(busy ? localizeGeneratorText("Создаём бронирование…", locale) : localizeGeneratorText("Сохранить и продолжить", locale), locale)}</button>
+      <TelegramConsentControl locale={locale} compact onTicket={(ticket) => setTelegramConsentTicket(ticket)} />
+      <button type="button" className={styles.sheetDone} disabled={!valid || busy} onClick={() => onContinue({ firstName: firstName.trim(), lastName: lastName.trim(), whatsapp: whatsapp.trim(), telegram: telegram.trim() }, telegramConsentTicket)}>{localizeGeneratorText(busy ? localizeGeneratorText("Создаём бронирование…", locale) : localizeGeneratorText("Сохранить и продолжить", locale), locale)}</button>
     </section>
   </div>;
 }
@@ -182,7 +185,7 @@ function bookingReference(booking: StoredWebBooking) {
   return booking.id;
 }
 
-function BookingCelebration({ booking, onOpen, onHome }: { booking: StoredWebBooking; onOpen: () => void; onHome: () => void }) {
+function BookingCelebration({ booking, onOpen, onHome, telegramFailed = false }: { booking: StoredWebBooking; onOpen: () => void; onHome: () => void; telegramFailed?: boolean }) {
   const { locale } = useSiteLocale();
   const comingSoon = { ru: "Скоро", en: "Coming soon", uz: "Tez kunda", "uz-Cyrl": "Тез кунда", tr: "Yakında", id: "Segera hadir", ms: "Akan datang" }[locale];
   const [now, setNow] = useState(() => Date.now());
@@ -220,6 +223,7 @@ function BookingCelebration({ booking, onOpen, onHome }: { booking: StoredWebBoo
     <span className={styles.celebrationEyebrow}>{localizeGeneratorText("БРОНИРОВАНИЕ СОЗДАНО", locale)}</span>
     <h1>{localizeGeneratorText("Ваша Umrah создана", locale)}</h1>
     <p className={styles.celebrationLead}>{localizeGeneratorText("Бронирование передано на проверку наличия. Статус обновится автоматически — продолжать поездку удобнее в мобильном приложении iumrah.", locale)}</p>
+    {telegramFailed ? <p role="status" style={{ padding: 15, borderRadius: 14, background: "#fff1db", color: "#88541a" }}>{({ ru: "Бронь создана, но Telegram не подтвердил доставку. Откройте бронирование и подключите Telegram повторно.", uz: "Bron yaratildi, ammo Telegram xabar yetkazilganini tasdiqlamadi. Bronni ochib qayta ulang.", "uz-Cyrl": "Брон яратилди, аммо Telegram хабар етказилганини тасдиқламади. Бронни очиб қайта уланг.", en: "Booking created, but Telegram delivery was not confirmed. Open the booking to reconnect.", tr: "Rezervasyon oluşturuldu, ancak Telegram mesajın ulaştığını doğrulamadı. Yeniden bağlanmak için rezervasyonu açın.", id: "Pemesanan dibuat, tetapi pengiriman pesan Telegram belum dikonfirmasi. Buka pemesanan untuk menghubungkan kembali.", ms: "Tempahan dibuat, tetapi penghantaran mesej Telegram belum disahkan. Buka tempahan untuk menyambung semula." })[locale]}</p> : null}
 
     <div className={styles.availabilityTimer}>
       <span>{localizeGeneratorText("ПРОВЕРКА НАЛИЧИЯ", locale)}</span>
@@ -292,6 +296,7 @@ export function FinalPackageStep({
   const [profileOpen, setProfileOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [bookingError, setBookingError] = useState("");
+  const [telegramNoticeFailed, setTelegramNoticeFailed] = useState(false);
   const [createdBooking, setCreatedBooking] = useState<StoredWebBooking | null>(null);
   const [notificationAllowed, setNotificationAllowed] = useState(false);
 
@@ -363,16 +368,17 @@ export function FinalPackageStep({
     } catch { /* Browser may not expose notification permission in all modes. */ }
   }
 
-  async function createBooking(profile: BookingContactProfile) {
+  async function createBooking(profile: BookingContactProfile, telegramConsentTicket: string) {
     if (submitting) return;
     setSubmitting(true);
     setBookingError("");
     try {
-      const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(bookingPayload(draft, profile, locale)) });
-      const result = await response.json() as { booking?: { id?: string }; accessToken?: string; error?: string };
+      const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...bookingPayload(draft, profile, locale), telegramConsentTicket }) });
+      const result = await response.json() as { booking?: { id?: string }; accessToken?: string; error?: string; telegramNotification?: string; telegramConsentExpired?: boolean };
       const id = result.booking?.id ?? "";
       const accessToken = result.accessToken ?? "";
       if (!response.ok || !id || !accessToken) throw new Error(result.error || "BOOKING_CREATE_FAILED");
+      setTelegramNoticeFailed(Boolean(telegramConsentTicket && (result.telegramConsentExpired || result.telegramNotification !== "sent")));
       const safeDraft: StoredWebBooking["draft"] = { ...draft, quote: { totalPackagePrice: draft.quote.totalPackagePrice, pricePerPerson: draft.quote.pricePerPerson, currency: draft.quote.currency, isEstimated: draft.quote.isEstimated, quoteId: draft.quote.quoteId } };
       const pending: StoredWebBooking = { id, accessToken, createdAt: new Date().toISOString(), draft: safeDraft, profile, generatorTrace: buildGeneratorTrace(draft), pendingQuoteProof: draft.quote.quoteProof };
       saveBooking(pending);
@@ -392,7 +398,7 @@ export function FinalPackageStep({
     } finally { setSubmitting(false); }
   }
 
-  if (createdBooking) return <BookingCelebration booking={createdBooking} onOpen={() => router.push("/booking")} onHome={() => router.push("/")} />;
+  if (createdBooking) return <BookingCelebration booking={createdBooking} telegramFailed={telegramNoticeFailed} onOpen={() => router.push("/booking")} onHome={() => router.push("/")} />;
 
   return <div className={styles.finalPage}>
     <header className={styles.finalHeader}>
@@ -484,7 +490,7 @@ export function FinalPackageStep({
     {localizeGeneratorText(focusedTier === currentTier ? <button type="button" className={styles.primaryAction} onClick={() => setProfileOpen(true)} disabled={submitting}><span>{localizeGeneratorText(submitting ? localizeGeneratorText("Создаём бронирование…", locale) : localizeGeneratorText("Продолжить бронирование", locale), locale)}</span><Cupertino name="arrow_right" size={15} /></button> : focusedOption ? <button type="button" className={styles.primaryAction} onClick={() => applyComparison(focusedOption)}><span>{localizeGeneratorText("Выбрать ", locale)}{localizeGeneratorText(tierMeta[focusedTier].title, locale)}{localizeGeneratorText(focusedOption.quote ? ` · ${focusedOption.quote.totalPackagePrice >= currentQuote.totalPackagePrice ? "+" : "−"}${formatMoney(Math.abs(focusedOption.quote.totalPackagePrice - currentQuote.totalPackagePrice), focusedOption.quote.currency)}` : "", locale)}</span><Cupertino name="arrow_right" size={15} /></button> : null, locale)}
 
     {localizeGeneratorText(sheet ? <PackageSheet kind={sheet} onClose={() => setSheet(null)} /> : null, locale)}
-    {localizeGeneratorText(profileOpen ? <ProfileSheet busy={submitting} onClose={() => setProfileOpen(false)} onContinue={(profile) => void createBooking(profile)} /> : null, locale)}
+    {localizeGeneratorText(profileOpen ? <ProfileSheet busy={submitting} onClose={() => setProfileOpen(false)} onContinue={(profile, ticket) => void createBooking(profile, ticket)} /> : null, locale)}
   </div>;
 }
 
