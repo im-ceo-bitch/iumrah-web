@@ -44,3 +44,10 @@
   .section{margin-top:28px}.sectionHeading h2{font-size:25px}
   .listCard{border-radius:26px}
 }
+
+/* Linked help topics and main Help Center entry */
+.topicRow{text-decoration:none;color:inherit;transition:background var(--motion-fast) ease}
+.topicRow:hover{background:var(--color-surface-secondary)}
+.topicRow>svg:last-child,.topicRow>span:last-child{margin-left:auto}
+.helpBanner{min-height:var(--control-height-lg);padding:var(--space-4) var(--space-5);display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);background:var(--color-surface);border:var(--border-default);border-radius:var(--radius-card);text-decoration:none;color:var(--color-text-primary);font-weight:750}
+.helpBanner>span{display:flex;align-items:center;gap:var(--space-3)}

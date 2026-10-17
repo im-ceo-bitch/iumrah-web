@@ -4,6 +4,7 @@
  * Checks static literals and template keys, not live supplier descriptions or
  * browser-rendered layout. Usage: npm run verify:locales
  */
+import './test-help-center.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';

@@ -35,6 +35,7 @@ type FooterCopy = {
   packageEngineSystem: string;
   about: string;
   support: string;
+  help: string;
   telegram: string;
   chatgpt: string;
   privacy: string;
@@ -57,7 +58,7 @@ const COPY: Record<LegacySiteLocale, FooterCopy> = {
     download: "Загрузить в", appStore: "App Store", googlePlay: "Google Play",
     platform: "Платформа", services: "Сервисы", company: "Информация", integrations: "Интеграции", policies: "Политики",
     home: "Главная", flights: "Авиабилеты", hotels: "Отели", configurator: "Собрать Умру", id: "Iumrah ID", bookings: "Бронирования", journey: "Моя поездка",
-    care: "Iumrah Care", advisor: "Advisor", packageEngineSystem: "Система пакетов", about: "О проекте", support: "Поддержка",
+    care: "Iumrah Care", advisor: "Advisor", packageEngineSystem: "Система пакетов", about: "О проекте", support: "Поддержка", help: "Центр помощи",
     telegram: "Telegram", chatgpt: "ChatGPT",
     privacy: "Политика конфиденциальности", refund: "Политика возврата", terms: "Условия использования",
     quickHome: "Главное", quickHotels: "Отели", quickSupport: "Поддержка", quickAccount: "Аккаунт", quickAria: "Быстрая навигация",
@@ -72,7 +73,7 @@ const COPY: Record<LegacySiteLocale, FooterCopy> = {
     download: "Download on the", appStore: "App Store", googlePlay: "Google Play",
     platform: "Platform", services: "Services", company: "Company", integrations: "Integrations", policies: "Policies",
     home: "Home", flights: "Flights", hotels: "Hotels", configurator: "Build Umrah", id: "Iumrah ID", bookings: "Bookings", journey: "My trip",
-    care: "Iumrah Care", advisor: "Advisor", packageEngineSystem: "Package Engine System", about: "About", support: "Support",
+    care: "Iumrah Care", advisor: "Advisor", packageEngineSystem: "Package Engine System", about: "About", support: "Support", help: "Help Center",
     telegram: "Telegram", chatgpt: "ChatGPT",
     privacy: "Privacy Policy", refund: "Refund Policy", terms: "Terms of Use",
     quickHome: "Home", quickHotels: "Hotels", quickSupport: "Support", quickAccount: "Account", quickAria: "Quick navigation",
@@ -87,7 +88,7 @@ const COPY: Record<LegacySiteLocale, FooterCopy> = {
     download: "Yuklab oling", appStore: "App Store", googlePlay: "Google Play",
     platform: "Platforma", services: "Xizmatlar", company: "Ma’lumot", integrations: "Integratsiyalar", policies: "Siyosatlar",
     home: "Bosh sahifa", flights: "Aviabiletlar", hotels: "Mehmonxonalar", configurator: "Umra yaratish", id: "Iumrah ID", bookings: "Bronlar", journey: "Safarim",
-    care: "Iumrah Care", advisor: "Advisor", packageEngineSystem: "Paketlar tizimi", about: "Loyiha haqida", support: "Yordam",
+    care: "Iumrah Care", advisor: "Advisor", packageEngineSystem: "Paketlar tizimi", about: "Loyiha haqida", support: "Yordam", help: "Yordam markazi",
     telegram: "Telegram", chatgpt: "ChatGPT",
     privacy: "Maxfiylik siyosati", refund: "Qaytarish siyosati", terms: "Foydalanish shartlari",
     quickHome: "Bosh sahifa", quickHotels: "Mehmonxona", quickSupport: "Yordam", quickAccount: "Akkaunt", quickAria: "Tezkor navigatsiya",
@@ -102,7 +103,7 @@ const COPY: Record<LegacySiteLocale, FooterCopy> = {
     download: "Юклаб олинг", appStore: "App Store", googlePlay: "Google Play",
     platform: "Платформа", services: "Хизматлар", company: "Маълумот", integrations: "Интеграциялар", policies: "Сиёсатлар",
     home: "Бош саҳифа", flights: "Авиачипталар", hotels: "Меҳмонхоналар", configurator: "Умра яратиш", id: "Iumrah ID", bookings: "Бронлар", journey: "Сафарим",
-    care: "Iumrah Care", advisor: "Advisor", packageEngineSystem: "Пакетлар тизими", about: "Лойиҳа ҳақида", support: "Ёрдам",
+    care: "Iumrah Care", advisor: "Advisor", packageEngineSystem: "Пакетлар тизими", about: "Лойиҳа ҳақида", support: "Ёрдам", help: "Ёрдам маркази",
     telegram: "Telegram", chatgpt: "ChatGPT",
     privacy: "Махфийлик сиёсати", refund: "Қайтариш сиёсати", terms: "Фойдаланиш шартлари",
     quickHome: "Бош саҳифа", quickHotels: "Меҳмонхона", quickSupport: "Ёрдам", quickAccount: "Аккаунт", quickAria: "Тезкор навигация",
@@ -185,6 +186,7 @@ export function MarketingFooter() {
             <strong>{copy.company}</strong>
             <Link href="/about">{copy.about}</Link>
             <Link href="/support">{copy.support}</Link>
+            <Link href="/help">{copy.help}</Link>
           </div>
           <div>
             <strong>{copy.integrations}</strong>

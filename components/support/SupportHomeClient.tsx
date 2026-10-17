@@ -2,6 +2,9 @@
 
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import { localizePhrase } from "@/lib/web-locale-bridge";
+import { Symbol } from "@/components/design/Symbol";
+import { helpLanguage } from "@/lib/help-content";
+import { helpUI } from "@/lib/help-ui";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -35,10 +38,10 @@ function CupertinoIcon({ name, size = 20 }: { name: string; size?: number }) {
 }
 
 const helpTopics = [
-  ["airplane", "Перелёт и маршрут"],
-  ["building_2_fill", "Отель и размещение"],
-  ["car_fill", "Трансфер и услуги"],
-  ["arrow_2_circlepath", "Изменения бронирования"],
+  ["airplane", "Перелёт и маршрут", "flight-disruption"],
+  ["building_2_fill", "Отель и размещение", "hotel-checkin"],
+  ["car_fill", "Трансфер и услуги", "airport-pickup"],
+  ["arrow_2_circlepath", "Изменения бронирования", "change-booking"],
 ] as const;
 
 const answers = [
@@ -62,6 +65,7 @@ const answers = [
 export function SupportHomeClient() {
   const { locale } = useSiteLocale();
   const t = (text: string) => localizePhrase(text, locale);
+  const help = helpUI[helpLanguage(locale)];
   const [booking, setBooking] = useState<StoredWebBooking | null>(null);
 
   useEffect(() => {
@@ -149,13 +153,21 @@ export function SupportHomeClient() {
             <p>{t('Один контакт для практических вопросов по вашей поездке.')}</p>
           </div>
           <div className={styles.listCard}>
-            {helpTopics.map(([icon, title]) => (
-              <div className={styles.topicRow} key={title}>
+            {helpTopics.map(([icon, title, slug]) => (
+              <Link href={`/help/${slug}`} className={styles.topicRow} key={slug}>
                 <span className={styles.topicIcon}><CupertinoIcon name={icon} size={18} /></span>
                 <strong>{t(title)}</strong>
-              </div>
+                <Symbol name="chevronRight" size={16} />
+              </Link>
             ))}
           </div>
+        </section>
+
+        <section className={styles.section}>
+          <Link href="/help" className={styles.helpBanner}>
+            <span><Symbol name="documentText" size={20} />{help.title}</span>
+            <Symbol name="chevronRight" size={18} />
+          </Link>
         </section>
 
         <section className={styles.section}>

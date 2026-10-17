@@ -32,9 +32,10 @@ export function SiteHeader() {
       { href: "/hotels", label: t.nav.hotels, icon: "bed" },
       { href: "/generator", label: t.nav.configurator, icon: "sparkles" },
       { href: "/support", label: t.nav.care, icon: "message" },
+      { href: "/help", label: ({ ru: "Центр помощи", en: "Help Center", uz: "Yordam markazi", "uz-Cyrl": "Ёрдам маркази" } as Record<string, string>)[locale] ?? "Help Center", icon: "documentText" },
       { href: "/account", label: t.nav.account, icon: "person" },
     ],
-    [t],
+    [t, locale],
   );
 
   useEffect(() => {
