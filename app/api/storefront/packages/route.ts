@@ -1,3 +1,4 @@
+import { currentStorefrontItems } from "@/lib/storefront-validity";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextRequest, NextResponse } from "next/server";
 import {
@@ -131,7 +132,7 @@ async function rebuildFlightCache(baseUrl: string): Promise<ModeRefreshResult> {
     candidateOffset,
     candidateBatchSize: FLIGHT_FIRST_BATCH_SIZE,
   });
-  const items = mergeFlightFirstPackages(result.items, reusableCurrent?.items ?? []);
+  const items = currentStorefrontItems(mergeFlightFirstPackages(result.items, reusableCurrent?.items ?? []));
   console.info(`[storefront-cache] flight-first attempt ${candidateOffset}..${result.nextCandidateOffset}/${result.candidateCount}: ${result.items.length} priced, ${result.failedCandidateCount} failed`);
 
   // Completion means every published outbound/return candidate has been attempted,
@@ -232,6 +233,7 @@ async function rebuildHotelCache(
     items = mergeHotelFirstGroups(result.items, reusableCurrent.items, expectedKeys);
   }
 
+  items = currentStorefrontItems(items);
   const completedKeys = completeHotelFirstKeys(items);
   const remainingKeys = [...expectedKeys].filter((key) => !completedKeys.has(key));
   const complete = result.expectedPackageCount > 0
@@ -323,7 +325,7 @@ function noPricedFlightPackages(candidateCount: number, cursor: number) {
 }
 
 function filteredItems(items: StorefrontPackage[], origins: string[], limit: number | null) {
-  const filtered = items.filter((item) => origins.includes(item.originCode));
+  const filtered = currentStorefrontItems(items).filter((item) => origins.includes(item.originCode));
   return limit === null ? filtered : filtered.slice(0, limit);
 }
 

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { localizedDate, daysWord, nightsWord } from "@/lib/ui-dates";
 import { Symbol } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { StorefrontPackage } from "@/lib/storefront-packages";
@@ -40,14 +41,13 @@ function intlLocale(locale: string) {
 }
 
 function shortDateRange(start: string, end: string, locale: string) {
-  const formatter = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
-  return `${formatter.format(new Date(`${start}T00:00:00Z`)).replace(".", "")} — ${formatter.format(new Date(`${end}T00:00:00Z`)).replace(".", "")}`;
+  return `${localizedDate(start, locale).replace(".", "")} — ${localizedDate(end, locale).replace(".", "")}`;
 }
 
 function flightTime(value: string, locale: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  const datePart = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(date).replace(".", "");
+  const datePart = localizedDate(date, locale, { day: "numeric", month: "short" }).replace(".", "");
   const timePart = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit", hour12: false }).format(date);
   return `${datePart} · ${timePart}`;
 }
@@ -70,7 +70,7 @@ export function StorefrontPackageCard({ item, variant = "grid", localeOverride }
       : `${item.inbound.airline} ${item.inbound.flightNumber}`.trim(),
   ].filter(Boolean).join(" · ");
   const typeLabel = item.kind === "makkah-only" ? t.cards.makkahOnly : t.cards.makkahMadinah;
-  const durationLabel = `${item.totalDays} ${t.cards.days} · ${item.totalNights} ${t.cards.nights}`;
+  const durationLabel = `${item.totalDays} ${daysWord(item.totalDays, locale)} · ${item.totalNights} ${nightsWord(item.totalNights, locale)}`;
   const hotelLine = item.hotelSecondaryName ? `${item.hotelName} · ${item.hotelSecondaryName}` : item.hotelName;
   const isReady = item.status === "ready" && item.pricePerPerson !== null && item.totalPackagePrice !== null;
   const href = `/flights/package/${encodeURIComponent(item.id)}`;

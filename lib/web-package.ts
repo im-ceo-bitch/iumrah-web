@@ -97,7 +97,7 @@ export type HotelSummary = {
   rooms: Array<{ id: string; name: string; maxGuests: number | null; beds: string | null }>;
 };
 
-export type RoomCategory = { id: string; displayName: string; maxGuests: number; category: string };
+export type RoomCategory = { id: string; displayName: string; maxGuests: number; category: string; beds?: string | null };
 
 export type PackageQuote = {
   totalPackagePrice: number;

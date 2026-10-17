@@ -1,3 +1,4 @@
+import { currentStorefrontItems, isCurrentStorefrontPackage } from "@/lib/storefront-validity";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import {
   FLIGHT_FIRST_ENGINE_VERSION,
@@ -5,11 +6,6 @@ import {
   type StorefrontPackage,
   type StorefrontPackageEntryMode,
 } from "@/lib/storefront-packages";
-import {
-  nextStorefrontBusinessMidnight,
-  storefrontDepartureIsEligible,
-  storefrontGenerationIsOutdated,
-} from "@/lib/storefront-date-policy";
 
 type D1Value = string | number | null;
 
@@ -233,7 +229,7 @@ export async function writeFlightRefreshProgress(nextOffset: number, candidateCo
   if (!db) return false;
   await ensureStorefrontCacheSchema(db);
   const now = Date.now();
-  const expiry = new Date(Math.min(now + STOREFRONT_CACHE_TTL_MS, nextStorefrontBusinessMidnight(new Date(now)).getTime())).toISOString();
+  const expiry = new Date(now + STOREFRONT_CACHE_TTL_MS).toISOString();
   // Use monotonic updates within one version/TTL. Simultaneous Cloudflare
   // isolates must not move a cursor backwards after a slower batch completes.
   await db.prepare(`INSERT INTO storefront_flight_refresh_progress
@@ -293,7 +289,7 @@ export async function readStorefrontCache(mode: StorefrontPackageEntryMode, scop
   try {
     const parsed = JSON.parse(row.payload_json) as StorefrontPackage[];
     if (!Array.isArray(parsed)) return null;
-    const items = parsed.filter((item) => isReadyPackage(item) && storefrontDepartureIsEligible(item.startDate));
+    const items = currentStorefrontItems(parsed.filter(isReadyPackage));
     if (!items.length) return null;
     // Pre-unified caches used technical IDs such as `hotel-first:...`. Never
     // expose those rows after the Package Registry migration: force one rebuild
@@ -312,8 +308,7 @@ export async function readStorefrontCache(mode: StorefrontPackageEntryMode, scop
 
     const now = Date.now();
     const expiresAtMs = Date.parse(row.expires_at);
-    const isExpired = !Number.isFinite(expiresAtMs) || expiresAtMs <= now
-      || storefrontGenerationIsOutdated(row.generated_at);
+    const isExpired = !Number.isFinite(expiresAtMs) || expiresAtMs <= now;
     const isComplete = row.is_complete === 1
       && items.length === Number(row.item_count)
       && structurallyComplete;
@@ -381,7 +376,7 @@ export async function createStorefrontPackageSnapshot(
   item: StorefrontPackage,
   options?: { parentPackageId?: string | null },
 ): Promise<StorefrontPackageSnapshot | null> {
-  if (!isReadyPackage(item) || !storefrontDepartureIsEligible(item.startDate)) return null;
+  if (!isReadyPackage(item) || !isCurrentStorefrontPackage(item)) return null;
   const db = getStorefrontDb();
   if (!db) return null;
   await ensureStorefrontCacheSchema(db);
@@ -417,8 +412,7 @@ export async function readStorefrontPackageSnapshot(packageId: string): Promise<
       item,
       generatedAt: row.generated_at,
       expiresAt: row.expires_at,
-      isExpired: !Number.isFinite(expiresAtMs) || expiresAtMs <= Date.now()
-        || !storefrontDepartureIsEligible(item.startDate),
+      isExpired: !Number.isFinite(expiresAtMs) || expiresAtMs <= Date.now() || !isCurrentStorefrontPackage(item),
       parentPackageId: row.parent_package_id,
     };
   } catch {
@@ -439,8 +433,8 @@ export async function writeStorefrontCache(input: {
   if (!db) return false;
   await ensureStorefrontCacheSchema(db);
 
-  const sourceItems = input.items.filter((item) => isReadyPackage(item) && storefrontDepartureIsEligible(item.startDate));
-  if (!sourceItems.length || sourceItems.length !== input.items.length) return false;
+  const sourceItems = currentStorefrontItems(input.items.filter(isReadyPackage));
+  if (!sourceItems.length) return false;
 
   const structurallyComplete = input.mode !== "hotel-first" || hotelFirstGroupsAreAtomic(sourceItems);
   if (!structurallyComplete) return false;

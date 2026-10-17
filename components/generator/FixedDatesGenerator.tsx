@@ -1,5 +1,6 @@
 "use client";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
+import { localizedDate } from "@/lib/ui-dates";
 import { localizeGeneratorText, generatorTemplate, generatorDateLocale } from "@/lib/generator-i18n";
 
 import Image from "next/image";
@@ -15,11 +16,8 @@ import {
   fetchCuratedRecommendations,
   fetchHotelDetail,
   fetchHotelsByCity,
-  formatDuration,
-  formatLongTripDate,
   formatMoney,
   formatTime,
-  formatTripDate,
   publishedFlightGroups,
   requestPackageQuote,
   resolveHotelRoom,
@@ -186,68 +184,14 @@ function monthGrid(month: Date) {
 }
 
 function monthTitle(date: Date, locale: SiteLocale) {
-  const value = new Intl.DateTimeFormat(generatorDateLocale(locale), { month: "long", year: "numeric" }).format(date);
+  const value = localizedDate(date, generatorDateLocale(locale), { month: "long", year: "numeric" });
   return value.charAt(0).toUpperCase() + value.slice(1);
 }
 
 function shortRussianDate(value: string | null | undefined, locale: SiteLocale) {
   if (!value) return localizeGeneratorText("Не выбрано", locale);
   const date = new Date(`${value.slice(0, 10)}T12:00:00`);
-  return new Intl.DateTimeFormat(generatorDateLocale(locale), { day: "numeric", month: "short" }).format(date).replace(".", "");
-}
-
-type EstimatedSavings = {
-  percent: number;
-  totalSavings: number;
-  perPersonSavings: number;
-};
-
-function estimatedSoloBasePrice(tier: PackageTier, routeScope: "makkah" | "both") {
-  const both = routeScope === "both";
-  if (tier === "economy") return both ? 980 : 860;
-  if (tier === "standard") return both ? 1210 : 1080;
-  if (tier === "comfort") return both ? 1480 : 1320;
-  return both ? 1880 : 1690;
-}
-
-function estimatedTripNights(departure?: string | null, returnDate?: string | null) {
-  if (!departure || !returnDate) return 6;
-  const start = new Date(`${departure.slice(0, 10)}T12:00:00`);
-  const end = new Date(`${returnDate.slice(0, 10)}T12:00:00`);
-  const diff = Math.round((end.getTime() - start.getTime()) / 86_400_000);
-  return Number.isFinite(diff) ? Math.max(3, diff) : 6;
-}
-
-function estimatedSavings({
-  people,
-  tier,
-  routeScope,
-  departure,
-  returnDate,
-}: {
-  people: number;
-  tier: PackageTier;
-  routeScope: "makkah" | "both";
-  departure?: string | null;
-  returnDate?: string | null;
-}): EstimatedSavings | null {
-  const count = Math.max(1, people);
-  if (count <= 1) return null;
-
-  // Exact parity with TripBuilderView.swift.
-  const sharedWeight = 0.24;
-  const occupancyFactor = (count - 1) / count;
-  const rawPercent = sharedWeight * occupancyFactor * 100;
-  const percent = Math.max(6, Math.round(rawPercent));
-  const nights = estimatedTripNights(departure, returnDate);
-  const soloPerPilgrim = estimatedSoloBasePrice(tier, routeScope) + Math.max(0, nights - 5) * 42;
-  const soloTotal = soloPerPilgrim * count;
-  const totalSavings = Math.max(0, soloTotal * percent / 100);
-  return { percent, totalSavings, perPersonSavings: totalSavings / count };
-}
-
-function savingsMoney(value: number, locale: SiteLocale) {
-  return new Intl.NumberFormat(generatorDateLocale(locale), { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(value);
+  return localizedDate(date, generatorDateLocale(locale), { day: "numeric", month: "short" }).replace(".", "");
 }
 
 function friendlyGeneratorError(error: unknown, fallback: string, locale: SiteLocale) {
@@ -897,7 +841,8 @@ export function FixedDatesGenerator() {
   const [matching, setMatching] = useState(false);
   const [transferSearchSecond, setTransferSearchSecond] = useState(0);
   const [transferSearchDuration, setTransferSearchDuration] = useState(24);
-  const [loadingFlights, setLoadingFlights] = useState(false);
+  const [loadingFlights, setLoadingFlights] = useState(true);
+  const [flightLoadError, setFlightLoadError] = useState(false);
   const [loadingStage, setLoadingStage] = useState(false);
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [comparisons, setComparisons] = useState<Partial<Record<PackageTier, ComparisonOption>>>({});
@@ -983,7 +928,6 @@ export function FixedDatesGenerator() {
   }, [groups.returns, selectedOutbound]);
   const travelerCount = totalTravelers(travelers);
   const stay = useMemo(() => journey ? stayPlanForJourney(journey) : null, [journey]);
-  const selectableMeals = tier === "comfort" || tier === "luxury";
   const effectiveMeals = useMemo(() => mealsForTier(tier, routeScope === "both", meals), [tier, routeScope, meals]);
   const mealUnit = tier === "luxury" ? 50 : 30;
   const currentVehicle = vehicles.find((item) => item.id === transferVehicle) ?? vehicles[1];
@@ -997,18 +941,20 @@ export function FixedDatesGenerator() {
 
   const loadRecommendations = useCallback(async (code: string) => {
     setLoadingFlights(true);
+    setFlightLoadError(false);
     setError("");
     try {
       const next = await fetchCuratedRecommendations(code);
       setRecommendations(next);
       setSelection({ completeID: null, outboundID: null, returnID: null });
     } catch (requestError) {
+      setFlightLoadError(true);
       setRecommendations([]);
       setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось загрузить опубликованные рейсы. Попробуйте ещё раз.", locale), locale));
     } finally {
       setLoadingFlights(false);
     }
-  }, []);
+  }, [locale]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1114,20 +1060,6 @@ export function FixedDatesGenerator() {
   const selectedComplete = groups.complete.find((item) => item.id === selection.completeID) ?? null;
   const selectedDepartureDate = selectedComplete?.outboundDate ?? selectedOutbound?.outboundDate ?? calendarDeparture;
   const selectedReturnDate = selectedComplete?.inboundDate ?? selectedReturn?.outboundDate ?? calendarReturn;
-  const groupSavings = useMemo(() => estimatedSavings({
-    people: travelerCount,
-    tier,
-    routeScope,
-    departure: selectedDepartureDate,
-    returnDate: selectedReturnDate,
-  }), [travelerCount, tier, routeScope, selectedDepartureDate, selectedReturnDate]);
-  const twoPersonSavings = useMemo(() => estimatedSavings({
-    people: 2,
-    tier,
-    routeScope,
-    departure: selectedDepartureDate,
-    returnDate: selectedReturnDate,
-  }), [tier, routeScope, selectedDepartureDate, selectedReturnDate]);
   const recommendedOutboundDates = useMemo(() => new Set([
     ...groups.outbound.map((item) => item.outboundDate.slice(0, 10)),
     ...groups.complete.map((item) => item.outboundDate.slice(0, 10)),
@@ -1341,7 +1273,7 @@ export function FixedDatesGenerator() {
       setQuote(nextQuote);
     } catch (requestError) { setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось пересчитать пакет. Попробуйте ещё раз.", locale), locale)); }
     finally { setQuoteLoading(false); }
-  }, [journey, hotels, stay, stage, tier, travelers, effectiveMeals, transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount]);
+  }, [journey, hotels, stay, stage, tier, travelers, effectiveMeals, transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount, locale]);
 
   useEffect(() => {
     if (stage !== "transfer" || !journey || !hotels || !stay) return;
@@ -1648,7 +1580,7 @@ export function FixedDatesGenerator() {
                     </div>
                   </div>
                 ) : (
-                  <div className={styles.directFlightsEmpty}>{localizeGeneratorText("Для выбранного маршрута пока нет опубликованных прямых рейсов. Можно открыть «Гибкие даты» и проверить календарь.", locale)}</div>
+                  <div className={styles.directFlightsEmpty}>{flightLoadError ? localizeGeneratorText("Не удалось загрузить опубликованные рейсы. Попробуйте ещё раз.", locale) : localizeGeneratorText("Для выбранного маршрута пока нет опубликованных прямых рейсов. Можно открыть «Гибкие даты» и проверить календарь.", locale)}</div>
                 ), locale)}
               </section>
             ) : null, locale)}
@@ -1659,29 +1591,9 @@ export function FixedDatesGenerator() {
                 <h2>{localizeGeneratorText("Кто путешествует", locale)}</h2>
               </div>
               <p className={styles.tripCardBody}>{localizeGeneratorText("Добавьте взрослых, детей и младенцев. До 9 паломников можно собрать в один личный пакет.", locale)}</p>
-              {localizeGeneratorText(travelerCount === 1 ? (
-                <div className={`${styles.savingsCard} ${styles.savingsSolo}`}>
-                  <div className={styles.savingsSoloHeading}>
-                    <CupertinoGlyph name="person_2_fill" size={19} />
-                    <strong>{localizeGeneratorText("Для одного человека пакет дороже", locale)}</strong>
-                  </div>
-                  <p>{localizeGeneratorText(twoPersonSavings ? generatorTemplate(locale)`Если ехать вдвоём, цена на человека сейчас ниже примерно на ${twoPersonSavings.percent}%. Вместе двое экономят ${savingsMoney(twoPersonSavings.totalSavings, locale)} по сравнению с двумя отдельными такими поездками.` : localizeGeneratorText("Совместная поездка обычно снижает цену на человека, потому что номер, трансфер, сопровождение и часть сервисов распределяются на группу.", locale), locale)}</p>
-                </div>
-              ) : groupSavings ? (
-                <div className={`${styles.savingsCard} ${travelerCount === 2 ? styles.savingsFamily : styles.savingsFriends}`}>
-                  <div className={styles.savingsTopRow}>
-                    <span>
-                      <strong>{localizeGeneratorText(travelerCount === 2 ? "iumrah Family Package" : "iumrah Friends Package", locale)}</strong>
-                      <small>{localizeGeneratorText("Сравнение с таким же пакетом для 1 паломника", locale)}</small>
-                    </span>
-                    <b>−{localizeGeneratorText(groupSavings.percent, locale)}%</b>
-                  </div>
-                  <div className={styles.savingsBottomRow}>
-                    <strong>{localizeGeneratorText("Экономия группы ", locale)}{localizeGeneratorText(savingsMoney(groupSavings.totalSavings, locale), locale)}</strong>
-                    <small>{localizeGeneratorText(savingsMoney(groupSavings.perPersonSavings, locale), locale)} {localizeGeneratorText(" на человека", locale)}</small>
-                  </div>
-                </div>
-              ) : null, locale)}
+              {travelerCount > 1 ? <div className={`${styles.savingsCard} ${styles.savingsFamily}`}>
+                <p>{localizeGeneratorText("Совместная поездка обычно снижает цену на человека, потому что номер, трансфер, сопровождение и часть сервисов распределяются на группу.", locale)}</p>
+              </div> : null}
               <div className={styles.nativeCounterList}>
                 <Counter label={localizeGeneratorText("Взрослые", locale)} value={travelers.adults} min={1} max={9 - travelers.children - travelers.infants} onChange={(value) => updateTraveler("adults", value)} />
                 <Counter label={localizeGeneratorText("Дети", locale)} subtitle={localizeGeneratorText("2–11 лет", locale)} value={travelers.children} min={0} max={9 - travelers.adults - travelers.infants} onChange={(value) => updateTraveler("children", value)} />
@@ -1880,7 +1792,7 @@ export function FixedDatesGenerator() {
                   <span><strong>{localizeGeneratorText("Рекомендует AI Umra", locale)}</strong><small>{localizeGeneratorText(loadingFlights ? localizeGeneratorText("Проверяем опубликованные рейсы…", locale) : localizeGeneratorText("Прямые даты отмечены зелёным.", locale), locale)}</small></span>
                 </div>
 
-                {localizeGeneratorText(calendarSelectionNeedsFlexible ? (
+                {localizeGeneratorText((!loadingFlights && !flightLoadError && calendarSelectionNeedsFlexible) ? (
                   <div className={styles.calendarWarning}>
                     <CupertinoGlyph name="exclamationmark_triangle_fill" size={22} />
                     <span><strong>{localizeGeneratorText("На эти даты нет прямых рейсов", locale)}</strong><small>{localizeGeneratorText("Выберите зелёные даты, чтобы продолжить с опубликованным прямым перелётом.", locale)}</small></span>

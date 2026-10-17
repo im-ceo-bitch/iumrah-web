@@ -1,5 +1,7 @@
 "use client";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
+import { localizedDate } from "@/lib/ui-dates";
+import { customerRoomName } from "@/lib/ui-room-name";
 import type { SiteLocale } from "@/lib/site-i18n";
 import { localizeGeneratorText, generatorTemplate, generatorDateLocale } from "@/lib/generator-i18n";
 /* eslint-disable @next/next/no-img-element */
@@ -74,7 +76,8 @@ function Cupertino({ name, size = 18 }: { name: string; size?: number }) {
 }
 
 function roomName(hotel: HotelSummary, roomId: string | null, locale: SiteLocale) {
-  return hotel.rooms.find((room) => room.id === roomId)?.name ?? localizeGeneratorText("Подходящий номер", locale);
+  const room = hotel.rooms.find((item) => item.id === roomId);
+  return customerRoomName(room?.name ?? localizeGeneratorText("Подходящий номер", locale), roomId, locale, room?.beds, room?.maxGuests);
 }
 
 function cover(hotel: HotelSummary) {
@@ -506,7 +509,7 @@ function StaticService({ icon, title }: { icon: string; title: string }) {
 
 function FlightDetail({ leg }: { leg: DirectJourneyOption["outbound"] }) {
   const { locale } = useSiteLocale();
-  return <div className={styles.flightDetail}><div><span><strong>{localizeGeneratorText(leg.origin, locale)}</strong><small>{localizeGeneratorText(new Intl.DateTimeFormat(generatorDateLocale(locale), { day: "numeric", month: "short" }).format(new Date(leg.departure_at)), locale)}</small><b>{localizeGeneratorText(formatTime(leg.departure_at), locale)}</b></span><span className={styles.flightCenter}><Cupertino name="airplane" size={17} /><small>{localizeGeneratorText(Math.floor(leg.duration_minutes / 60), locale)}{localizeGeneratorText(locale === "tr" ? "sa. " : locale === "id" ? "jam " : locale === "ms" ? "jam " : locale === "en" ? "h " : locale === "uz" ? "soat " : locale === "uz-Cyrl" ? "соат " : "ч ", locale)}{localizeGeneratorText(leg.duration_minutes % 60 ? generatorTemplate(locale)`${leg.duration_minutes % 60}м` : "", locale)}</small></span><span className={styles.flightEnd}><strong>{localizeGeneratorText(leg.destination, locale)}</strong><small>{localizeGeneratorText(new Intl.DateTimeFormat(generatorDateLocale(locale), { day: "numeric", month: "short" }).format(new Date(leg.arrival_at)), locale)}</small><b>{localizeGeneratorText(formatTime(leg.arrival_at), locale)}</b></span></div><div className={styles.detailChips}><span><Cupertino name="airplane" size={13} /> {localizeGeneratorText(leg.stops === 0 ? localizeGeneratorText("Прямой", locale) : generatorTemplate(locale)`${leg.stops} перес.`, locale)}</span>{localizeGeneratorText(leg.cabin_class ? <span><Cupertino name="person_crop_rectangle" size={13} /> {localizeGeneratorText(leg.cabin_class, locale)}</span> : null, locale)}</div></div>;
+  return <div className={styles.flightDetail}><div><span><strong>{localizeGeneratorText(leg.origin, locale)}</strong><small>{localizeGeneratorText(localizedDate(new Date(leg.departure_at), generatorDateLocale(locale), { day: "numeric", month: "short" }), locale)}</small><b>{localizeGeneratorText(formatTime(leg.departure_at), locale)}</b></span><span className={styles.flightCenter}><Cupertino name="airplane" size={17} /><small>{localizeGeneratorText(Math.floor(leg.duration_minutes / 60), locale)}{localizeGeneratorText(locale === "tr" ? "sa. " : locale === "id" ? "jam " : locale === "ms" ? "jam " : locale === "en" ? "h " : locale === "uz" ? "soat " : locale === "uz-Cyrl" ? "соат " : "ч ", locale)}{localizeGeneratorText(leg.duration_minutes % 60 ? generatorTemplate(locale)`${leg.duration_minutes % 60}м` : "", locale)}</small></span><span className={styles.flightEnd}><strong>{localizeGeneratorText(leg.destination, locale)}</strong><small>{localizeGeneratorText(localizedDate(new Date(leg.arrival_at), generatorDateLocale(locale), { day: "numeric", month: "short" }), locale)}</small><b>{localizeGeneratorText(formatTime(leg.arrival_at), locale)}</b></span></div><div className={styles.detailChips}><span><Cupertino name="airplane" size={13} /> {localizeGeneratorText(leg.stops === 0 ? localizeGeneratorText("Прямой", locale) : generatorTemplate(locale)`${leg.stops} перес.`, locale)}</span>{localizeGeneratorText(leg.cabin_class ? <span><Cupertino name="person_crop_rectangle" size={13} /> {localizeGeneratorText(leg.cabin_class, locale)}</span> : null, locale)}</div></div>;
 }
 
 function HotelDetail({ hotel, city, room }: { hotel: HotelSummary; city: string; room: string }) {

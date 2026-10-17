@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isBookableDeparture } from "@/lib/flights/validity";
 
 /** Same authenticated-backend-owned Aviasales Data API used by the native app.
  * No Aviasales / Travelpayouts secret is ever sent to the browser.
@@ -27,6 +28,25 @@ export async function GET(request: NextRequest) {
     const payload = await upstream.text();
     const contentType = upstream.headers.get("content-type") ?? "";
     if (!contentType.includes("json")) throw new Error(`PackageEngine returned ${upstream.status} without JSON`);
+    // Enforce the same cutoff on the API as in the UI: cached prices for an
+    // already departed flight must never make it into a new search response.
+    if (upstream.ok) {
+      const parsed = JSON.parse(payload) as Record<string, unknown>;
+      const now = Date.now();
+      const eligible = (entry: unknown) => {
+        if (!entry || typeof entry !== "object") return false;
+        const row = entry as Record<string, unknown>;
+        const out = typeof row.departureAt === "string" ? row.departureAt : "";
+        const from = typeof row.originAirport === "string" ? row.originAirport : row.origin;
+        const ret = typeof row.returnAt === "string" ? row.returnAt : null;
+        const to = typeof row.destinationAirport === "string" ? row.destinationAirport : row.destination;
+        return typeof from === "string" && isBookableDeparture(out, from, now)
+          && (!ret || (typeof to === "string" && isBookableDeparture(ret, to, now, 0)));
+      };
+      if (Array.isArray(parsed.offers)) parsed.offers = parsed.offers.filter(eligible);
+      if (Array.isArray(parsed.days)) parsed.days = parsed.days.filter(eligible);
+      return NextResponse.json(parsed, { status: upstream.status, headers: { "Cache-Control": "no-store" } });
+    }
     return new NextResponse(payload, { status: upstream.status, headers: { "content-type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[flights-data] upstream unavailable", error instanceof Error ? error.message : error);

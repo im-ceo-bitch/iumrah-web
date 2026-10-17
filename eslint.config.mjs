@@ -37,6 +37,10 @@ const eslintConfig = defineConfig([
       ]
     }
   },
+  {
+    files: ["scripts/**/*.cjs"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
   globalIgnores([
     ".next/**",
     ".open-next/**",

@@ -1,5 +1,8 @@
 "use client";
 
+import { localizedDate, daysWord, nightsWord } from "@/lib/ui-dates";
+import { customerRoomName } from "@/lib/ui-room-name";
+
 import type { SiteLocale } from "@/lib/site-i18n";
 
 import type { LegacySiteLocale } from "@/lib/site-i18n";
@@ -208,13 +211,13 @@ function money(value: number | null | undefined, currency: string, locale: strin
 function dateTime(value: string, locale: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(date);
+  return localizedDate(date, locale, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
 function shortDate(value: string, locale: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value.slice(0, 10);
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(date);
+  return localizedDate(date, locale, { day: "numeric", month: "short" });
 }
 
 function duration(minutes: number) {
@@ -901,7 +904,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
 
         <section className={styles.overview}>
           <span className={styles.overviewIcon}><Symbol name="airplane" size={22} /></span>
-          <div><strong>{item.totalDays} {t.days} · {scope}</strong><span>{item.tier.charAt(0).toUpperCase() + item.tier.slice(1)} · {item.totalNights} {t.nights}</span></div>
+          <div><strong>{item.totalDays} {daysWord(item.totalDays, locale)} · {scope}</strong><span>{item.tier.charAt(0).toUpperCase() + item.tier.slice(1)} · {item.totalNights} {nightsWord(item.totalNights, locale)}</span></div>
         </section>
 
         {isHotelFirst && renderedHotelVariants.length ? (
@@ -920,11 +923,11 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
                       <small>{hotelVariantTitle(variant, locale)}</small>
                       {active ? <em><Symbol name="check" size={12} /> {hotelFirstCopy.current}</em> : <Symbol name="chevronRight" size={15} />}
                     </span>
-                    <strong>{variant.totalDays} {t.days}</strong>
+                    <strong>{variant.totalDays} {daysWord(variant.totalDays, locale)}</strong>
                     <span className={styles.hotelVariantRoute}>{variantScope}</span>
                     <span className={styles.hotelVariantStay}>
-                      <b><Symbol name="bed" size={13} /> Makkah · {variant.makkahNights ?? 0} {t.nights}</b>
-                      {(variant.madinahNights ?? 0) > 0 ? <b><Symbol name="location" size={13} /> Madinah · {variant.madinahNights ?? 0} {t.nights}</b> : null}
+                      <b><Symbol name="bed" size={13} /> Makkah · {variant.makkahNights ?? 0} {nightsWord(variant.makkahNights ?? 0, locale)}</b>
+                      {(variant.madinahNights ?? 0) > 0 ? <b><Symbol name="location" size={13} /> Madinah · {variant.madinahNights ?? 0} {nightsWord(variant.madinahNights ?? 0, locale)}</b> : null}
                     </span>
                     <span className={styles.hotelVariantDates}><Symbol name="calendar" size={13} /> {shortDate(variant.outbound.departureAt, intl)} — {shortDate(variant.inbound.departureAt, intl)}</span>
                     <span className={styles.hotelVariantPrice}><strong>{money(variant.pricePerPerson, variant.currency, intl)}</strong><small>{t.perPerson}</small></span>
@@ -1056,13 +1059,15 @@ function flightAirportLabel(locale: string, departure: boolean) {
 function Fact({ label, value }: { label: string; value: string }) { return <div className={styles.factLine}><span>{label}</span><strong>{value}</strong></div>; }
 
 function HotelCard({ hotel, fallbackName, fallbackImage, nights, roomId, city, t, onClick }: { hotel: HotelSummary | null; fallbackName: string; fallbackImage: string; nights: number; roomId: string | null; city: HotelCity; t: Copy; onClick: () => void }) {
-  const selectedRoom = roomId ? (hotel?.rooms.find((room) => room.id === roomId)?.name ?? roomId) : null;
+  const { locale } = useSiteLocale();
+  const room = hotel?.rooms.find((candidate) => candidate.id === roomId);
+  const selectedRoom = roomId ? customerRoomName(room?.name, roomId, locale, room?.beds, room?.maxGuests) : null;
   return <button type="button" className={styles.hotelCard} onClick={onClick}>
     <span className={styles.hotelImage} style={{ backgroundImage: `url("${(hotelCover(hotel) || fallbackImage).replace(/"/g, "%22")}")` }} />
     <span className={styles.hotelCopy}>
       <strong>{hotel?.name || fallbackName}</strong>
       <span className={styles.hotelMeta}><span className={styles.hotelStars}>{hotelStars(hotel)}</span><small>{city}</small></span>
-      <span className={styles.hotelNights}><Symbol name="calendar" size={13} /> {nights} {t.nights}</span>
+      <span className={styles.hotelNights}><Symbol name="calendar" size={13} /> {nights} {nightsWord(nights, locale)}</span>
       <b className={styles.hotelRoom}><Symbol name="bed" size={13} /> {selectedRoom ?? t.hotelChange}<Symbol name="chevronRight" size={13} /></b>
     </span>
   </button>;
@@ -1126,7 +1131,7 @@ function HotelPickerSheet({ city, selectedHotel, selectedRoomId, travelers, t, o
   const { locale } = useSiteLocale();
   const maxLabel = ({ tr: "en fazla", id: "maks.", ms: "maks.", ru: "макс.", en: "max", uz: "ko‘pi bilan", "uz-Cyrl": "кўпи билан" } as Record<SiteLocale, string>)[locale];
   const perRoom = Math.ceil((travelers.adults + travelers.children) / Math.max(1, travelers.rooms));
-  return <Sheet onClose={onClose} title={`${t.chooseHotel} · ${city}`}><div className={styles.sheetScroll}>{loading ? <div className={styles.sheetLoading}><span className={styles.spinner} /> {t.repricing}</div> : null}<div className={styles.hotelPickerList}>{hotels.map((hotel) => { const active = selectedHotel?.id === hotel.id; const categories = rooms[hotel.id] ?? []; return <article className={styles.hotelPickerCard} key={hotel.id} data-active={active ? "true" : "false"}><button type="button" className={styles.hotelPickerMain} onClick={() => void toggleHotel(hotel)}><span className={styles.hotelPickerImage} style={{ backgroundImage: `url("${hotelCover(hotel).replace(/"/g, "%22")}")` }} /><span><small>{hotelStars(hotel)} · {hotel.city}</small><strong>{hotel.name}</strong><em>{hotel.rating ? `${hotel.rating.toFixed(1)} · ${hotel.reviewCount ?? 0}` : t.details}</em></span><Symbol name="chevronDown" size={15} /></button>{expanded === hotel.id ? <div className={styles.roomList}>{categories.length ? categories.map((room) => <button type="button" key={room.id} data-selected={active && selectedRoomId === room.id ? "true" : "false"} disabled={room.maxGuests < perRoom} onClick={() => onSelect(hotel, room.id)}><span><strong>{room.displayName}</strong><small>{t.room} · {maxLabel} {room.maxGuests}</small></span>{active && selectedRoomId === room.id ? <Symbol name="check" size={14} /> : <Symbol name="chevronRight" size={14} />}</button>) : <button type="button" onClick={() => onSelect(hotel, null)}><span><strong>{t.choose}</strong><small>{t.hotelChange}</small></span><Symbol name="chevronRight" size={14} /></button>}</div> : null}</article>; })}</div></div></Sheet>;
+  return <Sheet onClose={onClose} title={`${t.chooseHotel} · ${city}`}><div className={styles.sheetScroll}>{loading ? <div className={styles.sheetLoading}><span className={styles.spinner} /> {t.repricing}</div> : null}<div className={styles.hotelPickerList}>{hotels.map((hotel) => { const active = selectedHotel?.id === hotel.id; const categories = rooms[hotel.id] ?? []; return <article className={styles.hotelPickerCard} key={hotel.id} data-active={active ? "true" : "false"}><button type="button" className={styles.hotelPickerMain} onClick={() => void toggleHotel(hotel)}><span className={styles.hotelPickerImage} style={{ backgroundImage: `url("${hotelCover(hotel).replace(/"/g, "%22")}")` }} /><span><small>{hotelStars(hotel)} · {hotel.city}</small><strong>{hotel.name}</strong><em>{hotel.rating ? `${hotel.rating.toFixed(1)} · ${hotel.reviewCount ?? 0}` : t.details}</em></span><Symbol name="chevronDown" size={15} /></button>{expanded === hotel.id ? <div className={styles.roomList}>{categories.length ? categories.map((room) => <button type="button" key={room.id} data-selected={active && selectedRoomId === room.id ? "true" : "false"} disabled={room.maxGuests < perRoom} onClick={() => onSelect(hotel, room.id)}><span><strong>{customerRoomName(room.displayName, room.id, locale, room.beds, room.maxGuests)}</strong><small>{t.room} · {maxLabel} {room.maxGuests}</small></span>{active && selectedRoomId === room.id ? <Symbol name="check" size={14} /> : <Symbol name="chevronRight" size={14} />}</button>) : <button type="button" onClick={() => onSelect(hotel, null)}><span><strong>{t.choose}</strong><small>{t.hotelChange}</small></span><Symbol name="chevronRight" size={14} /></button>}</div> : null}</article>; })}</div></div></Sheet>;
 }
 
 function TransferPickerSheet({ selected, t, onClose, onSelect }: { selected: TransferVehicle; t: Copy; onClose: () => void; onSelect: (vehicle: TransferVehicle) => void }) {

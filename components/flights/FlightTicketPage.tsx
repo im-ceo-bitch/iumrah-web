@@ -10,6 +10,7 @@ import {
   airlineName, arrivalTime, aviasalesUrl, dateKey, displayDate, displayMoney,
   durationText, isDirect, timeOf, type FlightDataResponse, type FlightOffer,
 } from "@/lib/flights/discovery";
+import { isBookableDeparture } from "@/lib/flights/validity";
 import { parseFlightTicket } from "@/lib/flights/ticket-url";
 import { layoverMinutes, verifiedItinerary } from "@/lib/flights/verified-itinerary";
 import type { VerifiedFlightSegment } from "@/lib/flights/discovery";
@@ -30,6 +31,13 @@ export function FlightTicketPage() {
   const [refreshing, setRefreshing] = useState(false);
   const [refreshState, setRefreshState] = useState<"initial" | "updated" | "unavailable">("initial");
   const [refreshedAt, setRefreshedAt] = useState("");
+  const [checkedAt, setCheckedAt] = useState(0);
+  useEffect(() => {
+    const update = () => setCheckedAt(Date.now());
+    queueMicrotask(update);
+    const id = window.setInterval(update, 60_000);
+    return () => window.clearInterval(id);
+  }, []);
   const [shared, setShared] = useState(false);
   const [added, setAdded] = useState(false);
   const autoRefreshId = useRef<string | null>(null);
@@ -112,6 +120,15 @@ export function FlightTicketPage() {
   };
 
   if (!offer || !ticket) return <div className={styles.page}><main className={styles.content}><Link className={styles.navBack} href="/flights">{icon("arrowLeft")} {tr(["Назад к авиабилетам", "Back to flights", "Reyslarga qaytish", "Рейсларга қайтиш"])}</Link><div className={styles.tile}><h1>{tr(["Авиабилет не найден", "Flight not found", "Aviachipta topilmadi", "Авиачипта топилмади"])}</h1><p>{tr(["Вернитесь к поиску и выберите предложение заново.", "Return to search and choose a fare again.", "Qidiruvga qaytib, reysni qayta tanlang.", "Қидирувга қайтиб, рейсни қайта танланг."])}</p></div></main></div>;
+
+  if (!checkedAt) return <main className={styles.page}><div className={styles.content}><div className={styles.tile}>{tr(["Проверяем актуальность рейса…", "Checking flight availability…", "Reys dolzarbligi tekshirilmoqda…", "Рейс долзарблиги текширилмоқда…"])}</div></div></main>;
+  if (!isBookableDeparture(offer.departureAt, offer.originAirport || offer.origin, checkedAt)
+    || (offer.returnAt && !isBookableDeparture(offer.returnAt, offer.destinationAirport || offer.destination, checkedAt, 0))) {
+    return <main className={styles.page}><div className={styles.content}>
+      <Link className={styles.navBack} href="/flights">{icon("arrowLeft")} {tr(["Назад к авиабилетам", "Back to flights", "Reyslarga qaytish", "Рейсларга қайтиш"])}</Link>
+      <div className={styles.tile}><h1>{tr(["Вылет уже недоступен", "This flight has expired", "Bu reys muddati o‘tgan", "Бу рейс муддати ўтган"])}</h1><p>{tr(["Выберите другую дату. Истёкшие предложения нельзя бронировать.", "Choose another date. Expired fares cannot be booked.", "Boshqa sanani tanlang. Eskirgan reyslarni bron qilib bo‘lmaydi.", "Бошқа санани танланг. Эскирган рейсларни брон қилиб бўлмайди."])}</p></div>
+    </div></main>;
+  }
 
   const airportOrigin = offer.originAirport || offer.origin;
   const airportDestination = offer.destinationAirport || offer.destination;

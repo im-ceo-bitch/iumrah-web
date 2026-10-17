@@ -1,6 +1,9 @@
 /** Web port of Sources/Services/AviasalesFlightDiscoveryService.swift.
  * The server facade speaks the same PackageEngine Data API as iOS.
  */
+import { isBookableDeparture } from "@/lib/flights/validity";
+import { localizedDate } from "@/lib/ui-dates";
+
 export type VerifiedFlightSegment = {
   originAirport: string;
   destinationAirport: string;
@@ -75,7 +78,7 @@ export function isoDay(date: Date) {
 export function addDays(value: Date, days: number) { const d = new Date(value); d.setDate(d.getDate() + days); return d; }
 export function displayDate(value: string, locale: string, options?: Intl.DateTimeFormatOptions) {
   const d = toDate(value);
-  return Number.isNaN(d.getTime()) ? value : new Intl.DateTimeFormat(locale, options ?? { day: "numeric", month: "short" }).format(d);
+  return Number.isNaN(d.getTime()) ? value : localizedDate(d, locale, options ?? { day: "numeric", month: "short" });
 }
 export function displayMoney(value: number, currency: string) {
   return currency.toLowerCase() === "usd" ? `$${Math.round(value).toLocaleString("en-US")}` : `${currency.toUpperCase()} ${Math.round(value).toLocaleString("en-US")}`;
@@ -124,7 +127,7 @@ export function durationText(minutes: number, locale = "ru-RU") {
 export function uniqueOffers(offers: FlightOffer[]) {
   const result = new Map<string, FlightOffer>();
   for (const offer of offers) {
-    if (!offer || typeof offer.id !== "string" || !Number.isFinite(offer.price) || offer.price <= 0) continue;
+    if (!offer || typeof offer.id !== "string" || !Number.isFinite(offer.price) || offer.price <= 0 || !isBookableDeparture(offer.departureAt, offer.originAirport || offer.origin) || (offer.returnAt && !isBookableDeparture(offer.returnAt, offer.destinationAirport || offer.destination, Date.now(), 0))) continue;
     const key = [offer.origin, offer.destination, offer.airlineCode, offer.flightNumber, offer.departureAt, offer.returnAt ?? "", offer.price].join("|");
     if (!result.has(key)) result.set(key, offer);
   }
@@ -153,7 +156,7 @@ export function mergeCalendarFares(
   const consider = (offer: FlightOffer, date: string) => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date.slice(0, 7) !== month) return;
     if (offer.origin.toUpperCase() !== expectedOrigin || offer.destination.toUpperCase() !== expectedDestination) return;
-    if (!Number.isFinite(offer.price) || offer.price <= 0 || dateKey(offer.departureAt) !== date) return;
+    if (!Number.isFinite(offer.price) || offer.price <= 0 || dateKey(offer.departureAt) !== date || !isBookableDeparture(offer.departureAt, offer.originAirport || offer.origin)) return;
     if (directOnly && !isDirect(offer)) return;
     // Calendar labels represent one-way fares; do not compare the sum of a
     // round-trip ticket against a one-way offer on the same date.
