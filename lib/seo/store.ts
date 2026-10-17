@@ -1,4 +1,5 @@
 import { cache } from "react";
+import { storefrontDepartureIsEligible, storefrontGenerationIsOutdated } from "@/lib/storefront-date-policy";
 import { ensureStorefrontCacheSchema, getStorefrontDb } from "@/lib/storefront-cache";
 import { FLIGHT_FIRST_ENGINE_VERSION, HOTEL_FIRST_ENGINE_VERSION, type StorefrontPackage } from "@/lib/storefront-packages";
 import { descriptors, groupPackages, type SeoDescriptor, type SeoGroup } from "./catalog";
@@ -41,7 +42,9 @@ export const loadSeoCatalog = cache(async (): Promise<{ groups: Map<string, SeoG
     for (const item of parsed) {
       for (const descriptor of descriptors(item)) historical.set(descriptor.key, descriptor);
       const versionOk = item.entryMode === "flight-first" ? item.flightFirstEngineVersion === FLIGHT_FIRST_ENGINE_VERSION : item.hotelFirstEngineVersion === HOTEL_FIRST_ENGINE_VERSION;
-      if (!Number.isFinite(Date.parse(row.expires_at)) || Date.parse(row.expires_at) <= Date.now() || !versionOk) continue;
+      if (!Number.isFinite(Date.parse(row.expires_at)) || Date.parse(row.expires_at) <= Date.now()
+        || storefrontGenerationIsOutdated(row.generated_at) || !versionOk
+        || !storefrontDepartureIsEligible(item.startDate)) continue;
       items.push(item);
       timestamps.set(item.id, row.generated_at);
     }

@@ -14,13 +14,14 @@ import {
   type StorefrontFlightOption,
   type StorefrontLeg,
 } from "@/lib/web-package";
+import { storefrontDepartureIsEligible } from "@/lib/storefront-date-policy";
 
 export type StorefrontPackageKind = "makkah-only" | "makkah-madinah";
 export type StorefrontPackageEntryMode = "flight-first" | "hotel-first";
 export type StorefrontPackageStatus = "ready" | "calculating";
 
-export const HOTEL_FIRST_ENGINE_VERSION = 7;
-export const FLIGHT_FIRST_ENGINE_VERSION = 5; // v5 balances origins and persists refresh progress
+export const HOTEL_FIRST_ENGINE_VERSION = 8; // v8: minimum departure is Tashkent business day + 3
+export const FLIGHT_FIRST_ENGINE_VERSION = 6; // v6: minimum departure is Tashkent business day + 3
 
 export type StorefrontPackage = {
   id: string;
@@ -468,7 +469,7 @@ async function candidatesForOrigins(origins: string[], baseUrl?: string) {
   }
 
   const publishedCandidates = buildCandidatesFromStorefrontBoard([...mergedOptions.values()], origins);
-  if (publishedCandidates.length) return orderStorefrontCandidates(publishedCandidates);
+  if (publishedCandidates.length) return orderStorefrontCandidates(publishedCandidates.filter((item) => storefrontDepartureIsEligible(item.startDate)));
 
   // Compatibility fallback for an older PackageEngine that exposes only the
   // recommendations projection. Keep this path only when the merged publication
@@ -481,7 +482,8 @@ async function candidatesForOrigins(origins: string[], baseUrl?: string) {
   );
 
   return orderStorefrontCandidates(settled
-    .flatMap((result) => (result.status === "fulfilled" ? result.value : [])));
+    .flatMap((result) => (result.status === "fulfilled" ? result.value : []))
+    .filter((item) => storefrontDepartureIsEligible(item.startDate)));
 }
 
 async function mapWithConcurrency<T, R>(items: T[], concurrency: number, task: (item: T) => Promise<R | null>) {
@@ -1052,6 +1054,7 @@ function hotelFirstOutboundCandidates(
   return options
     .filter((option) => usableHotelFirstOneWay(option)
       && option.outbound.origin.toUpperCase() === origin.toUpperCase()
+      && storefrontDepartureIsEligible(dateOnly(option.outbound.departure_at))
       && isSaudiAirport(option.outbound.destination))
     .map((option) => {
       const specs = hotelFirstVariantSpecsForOutbound(options, origin, option, anchorCity);
@@ -1515,7 +1518,7 @@ export async function buildHotelFirstStorefrontPackages(options?: {
 
 export function hotelFirstPackagesFromFlightFirst(items: StorefrontPackage[]) {
   return items
-    .filter((item) => item.status === "ready" && item.makkahHotelId)
+    .filter((item) => item.status === "ready" && item.makkahHotelId && storefrontDepartureIsEligible(item.startDate))
     .map((item) => ({ ...item, id: `hotel-first:${item.makkahHotelId}:${item.id}`, entryMode: "hotel-first" as const }));
 }
 
