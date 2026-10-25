@@ -1,36 +1,28 @@
-# Iumrah MCP OAuth v2.1 — production checklist
+# Iumrah MCP OAuth v2.2 — Cloudflare production deployment
 
-## Purpose
+## Existing assets
+- OAuth D1 created: `iumrah-mcp-oauth` (`f3c66b45-09a6-477a-97e7-04223c27e0ca`)
+- OAuth binding: `IUMRAH_MCP_OAUTH_DB` (NOT `DB`).
+- Original application `DB` binding is retained unchanged by the patch.
+- This ZIP is uploaded to the **root of the existing iumrah-web GitHub repo** as one separate commit, as expected by `iumrah-update*.zip` installer.
+- No need to reupload the OpenAI plugin ZIP: plugin v2.1.1 already declares OAuth settings on the portal.
 
-This patch activates OAuth 2.1 (authorization code + PKCE S256) for the **public read-only** Iumrah route planning MCP. It does not connect to hotel prices, Package Engine, D1, booking accounts or inventory. This is a guest-consent OAuth flow, not a sign-in to an identifiable Iumrah customer account. Do not present it as account login.
+## Before GitHub deployment
+1. In Cloudflare Dashboard > Workers & Pages > `iumrah-web` > Settings > Variables and Secrets > Production, create a **Secret** named `IUMRAH_MCP_OAUTH_SECRET` with an independently generated random value (>= 32 chars, recommended >= 48 random bytes). Do NOT share this secret or add it to GitHub.
+2. Keep existing `OPENAI_APPS_CHALLENGE` environment variable. The domain has already been verified; avoid deleting it.
+3. Confirm `wrangler.jsonc` has the existing DB binding and the new second `IUMRAH_MCP_OAUTH_DB` binding. This ZIP contains the combined config based on the source archive provided to ChatGPT. If your live repo wrangler.jsonc has since changed, reconcile new entries rather than replacing newer settings.
+4. Upload `iumrah-update-20261025-chatgpt-mcp-oauth-v22.zip` via the GitHub ZIP update workflow and ensure both update installer and deployment workflows are green.
 
-## One-time Cloudflare configuration — required BEFORE plugin connection
+## Live smoke tests
+- `https://iumrah.app/.well-known/oauth-authorization-server` returns JSON containing `authorization_endpoint`, `token_endpoint` and `S256`.
+- `https://iumrah.app/.well-known/oauth-protected-resource` returns JSON containing `https://iumrah.app/api/mcp`.
+- `https://iumrah.app/oauth/authorize` with no parameters returns `400 Invalid OAuth authorization request.` (not a 404). This is expected.
+- Unauthenticated POST `/api/mcp` returns `401` with `WWW-Authenticate: Bearer` challenge.
+- In OpenAI Platform > Plugins > Iumrah > MCPs > Connect app > Connect/Continue, you should see an **Iumrah guest consent screen**. Press `Continue with public planning`. This redirects to ChatGPT and should unlock MCP tool scan.
 
-1. Create a Cloudflare D1 database dedicated to OAuth codes, e.g. `iumrah-mcp-oauth` (Cloudflare Dashboard > Storage & databases > D1 > Create database). It is completely separate from the existing Iumrah application database.
-2. Bind that database to the **iumrah-web** Worker/Production as variable `IUMRAH_MCP_OAUTH_DB`. In source-controlled `wrangler.jsonc`, keep the D1 binding in sync with the database’s real ID (never invent an ID). Required sample for `wrangler.jsonc` (APPEND a second object to the EXISTING `d1_databases` list):
-
-   ```jsonc
-   "d1_databases": [
-     { "binding": "DB" },
-     { "binding": "IUMRAH_MCP_OAUTH_DB", "database_id": "<real OAuth D1 database id>", "database_name": "iumrah-mcp-oauth" }
-   ]
-   ```
-
-   Do not replace other sections of `wrangler.jsonc`.
-3. Generate a **new random secret** of at least 32 characters, for example using `openssl rand -base64 48`. Add it to Worker Production variables as **Secret** called `IUMRAH_MCP_OAUTH_SECRET`. Do not put the value in GitHub, the plugin ZIP or any chat.
-4. Deploy `iumrah-update-20261025-chatgpt-mcp-oauth-v21.zip` to the existing `iumrah-web` repo with the ZIP installer; ensure the Worker binding is persisted through GitHub deploys. `OPENAI_APPS_CHALLENGE` remains unchanged.
-5. Run checks:
-   - GET https://iumrah.app/.well-known/oauth-authorization-server → 200 JSON with S256, token and authorization endpoints.
-   - GET https://iumrah.app/.well-known/oauth-protected-resource → 200 JSON listing the `https://iumrah.app/api/mcp` resource.
-   - Unauthenticated POST https://iumrah.app/api/mcp → 401 and `WWW-Authenticate` challenge.
-   - Visit `/oauth/authorize` only with a valid OpenAI OAuth authorize URL, click **Continue with public planning**, verify redirect to ChatGPT and bearer-authorized `tools/list`.
-6. In OpenAI Platform > Plugins > Iumrah > Upload new version, upload `iumrah-chatgpt-plugin-v21-oauth.zip`, then MCPs > Connect app > Connect > Continue, authorize guest access.
-7. Re-scan tools. Show 4 tools: `explore_iumrah_routes`, `show_iumrah_routes`, `list_iumrah_departure_airports`, `get_iumrah_public_pages`. Complete video walkthrough URL before Submit for review.
-
-### Important constraints
-
-- New OAuth layer uses **only a separately bound D1 OAuth database for 120-second codes**; no internal Iumrah database access. The table is created on first authorization.
-- On the OAuth consent page, users grant **read-only public trip planning**, with no account identity or payment information.
-- This implementation is a standalone demo OAuth provider for publicly accessible data. For future authenticated customer booking or account information, integrate a mature identity provider and real customer authentication instead of expanding guest OAuth.
-- OAuth codes are consumed atomically using a single D1 UPDATE ... RETURNING query. Guest consent does not establish a named account, so this authorization flow must not be extended to private bookings or payments.
-- If plugin portal displays stale OAuth client registration on an existing draft, reconnect with a fresh client config. Do not delete the previously verified plugin until the new connection has been confirmed.
+## Restrictions
+- This is a guest-consent OAuth 2.1 + PKCE S256 flow, NOT an identifiable Iumrah account login.
+- Uses a dedicated Cloudflare D1 only for ephemeral, one-time OAuth authorization codes.
+- Never reads the site's D1 business data, internal hotel pricing, actual live inventory, or customers' bookings.
+- The new secret is required at runtime, but is NEVER committed to source control.
+- Until the OAuth flow and actual MCP tool scan complete, do not click Submit for review; demo video is also mandatory.

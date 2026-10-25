@@ -11,15 +11,14 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "services": [
-    {
-      "binding": "IUMRAH_TELEGRAM_BOT",
-      "service": "anonymous-chat-bot"
-    }
-  ],
   "d1_databases": [
     {
       "binding": "DB"
+    },
+    {
+      "binding": "IUMRAH_MCP_OAUTH_DB",
+      "database_name": "iumrah-mcp-oauth",
+      "database_id": "f3c66b45-09a6-477a-97e7-04223c27e0ca"
     }
   ],
   "routes": [
