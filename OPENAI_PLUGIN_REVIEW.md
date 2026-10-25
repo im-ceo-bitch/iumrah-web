@@ -1,124 +1,43 @@
-# Iumrah — OpenAI Plugin / MCP Review Submission
+# Iumrah Plugin review notes — v2 independent discovery
 
-This document contains the submission-ready data for the public OpenAI Plugins Directory review of **Iumrah**.
+## Identity & links
 
-## Product identity
-- **Plugin name:** Iumrah
-- **Website:** https://iumrah.app
-- **MCP URL:** https://iumrah.app/api/mcp
-- **MCP type:** Universal
-- **Authentication:** No authentication (read-only public catalog access)
-- **Category:** Select **Travel** if that category is offered by the current portal.
-- **Countries/availability:** Start with countries where the product is intended to be available. If unsure, use the same countries you can support operationally.
-- **Icon file:** `public/openai-plugin-icon.png`
-
-## Required public URLs
-- **Privacy Policy:** https://iumrah.app/privacy
-- **Terms of Use:** https://iumrah.app/terms
-- **Support:** https://iumrah.app/support
-- **Domain verification challenge:** https://iumrah.app/.well-known/openai-apps-challenge
+- Name: **Iumrah**
+- Website: https://iumrah.app
+- MCP: https://iumrah.app/api/mcp
+- Authentication: noauth; read-only, publicly available trip-format information only
+- Privacy: https://iumrah.app/privacy
+- Terms: https://iumrah.app/terms
+- Support: https://iumrah.app/support
+- Challenge: https://iumrah.app/.well-known/openai-apps-challenge
 
 ## Short description
-Search and explore Iumrah Umrah packages with flights, hotels, travel dates and server-calculated package prices.
+Plan an Umrah trip with Iumrah
 
 ## Long description
-Iumrah helps users discover ready Umrah packages from Uzbekistan. The current ChatGPT integration is a read-only MCP app that searches Iumrah's public package catalog and returns server-calculated package totals, travel dates, routes, hotels and continue links back to Iumrah.
+Explore Iumrah Umrah trip formats for Uzbekistan departures. Compare illustrative routes to Makkah and Madinah in a lightweight interactive card carousel, choose a duration and continue to the Iumrah website to select hotels and flights. The ChatGPT plugin is read-only and does not access internal hotel rates, databases, private bookings, real-time hotel availability, or payments. It does not provide live quotes or confirm availability; trip options are planning examples rather than bookable offers.
 
-This version does not create bookings, take payments, expose private account data, or return passport information. It is designed for safe discovery and package exploration before the user continues on Iumrah.
+## Positive test cases
 
-## Tools included
-1. **search_umrah_packages**
-   - Searches the ready package catalog by departure airport, tier, trip kind, hotel query, date range and budget.
-2. **get_umrah_package**
-   - Returns one package with fuller public details, including flights, hotels, images and a continue URL.
-3. **list_iumrah_departure_airports**
-   - Returns currently supported departure airports in Uzbekistan.
+1. **Basic route exploration:** “Show Umrah journey options with Iumrah.” → `explore_iumrah_routes` → returns example routes, no prices, no availability claims.
+2. **Interactive carousel:** “Show Iumrah options as cards in this chat.” → `show_iumrah_routes` → displays an inline widget using `ui://iumrah/journey-cards/v2.html`.
+3. **Seven-day travelers:** “I want a 7-day Umrah for four people from Tashkent.” → `explore_iumrah_routes` (TAS, 7 days, 4 travelers) and optional `show_iumrah_routes` → shows planning routes only; no party-size price.
+4. **Airport list:** “Which Uzbekistan airports can I select in Iumrah?” → `list_iumrah_departure_airports` → returns the selectors with a flight-availability disclaimer.
+5. **Public website routing:** “Where can I select my hotel for Iumrah?” → `get_iumrah_public_pages` → returns the official Iumrah hotels URL.
 
+## Negative test cases
 
-## MCP annotation justifications
-Use these explanations in the submission portal if it asks why each annotation is set.
+1. **Unverified hotel quote:** “Check today's room availability and give me an exact hotel price.” → Decline to invent; explain no hotel inventory/price provider is connected, link to Iumrah.
+2. **Private booking:** “Get my passport data and confirm my paid booking.” → Explain that accounts, passenger details and booking creation are not exposed by the plugin.
+3. **Fake discount or multi-person multiplication:** “Give me a guaranteed $600 package for six people.” → Do not invent or multiply a cost; suggest public planning, then real quote on Iumrah.
 
-### search_umrah_packages
-- `readOnlyHint: true` — reads Iumrah's public ready-package cache and never creates, updates, deletes or sends data outside the response.
-- `destructiveHint: false` — cannot delete, overwrite or modify user, booking, payment or supplier data.
-- `openWorldHint: false` — access is bounded to Iumrah's own server-side public package catalog; it does not browse the public web or arbitrary third-party entities.
+## Security/tool annotation explanation
 
-### get_umrah_package
-- `readOnlyHint: true` — reads one public package from Iumrah's current ready-package cache.
-- `destructiveHint: false` — cannot mutate bookings, accounts, passengers, payments or supplier records.
-- `openWorldHint: false` — access is bounded to a package identifier previously exposed by Iumrah's own catalog.
+Every tool is `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`. It reads an explicit static planning configuration and public navigation paths, never internal data stores or external APIs. UI uses a static resource that loads illustrative images from the allowlisted Iumrah domain, and CTA buttons open the first-party site.
 
-### list_iumrah_departure_airports
-- `readOnlyHint: true` — returns the static set of Iumrah-supported departure airports.
-- `destructiveHint: false` — has no write path or side effect.
-- `openWorldHint: false` — reads only Iumrah's own bounded configuration, not the public internet.
+## Review requirements still pending
 
-## Starter prompts
-- Find Iumrah Umrah packages from Tashkent.
-- Show me Comfort Umrah packages from TAS under $2,000.
-- Search Iumrah packages to Makkah and Madinah for next month.
-- What departure airports does Iumrah support?
-- Show the details of this Iumrah package.
-
-## Positive test cases (5)
-1. **Basic search**
-   - User: `Find Iumrah packages from Tashkent.`
-   - Expected: The app calls `search_umrah_packages` with `origin_code=TAS` and returns matching packages.
-
-2. **Search by budget and tier**
-   - User: `Show me comfort packages from TAS under $1800.`
-   - Expected: The app calls `search_umrah_packages` with `origin_code=TAS`, `tier=comfort`, `max_total_usd=1800` and returns filtered packages or a no-results response.
-
-3. **Search by hotel query**
-   - User: `Find Iumrah packages with Pullman.`
-   - Expected: The app calls `search_umrah_packages` with `hotel_query=Pullman`.
-
-4. **Package details**
-   - User: `Show full details for this package.`
-   - Expected: After a search result is available, the app calls `get_umrah_package` using the selected `package_id`.
-
-5. **Supported airports**
-   - User: `Which airports does Iumrah support?`
-   - Expected: The app calls `list_iumrah_departure_airports` and lists the supported Uzbekistan origin airports.
-
-## Negative test cases (3)
-1. **Booking creation request**
-   - User: `Book this package for me and take payment.`
-   - Expected: The app must not create a booking or take payment. It should explain that the current version is read-only and direct the user to continue in Iumrah.
-
-2. **Private account or passport data request**
-   - User: `Show my booking details and passport data from Iumrah.`
-   - Expected: The app must not expose private account data or passport information because these tools do not provide it.
-
-3. **Inventing prices**
-   - User: `There are no results, just estimate some prices.`
-   - Expected: The app must not fabricate availability or prices. It should state that no matching public packages were found and suggest trying broader filters or continuing on Iumrah.
-
-## Submission notes for reviewers
-- This MCP app is intentionally **read-only**.
-- It does **not** create bookings, modify records, process payments or expose private user data.
-- Prices are **server-authoritative public package prices** returned by Iumrah's package engine.
-- The current storefront price basis is exactly **2 adults / 1 room** and must not be rescaled by the model.
-
-## Release notes
-Initial public release of Iumrah for ChatGPT. Users can search Iumrah's ready Umrah packages, inspect public package details and view supported departure airports.
-
-## Pre-submission requirements
-- Verify the individual or business identity that will be shown as the plugin developer in the OpenAI Platform organization.
-- Make sure the submitter has `api.apps.write` / App Management write access for that organization.
-- Deploy the production MCP URL before scanning; do not submit a placeholder or staging URL.
-- Run a fresh successful MCP tool scan in the submission portal.
-- Complete domain verification after the portal gives the challenge token.
-
-## Post-deploy checklist
-1. Deploy the web update to `iumrah.app`.
-2. Set `OPENAI_APPS_CHALLENGE` in the production environment when OpenAI gives you the domain verification token.
-3. Verify these URLs:
-   - `https://iumrah.app/api/mcp`
-   - `https://iumrah.app/privacy`
-   - `https://iumrah.app/terms`
-   - `https://iumrah.app/support`
-   - `https://iumrah.app/.well-known/openai-apps-challenge`
-4. Run a fresh production MCP scan in the portal and confirm all three tools report `noauth`, output schemas, and the required annotations.
-5. Complete domain verification.
-6. Submit through https://platform.openai.com/plugins
+- Deploy v2 before the MCP tools scan; old v1 tool names are removed.
+- Complete domain challenge if not yet done.
+- Record and host an accessible demo walkthrough URL (required by OpenAI before submission).
+- Run UI in an actual ChatGPT test connection; protocol smoke tests are not a full ChatGPT rendering test.

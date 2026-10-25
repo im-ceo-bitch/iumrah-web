@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { mcpUiResourcesList, mcpUiResourceRead } from "@/lib/chatgpt-mcp-ui";
 import {
   IUMRAH_MCP_SERVER_NAME,
   IUMRAH_MCP_SERVER_VERSION,
@@ -128,18 +129,28 @@ export async function POST(request: Request) {
   if (body.method === "initialize") {
     return jsonRpcResult(body.id ?? null, {
       protocolVersion: initializeProtocol(body.params),
-      capabilities: { tools: { listChanged: false } },
+      capabilities: { tools: { listChanged: false }, resources: { listChanged: false } },
       serverInfo: {
         name: IUMRAH_MCP_SERVER_NAME,
         title: "Iumrah",
         version: IUMRAH_MCP_SERVER_VERSION,
       },
       instructions:
-        "Use public Iumrah tools for Umrah package discovery and the internal hotel tools only for Iumrah Business operational work. Package prices are server-authoritative complete package totals for exactly 2 adults in 1 room; never rescale them for another party size. Internal hotel tools read only non-Primary hotels from the current Iumrah Business HOTELS_DB through the operator-controlled live access switch: there is no snapshot, TTL or date gate. Primary Hotels are a separate manual-pricing layer and must never be monitored or returned in bulk price-update JSON. When internal access is closed, state that the operator must reopen ChatGPT access in Iumrah Business; do not fall back to cached or fabricated internal prices. For monitoring, preserve hotel_id, city, provider/property identity and source_url, and use the iumrah.hotel-price-update.v3 template returned by export_internal_hotel_prices. Booking, passenger documents, account data and payments are not exposed by this MCP.",
+        "Iumrah MCP v2 is planning-only. No internal database, storefront cache, hotel rates, supplier feeds, available rooms, fares or bookable packages are accessed. Every route is an illustrative trip format, NOT inventory. Never invent or imply availability, hotel names, prices, discounts, schedules or confirmed package quotes. Use explore_iumrah_routes to understand preferences, then show_iumrah_routes for interactive cards; use get_iumrah_public_pages to send users to Iumrah for actual hotel/flight selection, live pricing and booking.",
     });
   }
 
   if (body.method === "ping") return jsonRpcResult(body.id ?? null, {});
+  if (body.method === "resources/list") return jsonRpcResult(body.id ?? null, mcpUiResourcesList());
+  if (body.method === "resources/read") {
+    if (typeof body.params !== "object" || body.params === null || Array.isArray(body.params)
+      || !("uri" in body.params) || typeof body.params.uri !== "string") {
+      return jsonRpcError(body.id, -32602, "A resource URI is required");
+    }
+    const resource = mcpUiResourceRead(body.params.uri);
+    if (!resource) return jsonRpcError(body.id, -32002, "Resource not found");
+    return jsonRpcResult(body.id ?? null, resource);
+  }
   if (body.method === "tools/list") return jsonRpcResult(body.id ?? null, { tools: mcpTools() });
 
   if (body.method === "tools/call") {
