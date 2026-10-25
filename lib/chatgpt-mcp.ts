@@ -6,7 +6,7 @@
 import { IUMRAH_MCP_UI_URI } from "@/lib/chatgpt-mcp-ui";
 
 export const IUMRAH_MCP_SERVER_NAME = "iumrah";
-export const IUMRAH_MCP_SERVER_VERSION = "2.0.0";
+export const IUMRAH_MCP_SERVER_VERSION = "2.1.0";
 export const IUMRAH_MCP_SUPPORTED_PROTOCOLS = ["2025-11-25", "2025-06-18", "2025-03-26"] as const;
 export type JsonRpcId = string | number | null;
 
@@ -17,7 +17,7 @@ type RouteType = "makkah-only" | "makkah-madinah";
 type RouteFilters = { origin_code?: string; days?: number; travelers?: number; route_type?: RouteType };
 
 const PUBLIC_URL = "https://iumrah.app";
-const NOAUTH = [{ type: "noauth" }] as const;
+const OAUTH = [{ type: "oauth2", scopes: ["routes:read"] }] as const;
 const AIRPORTS = [
   { code: "TAS", city: "Tashkent", country: "Uzbekistan" },
   { code: "SKD", city: "Samarkand", country: "Uzbekistan" },
@@ -79,15 +79,15 @@ export const IUMRAH_MCP_TOOLS = [
     name: "explore_iumrah_routes", title: "Explore Umrah journey formats",
     description: "Suggest Iumrah trip formats from public, static planning information. NO private database, hotel prices, package quotes, hotel availability or flight inventory is queried. A route is a planning example, NOT a bookable deal. For visual cards follow with show_iumrah_routes using the same preferences.",
     inputSchema: { type: "object", additionalProperties: false, properties: FILTER_PROPERTIES },
-    outputSchema: ROUTES_OUTPUT, securitySchemes: NOAUTH, _meta: { securitySchemes: NOAUTH }, annotations: READ_ONLY_ANNOTATIONS,
+    outputSchema: ROUTES_OUTPUT, securitySchemes: OAUTH, _meta: { securitySchemes: OAUTH }, annotations: READ_ONLY_ANNOTATIONS,
   },
   {
     name: "show_iumrah_routes", title: "Show interactive Iumrah journey cards",
     description: "Render Iumrah's interactive inline trip-format carousel. Use for travel-format choices after explore_iumrah_routes or directly when the user requests visual trip options. Cards never represent real-time inventory, hotel availability or a quoted price.",
     inputSchema: { type: "object", additionalProperties: false, properties: FILTER_PROPERTIES },
-    outputSchema: ROUTES_OUTPUT, securitySchemes: NOAUTH,
+    outputSchema: ROUTES_OUTPUT, securitySchemes: OAUTH,
     _meta: {
-      securitySchemes: NOAUTH,
+      securitySchemes: OAUTH,
       ui: { resourceUri: IUMRAH_MCP_UI_URI },
       "openai/outputTemplate": IUMRAH_MCP_UI_URI,
       "openai/toolInvocation/invoking": "Preparing Iumrah journey cards…",
@@ -106,14 +106,14 @@ export const IUMRAH_MCP_TOOLS = [
         airports: { type: "array", items: { type: "object", additionalProperties: false, required: ["code", "city", "country"], properties: { code: { type: "string" }, city: { type: "string" }, country: { type: "string" } } } },
       },
     },
-    securitySchemes: NOAUTH, _meta: { securitySchemes: NOAUTH }, annotations: READ_ONLY_ANNOTATIONS,
+    securitySchemes: OAUTH, _meta: { securitySchemes: OAUTH }, annotations: READ_ONLY_ANNOTATIONS,
   },
   {
     name: "get_iumrah_public_pages", title: "Get public Iumrah planning links",
     description: "Provide safe official URLs to continue choosing hotels, flights or the Umrah package on Iumrah. This tool does not read any prices, bookings, users or private databases.",
     inputSchema: { type: "object", additionalProperties: false, properties: {} },
     outputSchema: { type: "object", additionalProperties: false, required: ["ok", "pages"], properties: { ok: { type: "boolean" }, pages: { type: "array", items: { type: "object", additionalProperties: false, required: ["title", "url"], properties: { title: { type: "string" }, url: { type: "string" } } } } } },
-    securitySchemes: NOAUTH, _meta: { securitySchemes: NOAUTH }, annotations: READ_ONLY_ANNOTATIONS,
+    securitySchemes: OAUTH, _meta: { securitySchemes: OAUTH }, annotations: READ_ONLY_ANNOTATIONS,
   },
 ] as const;
 

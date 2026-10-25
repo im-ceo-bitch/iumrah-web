@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { authorized, RESOURCE } from "@/lib/iumrah-mcp-oauth";
 import { mcpUiResourcesList, mcpUiResourceRead } from "@/lib/chatgpt-mcp-ui";
 import {
   IUMRAH_MCP_SERVER_NAME,
@@ -82,7 +83,15 @@ function initializeProtocol(params: unknown) {
   return isSupportedProtocol(requested) ? requested : LATEST_PROTOCOL_VERSION;
 }
 
+function unauthorized() {
+  return NextResponse.json({ error: "unauthorized", message: "Authorize Iumrah public trip planning" }, {
+    status: 401, headers: { "Cache-Control": "no-store", "WWW-Authenticate": `Bearer resource_metadata="https://iumrah.app/.well-known/oauth-protected-resource", scope="routes:read", resource="${RESOURCE}"`,
+    },
+  });
+}
+
 export async function GET(request: Request) {
+  if (!await authorized(request)) return unauthorized();
   if (!allowedOrigin(request)) return jsonRpcError(undefined, -32000, "Origin not allowed", 403);
   return new NextResponse(null, {
     status: 405,
@@ -94,6 +103,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!await authorized(request)) return unauthorized();
   if (!allowedOrigin(request)) return jsonRpcError(undefined, -32000, "Origin not allowed", 403);
 
   const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
