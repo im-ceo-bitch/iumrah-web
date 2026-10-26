@@ -11,6 +11,10 @@ export const ISSUER = "https://iumrah.app";
 export const RESOURCE = `${ISSUER}/api/mcp`;
 export const CLIENT_ID = "iumrah-chatgpt-public";
 export const SCOPE = "routes:read";
+// Dedicated metadata URL avoids the root-level .well-known discovery namespace,
+// which can be claimed by another MCP service on the same hostname.
+export const RESOURCE_METADATA_URL = `${RESOURCE}/oauth-resource`;
+export const OAUTH_ROUTING_VERSION = "iumrah-mcp-oauth-v2.3";
 const TOKEN_TTL = 3600;
 const CODE_TTL = 120;
 
@@ -73,7 +77,7 @@ function constantTimeEquals(a: string, b: string): boolean {
 }
 function newCode(): string { const value = crypto.getRandomValues(new Uint8Array(32)); return base64url(value); }
 export function json(obj: unknown, status = 200, more: Record<string, string> = {}): Response {
-  return Response.json(obj, { status, headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff", ...more } });
+  return Response.json(obj, { status, headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*", "X-Content-Type-Options": "nosniff", "X-Iumrah-MCP-OAuth": OAUTH_ROUTING_VERSION, ...more } });
 }
 export function oauthError(code: string, message: string, status = 400): Response {
   return json({ error: code, error_description: message }, status);

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { authorized, RESOURCE } from "@/lib/iumrah-mcp-oauth";
+import { authorized, RESOURCE, RESOURCE_METADATA_URL } from "@/lib/iumrah-mcp-oauth";
 import { mcpUiResourcesList, mcpUiResourceRead } from "@/lib/chatgpt-mcp-ui";
 import {
   IUMRAH_MCP_SERVER_NAME,
@@ -85,7 +85,7 @@ function initializeProtocol(params: unknown) {
 
 function unauthorized() {
   return NextResponse.json({ error: "unauthorized", message: "Authorize Iumrah public trip planning" }, {
-    status: 401, headers: { "Cache-Control": "no-store", "WWW-Authenticate": `Bearer resource_metadata="https://iumrah.app/.well-known/oauth-protected-resource", scope="routes:read", resource="${RESOURCE}"`,
+    status: 401, headers: { "Cache-Control": "no-store", "WWW-Authenticate": `Bearer resource_metadata="${RESOURCE_METADATA_URL}", scope="routes:read", resource="${RESOURCE}"`,
     },
   });
 }
