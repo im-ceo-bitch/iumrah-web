@@ -35,6 +35,16 @@ Widget URI: `ui://iumrah/journey-cards/v2.html`.
 - Exact trip length and hotel nights are planning examples. Routes may be filtered for 7, 10 or 14 days, not searched for specific dates.
 - To add *live* hotel cards, integrate a licensed public supplier API (or other explicitly authorized public feed) with availability, currency, property IDs, room types, images, booking/redirect links and cache policy. Do **not** reconnect internal supplier net rates or the existing Package Engine.
 
+## Authentication and deployment (review 2026-10-27)
+
+The four tools use **public static trip-format data** and require **no account access**.
+Plugin manifest `mcp.json` MUST say `auth.type: "none"`, and tools advertise
+`securitySchemes: [{ "type": "noauth" }]`. The public MCP endpoint must
+respond to unauthenticated POST calls. The legacy guest OAuth endpoints still
+exist for backwards compatibility but are not used by this plugin version.
+Do not use the old OAuth `routes:read` client settings in the OpenAI portal.
+No D1 OAuth database/secret is needed for these public planning tools.
+
 ## Production test
 
 After pushing `iumrah-update*.zip` to the web repo and waiting for Cloudflare deploy:

@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { authorized, RESOURCE, RESOURCE_METADATA_URL } from "@/lib/iumrah-mcp-oauth";
 import { mcpUiResourcesList, mcpUiResourceRead } from "@/lib/chatgpt-mcp-ui";
 import {
   IUMRAH_MCP_SERVER_NAME,
@@ -83,29 +82,26 @@ function initializeProtocol(params: unknown) {
   return isSupportedProtocol(requested) ? requested : LATEST_PROTOCOL_VERSION;
 }
 
-function unauthorized() {
-  return NextResponse.json({ error: "unauthorized", message: "Authorize Iumrah public trip planning" }, {
-    status: 401, headers: { "Cache-Control": "no-store", "WWW-Authenticate": `Bearer resource_metadata="${RESOURCE_METADATA_URL}", scope="routes:read", resource="${RESOURCE}"`,
-    },
-  });
-}
-
 export async function GET(request: Request) {
-  if (!await authorized(request)) return unauthorized();
   if (!allowedOrigin(request)) return jsonRpcError(undefined, -32000, "Origin not allowed", 403);
   return new NextResponse(null, {
     status: 405,
     headers: {
-      Allow: "POST, GET",
+      Allow: "POST",
       "Cache-Control": "no-store",
     },
   });
 }
 
 export async function POST(request: Request) {
-  if (!await authorized(request)) return unauthorized();
   if (!allowedOrigin(request)) return jsonRpcError(undefined, -32000, "Origin not allowed", 403);
 
+  // Public, bounded, read-only planning API. Reject oversized JSON-RPC bodies
+  // before parsing to reduce untrusted input and serverless resource abuse.
+  const declaredSize = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(declaredSize) && declaredSize > 32_768) {
+    return jsonRpcError(undefined, -32600, "MCP request is too large", 413);
+  }
   const contentType = request.headers.get("content-type")?.toLowerCase() ?? "";
   if (!contentType.includes("application/json")) {
     return jsonRpcError(undefined, -32600, "MCP requests must use application/json", 415);
@@ -113,7 +109,9 @@ export async function POST(request: Request) {
 
   let body: unknown;
   try {
-    body = await request.json();
+    const raw = await request.text();
+    if (raw.length > 32_768) return jsonRpcError(undefined, -32600, "MCP request is too large", 413);
+    body = JSON.parse(raw) as unknown;
   } catch {
     return jsonRpcError(undefined, -32700, "Parse error", 400);
   }

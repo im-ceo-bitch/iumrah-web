@@ -78,7 +78,7 @@ const privacy: Record<LegacySiteLocale, PolicyCopy> = {
       {
         icon: "sparkles",
         title: "ChatGPT и внешние AI-интеграции",
-        body: "Публичная интеграция iumrah с ChatGPT получает только параметры поискового запроса, необходимые для поиска пакетов, и возвращает публичные данные каталога. Текущая версия работает только в режиме чтения и не передаёт в ChatGPT паспортные данные, платежные реквизиты, приватные данные аккаунта или записи бронирований. Обработка Вашего диалога самим ChatGPT регулируется условиями и политикой конфиденциальности OpenAI.",
+        body: "Публичная интеграция iumrah с ChatGPT получает только необязательные настройки маршрута (аэропорт вылета, продолжительность, количество путешественников, тип поездки) и показывает иллюстративные варианты Умры и ссылки на сайт. Она не проверяет цены, наличие мест или актуальность предложений. Текущая версия работает только в режиме чтения и не передаёт в ChatGPT паспортные данные, платежные реквизиты, приватные данные аккаунта или записи бронирований. Обработка Вашего диалога самим ChatGPT регулируется условиями и политикой конфиденциальности OpenAI.",
       },
       {
         icon: "message",
@@ -119,7 +119,7 @@ const privacy: Record<LegacySiteLocale, PolicyCopy> = {
       {
         icon: "sparkles",
         title: "ChatGPT and external AI integrations",
-        body: "The public iumrah integration with ChatGPT receives only search parameters needed to find packages and returns public catalog data. The current read-only version does not expose passport data, payment details, private account data or booking records to ChatGPT. Processing of your conversation by ChatGPT itself is governed by OpenAI's terms and privacy policy.",
+        body: "The public iumrah integration with ChatGPT receives optional trip preferences (departure airport, duration, traveler count and route type) and returns illustrative Umrah itineraries and official site links. It does not check live prices, inventory or availability. The current read-only version does not expose passport data, payment details, private account data or booking records to ChatGPT. Processing of your conversation by ChatGPT itself is governed by OpenAI's terms and privacy policy.",
       },
       {
         icon: "message",
@@ -160,7 +160,7 @@ const privacy: Record<LegacySiteLocale, PolicyCopy> = {
       {
         icon: "sparkles",
         title: "ChatGPT va tashqi AI integratsiyalari",
-        body: "iumrahning ChatGPT bilan ochiq integratsiyasi faqat paketlarni topish uchun zarur qidiruv parametrlarini qabul qiladi va ochiq katalog ma’lumotlarini qaytaradi. Hozirgi versiya faqat o‘qish rejimida ishlaydi va ChatGPTga pasport ma’lumotlari, to‘lov rekvizitlari, yopiq akkaunt ma’lumotlari yoki bron yozuvlarini bermaydi. ChatGPTning o‘zi suhbatni qayta ishlashi OpenAI shartlari va maxfiylik siyosati bilan tartibga solinadi.",
+        body: "iumrahning ChatGPT bilan ochiq integratsiyasi ixtiyoriy safar parametrlarini (jo‘nash aeroporti, muddat, sayohatchilar soni va marshrut turi) qabul qiladi va faqat namunaviy Umra marshrutlari hamda rasmiy havolalarni qaytaradi. Jonli narxlar va mavjudlik tekshirilmaydi. Hozirgi versiya faqat o‘qish rejimida ishlaydi va ChatGPTga pasport ma’lumotlari, to‘lov rekvizitlari, yopiq akkaunt ma’lumotlari yoki bron yozuvlarini bermaydi. ChatGPTning o‘zi suhbatni qayta ishlashi OpenAI shartlari va maxfiylik siyosati bilan tartibga solinadi.",
       },
       {
         icon: "message",
@@ -201,7 +201,7 @@ const privacy: Record<LegacySiteLocale, PolicyCopy> = {
       {
         icon: "sparkles",
         title: "ChatGPT ва ташқи AI интеграциялари",
-        body: "iumrahнинг ChatGPT билан очиқ интеграцияси фақат пакетларни топиш учун зарур қидирув параметрларини қабул қилади ва очиқ каталог маълумотларини қайтаради. Ҳозирги версия фақат ўқиш режимида ишлайди ва ChatGPTга паспорт маълумотлари, тўлов реквизитлари, ёпиқ аккаунт маълумотлари ёки брон ёзувларини бермайди. ChatGPTнинг ўзи суҳбатни қайта ишлаши OpenAI шартлари ва махфийлик сиёсати билан тартибга солинади.",
+        body: "iumrahнинг ChatGPT билан очиқ интеграцияси ихтиёрий сафар параметрларини (жўнаш аэропорти, муддат, саёҳатчилар сони ва маршрут тури) қабул қилади ва фақат намунавий Умра маршрутлари ҳамда расмий ҳаволаларни қайтаради. Жорий нархлар ва мавжудлик текширилмайди. Ҳозирги версия фақат ўқиш режимида ишлайди ва ChatGPTга паспорт маълумотлари, тўлов реквизитлари, ёпиқ аккаунт маълумотлари ёки брон ёзувларини бермайди. ChatGPTнинг ўзи суҳбатни қайта ишлаши OpenAI шартлари ва махфийлик сиёсати билан тартибга солинади.",
       },
       {
         icon: "message",
@@ -396,7 +396,7 @@ const terms: Record<LegacySiteLocale, PolicyCopy> = {
       {
         icon: "sparkles",
         title: "ChatGPT и AI-интеграции",
-        body: "Интеграция iumrah с ChatGPT предназначена для поиска и просмотра публичных пакетов. Текущая версия работает только в режиме чтения и не создаёт бронирования, не принимает платежи и не передаёт в ChatGPT паспортные, платёжные или приватные данные аккаунта. Ответ AI может сокращать или переформулировать данные; перед покупкой ориентируйтесь на итоговые сведения внутри iumrah.",
+        body: "Интеграция iumrah с ChatGPT предназначена для ознакомления с примерами маршрутов Умры и перехода на официальный сайт. Примеры не являются подтверждёнными предложениями: стоимость, даты и наличие необходимо проверять на сайте iumrah. Текущая версия работает только в режиме чтения и не создаёт бронирования, не принимает платежи и не передаёт в ChatGPT паспортные, платёжные или приватные данные аккаунта. Ответ AI может сокращать или переформулировать данные; перед покупкой ориентируйтесь на итоговые сведения внутри iumrah.",
       },
       {
         icon: "arrowLeft",
@@ -444,7 +444,7 @@ const terms: Record<LegacySiteLocale, PolicyCopy> = {
       {
         icon: "sparkles",
         title: "ChatGPT and AI integrations",
-        body: "The iumrah integration with ChatGPT is for discovering and viewing public package information. The current read-only version does not create bookings, accept payments, or expose passport, payment or private account data to ChatGPT. AI responses may summarize or rephrase information; users should rely on the final details shown in iumrah before purchase.",
+        body: "The iumrah integration with ChatGPT shows example Umrah routes and official website links, not verified or bookable package offers. Prices, dates and availability must be checked on the iumrah website. The current read-only version does not create bookings, accept payments, or expose passport, payment or private account data to ChatGPT. AI responses may summarize or rephrase information; users should rely on the final details shown in iumrah before purchase.",
       },
       {
         icon: "arrowLeft",
@@ -492,7 +492,7 @@ const terms: Record<LegacySiteLocale, PolicyCopy> = {
       {
         icon: "sparkles",
         title: "ChatGPT va AI integratsiyalari",
-        body: "iumrahning ChatGPT bilan integratsiyasi ochiq paketlarni qidirish va ko‘rish uchun mo‘ljallangan. Hozirgi versiya faqat o‘qish rejimida ishlaydi va bron yaratmaydi, to‘lov qabul qilmaydi va ChatGPTga pasport, to‘lov yoki yopiq akkaunt ma’lumotlarini bermaydi. AI javobi ma’lumotni qisqartirishi yoki qayta ifodalashi mumkin; xarid oldidan iumrah ichidagi yakuniy ma’lumotlarga tayaning.",
+        body: "iumrahning ChatGPT bilan integratsiyasi namunaviy Umra marshrutlari va rasmiy sayt havolalarini ko‘rsatadi. Bular tasdiqlangan bron takliflari emas; narx, sana va mavjudlikni iumrah saytida tekshiring. Hozirgi versiya faqat o‘qish rejimida ishlaydi va bron yaratmaydi, to‘lov qabul qilmaydi va ChatGPTga pasport, to‘lov yoki yopiq akkaunt ma’lumotlarini bermaydi. AI javobi ma’lumotni qisqartirishi yoki qayta ifodalashi mumkin; xarid oldidan iumrah ichidagi yakuniy ma’lumotlarga tayaning.",
       },
       {
         icon: "arrowLeft",
@@ -540,7 +540,7 @@ const terms: Record<LegacySiteLocale, PolicyCopy> = {
       {
         icon: "sparkles",
         title: "ChatGPT ва AI интеграциялари",
-        body: "iumrahнинг ChatGPT билан интеграцияси очиқ пакетларни қидириш ва кўриш учун мўлжалланган. Ҳозирги версия фақат ўқиш режимида ишлайди ва брон яратмайди, тўлов қабул қилмайди ва ChatGPTга паспорт, тўлов ёки ёпиқ аккаунт маълумотларини бермайди. AI жавоби маълумотни қисқартириши ёки қайта ифодалаши мумкин; харид олдидан iumrah ичидаги якуний маълумотларга таянинг.",
+        body: "iumrahнинг ChatGPT билан интеграцияси намунавий Умра маршрутлари ва расмий сайт ҳаволаларини кўрсатади. Булар тасдиқланган брон таклифлари эмас; нарх, сана ва мавжудликни iumrah сайтида текширинг. Ҳозирги версия фақат ўқиш режимида ишлайди ва брон яратмайди, тўлов қабул қилмайди ва ChatGPTга паспорт, тўлов ёки ёпиқ аккаунт маълумотларини бермайди. AI жавоби маълумотни қисқартириши ёки қайта ифодалаши мумкин; харид олдидан iumrah ичидаги якуний маълумотларга таянинг.",
       },
       {
         icon: "arrowLeft",
