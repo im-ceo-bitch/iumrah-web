@@ -5,8 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
-import { HomeJourneySearch, HomeHelpCard } from "./HomeJourneySearch";
-import { HomeStories, HomeServices, HomeReadyPackages, HomeIntegrations } from "./HomeNativeSections";
+import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
 import { PublicButtonLink } from "@/components/public-ui";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
@@ -241,6 +240,24 @@ type HomeExtraCopy = {
 };
 
 
+type EraCardCopy = {
+  id: "journey" | "configurator" | "worship";
+  eyebrow: string;
+  title: string;
+  body: string;
+  image: string;
+  alt: string;
+  tone: "violet" | "blue" | "green";
+};
+
+type HomeEraCopy = {
+  eyebrow: string;
+  titleLead: string;
+  titleAccent: string;
+  subtitle: string;
+  cards: EraCardCopy[];
+};
+
 const EXTRA_COPY: Record<LegacySiteLocale, HomeExtraCopy> = {
   ru: {
     confidence: ["Отели", "Авиабилеты", "Iumrah Care"],
@@ -325,12 +342,229 @@ const EXTRA_COPY: Record<LegacySiteLocale, HomeExtraCopy> = {
 };
 
 
+const ERA_COPY: Record<LegacySiteLocale, HomeEraCopy> = {
+  ru: {
+    eyebrow: "IUMRAH · НОВЫЙ ПОДХОД К УМРЕ",
+    titleLead: "Новая эра",
+    titleAccent: "Умры.",
+    subtitle: "Персональная поездка, собранная вокруг Вас. Iumrah соединяет планирование, сервисы и сопровождение в одну спокойную систему — чтобы меньше думать об организации и больше о самой Умре.",
+    cards: [
+      {
+        id: "journey",
+        eyebrow: "ВАША УМРА · ВАШИ ПРАВИЛА",
+        title: "Умра по-новому.",
+        body: "Не подстраивайтесь под готовый тур. Выбирайте даты, с кем едете и уровень комфорта — Iumrah собирает перелёт, отель, трансфер и сервисы вокруг Вашей поездки.",
+        image: "/iumrah/home/new-era-journey.png",
+        alt: "Iumrah Project — единая поездка и сервисы",
+        tone: "violet",
+      },
+      {
+        id: "configurator",
+        eyebrow: "IUMRAH CONFIGURATOR",
+        title: "Вся поездка — в одном месте.",
+        body: "Соберите персональный пакет за несколько минут. Авиабилеты, отели, трансфер, eSIM, зиарат и Iumrah Care работают как одна поездка, а не как набор разрозненных бронирований.",
+        image: "/iumrah/home/new-era-configurator.png",
+        alt: "Iumrah Configurator",
+        tone: "blue",
+      },
+      {
+        id: "worship",
+        eyebrow: "МЕНЬШЕ ЗАБОТ · БОЛЬШЕ ПОКЛОНЕНИЯ",
+        title: "Меньше забот. Больше поклонения.",
+        body: "Вы сохраняете контроль над поездкой, а Iumrah связывает её детали и берёт на себя организационную нагрузку. Больше внимания остаётся для поклонения, а не для логистики.",
+        image: "/iumrah/home/new-era-app.png",
+        alt: "Приложение Iumrah Project",
+        tone: "green",
+      },
+    ],
+  },
+  en: {
+    eyebrow: "IUMRAH · A NEW WAY TO PILGRIMAGE",
+    titleLead: "A new era",
+    titleAccent: "of Umrah.",
+    subtitle: "A personal journey built around you. Iumrah brings planning, services and care into one calm system — so you spend less attention on logistics and more on Umrah itself.",
+    cards: [
+      {
+        id: "journey",
+        eyebrow: "YOUR UMRAH · YOUR WAY",
+        title: "Umrah, reimagined.",
+        body: "Do not adapt to a ready-made tour. Choose your dates, the people you travel with and your comfort level — Iumrah builds flights, hotel, transfer and services around your journey.",
+        image: "/iumrah/home/new-era-journey.png",
+        alt: "Iumrah Project — one connected journey",
+        tone: "violet",
+      },
+      {
+        id: "configurator",
+        eyebrow: "IUMRAH CONFIGURATOR",
+        title: "Your whole journey, in one place.",
+        body: "Build a personal package in minutes. Flights, hotels, transfer, eSIM, Ziyarat and Iumrah Care work as one journey instead of disconnected bookings.",
+        image: "/iumrah/home/new-era-configurator.png",
+        alt: "Iumrah Configurator",
+        tone: "blue",
+      },
+      {
+        id: "worship",
+        eyebrow: "LESS WORRY · MORE WORSHIP",
+        title: "Less worry. More time for worship.",
+        body: "You keep control of the journey while Iumrah connects the details and carries the organizational load. More of your attention stays with worship, not logistics.",
+        image: "/iumrah/home/new-era-app.png",
+        alt: "Iumrah Project app",
+        tone: "green",
+      },
+    ],
+  },
+  uz: {
+    eyebrow: "IUMRAH · UMRA SAFARIGA YANGICHA YONDASHUV",
+    titleLead: "Umraning",
+    titleAccent: "yangi davri.",
+    subtitle: "Sizning atrofingizda qurilgan shaxsiy safar. Iumrah rejalashtirish, servislar va yordamni bitta sokin tizimga birlashtiradi — tashkiliy ishlar kamroq, Umraning o‘ziga e’tibor ko‘proq.",
+    cards: [
+      {
+        id: "journey",
+        eyebrow: "SIZNING UMRANGIZ · SIZNING TANLOVINGIZ",
+        title: "Umra — yangi usulda.",
+        body: "Tayyor turga moslashmang. Sanalarni, kim bilan borishingizni va qulaylik darajasini o‘zingiz tanlang — Iumrah parvoz, mehmonxona, transfer va servislarni safaringiz atrofida birlashtiradi.",
+        image: "/iumrah/home/new-era-journey.png",
+        alt: "Iumrah Project — yagona safar va servislar",
+        tone: "violet",
+      },
+      {
+        id: "configurator",
+        eyebrow: "IUMRAH CONFIGURATOR",
+        title: "Butun safar — bitta joyda.",
+        body: "Shaxsiy paketni bir necha daqiqada tuzing. Aviachiptalar, mehmonxonalar, transfer, eSIM, ziyorat va Iumrah Care alohida bronlar emas, bitta safar sifatida ishlaydi.",
+        image: "/iumrah/home/new-era-configurator.png",
+        alt: "Iumrah Configurator",
+        tone: "blue",
+      },
+      {
+        id: "worship",
+        eyebrow: "KAMROQ TASHVISH · KO‘PROQ IBODAT",
+        title: "Kamroq tashvish. Ko‘proq ibodat.",
+        body: "Safar ustidan nazorat Sizda qoladi, Iumrah esa tafsilotlarni bog‘laydi va tashkiliy yukni kamaytiradi. E’tiboringiz logistika emas, ibodat uchun qoladi.",
+        image: "/iumrah/home/new-era-app.png",
+        alt: "Iumrah Project ilovasi",
+        tone: "green",
+      },
+    ],
+  },
+  "uz-Cyrl": {
+    eyebrow: "IUMRAH · УМРА САФАРИГА ЯНГИЧА ЁНДАШУВ",
+    titleLead: "Умранинг",
+    titleAccent: "янги даври.",
+    subtitle: "Сизнинг атрофингизда қурилган шахсий сафар. Iumrah режалаштириш, сервислар ва ёрдамни битта сокин тизимга бирлаштиради — ташкилий ишлар камроқ, Умранинг ўзига эътибор кўпроқ.",
+    cards: [
+      {
+        id: "journey",
+        eyebrow: "СИЗНИНГ УМРАНГИЗ · СИЗНИНГ ТАНЛОВИНГИЗ",
+        title: "Умра — янги усулда.",
+        body: "Тайёр турга мослашманг. Саналарни, ким билан боришингизни ва қулайлик даражасини ўзингиз танланг — Iumrah парвоз, меҳмонхона, трансфер ва сервисларни сафарингиз атрофида бирлаштиради.",
+        image: "/iumrah/home/new-era-journey.png",
+        alt: "Iumrah Project — ягона сафар ва сервислар",
+        tone: "violet",
+      },
+      {
+        id: "configurator",
+        eyebrow: "IUMRAH CONFIGURATOR",
+        title: "Бутун сафар — битта жойда.",
+        body: "Шахсий пакетни бир неча дақиқада тузинг. Авиачипталар, меҳмонхоналар, трансфер, eSIM, зиёрат ва Iumrah Care алоҳида бронлар эмас, битта сафар сифатида ишлайди.",
+        image: "/iumrah/home/new-era-configurator.png",
+        alt: "Iumrah Configurator",
+        tone: "blue",
+      },
+      {
+        id: "worship",
+        eyebrow: "КАМРОҚ ТАШВИШ · КЎПРОҚ ИБОДАТ",
+        title: "Камроқ ташвиш. Кўпроқ ибодат.",
+        body: "Сафар устидан назорат Сизда қолади, Iumrah эса тафсилотларни боғлайди ва ташкилий юкни камайтиради. Эътиборингиз логистика эмас, ибодат учун қолади.",
+        image: "/iumrah/home/new-era-app.png",
+        alt: "Iumrah Project иловаси",
+        tone: "green",
+      },
+    ],
+  },
+};
+
+function EraCard({ item }: { item: EraCardCopy }) {
+  return (
+    <article className={styles.eraCard} data-tone={item.tone} data-card={item.id}>
+      <div className={styles.eraMedia}>
+        <Image
+          src={item.image}
+          alt={item.alt}
+          fill
+          sizes="(max-width: 700px) 86vw, 430px"
+          className={styles.eraImage}
+        />
+      </div>
+
+      <div className={styles.eraCardCopy}>
+        <span>{item.eyebrow}</span>
+        <h3>{item.title}</h3>
+        <p>{item.body}</p>
+      </div>
+    </article>
+  );
+}
+
+function EraSection({ copy }: { copy: HomeEraCopy }) {
+  return (
+    <section className={styles.eraSection}>
+      <div className={styles.eraHeader}>
+        <span>{copy.eyebrow}</span>
+        <h2>
+          <span>{copy.titleLead}</span>
+          <strong>{copy.titleAccent}</strong>
+        </h2>
+        <p>{copy.subtitle}</p>
+      </div>
+
+      <div className={styles.eraRail}>
+        {copy.cards.map((item) => <EraCard key={item.id} item={item} />)}
+      </div>
+    </section>
+  );
+}
+
 function SectionHeader({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
     <div className={styles.sectionHeader}>
       <h2>{title}</h2>
       {subtitle ? <p>{subtitle}</p> : null}
     </div>
+  );
+}
+
+function ServiceCard({ item }: { item: ServiceItem }) {
+  const [mediaIndex, setMediaIndex] = useState(0);
+  const image = item.images[mediaIndex] ?? item.images[0];
+
+  function nextMedia() {
+    if (item.images.length < 2) return;
+    setMediaIndex((current) => (current + 1) % item.images.length);
+  }
+
+  return (
+    <article className={styles.serviceCard}>
+      <button type="button" className={styles.serviceMedia} onClick={nextMedia} aria-label={item.images.length > 1 ? `Next ${item.title} photo` : item.title}>
+        <Image src={image} alt={item.title} fill sizes="306px" className={styles.coverImage} />
+        {item.images.length > 1 ? (
+          <span className={styles.mediaDots} aria-hidden="true">
+            {item.images.map((source, index) => <i key={source} data-active={index === mediaIndex ? "true" : "false"} />)}
+          </span>
+        ) : null}
+      </button>
+
+      <div className={styles.serviceBody}>
+        <div className={styles.cardMetaRow}>
+          <span className={styles.serviceBadge}><Symbol name={item.icon} size={16} />{item.badge}</span>
+          {item.href ? <Symbol name="chevronRight" size={16} className={styles.cardChevron} /> : null}
+        </div>
+        <h3>{item.title}</h3>
+        <p>{item.body}</p>
+        {item.href ? <Link href={item.href} className={styles.cardHitArea} aria-label={item.title} /> : null}
+      </div>
+    </article>
   );
 }
 
@@ -418,15 +652,15 @@ export function HomePage() {
   const { locale } = useSiteLocale();
   const copy = localizeCopy(COPY, locale, "home");
   const extra = localizeCopy(EXTRA_COPY, locale, "homeExtra");
+  const era = localizeCopy(ERA_COPY, locale, "homeEra");
   const [expandedFaq, setExpandedFaq] = useState<string | null>(null);
 
   return (
-    <div className={`${styles.page} ${styles.nativePage}`}>
+    <div className={styles.page}>
       <main>
-        <h1 className={styles.visuallyHidden}>iumrah — {copy.configuratorTitle}</h1>
-        <HomeJourneySearch />
-        <HomeHelpCard />
-        <HomeStories />
+        <PlatformMediaNav active="platform" />
+
+        <EraSection copy={era} />
 
         <section className={styles.contentSection}>
           <SectionHeader title={copy.audienceTitle} />
@@ -437,6 +671,13 @@ export function HomePage() {
                 <div><h3>{item.title}</h3><p>{item.body}</p></div>
               </article>
             ))}
+          </div>
+        </section>
+
+        <section className={styles.contentSection}>
+          <SectionHeader title={copy.servicesTitle} subtitle={copy.servicesSubtitle} />
+          <div className={styles.horizontalRail} data-rail="services">
+            {copy.services.map((item) => <ServiceCard item={item} key={item.id} />)}
           </div>
         </section>
 
@@ -462,10 +703,6 @@ export function HomePage() {
             </article>
           </div>
         </section>
-
-        <HomeServices />
-        <HomeReadyPackages />
-        <HomeIntegrations />
 
         <section className={styles.contentSection}>
           <SectionHeader title={copy.productsTitle} />
