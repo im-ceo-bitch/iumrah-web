@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "iumrah-web",
+  "account_id": "c773a3908d44d06095342849b9ef61f8",
+  "main": "scripts/iumrah-uz-edge.mjs",
+  "compatibility_date": "2026-07-20",
+  "workers_dev": false,
+  "routes": [{ "pattern": "iumrah.uz", "custom_domain": true }],
+  "observability": { "enabled": true }
+}
