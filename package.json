@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "node scripts/verify-core-locales.mjs && node scripts/test-ui-regressions.cjs && node scripts/test-mcp-public.cjs && eslint",
+    "lint": "node scripts/verify-core-locales.mjs && node scripts/test-ui-regressions.cjs && node scripts/test-mcp-public.cjs && node scripts/test-cloudflare-oauth-d1.cjs && eslint",
     "test:ui-regressions": "node scripts/test-ui-regressions.cjs",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",

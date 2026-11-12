@@ -191,7 +191,6 @@ export function MarketingFooter() {
           <div>
             <strong>{copy.integrations}</strong>
             <Link href="/integrations/telegram">{copy.telegram}</Link>
-            <Link href="/integrations/chatgpt">{copy.chatgpt}</Link>
           </div>
           <div>
             <strong>{copy.policies}</strong>

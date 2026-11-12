@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { ChatGPTIntegrationPage } from "@/components/integrations/ChatGPTIntegrationPage";
+import { notFound } from "next/navigation";
 
 export const metadata: Metadata = {
-  title: "ChatGPT — iumrah",
-  description: "Search Iumrah's public Umrah package catalog through ChatGPT.",
+  title: "iumrah",
+  robots: { index: false, follow: false },
 };
 
 export default function ChatGPTIntegrationRoute() {
-  return <ChatGPTIntegrationPage />;
+  notFound();
 }

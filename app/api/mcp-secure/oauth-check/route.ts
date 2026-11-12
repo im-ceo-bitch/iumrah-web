@@ -1,11 +1,8 @@
-import { json, oauthEnvironment, authorizationServerMetadata, protectedResourceMetadata, OAUTH_ROUTING_VERSION } from "@/lib/iumrah-mcp-review-auth";
+// MCP / ChatGPT integration temporarily suspended. No OAuth or application DB access.
 export const dynamic = "force-dynamic";
-export async function GET() {
-  return json({
-    version: OAUTH_ROUTING_VERSION,
-    configured: oauthEnvironment() !== null,
-    protected_resource: protectedResourceMetadata(),
-    authorization_server: authorizationServerMetadata(),
-    check: "guest-oauth-only; no customer account or private booking access",
+
+export async function GET(): Promise<Response> {
+  return Response.json({ error: "service_unavailable", message: "MCP integration temporarily unavailable" }, {
+    status: 503, headers: { "Cache-Control": "no-store" },
   });
 }
