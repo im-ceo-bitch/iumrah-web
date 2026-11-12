@@ -10,14 +10,14 @@
     "test:ui-regressions": "node scripts/test-ui-regressions.cjs",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "node scripts/deploy-production.cjs",
-    "upload": "wrangler versions upload --config wrangler.uz.jsonc",
+    "upload": "opennextjs-cloudflare build --config wrangler.uz.jsonc && wrangler versions upload --config wrangler.uz.jsonc",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "verify": "npm run lint && npx tsc --noEmit && npm run build",
     "verify:locales": "node scripts/verify-core-locales.mjs",
     "test:mcp": "node scripts/test-mcp-public.cjs",
     "test:cloudflare-config": "node scripts/test-iumrah-uz-edge.mjs",
-    "deploy:uz": "node scripts/deploy-iumrah-uz.cjs",
-    "build:uz": "node scripts/test-iumrah-uz-edge.mjs"
+    "deploy:uz": "node scripts/deploy-production.cjs",
+    "build:uz": "opennextjs-cloudflare build --config wrangler.uz.jsonc"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "latest",

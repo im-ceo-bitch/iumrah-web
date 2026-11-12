@@ -1,0 +1,42 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "iumrah-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-07-20",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB"
+    },
+    {
+      "binding": "IUMRAH_MCP_OAUTH_DB",
+      "database_name": "iumrah-mcp-oauth",
+      "database_id": "f3c66b45-09a6-477a-97e7-04223c27e0ca"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "iumrah.app/*",
+      "zone_name": "iumrah.app"
+    }
+  ],
+  "secrets": {
+    "required": [
+      "GEMINI_API_KEY",
+      "TAVILY_API_KEY",
+      "IUMRAH_SUPERADMIN_PASSWORD",
+      "IUMRAH_SESSION_SECRET"
+    ]
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  }
+}
