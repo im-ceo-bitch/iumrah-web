@@ -1,4 +1,4 @@
-name: Iumrah FULL Rollback — Before Home v1
+name: Iumrah FULL Rollback — Before Home v1 (v2)
 
 on:
   workflow_dispatch:
@@ -30,67 +30,105 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          patch='iumrah-update-web-home-v1.zip'
-          expected='71c94e8a83236da3b144a03f8e034d0d04a40f645b98506c5c34b35c937eeab0'
-          self='.github/workflows/iumrah-full-rollback.yml'
-          git fetch origin main
-          current=$(git rev-parse HEAD)
-          test "$current" = "$(git rev-parse origin/main)"
-          upload=''
-          while IFS= read -r candidate; do
-            [ -n "$candidate" ] || continue
-            digest=$(git show "$candidate:$patch" | sha256sum | cut -d' ' -f1)
-            if [ "$digest" = "$expected" ]; then
-              upload="$candidate"
+           git fetch origin main
+           current=$(git rev-parse HEAD)
+           test "$current" = "$(git rev-parse origin/main)"
+           export CURRENT_SHA="$current"
+          base=$(python3 - <<'PYSELECT'
+          import subprocess as s, sys, os, re, io, zipfile, hashlib
+          OLD = {'app/layout.tsx': '4492f2043807bc695e7c03bbce9c0e2d8646cbad', 'app/api/storefront/flight-recommendations/route.ts': '28999f4a2c8d59a4e37ef379bf87dceacaaa8fe6', 'components/platform/PlatformMediaNav.tsx': '753da16120295a60e706abd16feecb81dd666f95', 'components/design/CupertinoIconScope.tsx': '78fc58a06681a594ca36d791383756585f1cdd83', 'components/home/HomePage.tsx': '0d3e352b8693af44951cbf321bef7ba552b397a1', 'components/home/HomePage.module.css': 'fd0faff6f3bd4cca21995bba7ca260015858060f', 'components/flights/FlightsPage.tsx': '3e35ad703fa0ca3d6a2ec01c4a840c7164aaf8f8', 'components/hotels/HotelsPage.tsx': '5e98286f036fcb6460ff6c8896559dd42efdf340'}
+          MARKERS = {'components/platform/PrimaryTabHeader.tsx': 'ef66589a6b514e7edeae19697e48c21da1109919', 'components/home/HomeJourneySearch.tsx': '883537d600bf621042e11a96aeaf0008794e5408', 'components/home/HomeNativeSections.tsx': '385dc4c1257c3effa62470e58f0c5485f7768884', 'components/platform/WorldDots.tsx': 'fe74f854bba1a0d81cdfe7e6c8ab1c1ece34f8ef'}
+          current=os.environ['CURRENT_SHA']
+          def git(*args): return s.check_output(['git',*args]).decode().strip()
+          def obj(rev,path):
+              q=s.run(['git','rev-parse','--verify',f'{rev}:{path}'],stdout=s.PIPE,stderr=s.DEVNULL,text=True)
+              return q.stdout.strip() if q.returncode==0 else None
+          def exists(rev):
+              q=s.run(['git','rev-parse','--verify',rev+'^{commit}'],stdout=s.PIPE,stderr=s.DEVNULL,text=True)
+              return q.stdout.strip() if q.returncode==0 else None
+          def log(msg): print(msg,file=sys.stderr)
+          def old_count(rev): return sum(obj(rev,p)==h for p,h in OLD.items())
+          def marker_count(rev): return sum(obj(rev,p)==h for p,h in MARKERS.items())
+          def no_markers(rev): return all(obj(rev,p) is None for p in MARKERS)
+          def root_zips(rev): return [p for p in git('ls-tree','--name-only',rev).splitlines() if re.fullmatch(r'iumrah-update.*\.zip',p,re.I)]
+          def zip_only_parent(rev):
+              parent=exists(rev+'^1')
+              if not parent: return None
+              changes=git('diff','--name-only',parent,rev).splitlines()
+              if not changes or not all('/' not in p and p.lower().endswith('.zip') and obj(parent,p) is None for p in changes): return None
+              return parent
+          def archive_matches(rev, path):
+              try:
+                  raw=s.check_output(['git','show',f'{rev}:{path}'],stderr=s.DEVNULL)
+                  with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                      found=0
+                      for name in z.namelist():
+                          for p,h in MARKERS.items():
+                              if name==p or name.endswith('/'+p):
+                                  b=z.read(name); found+=hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==h
+                      return found>=2
+              except (OSError,ValueError,zipfile.BadZipFile,s.CalledProcessError): return False
+          anchor=exists('f75c44f')
+          # Locate actual installation by source blobs, independent of archive name/hash.
+          revs=git('log','--first-parent','--full-history','--reverse','--format=%H',current,'--',*MARKERS).splitlines()
+          base=None
+          for rev in revs:
+              parent=exists(rev+'^1')
+              if not parent or marker_count(rev)<2 or not no_markers(parent): continue
+              log(f'Home v1 source installation: {rev}; prior source: {parent}; old files matched: {old_count(parent)}/{len(OLD)}')
+              if old_count(parent)!=len(OLD):
+                  # Exact new source blobs still establish the transition, but require all
+                  # four distinctive markers if the old source differs from supplied ZIP.
+                  if marker_count(rev)!=len(MARKERS): continue
+                  log('Prior source differs from the supplied archive; Git parent is authoritative.')
+              base=parent
+              # The installer parent can be a ZIP-only upload commit. Step past it if
+              # its only changes were newly added ZIPs and it contains the update inbox.
+              p=zip_only_parent(base)
+              if p and (root_zips(base) or base==anchor or any(archive_matches(base,x) for x in git('diff','--name-only',p,base).splitlines())):
+                  log(f'Removing ZIP-only upload commit from restoration target: {base}')
+                  base=p
               break
-            fi
-          done < <(git log --first-parent --reverse --diff-filter=A --format=%H HEAD -- "$patch")
-          if [ -z "$upload" ]; then
-            echo '::error::The exact original Home v1 ZIP was not found in main history. No changes made.'
-            exit 1
-          fi
-          base=$(git rev-parse "$upload^1")
-          echo "Verified upload: $upload"
-          echo "Restoration source: $base"
-          if [ "$(git diff --name-only "$base" "$upload")" != "$patch" ]; then
-            echo '::error::Upload commit contains other changes. No changes made.'
-            exit 1
-          fi
-          if git cat-file -e "$base:components/platform/PrimaryTabHeader.tsx" 2>/dev/null; then
-            echo '::error::Candidate base already contains Home v1 component. No changes made.'
-            exit 1
-          fi
-          # GitHub's workflow token cannot safely rewrite other workflow files.
-          # Stop rather than silently leaving a different old source tree.
-          if ! git diff --quiet "$base" "$current" -- .github/workflows ':(exclude).github/workflows/iumrah-full-rollback.yml'; then
-            echo '::error::Other workflows have changed since the target snapshot. No changes made.'
-            exit 1
-          fi
-          git restore --source="$base" --staged --worktree -- .
-          # Keep this manual recovery workflow; everything else must match exactly.
-          git restore --source="$current" --staged --worktree -- "$self"
-          git diff --cached --exit-code "$base" -- . ":(exclude)$self"
-          git diff --exit-code
-          git config user.name 'iumrah-update-bot'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          if ! git diff --cached --quiet; then
-            git commit -m "Full rollback: restore pre-Home-v1 snapshot ${base:0:12}"
-          fi
-          restored=$(git rev-parse HEAD)
-          git diff --exit-code "$base" "$restored" -- . ":(exclude)$self"
-          # No force push: a concurrent change causes rejection, never data loss.
-          git push origin HEAD:main
-          git fetch origin main
-          test "$(git rev-parse origin/main)" = "$restored"
-          git diff --exit-code "$base" origin/main -- . ":(exclude)$self"
-          echo "sha=$restored" >> "$GITHUB_OUTPUT"
-          {
-            echo '## Full rollback verified in main'
-            echo "Original snapshot: \`$base\`"
-            echo "Restored commit: \`$restored\`"
-            echo 'All tracked paths match the original snapshot except this recovery workflow.'
-            echo 'Git history preserved; no force push.'
-          } >> "$GITHUB_STEP_SUMMARY"
+          # Fallback: screenshot anchor, but ONLY with exact old file fingerprints and
+          # a ZIP-only upload commit. Never restore an arbitrary SHA.
+          if base is None and anchor and s.run(['git','merge-base','--is-ancestor',anchor,current]).returncode==0:
+              p=zip_only_parent(anchor)
+              if p and no_markers(p) and old_count(p)==len(OLD):
+                  log(f'Using verified pre-upload snapshot from screenshot anchor {anchor}')
+                  base=p
+          if base is None:
+              sys.exit('Could not identify the pre-Home-v1 snapshot safely. No changes made. Marker history: '+str(len(revs))+' commits; screenshot anchor: '+str(anchor))
+          if not no_markers(base): sys.exit('Selected snapshot contains new Home components; stopping.')
+          if root_zips(base): sys.exit('Selected snapshot contains pending update ZIPs; stopping: '+str(root_zips(base)))
+          log(f'Verified restoration source: {base}; old fingerprints matched: {old_count(base)}/{len(OLD)}')
+          print(base)
+          PYSELECT
+          )
+           echo "Restoring $base (current $current)"
+           # Keep workflow files intact: the normal Actions token cannot update them.
+           # Everything else is restored from the verified historical Git tree.
+           git restore --source="$base" --staged --worktree -- . ':(exclude).github/workflows/**'
+           git diff --cached --exit-code "$base" -- . ':(exclude).github/workflows/**'
+           git diff --exit-code
+           git config user.name 'iumrah-update-bot'
+           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+           if ! git diff --cached --quiet; then
+             git commit -m "Full rollback: restore pre-Home-v1 source ${base:0:12}"
+           fi
+           restored=$(git rev-parse HEAD)
+           git diff --exit-code "$base" "$restored" -- . ':(exclude).github/workflows/**'
+           git push origin HEAD:main
+           git fetch origin main
+           test "$(git rev-parse origin/main)" = "$restored"
+           git diff --exit-code "$base" origin/main -- . ':(exclude).github/workflows/**'
+           echo "sha=$restored" >> "$GITHUB_OUTPUT"
+           {
+             echo '## Full source rollback verified in main'
+             echo "Original snapshot: \`$base\`"
+             echo "Restored commit: \`$restored\`"
+             echo 'All tracked files outside .github/workflows match the original Git snapshot.'
+             echo 'Workflow files and Git history preserved. No force push.'
+           } >> "$GITHUB_STEP_SUMMARY"
 
   deploy:
     name: Deploy restored commit to Cloudflare
