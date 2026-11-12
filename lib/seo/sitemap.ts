@@ -2,7 +2,7 @@ import { loadSeoCatalog } from "./store";
 import { helpArticles } from "@/lib/help-content";
 import { SEO_LOCALES, SEO_ORIGIN, seoPath } from "./catalog";
 
-export const STATIC_PATHS = ["/", "/flights", "/hotels", "/care", "/about", "/products/advisor", "/products/configurator", "/integrations/telegram", "/privacy", "/refund", "/terms", "/help", "/support"];
+export const STATIC_PATHS = ["/", "/flights", "/hotels", "/care", "/about", "/products/advisor", "/products/configurator", "/integrations/telegram", "/integrations/chatgpt", "/privacy", "/refund", "/terms", "/help", "/support"];
 export const SITEMAP_SIZE = 5000;
 export const xml = (value: string) => value.replace(/[<>&'\"]/g, (char) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[char]!);
 export async function sitemapEntries() {

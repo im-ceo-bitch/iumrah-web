@@ -1,8 +1,6 @@
-// MCP / ChatGPT integration temporarily suspended. No OAuth or application DB access.
+import { exchangeCode, oauthError } from "@/lib/iumrah-mcp-oauth";
 export const dynamic = "force-dynamic";
-
-export async function POST(): Promise<Response> {
-  return Response.json({ error: "service_unavailable", message: "MCP integration temporarily unavailable" }, {
-    status: 503, headers: { "Cache-Control": "no-store" },
-  });
+export async function POST(request: Request) {
+  if (!(request.headers.get("content-type") ?? "").includes("application/x-www-form-urlencoded")) return oauthError("invalid_request", "Expected form-urlencoded", 415);
+  return exchangeCode(new URLSearchParams(await request.text()));
 }

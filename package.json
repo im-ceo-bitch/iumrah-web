@@ -6,18 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "node scripts/verify-core-locales.mjs && node scripts/test-ui-regressions.cjs && node scripts/test-mcp-public.cjs && node scripts/test-iumrah-uz-edge.mjs && eslint",
+    "lint": "node scripts/verify-core-locales.mjs && node scripts/test-ui-regressions.cjs && node scripts/test-mcp-public.cjs && eslint",
     "test:ui-regressions": "node scripts/test-ui-regressions.cjs",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "node scripts/deploy-iumrah-uz.cjs",
-    "upload": "wrangler versions upload --config wrangler.uz.jsonc",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
     "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "verify": "npm run lint && npx tsc --noEmit && npm run build",
     "verify:locales": "node scripts/verify-core-locales.mjs",
-    "test:mcp": "node scripts/test-mcp-public.cjs",
-    "test:cloudflare-config": "node scripts/test-iumrah-uz-edge.mjs",
-    "deploy:uz": "node scripts/deploy-iumrah-uz.cjs",
-    "build:uz": "node scripts/test-iumrah-uz-edge.mjs"
+    "test:mcp": "node scripts/test-mcp-public.cjs"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "latest",
