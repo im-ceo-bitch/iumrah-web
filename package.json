@@ -17,8 +17,9 @@
     "test:mcp": "node scripts/test-mcp-public.cjs",
     "postinstall": "node scripts/repair-cloudflare-oauth-d1.cjs",
     "prebuild": "node scripts/repair-cloudflare-oauth-d1.cjs",
-    "predeploy": "node scripts/repair-cloudflare-oauth-d1.cjs",
-    "test:cloudflare-config": "node scripts/test-cloudflare-oauth-d1.cjs"
+    "predeploy": "node scripts/repair-cloudflare-oauth-d1.cjs --require-resolved",
+    "test:cloudflare-config": "node scripts/test-cloudflare-oauth-d1.cjs",
+    "preupload": "node scripts/repair-cloudflare-oauth-d1.cjs --require-resolved"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "latest",
