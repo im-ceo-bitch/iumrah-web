@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 const CupertinoIconScopeContext = createContext(false);
 
-const CUPERTINO_ONLY_ROUTES = new Set(["/", "/flights", "/hotels", "/generator", "/booking", "/support", "/support/chat", "/privacy", "/refund", "/terms"]);
+const CUPERTINO_ONLY_ROUTES = new Set(["/", "/flights", "/hotels", "/generator", "/booking", "/support", "/support/chat", "/account", "/care", "/privacy", "/refund", "/terms"]);
 const CUPERTINO_ROUTE_PREFIXES = ["/flights/", "/hotels/", "/integrations/"];
 
 export function CupertinoIconScope({ children, force = false }: { children: ReactNode; force?: boolean }) {

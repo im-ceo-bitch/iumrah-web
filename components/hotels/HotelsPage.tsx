@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Symbol } from "@/components/design/Symbol";
 import { PublicFilterSelect } from "@/components/public-ui";
-import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
 import {
@@ -393,7 +392,7 @@ export function HotelsPage() {
 
   return (
     <main className={styles.page}>
-      <PlatformMediaNav active="hotels" />
+
       <div className={styles.shell}>
         <h1 className={styles.pageTitle}>{copy.pageTitle}</h1>
 

@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
-import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { Airport } from "@/lib/airports/types";
 import {
@@ -100,7 +99,7 @@ export function FlightsPage() {
   const { locale } = useSiteLocale();
   const localeIndex = { ru: 0, en: 1, uz: 2, "uz-Cyrl": 3, tr: 1, id: 1, ms: 1 }[locale];
   const tr = useCallback((s: [string, string, string, string]) => localizePhrase(s[localeIndex], locale), [localeIndex, locale]);
-  const [mode, setMode] = useState<FlightMode>("global");
+  const [mode, setMode] = useState<FlightMode>("recommended");
   const [scope, setScope] = useState<Scope>("both");
   const [origin, setOrigin] = useState("TAS");
   const [destination, setDestination] = useState("JED");
@@ -138,6 +137,29 @@ export function FlightsPage() {
   const [favorites, setFavorites] = useState<FlightOffer[]>([]);
   const [pickedRecommendations, setPickedRecommendations] = useState<Record<string, string>>({});
   const runRef = useRef(0);
+  const [homeCabin, setHomeCabin] = useState("");
+  const [homeExact, setHomeExact] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    queueMicrotask(() => {
+      if (!alive) return;
+      const p = new URLSearchParams(window.location.search);
+      if (p.get("mode") !== "recommended") return;
+      const from = p.get("origin") ?? "", to = p.get("destination") ?? "";
+      const start = p.get("departure") ?? "", end = p.get("returnDate") ?? "";
+      if (/^[A-Z]{3}$/.test(from)) setOrigin(from);
+      if (["JED", "MED"].includes(to)) setDestination(to);
+      if (p.get("scope") === "makkah") setScope("makkah");
+      if (/^\d{4}-\d{2}-\d{2}$/.test(start)) setDeparture(start);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(end) && end > start) setReturnDate(end);
+      const count = (key:string, fallback:number, min:number,max:number) => {const raw=p.get(key);const n=raw===null?fallback:Number(raw);return Number.isInteger(n)?Math.min(max,Math.max(min,n)):fallback;};
+      const a=count("adults",2,1,9);setAdults(a);setChildren(count("children",0,0,8));setInfants(count("infants",0,0,a));
+      if (["economy","business"].includes(p.get("cabin") ?? "")) setHomeCabin(p.get("cabin")!);
+      setHomeExact(true); setMode("recommended"); setNonstop(true);
+    });
+    return () => {alive=false;};
+  }, []);
+
 
   useEffect(() => {
     const refresh = () => setClockNow(Date.now());
@@ -267,7 +289,7 @@ export function FlightsPage() {
   // The native calendar displays two successive months. Each visible month
   // needs its own request: prices from the departure month are not a substitute.
   useEffect(() => {
-    if (modal !== "calendar") return;
+    if (modal !== "calendar" || mode !== "global") return;
     const controller = new AbortController();
     const months = [calendarMonth, shiftMonth(calendarMonth, 1)];
     const needed = months.filter(month => month !== departure.slice(0, 7) && !monthlyCalendar[`${origin}|${destination}|${nonstop}|${month}`]);
@@ -302,7 +324,7 @@ export function FlightsPage() {
     };
     void task();
     return () => controller.abort();
-  }, [modal, calendarMonth, origin, destination, nonstop, departure, monthlyCalendar]);
+  }, [modal, mode, calendarMonth, origin, destination, nonstop, departure, monthlyCalendar]);
 
   // FlightDiscoveryPriceGraphSheet: both directions use independent real
   // calendar requests; its direct-only switch must not mutate the global search.
@@ -409,6 +431,8 @@ export function FlightsPage() {
   const getRecommended = (dir: "outbound" | "return") => recommendations.filter(item => {
     const role = item.journeyRole ?? (item.inbound ? "complete" : "outbound");
     const leg = item.outbound;
+    if (item.nonstop === false || leg.stops !== 0 || (homeExact && item.outboundDate !== (dir === "outbound" ? departure : returnDate))) return false;
+    if (homeCabin && leg.cabin_class && leg.cabin_class.toLowerCase() !== homeCabin) return false;
     if (dir === "outbound") return role === "outbound" && !item.inbound && leg.origin.toUpperCase() === origin && leg.destination.toUpperCase() === destination;
     return role === "return" && !item.inbound && (scope === "both" ? ["JED", "MED"].includes(leg.origin.toUpperCase()) : leg.origin.toUpperCase() === "JED") && leg.destination.toUpperCase() === origin;
   });
@@ -420,7 +444,7 @@ export function FlightsPage() {
   const close = () => setModal(null);
 
   return <div className={styles.page}>
-    <PlatformMediaNav active="flights" />
+
     <main className={styles.main}>
       <div className={styles.pageTitle}><span className={styles.titleIcon}><Glyph name="airplane" size={22} /></span><h1>iumrah Flights</h1><p>{tr(["Авиабилеты для вашего путешествия", "Flights for your journey", "Sayohatingiz uchun aviachiptalar", "Саёҳатингиз учун авиачипталар"])}</p></div>
       <div className={styles.flightContent}>
@@ -432,7 +456,7 @@ export function FlightsPage() {
           <div className={styles.rowDividerFull} />
           <div className={styles.scopeRow}><label>{tr(["Маршрут Umrah", "Umrah route", "Umra yo‘nalishi", "Умра йўналиши"])}</label><div className={styles.segment} role="group"><button type="button" className={scope === "makkah" ? styles.segmentSelected : ""} onClick={() => { setScope("makkah"); setDestination("JED"); }}>{tr(["Мекка", "Makkah", "Makka", "Макка"])}</button><button type="button" className={scope === "both" ? styles.segmentSelected : ""} onClick={() => setScope("both")}>{tr(["Мекка + Медина", "Makkah + Madinah", "Makka + Madina", "Макка + Мадина"])}</button></div></div>
           <div className={styles.rowDividerFull} />
-          <div className={styles.configBottom}><button type="button" onClick={openCalendar}><span className={styles.roundBlue}><Glyph name="calendar" size={17} /></span><span><small>{tr(["ДАТЫ", "DATES", "SANALAR", "САНАЛАР"])}</small><strong>{displayDate(departure, dateLocale[locale])}{roundTrip || mode === "recommended" ? ` – ${displayDate(returnDate, dateLocale[locale])}` : ""}</strong></span></button><div className={styles.configVerticalDivider} /><button type="button" onClick={() => setModal("passengers")}><span className={styles.roundBlue}><Glyph name="people" size={17} /></span><span><small>{tr(["ПАЛОМНИКИ", "PILGRIMS", "ZIYORATCHILAR", "ЗИЁРАТЧИЛАР"])}</small><strong>{adults + children + infants}, {tr(["эконом", "economy", "ekonom", "эконом"])}</strong></span></button></div>
+          <div className={styles.configBottom}><button type="button" onClick={openCalendar}><span className={styles.roundBlue}><Glyph name="calendar" size={17} /></span><span><small>{tr(["ДАТЫ", "DATES", "SANALAR", "САНАЛАР"])}</small><strong>{displayDate(departure, dateLocale[locale])}{roundTrip || mode === "recommended" ? ` – ${displayDate(returnDate, dateLocale[locale])}` : ""}</strong></span></button><div className={styles.configVerticalDivider} /><button type="button" onClick={() => setModal("passengers")}><span className={styles.roundBlue}><Glyph name="people" size={17} /></span><span><small>{tr(["ПАЛОМНИКИ", "PILGRIMS", "ZIYORATCHILAR", "ЗИЁРАТЧИЛАР"])}</small><strong>{adults + children + infants}, {homeCabin === "business" ? tr(["бизнес", "business", "biznes", "бизнес"]) : tr(["эконом", "economy", "ekonom", "эконом"])}</strong></span></button></div>
         </section>
         {mode === "global" ? <>
           <div className={styles.segment} role="group" aria-label={tr(["Тип поездки", "Trip type", "Safar turi", "Сафар тури"])}><button type="button" aria-pressed={!roundTrip} className={!roundTrip ? styles.segmentSelected : ""} onClick={() => setRoundTrip(false)}>{tr(["В одну сторону", "One way", "Bir tomonga", "Бир томонга"])}</button><button type="button" aria-pressed={roundTrip} className={roundTrip ? styles.segmentSelected : ""} onClick={() => { setRoundTrip(true); if (returnDate <= departure) setReturnDate(isoDay(addDays(new Date(`${departure}T12:00:00`), 7))); }}>{tr(["Туда-обратно", "Round trip", "Borib-kelish", "Бориб-келиш"])}</button></div>

@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Symbol } from "@/components/design/Symbol";
-import { useSiteDictionary } from "@/components/site/SiteLocaleProvider";
 import styles from "./PlatformMediaNav.module.css";
 
 export type PlatformSection = "platform" | "flights" | "hotels";
@@ -17,8 +15,7 @@ const STORIES = [
   "/iumrah/home/story-06.mp4",
 ] as const;
 
-export function PlatformMediaNav({ active }: { active: PlatformSection }) {
-  const t = useSiteDictionary();
+export function PlatformMediaNav() {
   const railRef = useRef<HTMLDivElement | null>(null);
   const videosRef = useRef<Array<HTMLVideoElement | null>>([]);
   const scrollFrame = useRef<number | null>(null);
@@ -127,20 +124,7 @@ export function PlatformMediaNav({ active }: { active: PlatformSection }) {
         </div>
       </div>
 
-      <nav className={styles.tabs} aria-label="Iumrah sections">
-        <Link href="/" className={styles.tab} data-active={active === "platform" ? "true" : "false"} aria-current={active === "platform" ? "page" : undefined}>
-          <span className={styles.tabIcon}><Symbol name="sparkles" size={18} /></span>
-          <span>Iumrah</span>
-        </Link>
-        <Link href="/flights" className={styles.tab} data-active={active === "flights" ? "true" : "false"} aria-current={active === "flights" ? "page" : undefined}>
-          <span className={styles.tabIcon}><Symbol name="airplane" size={18} /></span>
-          <span>{t.nav.flights}</span>
-        </Link>
-        <Link href="/hotels" className={styles.tab} data-active={active === "hotels" ? "true" : "false"} aria-current={active === "hotels" ? "page" : undefined}>
-          <span className={styles.tabIcon}><Symbol name="bed" size={18} /></span>
-          <span>{t.nav.hotels}</span>
-        </Link>
-      </nav>
+
     </section>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { SiteLocaleProvider } from "@/components/site/SiteLocaleProvider";
+import { PrimaryTabHeader } from "@/components/platform/PrimaryTabHeader";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { CupertinoIconScope } from "@/components/design/CupertinoIconScope";
 import { MarketingFooter } from "@/components/home/MarketingFooter";
@@ -32,7 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body>
-        <SiteLocaleProvider><CupertinoIconScope><SiteHeader />{children}<MarketingFooter /></CupertinoIconScope></SiteLocaleProvider>
+        <SiteLocaleProvider><CupertinoIconScope><SiteHeader /><PrimaryTabHeader />{children}<MarketingFooter /></CupertinoIconScope></SiteLocaleProvider>
       </body>
     </html>
   );
