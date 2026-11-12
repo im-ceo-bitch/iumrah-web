@@ -43,12 +43,36 @@ function existingDatabase(list,name,binding,existingId,optional=false) {
   assert(UUID.test(named[0].uuid),`Invalid database UUID for ${name}`);
   return {binding,database_name:name,database_id:named[0].uuid};
 }
+// Domain attachment is managed by the dashboard. The legacy list can be
+// incomplete (including after a zone move). A missing row is not proof that
+// the domain is detached. Query each hostname and the Worker references API;
+// treat visibility failures as diagnostics, never mutate DNS or routes here.
+async function inspectDomains(token,fetcher=fetch) {
+  const lookup=async pathname=>{
+    try { return await cf(pathname,token,fetcher); }
+    catch(e) { console.warn(`[iumrah] Domain metadata unavailable: ${e.message}`); return null; }
+  };
+  const missing=[];
+  for (const host of HOSTS) {
+    const rows=await lookup(`/workers/domains?hostname=${encodeURIComponent(host)}`);
+    const exact=Array.isArray(rows)?rows.filter(d=>String(d.hostname??'').toLowerCase()===host):[];
+    if (exact.some(d=>d.service===WORKER && d.enabled!==false)) {
+      console.log(`[iumrah] Domain metadata confirms ${host} -> ${WORKER}`);
+    } else {
+      missing.push(host);
+      if(exact.length) console.warn(`[iumrah] Legacy domain metadata for ${host}: ${JSON.stringify(exact.map(d=>({service:d.service,environment:d.environment,enabled:d.enabled})))}`);
+    }
+  }
+  if(!missing.length) return;
+  const worker=await lookup(`/workers/workers/${WORKER}`);
+  const refs=worker?.name===WORKER && Array.isArray(worker.references?.domains)?worker.references.domains:[];
+  for(const host of missing) {
+    if(refs.some(d=>String(d.hostname??'').toLowerCase()===host)) console.log(`[iumrah] Worker references confirm ${host} -> ${WORKER}`);
+    else console.warn(`[iumrah] ${host} is not visible in domain metadata; dashboard owns routing. Continuing to the existing Worker; both public domains must pass release verification after upload.`);
+  }
+}
 async function resolveBindings(config,token,fetcher=fetch) {
-  // Both domains were attached in the dashboard. Verify them without changing DNS
-  // or requiring a zone-scoped token to edit the newly transferred .app zone.
-  const domains=await cf(`/workers/domains?service=${WORKER}`,token,fetcher);
-  assert(Array.isArray(domains),"Invalid Worker domains response");
-  for(const host of HOSTS) assert(domains.some(d=>d.hostname===host && d.service===WORKER && d.enabled!==false),`${host} is not attached to the production Worker; no deploy attempted`);
+  await inspectDomains(token,fetcher);
   // Check that the backend really exists under this account, not the former account.
   const backendSettings=await cf(`/workers/scripts/${BACKEND}/settings`,token,fetcher);
   const settings=await cf(`/workers/scripts/${WORKER}/settings`,token,fetcher);
@@ -76,8 +100,9 @@ async function resolveBindings(config,token,fetcher=fetch) {
 async function verifyRelease(commit,fetcher=fetch,attempts=12,delay=5000) {
   let reason='not checked';
   for (let n=0;n<attempts;n++) {
-    try {
-      for (const host of HOSTS) {
+    const failures=[];
+    for (const host of HOSTS) {
+      try {
         const get=(p)=>fetcher(`https://${host}${p}${p.includes('?')?'&':'?'}verify=${commit}-${Date.now()}`,{cache:'no-store',headers:{'cache-control':'no-cache'},redirect:'error',signal:AbortSignal.timeout(20000)});
         const home=await get('/');
         assert(home.ok && home.headers.get('x-iumrah-release')===commit && /<html[\s>]/i.test(await home.text()),`${host}: homepage is not release ${commit} (HTTP ${home.status})`);
@@ -92,9 +117,11 @@ async function verifyRelease(commit,fetcher=fetch,attempts=12,delay=5000) {
         assert(catalog.ok && catalog.headers.get('x-iumrah-release')===commit,`${host}: catalog API failed (${catalog.status})`);
         assert(Array.isArray((await catalog.json()).hotels),`${host}: catalog API contract mismatch`);
         console.log(`[iumrah] VERIFIED ${host}: homepage, assets, backend health, catalog, ${commit}`);
-      }
-      return;
-    } catch(e) { reason=e.message; }
+      } catch(e) { failures.push(`${host}: ${e.message}`); }
+    }
+    if(!failures.length) return;
+    reason=failures.join("; ");
+    console.warn(`[iumrah] Release verification attempt ${n+1}/${attempts}: ${reason}`);
     if(n+1<attempts) await new Promise(r=>setTimeout(r,delay));
   }
   throw new Error(`Production verification failed: ${reason}`);
@@ -121,8 +148,9 @@ async function main() {
     assert(fs.existsSync('.open-next/assets/_next/static'),'Missing Next.js static assets');
     fs.writeFileSync(`.open-next/assets/iumrah-release-${commit}.json`,JSON.stringify({commit,hosts:HOSTS})+'\n',{flag:'wx'});
     run('wrangler',['deploy','--config',GENERATED,'--var',`IUMRAH_WEB_RELEASE:${commit}`]);
+    console.log(`[iumrah] Worker upload complete: ${WORKER}, ${commit}. Checking public domains now.`);
     await verifyRelease(commit);
   } finally { fs.rmSync(GENERATED,{force:true}); }
 }
 if(require.main===module) main().catch(e=>{console.error('[iumrah] '+e.message);process.exitCode=1;});
-module.exports={validateTarget,existingDatabase,resolveBindings,verifyRelease,HOSTS,ACCOUNT};
+module.exports={validateTarget,existingDatabase,inspectDomains,resolveBindings,verifyRelease,HOSTS,ACCOUNT};
