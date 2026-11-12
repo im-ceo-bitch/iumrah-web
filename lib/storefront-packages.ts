@@ -1,3 +1,4 @@
+import type { BackendTarget } from "@/lib/backend-transport";
 import {
   fetchCuratedRecommendations,
   fetchHotelDetail,
@@ -453,7 +454,7 @@ function orderStorefrontCandidates(items: Candidate[]) {
   return result;
 }
 
-async function candidatesForOrigins(origins: string[], baseUrl?: string) {
+async function candidatesForOrigins(origins: string[], baseUrl?: BackendTarget) {
   // The public Flights inventory must be driven by the complete published one-way
   // recommendation feed. The optional storefront board can enrich an offer, but it
   // is intentionally not authoritative: a small board response must never hide the
@@ -531,7 +532,7 @@ async function fallbackPrimaryHotel(
   tier: PackageTier,
   city: "Makkah" | "Madinah",
   travelers: { adults: number; children: number; infants: number; rooms: number },
-  baseUrl?: string,
+  baseUrl?: BackendTarget,
 ): Promise<StorefrontHotelChoice | null> {
   try {
     return await resolveHotelForTier(tier, city, travelers, baseUrl);
@@ -540,7 +541,7 @@ async function fallbackPrimaryHotel(
   }
 }
 
-async function enrichHotelMedia(hotel: HotelSummary | null, baseUrl?: string): Promise<HotelSummary | null> {
+async function enrichHotelMedia(hotel: HotelSummary | null, baseUrl?: BackendTarget): Promise<HotelSummary | null> {
   if (!hotel || hotel.images.some((image) => Boolean(image.url))) return hotel;
   try {
     const detail = await fetchHotelDetail(hotel.id, baseUrl);
@@ -550,7 +551,7 @@ async function enrichHotelMedia(hotel: HotelSummary | null, baseUrl?: string): P
   }
 }
 
-async function resolveFlightFirstHotelPolicy(baseUrl?: string) {
+async function resolveFlightFirstHotelPolicy(baseUrl?: BackendTarget) {
   const travelers = { adults: 2, children: 0, infants: 0, rooms: 1 };
   const [makkahResult, madinahResult] = await Promise.allSettled([
     fetchHotelsByCity("Makkah", baseUrl),
@@ -708,7 +709,7 @@ export type FlightFirstStorefrontBuildResult = {
  */
 export async function buildPricedStorefrontPackagesDetailed(options?: {
   origins?: string[];
-  baseUrl?: string;
+  baseUrl?: BackendTarget;
   candidateOffset?: number;
   candidateBatchSize?: number;
 }): Promise<FlightFirstStorefrontBuildResult> {
@@ -803,7 +804,7 @@ export async function buildPricedStorefrontPackagesDetailed(options?: {
 export async function buildPricedStorefrontPackages(options?: {
   maxPackages?: number;
   origins?: string[];
-  baseUrl?: string;
+  baseUrl?: BackendTarget;
 }) {
   const origins = options?.origins?.length ? options.origins : Array.from(STORE_ORIGINS);
   const baseUrl = options?.baseUrl;
@@ -1184,7 +1185,7 @@ function selectHotelFirstBatch(
 export async function buildHotelFirstStorefrontPackagesDetailed(options?: {
   maxHotels?: number;
   origins?: string[];
-  baseUrl?: string;
+  baseUrl?: BackendTarget;
   skipHotelKeys?: string[];
   hotelOffset?: number;
   hotelBatchSize?: number;
@@ -1511,7 +1512,7 @@ export async function buildHotelFirstStorefrontPackagesDetailed(options?: {
 export async function buildHotelFirstStorefrontPackages(options?: {
   maxHotels?: number;
   origins?: string[];
-  baseUrl?: string;
+  baseUrl?: BackendTarget;
 }) {
   return (await buildHotelFirstStorefrontPackagesDetailed(options)).items;
 }

@@ -41,7 +41,7 @@ vm.runInNewContext(js, { exports, Buffer, Date, URL, AbortSignal, fetch, console
     }
     if (name === 'react') return { cache: (fn) => fn };
     if (name.endsWith('storefront-cache')) return { getStorefrontDb: () => db };
-    if (name === './catalog') return { SEO_ORIGIN: 'https://iumrah.app' };
+    if (name === '@/lib/backend-server') return { BACKEND_ORIGIN: 'https://iumrah-backend.helloiumrah.workers.dev', backendFetch: fetch };
     throw new Error(`Unexpected dependency: ${name}`);
   },
 });

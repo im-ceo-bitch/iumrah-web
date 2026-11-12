@@ -1,3 +1,4 @@
+import { backendTarget } from "@/lib/backend-server";
 import { NextRequest, NextResponse } from "next/server";
 import { createStorefrontPackageSnapshot, isPublicPackageId } from "@/lib/storefront-cache";
 import { storefrontStayForPackage, type StorefrontPackage } from "@/lib/storefront-packages";
@@ -116,7 +117,7 @@ export async function POST(request: NextRequest) {
       makkahRoomId: config.makkahRoomId,
       madinahHotelId: input.kind === "makkah-madinah" ? input.madinahHotelId : null,
       madinahRoomId: input.kind === "makkah-madinah" ? config.madinahRoomId : null,
-    }, "https://iumrah.app");
+    }, backendTarget);
 
     const verified: StorefrontPackage = {
       ...input,

@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN, backendFetch } from "@/lib/backend-server";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +14,7 @@ type HotelListItem = {
   coverImageURL?: string | null;
 };
 
-const BACKEND = "https://iumrah.app";
+const BACKEND = BACKEND_ORIGIN;
 
 function aliases(city: "Makkah" | "Madinah") {
   return city === "Makkah"
@@ -27,7 +28,7 @@ export async function GET(request: NextRequest) {
     const settled = await Promise.allSettled(aliases(city).map(async (alias) => {
       const url = new URL("/api/catalog/hotels", BACKEND);
       url.searchParams.set("city", alias);
-      const response = await fetch(url, { cache: "no-store" });
+      const response = await backendFetch(url, { cache: "no-store" });
       const body = await response.json() as { hotels?: HotelListItem[]; error?: string };
       if (!response.ok) throw new Error(body.error || "HOTELS_UNAVAILABLE");
       return body.hotels ?? [];

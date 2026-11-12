@@ -1,30 +1,33 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
-const path=require('node:path');
-const {validateTarget,verifyRelease,ACCOUNT,HOST}=require('./deploy-production.cjs');
-const read=name=>JSON.parse(fs.readFileSync(path.join(__dirname,'..',name),'utf8'));
-(async()=>{
-  const config=read('wrangler.uz.jsonc');
-  assert.deepEqual(config,read('wrangler.jsonc'));
-  validateTarget(config,ACCOUNT);
-  for(const invalid of [
-    {...config,account_id:'a'.repeat(32)},
-    {...config,name:'other'},
-    {...config,main:'scripts/iumrah-uz-edge.mjs'},
-    {...config,routes:[{pattern:'iumrah.app/*',zone_name:'iumrah.app'}]},
-    {...config,d1_databases:[{binding:'DB'}]},
-    {...config,assets:{...config.assets,run_worker_first:[]}},
-  ]) assert.throws(()=>validateTarget(invalid,ACCOUNT));
-  assert.throws(()=>validateTarget(config,'wrong'));
-  const commit='a'.repeat(40);
-  await verifyRelease(commit,async url=>{
-    assert.equal(new URL(url).hostname,HOST);
-    if(new URL(url).pathname===`/iumrah-release-${commit}.json`) return Response.json({commit,target:HOST});
-    assert.equal(new URL(url).pathname,'/');
-    return new Response('<html><body>old design</body></html>',{headers:{'x-iumrah-release':commit}});
-  },1,0);
-  await assert.rejects(verifyRelease(commit,async()=>new Response('<html>old cache</html>'),1,0),/not verified/);
-  await assert.rejects(verifyRelease(commit,async()=>new Response('{}',{headers:{'x-iumrah-release':commit}}),1,0),/not verified/);
-  await assert.rejects(verifyRelease(commit,async url=>new URL(url).pathname==='/'?new Response('<html>cached</html>',{headers:{'x-iumrah-release':commit}}):Response.json({commit:'old'}),1,0),/not verified/);
-  console.log('PASS: .uz target validation and real homepage release checks (mocked network)');
-})().catch(e=>{console.error(e);process.exitCode=1});
+const {validateTarget,existingDatabase,resolveBindings,verifyRelease,HOSTS,ACCOUNT}=require('./deploy-production.cjs');
+const config=JSON.parse(fs.readFileSync(require('node:path').join(__dirname,'../wrangler.jsonc'),'utf8'));
+const id='12345678-1234-1234-1234-123456789abc', oauth='abcd1234-1234-1234-1234-123456789abc';
+const db=[{name:'iumrah-web-db',uuid:id}];
+const commit='b'.repeat(40);
+async function main(){
+ validateTarget(config,ACCOUNT);
+ assert.throws(()=>validateTarget(config,'wrong'));
+ assert.throws(()=>validateTarget({...config,routes:config.routes.slice(1)},ACCOUNT));
+ assert.throws(()=>validateTarget({...config,d1_databases:[{}]},ACCOUNT));
+ assert.deepEqual(existingDatabase(db,'iumrah-web-db','DB',id),{binding:'DB',database_name:'iumrah-web-db',database_id:id});
+ assert.throws(()=>existingDatabase([],'iumrah-web-db','DB'));
+ assert.throws(()=>existingDatabase(db,'iumrah-web-db','DB',oauth));
+ assert.throws(()=>existingDatabase([...db,...db],'iumrah-web-db','DB'));
+ const seen=[];
+ const fake=async (url,init)=>{seen.push(url);assert.equal(init.headers.authorization,'Bearer test'); const u=new URL(url);let result;
+  if(u.pathname.endsWith('/workers/domains'))result=HOSTS.map(hostname=>({hostname,service:'iumrah-web',enabled:true}));
+  else if(u.pathname.endsWith('/iumrah-backend/settings'))result={bindings:[]};
+  else if(u.pathname.endsWith('/iumrah-web/settings'))result={bindings:[{type:'d1',name:'DB',id},{type:'r2_bucket',name:'PASSPORTS',bucket_name:'existing-bucket'},{type:'secret_text',name:'SECRET'}]};
+  else if(u.searchParams.get('name')==='iumrah-web-db')result=db;
+  else if(u.searchParams.get('name')==='iumrah-mcp-oauth')result=[{name:'iumrah-mcp-oauth',uuid:oauth}];
+  else throw Error('Unexpected resource lookup');return Response.json({success:true,result});};
+ const resolved=await resolveBindings(config,'test',fake);
+ assert.equal(resolved.d1_databases.length,2);assert.equal(resolved.d1_databases[0].database_id,id);assert.equal(resolved.r2_buckets[0].bucket_name,'existing-bucket');assert.equal(seen.length,5);assert.equal(resolved.routes,undefined);
+ const publicFetch=async url=>{const u=new URL(url);assert(HOSTS.includes(u.hostname));const headers={'x-iumrah-release':commit};if(u.pathname==='/')return new Response('<html>old interface</html>',{headers});if(u.pathname.includes('iumrah-release'))return Response.json({commit,hosts:HOSTS});if(u.pathname==='/api/package/health')return Response.json({ok:true},{headers});if(u.pathname==='/api/catalog/hotels')return Response.json({hotels:[]},{headers});throw Error('Unexpected smoke check');};
+ await verifyRelease(commit,publicFetch,1,0);
+ await assert.rejects(()=>verifyRelease(commit,async url=>new URL(url).hostname==='iumrah.app'?new Response('<html>stale</html>'):publicFetch(url),1,0),/Production verification failed/);
+ await assert.rejects(()=>verifyRelease(commit,async url=>new URL(url).pathname==='/api/package/health'?Response.json({ok:false},{status:503}):publicFetch(url),1,0),/Production verification failed/);
+ console.log('PASS: exact target, D1 lookup (no provisioning), existing resources, both-domain release verification and failed-backend detection');
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});

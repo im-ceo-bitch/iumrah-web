@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN, backendFetch } from "@/lib/backend-server";
 import { readCookie } from "@/lib/staff-auth";
 
 export const IUMRAH_ACCOUNT_COOKIE = "iumrah_account_session";
@@ -64,13 +65,8 @@ export type PublicIdentityResponse = {
   trips: PublicIdentityTrip[];
 };
 
-function cleanOrigin(value: string | undefined) {
-  const trimmed = value?.trim().replace(/\/+$/, "");
-  return trimmed || "https://iumrah.app";
-}
-
 export function accountApiOrigin() {
-  return cleanOrigin(process.env.IUMRAH_ACCOUNT_API_ORIGIN);
+  return BACKEND_ORIGIN;
 }
 
 export function formatIumrahID(value: unknown) {
@@ -87,7 +83,7 @@ export async function accountUpstream(path: string, init: RequestInit = {}) {
   const headers = new Headers(init.headers);
   headers.set("accept", "application/json");
   if (init.body && !headers.has("content-type")) headers.set("content-type", "application/json");
-  return fetch(`${accountApiOrigin()}${path}`, {
+  return backendFetch(`${accountApiOrigin()}${path}`, {
     ...init,
     headers,
     cache: "no-store",

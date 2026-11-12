@@ -1,3 +1,5 @@
+import { backendTarget } from "@/lib/backend-server";
+import type { BackendTarget } from "@/lib/backend-transport";
 import { currentStorefrontItems } from "@/lib/storefront-validity";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextRequest, NextResponse } from "next/server";
@@ -80,10 +82,8 @@ function refreshCursor(value: unknown) {
 }
 
 function packageApiBase() {
-  // Package Engine + Hotels Worker are canonically routed on iumrah.app. The
-  // storefront itself may be opened on iumrah.uz, so never derive backend origin
-  // from the public website host.
-  return "https://iumrah.app";
+  // Use the same-account backend service on either public hostname.
+  return backendTarget;
 }
 
 function waitUntil(promise: Promise<unknown>) {
@@ -119,7 +119,7 @@ function mergeFlightFirstPackages(freshItems: StorefrontPackage[], cachedItems: 
   });
 }
 
-async function rebuildFlightCache(baseUrl: string): Promise<ModeRefreshResult> {
+async function rebuildFlightCache(baseUrl: BackendTarget): Promise<ModeRefreshResult> {
   const current = await readStorefrontCache("flight-first");
   const reusableCurrent = current?.items.length && !current.isExpired ? current : null;
   const progress = await readFlightRefreshProgress();
@@ -210,7 +210,7 @@ function mergeHotelFirstGroups(
 }
 
 async function rebuildHotelCache(
-  baseUrl: string,
+  baseUrl: BackendTarget,
   origin = "TAS",
   hotelOffset = 0,
 ): Promise<ModeRefreshResult> {
@@ -275,7 +275,7 @@ async function rebuildHotelCache(
 
 function refreshModeOnce(
   mode: StorefrontPackageEntryMode,
-  baseUrl: string,
+  baseUrl: BackendTarget,
   origin = "TAS",
   cursorOffset = 0,
 ) {
@@ -299,7 +299,7 @@ function refreshModeOnce(
   return refresh;
 }
 
-function scheduleFullRefresh(mode: StorefrontPackageEntryMode, baseUrl: string, origin = "TAS") {
+function scheduleFullRefresh(mode: StorefrontPackageEntryMode, baseUrl: BackendTarget, origin = "TAS") {
   const primary = refreshModeOnce(mode, baseUrl, origin).catch((error) => {
     console.error(`[storefront-cache] ${mode} refresh failed`, error);
   });

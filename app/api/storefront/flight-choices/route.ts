@@ -1,3 +1,5 @@
+import { backendTarget } from "@/lib/backend-server";
+import type { BackendTarget } from "@/lib/backend-transport";
 import { NextRequest, NextResponse } from "next/server";
 import { readStorefrontPackageSnapshot } from "@/lib/storefront-cache";
 import { STORE_ORIGINS } from "@/lib/storefront-packages";
@@ -45,7 +47,7 @@ function notDeparted(value: string) {
   return Number.isFinite(departure) && departure >= start;
 }
 
-async function allOneWayOptions(baseUrl: string) {
+async function allOneWayOptions(baseUrl: BackendTarget) {
   const settled = await Promise.allSettled(
     Array.from(STORE_ORIGINS).map((origin) => fetchPublishedOneWayFlightOptions(origin, baseUrl)),
   );
@@ -72,7 +74,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const baseUrl = "https://iumrah.app";
+    const baseUrl = backendTarget;
     const options = await allOneWayOptions(baseUrl);
     const effectiveOutbound = options.find((option) => option.id === currentOutboundOfferId);
     const effectiveInbound = options.find((option) => option.id === currentInboundOfferId);

@@ -1,8 +1,9 @@
+import { BACKEND_ORIGIN, backendFetch } from "@/lib/backend-server";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-const PACKAGE_ENGINE_ORIGIN = "https://iumrah.app";
+const PACKAGE_ENGINE_ORIGIN = BACKEND_ORIGIN;
 const NO_STORE = { "Cache-Control": "no-store" };
 
 type FlightSelection = {
@@ -34,7 +35,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const response = await fetch(new URL("/api/package/flights/recommendations/resolve", PACKAGE_ENGINE_ORIGIN), {
+    const response = await backendFetch(new URL("/api/package/flights/recommendations/resolve", PACKAGE_ENGINE_ORIGIN), {
       method: "POST",
       headers: { accept: "application/json", "content-type": "application/json" },
       body: JSON.stringify(selection),

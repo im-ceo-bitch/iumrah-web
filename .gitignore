@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 .env.local
+
+# Generated production bindings (account-specific)
+/.iumrah-deploy.generated.jsonc

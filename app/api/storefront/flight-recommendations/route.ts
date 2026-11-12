@@ -1,8 +1,9 @@
+import { BACKEND_ORIGIN, backendFetch } from "@/lib/backend-server";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-const PACKAGE_ENGINE_ORIGIN = "https://iumrah.app";
+const PACKAGE_ENGINE_ORIGIN = BACKEND_ORIGIN;
 
 function safeLimit(value: string | null) {
   const parsed = Number(value ?? "500");
@@ -24,7 +25,7 @@ export async function GET(request: NextRequest) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(to)) params.set("to", to);
 
   try {
-    const upstream = await fetch(new URL(`/api/package/flights/recommendations?${params.toString()}`, PACKAGE_ENGINE_ORIGIN), {
+    const upstream = await backendFetch(new URL(`/api/package/flights/recommendations?${params.toString()}`, PACKAGE_ENGINE_ORIGIN), {
       method: "GET",
       headers: { accept: "application/json" },
       cache: "no-store",

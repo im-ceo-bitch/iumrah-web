@@ -47,6 +47,8 @@ function fixture({ nonePriced = false } = {}) {
     },
   };
   const stubs = {
+    '@/lib/backend-server': { backendTarget: { origin: 'https://iumrah-backend.helloiumrah.workers.dev', fetch } },
+    '@/lib/storefront-validity': { currentStorefrontItems: items => items },
     '@opennextjs/cloudflare': { getCloudflareContext: () => ({ ctx: { waitUntil: promise => pending.push(promise) } }) },
     'next/server': { NextResponse: { json: (value, init) => ({ status: init?.status ?? 200, body: value }) } },
     '@/lib/storefront-cache': cacheFns,

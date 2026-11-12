@@ -1,3 +1,4 @@
+import { BACKEND_ORIGIN, backendFetch } from "@/lib/backend-server";
 import { NextRequest, NextResponse } from "next/server";
 import { isBookableDeparture } from "@/lib/flights/validity";
 
@@ -5,7 +6,7 @@ import { isBookableDeparture } from "@/lib/flights/validity";
  * No Aviasales / Travelpayouts secret is ever sent to the browser.
  */
 export const dynamic = "force-dynamic";
-const BASE = "https://iumrah.app";
+const BASE = BACKEND_ORIGIN;
 export async function GET(request: NextRequest) {
   const sp = request.nextUrl.searchParams;
   const origin = (sp.get("origin") ?? "").trim().toUpperCase();
@@ -24,7 +25,7 @@ export async function GET(request: NextRequest) {
     params.set("limit", String(Math.max(1, Math.min(100, Number(sp.get("limit") ?? 100) || 100))));
   }
   try {
-    const upstream = await fetch(`${BASE}/api/package/flights/data?${params}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(16000), cache: "no-store" });
+    const upstream = await backendFetch(`${BASE}/api/package/flights/data?${params}`, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(16000), cache: "no-store" });
     const payload = await upstream.text();
     const contentType = upstream.headers.get("content-type") ?? "";
     if (!contentType.includes("json")) throw new Error(`PackageEngine returned ${upstream.status} without JSON`);

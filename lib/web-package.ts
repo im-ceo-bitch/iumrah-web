@@ -1,3 +1,5 @@
+import { targetUrl as apiUrl, targetFetch, type BackendTarget } from "@/lib/backend-transport";
+
 export type PackageTier = "economy" | "standard" | "comfort" | "luxury";
 
 export type StorefrontLeg = {
@@ -259,12 +261,7 @@ function futureDate(days: number) {
   return date.toISOString().slice(0, 10);
 }
 
-function apiUrl(path: string, baseUrl?: string) {
-  if (!baseUrl) return path;
-  return new URL(path, baseUrl).toString();
-}
-
-export async function fetchCuratedRecommendations(origin: string, baseUrl?: string): Promise<CuratedFlightRecommendation[]> {
+export async function fetchCuratedRecommendations(origin: string, baseUrl?: BackendTarget): Promise<CuratedFlightRecommendation[]> {
   const params = new URLSearchParams({
     umrah_origin: origin.toUpperCase(),
     from: futureDate(0),
@@ -274,28 +271,24 @@ export async function fetchCuratedRecommendations(origin: string, baseUrl?: stri
     // read so the web catalogue is not silently narrowed to that default page.
     limit: "500",
   });
-  // Browser traffic can arrive through both iumrah.app and iumrah.uz. The
-  // PackageEngine route is canonical on iumrah.app, while a relative /api/package
-  // request on another public domain may hit a different/stale worker route.
-  // Keep browser reads on a same-origin storefront proxy; that proxy forwards to
-  // the canonical PackageEngine without CORS and makes desktop/mobile identical.
+  // Both public domains use the same local storefront routes; server reads use the backend service binding.
   const endpoint = baseUrl
     ? apiUrl(`/api/package/flights/recommendations?${params.toString()}`, baseUrl)
     : `/api/storefront/flight-recommendations?${params.toString()}`;
-  const response = await fetch(endpoint, { cache: "no-store" });
+  const response = await targetFetch(endpoint, { cache: "no-store" }, baseUrl);
   const body = await response.json().catch(() => null) as { ok?: boolean; recommendations?: CuratedFlightRecommendation[]; error?: string } | null;
   if (!response.ok || !body?.ok) throw new Error(body?.error || "FLIGHTS_UNAVAILABLE");
   return (Array.isArray(body.recommendations) ? body.recommendations : []).filter((item) => item.nonstop);
 }
 
-export async function fetchStorefrontFlightBoard(origin = "TAS", baseUrl?: string): Promise<StorefrontFlightBoardResponse> {
+export async function fetchStorefrontFlightBoard(origin = "TAS", baseUrl?: BackendTarget): Promise<StorefrontFlightBoardResponse> {
   const params = new URLSearchParams({
     origin: origin.toUpperCase(),
     // Keep the optional storefront board from becoming the accidental 12-item
     // source of truth when the backend supports a larger page size.
     limit: "500",
   });
-  const response = await fetch(apiUrl(`/api/package/storefront/flights?${params.toString()}`, baseUrl), { cache: "no-store" });
+  const response = await targetFetch(apiUrl(`/api/package/storefront/flights?${params.toString()}`, baseUrl), { cache: "no-store" }, baseUrl);
   const body = await response.json() as StorefrontFlightBoardResponse & { error?: string };
   if (!response.ok || !body.ok || !Array.isArray(body.options)) {
     throw new Error(body.error || "STOREFRONT_FLIGHTS_UNAVAILABLE");
@@ -324,7 +317,7 @@ function publicOneWayOption(item: CuratedFlightRecommendation): StorefrontFlight
   };
 }
 
-export async function fetchPublishedOneWayFlightOptions(origin: string, baseUrl?: string): Promise<StorefrontFlightOption[]> {
+export async function fetchPublishedOneWayFlightOptions(origin: string, baseUrl?: BackendTarget): Promise<StorefrontFlightOption[]> {
   const [recommendations, board] = await Promise.all([
     fetchCuratedRecommendations(origin, baseUrl),
     fetchStorefrontFlightBoard(origin, baseUrl).catch(() => null),
@@ -421,7 +414,7 @@ export async function resolvePublishedSelection(input: {
   origin: string;
   outboundDestination?: "JED" | "MED";
   returnOrigin?: "JED" | "MED";
-}, baseUrl?: string): Promise<DirectJourneyOption> {
+}, baseUrl?: BackendTarget): Promise<DirectJourneyOption> {
   // The customer-facing generator is served from iumrah.uz as well as
   // iumrah.app. Resolve selected flights through the same-origin Next proxy,
   // like recommendations and quotes, instead of posting to a route that only
@@ -429,7 +422,7 @@ export async function resolvePublishedSelection(input: {
   const endpoint = baseUrl
     ? apiUrl("/api/package/flights/recommendations/resolve", baseUrl)
     : "/api/storefront/flight-resolve";
-  const response = await fetch(endpoint, {
+  const response = await targetFetch(endpoint, {
     method: "POST",
     headers: { "content-type": "application/json" },
     cache: "no-store",
@@ -443,7 +436,7 @@ export async function resolvePublishedSelection(input: {
       returnOrigin: input.returnOrigin ?? "JED",
       returnDestination: input.origin.toUpperCase(),
     }),
-  });
+  }, baseUrl);
   // Safari can surface an HTML error page as an opaque parsing exception.
   // Keep UI failures machine-readable and do not proceed with an invalid fare.
   const body = await response.json().catch(() => null) as ResolveResponse | null;
@@ -462,31 +455,31 @@ export async function resolvePublishedSelection(input: {
   };
 }
 
-export async function fetchPrimaryHotel(tier: PackageTier, city: "Makkah" | "Madinah", baseUrl?: string) {
+export async function fetchPrimaryHotel(tier: PackageTier, city: "Makkah" | "Madinah", baseUrl?: BackendTarget) {
   const stars = hotelStarsForTier(tier);
   const path = `/api/package/primary-hotel?tier=${tier}&stars=${stars}&city=${encodeURIComponent(city)}`;
   const url = baseUrl ? apiUrl(path, baseUrl) : `/api/storefront/primary-hotel?tier=${tier}&stars=${stars}&city=${encodeURIComponent(city)}`;
-  const response = await fetch(url, { cache: "no-store" });
+  const response = await targetFetch(url, { cache: "no-store" }, baseUrl);
   const body = await response.json().catch(() => null) as (PrimaryHotelResolution & { error?: string }) | null;
   if (!response.ok || !body?.ok) throw new Error(body?.error || "HOTEL_UNAVAILABLE");
   return body;
 }
 
-export async function fetchHotelDetail(id: string, baseUrl?: string): Promise<HotelSummary> {
+export async function fetchHotelDetail(id: string, baseUrl?: BackendTarget): Promise<HotelSummary> {
   const url = baseUrl
     ? apiUrl(`/api/catalog/hotels/${encodeURIComponent(id)}`, baseUrl)
     : `/api/storefront/hotel-detail?id=${encodeURIComponent(id)}`;
-  const response = await fetch(url, { cache: "no-store" });
+  const response = await targetFetch(url, { cache: "no-store" }, baseUrl);
   const body = await response.json().catch(() => null) as { ok?: boolean; hotel?: HotelSummary; error?: string } | null;
   if (!response.ok || !body?.hotel) throw new Error(body?.error || "HOTEL_DETAIL_UNAVAILABLE");
   return body.hotel;
 }
 
-export async function fetchRoomCategories(hotelId: string, baseUrl?: string): Promise<RoomCategory[]> {
+export async function fetchRoomCategories(hotelId: string, baseUrl?: BackendTarget): Promise<RoomCategory[]> {
   const url = baseUrl
     ? apiUrl(`/api/package/hotel/${encodeURIComponent(hotelId)}/room-categories`, baseUrl)
     : `/api/storefront/hotel-rooms?id=${encodeURIComponent(hotelId)}`;
-  const response = await fetch(url, { cache: "no-store" });
+  const response = await targetFetch(url, { cache: "no-store" }, baseUrl);
   const body = await response.json().catch(() => null) as { ok?: boolean; categories?: RoomCategory[]; error?: string } | null;
   if (!response.ok || !body?.ok) throw new Error(body?.error || "ROOMS_UNAVAILABLE");
   return body.categories ?? [];
@@ -502,7 +495,7 @@ export async function resolveHotelForTier(
   tier: PackageTier,
   city: "Makkah" | "Madinah",
   travelers: TravelerSelection,
-  baseUrl?: string,
+  baseUrl?: BackendTarget,
 ) {
   const primary = await fetchPrimaryHotel(tier, city, baseUrl);
   const [hotel, categories] = await Promise.all([
@@ -515,7 +508,7 @@ export async function resolveHotelForTier(
   };
 }
 
-export async function resolveHotelsForTier(tier: PackageTier, travelers: TravelerSelection, baseUrl?: string) {
+export async function resolveHotelsForTier(tier: PackageTier, travelers: TravelerSelection, baseUrl?: BackendTarget) {
   const [makkah, madinah] = await Promise.all([
     resolveHotelForTier(tier, "Makkah", travelers, baseUrl),
     resolveHotelForTier(tier, "Madinah", travelers, baseUrl),
@@ -542,7 +535,7 @@ export async function requestPackageQuote(input: {
   makkahRoomId: string | null;
   madinahHotelId: string | null;
   madinahRoomId: string | null;
-}, baseUrl?: string): Promise<PackageQuote> {
+}, baseUrl?: BackendTarget): Promise<PackageQuote> {
   const includeMadinah = input.stay.madinahNights > 0 && Boolean(input.madinahHotelId);
   const body = {
     tier: input.tier,
@@ -574,11 +567,11 @@ export async function requestPackageQuote(input: {
     },
   };
   const quoteUrl = baseUrl ? apiUrl("/api/package/quote", baseUrl) : "/api/storefront/package-quote";
-  const response = await fetch(quoteUrl, {
+  const response = await targetFetch(quoteUrl, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
-  });
+  }, baseUrl);
   const result = await response.json().catch(() => null) as { ok?: boolean; quote?: PackageQuote; error?: string } | null;
   if (!response.ok || !result?.ok || !result.quote) throw new Error(result?.error || "QUOTE_UNAVAILABLE");
   return result.quote;
@@ -598,8 +591,8 @@ export async function requestHotelStorefrontQuote(input: {
   inboundOrigin: string;
   inboundDestination: string;
   inboundDate: string;
-}, baseUrl?: string): Promise<StorefrontPreviewQuote> {
-  const response = await fetch(apiUrl("/api/package/storefront/quote", baseUrl), {
+}, baseUrl?: BackendTarget): Promise<StorefrontPreviewQuote> {
+  const response = await targetFetch(apiUrl("/api/package/storefront/quote", baseUrl), {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
@@ -619,7 +612,7 @@ export async function requestHotelStorefrontQuote(input: {
         inboundDate: input.inboundDate,
       },
     }),
-  });
+  }, baseUrl);
   const result = await response.json() as { ok?: boolean; quote?: StorefrontPreviewQuote; error?: string };
   if (!response.ok || !result.ok || !result.quote) throw new Error(result.error || "STOREFRONT_QUOTE_UNAVAILABLE");
   return result.quote;
@@ -824,11 +817,8 @@ function normalizeHotelListItem(hotel: HotelListItem): HotelSummary {
   };
 }
 
-export async function fetchHotelsByCity(city: "Makkah" | "Madinah", baseUrl?: string): Promise<HotelSummary[]> {
-  // Browser traffic may be served from iumrah.uz while the canonical Hotels Worker
-  // is routed on iumrah.app. Keep the browser same-origin and let our Next route
-  // proxy the canonical database API. Server builders receive baseUrl explicitly
-  // and continue talking to the canonical backend directly.
+export async function fetchHotelsByCity(city: "Makkah" | "Madinah", baseUrl?: BackendTarget): Promise<HotelSummary[]> {
+  // Both domains use the same local route. Server builders receive the direct backend transport.
   if (!baseUrl) {
     const response = await fetch(`/api/storefront/hotels?city=${encodeURIComponent(city)}`, { cache: "no-store" });
     const body = await response.json() as { hotels?: HotelListItem[]; error?: string };
@@ -843,7 +833,7 @@ export async function fetchHotelsByCity(city: "Makkah" | "Madinah", baseUrl?: st
     ? ["Makkah"]
     : ["Madinah", "Medina", "Madina", "Medinah", "Al Madinah", "Al Medina", "Madinah Al Munawwarah", "Al Madinah Al Munawwarah"];
   const settled = await Promise.allSettled(aliases.map(async (alias) => {
-    const response = await fetch(apiUrl(`/api/catalog/hotels?city=${encodeURIComponent(alias)}`, baseUrl), { cache: "no-store" });
+    const response = await targetFetch(apiUrl(`/api/catalog/hotels?city=${encodeURIComponent(alias)}`, baseUrl), { cache: "no-store" }, baseUrl);
     const body = await response.json() as { hotels?: HotelListItem[]; error?: string };
     if (!response.ok) throw new Error(body.error || "HOTELS_UNAVAILABLE");
     return (body.hotels ?? []).map(normalizeHotelListItem);

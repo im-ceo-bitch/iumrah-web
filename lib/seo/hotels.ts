@@ -1,10 +1,11 @@
+import { BACKEND_ORIGIN, backendFetch } from "@/lib/backend-server";
 import trWeb from "@/data/web-tr-overrides.json";
 import idWeb from "@/data/web-id-overrides.json";
 import msWeb from "@/data/web-ms-overrides.json";
 import { cache } from "react";
 import { getStorefrontDb } from "@/lib/storefront-cache";
 import type { HotelSummary } from "@/lib/web-package";
-import { SEO_ORIGIN, type SeoLocale } from "./catalog";
+import type { SeoLocale } from "./catalog";
 
 type Db = NonNullable<ReturnType<typeof getStorefrontDb>>;
 
@@ -114,7 +115,7 @@ export const HOTEL_COPY: Record<SeoLocale, {
 };
 
 export const fetchPublishedHotelDetail = cache(async (id: string): Promise<HotelSummary | null> => {
-  const response = await fetch(`${SEO_ORIGIN}/api/catalog/hotels/${encodeURIComponent(id)}`, {
+  const response = await backendFetch(`${BACKEND_ORIGIN}/api/catalog/hotels/${encodeURIComponent(id)}`, {
     cache: "no-store", signal: AbortSignal.timeout(10000),
   });
   if (response.status === 404 || response.status === 410) return null;
