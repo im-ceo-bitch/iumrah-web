@@ -66,6 +66,8 @@ async function main() {
   const config=JSON.parse(fs.readFileSync(CONFIG,'utf8'));
   validateTarget(config,process.env.CLOUDFLARE_ACCOUNT_ID);
   assert.deepEqual(JSON.parse(fs.readFileSync('wrangler.jsonc','utf8')),config,'Default Wrangler config must also target .uz');
+  assert(fs.existsSync(config.main) && fs.statSync(config.main).isFile(), `Missing Wrangler entry point: ${config.main}`);
+  assert(fs.existsSync('scripts/iumrah-uz-routing.mjs'), 'Missing shared Worker routing module');
   const commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
   assert(/^[a-f0-9]{40}$/.test(commit),'Invalid commit');
   const env={...process.env,CLOUDFLARE_ACCOUNT_ID:ACCOUNT};
