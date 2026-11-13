@@ -1,0 +1,50 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "iumrah-web",
+  "account_id": "c773a3908d44d06095342849b9ef61f8",
+  "main": "scripts/iumrah-uz-worker.mjs",
+  "compatibility_date": "2026-07-20",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "iumrah.uz",
+      "custom_domain": true
+    },
+    {
+      "pattern": "iumrah.app",
+      "custom_domain": true
+    }
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "keep_vars": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/",
+      "/api",
+      "/api/*",
+      "/oauth",
+      "/oauth/*",
+      "/iumrah-plugin-auth",
+      "/iumrah-plugin-auth/*",
+      "/.well-known/*",
+      "/integrations/chatgpt",
+      "/integrations/chatgpt/*",
+      "/discovery-data",
+      "/discovery-data/*"
+    ]
+  },
+  "services": [
+    {
+      "binding": "IUMRAH_BACKEND",
+      "service": "iumrah-backend"
+    }
+  ]
+}

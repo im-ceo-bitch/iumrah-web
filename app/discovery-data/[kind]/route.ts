@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { searchAirports } from "@/lib/airports/search";
+import { backendFetch } from "@/lib/unified-backend";
+import { publishedCatalog } from "@/lib/flights/published-catalog";
 
 export const dynamic = "force-dynamic";
 // Fixed backend origin, never forward between the two public Web hostnames.
-const backend = "https://iumrah-backend.helloiumrah.workers.dev";
 const paths: Record<string, string> = {
   hotels: "/api/package/nuitee/hotels", hotel: "/api/package/nuitee/hotel",
   rates: "/api/package/nuitee/rates", flights: "/api/package/flights/recommendations",
@@ -17,11 +18,12 @@ const iata = (s: string) => /^[A-Z]{3}$/.test(s);
 function bad() { return NextResponse.json({ok:false,error:"INVALID_DISCOVERY_REQUEST"},{status:400}); }
 async function forward(kind: string, params: URLSearchParams, body?: string) {
   try {
-    const url = new URL(paths[kind], backend); url.search = params.toString();
-    const response = await fetch(url,{method:body === undefined ? "GET":"POST",headers:{accept:"application/json",...(body===undefined?{}:{"content-type":"application/json"})},body,cache:"no-store",redirect:"error"});
-    if (!(response.headers.get("content-type")??"").includes("json")) throw Error("Invalid upstream response");
+    if(kind === "flights") return NextResponse.json(await publishedCatalog(params.get("umrah_origin")!,params.get("from")!,params.get("to")!),{headers:{"cache-control":"no-store","x-robots-tag":"noindex"}});
+    const response = await backendFetch(`${paths[kind]}?${params}`,{method:body === undefined ? "GET":"POST",headers:{accept:"application/json",...(body===undefined?{}:{"content-type":"application/json"})},body});
+    if (!(response.headers.get("content-type")??"").includes("json")) throw Error(`Invalid upstream response: HTTP ${response.status}`);
+    if (!response.ok) console.error("[discovery-data] upstream",kind,response.status);
     return new NextResponse(await response.text(),{status:response.status,headers:{"content-type":"application/json","cache-control":"no-store","x-robots-tag":"noindex"}});
-  } catch { return NextResponse.json({ok:false,error:"DISCOVERY_UNAVAILABLE"},{status:503,headers:{"cache-control":"no-store","x-robots-tag":"noindex"}}); }
+  } catch (error) { console.error("[discovery-data]",kind,error instanceof Error?error.message:"unknown"); return NextResponse.json({ok:false,error:"DISCOVERY_UNAVAILABLE"},{status:503,headers:{"cache-control":"no-store","x-robots-tag":"noindex"}}); }
 }
 export async function GET(req: NextRequest, {params}: {params:Promise<{kind:string}>}) {
   const {kind}=await params; const p=req.nextUrl.searchParams; const g=(k:string)=>p.get(k)??"";

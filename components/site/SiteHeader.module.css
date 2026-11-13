@@ -369,3 +369,14 @@
 .capsuleBrandRow { height:62.4px; }
 .capsuleBrandRow .homeWordmark { width:201.6px; height:62.4px; max-width:100%; }
 .chromeClearance { height:calc(10px + env(safe-area-inset-top, 0px) + 127px); flex-basis:calc(10px + env(safe-area-inset-top, 0px) + 127px); }
+/* v7 — active route becomes the title; only four destinations remain above. */
+.homeHero .textTabs[data-four="true"]{display:flex;justify-content:space-between;gap:4px;}
+.homeHero .textTabs[data-four="true"] a{min-width:0;justify-content:center;font-size:clamp(10px,3.15vw,14px);}
+.homeHero .textTabs[data-four="true"] a:first-child{justify-content:flex-start}
+.homeHero .textTabs[data-four="true"] a:last-child{justify-content:flex-end}
+.heroTitle strong{width:max-content;max-width:100%;transform-origin:left center;display:inline-block;overflow-wrap:anywhere;font-size:32px;animation:heroTitleIn .24s ease both}
+.heroTitle span{animation:heroTitleIn .3s ease both}
+.homeHero[data-hero-page="home"]{padding-bottom:70px}
+@keyframes heroTitleIn{from{opacity:.35;translate:0 -5px}to{opacity:1;translate:0 0}}
+@media(max-width:350px){.homeHero .textTabs[data-four="true"] a{font-size:clamp(9px,2.95vw,11px)}}
+@media(prefers-reduced-motion:reduce){.heroTitle strong,.heroTitle span{animation:none}}

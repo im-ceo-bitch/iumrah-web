@@ -1,26 +1,31 @@
-// Local OpenNext pages; existing .app API transport remains unchanged.
-import { handleRequest as proxy } from './iumrah-uz-edge.mjs';
-
-export async function routeUz(request, env, ctx, local, upstream = fetch) {
-  const url = new URL(request.url);
-  if (url.hostname !== 'iumrah.uz') return new Response('Wrong host', { status: 421 });
-  if (/%(?:2f|5c|00)/i.test(url.pathname) || url.pathname.startsWith('//')) return new Response('Invalid path', { status: 400 });
-  let pathname;
-  try { pathname = decodeURIComponent(url.pathname); } catch { return new Response('Invalid path', { status: 400 }); }
-  // Reject ambiguous double encoding of path separators before selecting the backend.
-  if (/%(?:2f|5c|00)/i.test(pathname) || pathname.includes('\\') || pathname.includes('\0')) return new Response('Invalid path', { status: 400 });
-  if (/^\/api\/(?:account|bookings|admin\/(?:bookings|chats|package|hotels|ziyarats)|auth\/staff|chat|telegram|internal\/telegram|storefront|airports|flights\/data|generate|reprice|seo|package|catalog\/(?:hotels|ziyarats)|flight-hub)(?:\/|$)/.test(pathname)) {
-    return proxy(request, upstream, 'https://iumrah-backend.helloiumrah.workers.dev');
+// Both custom domains are the same worker. Never proxy a request to the other domain.
+const HOSTS=new Set(['iumrah.uz','iumrah.app']);
+const disabled=/^\/(?:api\/mcp(?:-secure)?(?:\/|$)|oauth(?:\/|$)|iumrah-plugin-auth(?:\/|$)|integrations\/chatgpt(?:\/|$)|\.well-known\/(?:oauth-authorization-server|oauth-protected-resource|openai-apps-challenge)(?:\/|$))/i;
+const direct=/^\/(?:api\/package(?:\/|$)|api\/catalog\/hotels(?:\/|$)|\.well-known\/apple-app-site-association$)/;
+const unavailable=(status,error)=>Response.json({ok:false,error},{status,headers:{'cache-control':'no-store'}});
+export async function routeUz(request,env,ctx,local) {
+  const url=new URL(request.url);
+  if(!HOSTS.has(url.hostname))return unavailable(421,'WRONG_HOST');
+  if(/%(?:2f|5c|00)/i.test(url.pathname)||url.pathname.startsWith('//'))return unavailable(400,'INVALID_PATH');
+  let pathname;try{pathname=decodeURIComponent(url.pathname)}catch{return unavailable(400,'INVALID_PATH')}
+  if(/%(?:2f|5c|00)/i.test(pathname)||pathname.includes('\\')||pathname.includes('\0'))return unavailable(400,'INVALID_PATH');
+  if(disabled.test(pathname))return unavailable(503,'MCP_TEMPORARILY_DISABLED');
+  if(!['GET','HEAD','OPTIONS'].includes(request.method)){
+    const origin=request.headers.get('origin');
+    if((origin&&origin!==url.origin)||request.headers.get('sec-fetch-site')==='cross-site')return unavailable(403,'CROSS_ORIGIN_REQUEST');
   }
-  if (/^\/(?:api(?:\/|$)|oauth(?:\/|$)|iumrah-plugin-auth(?:\/|$)|integrations\/chatgpt(?:\/|$)|\.well-known\/(?:oauth-authorization-server|oauth-protected-resource|openai-apps-challenge)(?:\/|$))/i.test(pathname)) {
-    return proxy(request, upstream);
+  if(direct.test(pathname)){
+    if(!env?.IUMRAH_BACKEND)return unavailable(503,'IUMRAH_BACKEND_BINDING_MISSING');
+    try{
+      // Preserve the original request host, authentication and body for the
+      // backend. Service binding dispatches internally regardless of DNS.
+      return await env.IUMRAH_BACKEND.fetch(request);
+    }catch(error){console.error('[iumrah-backend]',pathname,error?.message);return unavailable(502,'BACKEND_UNAVAILABLE')}
   }
-  // This revision contains no Next Server Actions. All mutations go through /api.
-  if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method not allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
-  const response = await local(request, env, ctx);
-  const release = env?.IUMRAH_WEB_RELEASE;
-  if (typeof release !== 'string' || !/^[a-f0-9]{40}$/.test(release)) return response;
-  const headers = new Headers(response.headers);
-  headers.set('x-iumrah-release', release);
-  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+  if(!['GET','HEAD','OPTIONS'].includes(request.method)&&!/^\/api(?:\/|$)/i.test(pathname))return unavailable(405,'METHOD_NOT_ALLOWED');
+  const response=await local(request,env,ctx);
+  const release=env?.IUMRAH_WEB_RELEASE;
+  if(typeof release!=='string'||!(/^[a-f0-9]{40}$/).test(release))return response;
+  const headers=new Headers(response.headers);headers.set('x-iumrah-release',release);
+  return new Response(response.body,{status:response.status,statusText:response.statusText,headers});
 }

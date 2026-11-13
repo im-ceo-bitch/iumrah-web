@@ -1,18 +1,50 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
+  "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "iumrah-web",
   "account_id": "c773a3908d44d06095342849b9ef61f8",
-  "main": "scripts/iumrah-worker.mjs",
+  "main": "scripts/iumrah-uz-worker.mjs",
   "compatibility_date": "2026-07-20",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "workers_dev": false,
-  "preview_urls": false,
-  "keep_vars": true,
-  "assets": { "directory": ".open-next/assets", "binding": "ASSETS", "run_worker_first": true },
   "routes": [
-    { "pattern": "iumrah.app", "custom_domain": true },
-    { "pattern": "iumrah.uz", "custom_domain": true }
+    {
+      "pattern": "iumrah.uz",
+      "custom_domain": true
+    },
+    {
+      "pattern": "iumrah.app",
+      "custom_domain": true
+    }
   ],
-  "services": [{ "binding": "IUMRAH_BACKEND", "service": "iumrah-backend" }],
-  "observability": { "enabled": true, "head_sampling_rate": 1 }
+  "observability": {
+    "enabled": true
+  },
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "keep_vars": true,
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/",
+      "/api",
+      "/api/*",
+      "/oauth",
+      "/oauth/*",
+      "/iumrah-plugin-auth",
+      "/iumrah-plugin-auth/*",
+      "/.well-known/*",
+      "/integrations/chatgpt",
+      "/integrations/chatgpt/*",
+      "/discovery-data",
+      "/discovery-data/*"
+    ]
+  },
+  "services": [
+    {
+      "binding": "IUMRAH_BACKEND",
+      "service": "iumrah-backend"
+    }
+  ]
 }

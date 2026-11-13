@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { SITE_LOCALES } from "@/lib/site-i18n";
@@ -32,11 +32,15 @@ const TAB_LABELS: Record<string, string[]> = {
 // Only the five primary tab landing pages use the full scrolling hero.
 // Other flows keep their existing floating header and reserved clearance.
 const HERO_ROUTES = new Set(["/", "/hotels", "/booking", "/support", "/account"]);
+const DISCOVERY_DETAILS = new Set(["/hotels/detail", "/hotels/flight"]);
+// FLIP across Next route changes: measure the clicked text, animate the actual
+// destination title from that rect after commit. No delayed routing or overlay.
+let pendingTitle: {href:string;rect:DOMRect;time:number}|null=null;
 
 export function SiteHeader() {
   const pathname = usePathname();
   // Reset the observer and its state on route changes (including browser Back).
-  return <SiteHeaderForRoute key={pathname} pathname={pathname} />;
+  return DISCOVERY_DETAILS.has(pathname) ? null : <SiteHeaderForRoute key={pathname} pathname={pathname} />;
 }
 
 function SiteHeaderForRoute({ pathname }: { pathname: string }) {
@@ -66,6 +70,16 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
     active: href === "/" ? home : pathname === href || pathname.startsWith(href + "/") || (href === "/hotels" && (pathname === "/flights" || pathname.startsWith("/flights/"))),
   }));
   const heroRef = useRef<HTMLElement>(null);
+  const titleRef=useRef<HTMLElement>(null);
+  useLayoutEffect(()=>{
+    const p=pendingTitle;pendingTitle=null;
+    const el=titleRef.current;
+    if(!p||p.href!==pathname||!el||performance.now()-p.time>3000||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const to=el.getBoundingClientRect();if(!to.width||!to.height)return;
+    const scale=Math.max(.25,Math.min(1,p.rect.height/to.height));
+    const animation=el.animate([{transform:`translate(${p.rect.left-to.left}px,${p.rect.top-to.top}px) scale(${scale})`,opacity:.82},{transform:"translate(0,0) scale(1)",opacity:1}],{duration:390,easing:"cubic-bezier(.2,.78,.22,1)"});
+    return ()=>animation.cancel();
+  },[pathname]);
   const [heroPassed, setHeroPassed] = useState(false);
   useEffect(() => {
     if (!hasHero || !heroRef.current) return;
@@ -120,9 +134,9 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
   }
 
 
-  function renderTabs() {
-    return <nav className={styles.textTabs} aria-label={localizePhrase("Quick navigation", locale)}>
-      {tabs.map(tab => <Link key={tab.href} href={tab.href} onClick={close} aria-current={tab.active ? "page" : undefined}>{tab.label}</Link>)}
+  function renderTabs(hero=false) {
+    return <nav className={styles.textTabs} data-four={hero?"true":undefined} aria-label={localizePhrase("Quick navigation", locale)}>
+      {tabs.filter(tab=>!hero||!tab.active).map(tab => <Link key={tab.href} href={tab.href} onClick={event=>{if(HERO_ROUTES.has(tab.href)&&!event.metaKey&&!event.ctrlKey&&!event.altKey&&!event.shiftKey){pendingTitle={href:tab.href,rect:event.currentTarget.getBoundingClientRect(),time:performance.now()}}close()}} aria-current={tab.active ? "page" : undefined}>{tab.label}</Link>)}
     </nav>;
   }
 
@@ -135,11 +149,11 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
           <Link href="/" aria-label="iumrah" onClick={close}><Image src="/iumrah/brand/header-wordmark-light.png" alt="iumrah" width={187} height={58} priority className={styles.homeWordmark}/></Link>
           <button className={styles.homeHeroControl} type="button" onClick={() => setActivePanel("locale")} aria-expanded={activePanel === "locale"} aria-label={t.nav.localeTitle}><Symbol name="globe" size={24}/></button>
         </div>
-        {renderTabs()}
-        {!home && captions[pathname] && <div className={styles.heroTitle}>
-          <strong>{hotelTab && flightBoard ? localizePhrase(["Авиабилеты", "Flights", "Aviachiptalar", "Авиачипталар"][languageIndex], locale) : tabs.find(tab => tab.active)?.label}</strong>
-          <span>{localizePhrase(captions[pathname][languageIndex], locale)}</span>
-        </div>}
+        {renderTabs(true)}
+        <div className={styles.heroTitle}>
+          <strong ref={titleRef} aria-current="page" key={flightBoard?"flights":"tab"}>{hotelTab && flightBoard ? localizePhrase(["Авиабилеты", "Flights", "Aviachiptalar", "Авиачипталар"][languageIndex], locale) : tabs.find(tab => tab.active)?.label}</strong>
+          {captions[pathname] && <span>{localizePhrase(captions[pathname][languageIndex], locale)}</span>}
+        </div>
       </header>}
       <header className={`${styles.chrome} ${styles.homeCapsule}`} data-at-top={hasHero && !heroPassed ? "true" : "false"} data-hidden={hasHero && !heroPassed && !open ? "true" : "false"} inert={hasHero && !heroPassed && !open ? true : undefined}>
         {(!hasHero || heroPassed) && <WorldDots opacity={0.297} variant="capsule" />}

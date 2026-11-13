@@ -39,36 +39,20 @@ assert.equal((await handleRequest(req('/'), async () => { throw new Error('netwo
 console.log('iumrah.uz edge routing, auth forwarding, redirect safety, MCP and zero-binding config: PASS');
 
 const { routeUz } = await import('./iumrah-uz-routing.mjs');
-const commit = '1'.repeat(40);
-const env = { IUMRAH_WEB_RELEASE: commit };
-const ctx = {};
-let localCalls = 0, apiCalls = 0;
-const local = async (r, e, c) => {
-  assert.equal(e, env); assert.equal(c, ctx);
-  localCalls++;
-  return new Response(`LOCAL ${new URL(r.url).pathname}`, { headers: { 'content-type': 'text/html' } });
-};
-const api = async r => {
-  apiCalls++;
-  assert.equal(new URL(r.url).origin, 'https://iumrah-backend.helloiumrah.workers.dev');
-  return new Response('API');
-};
-for (const p of ['/', '/hotels', '/booking', '/account', '/support', '/_next/static/chunk.js', '/?_rsc=abc']) {
-  const r = await routeUz(req(p), env, ctx, local, api);
-  assert.equal(r.headers.get('x-iumrah-release'), commit);
-  assert.match(await r.text(), /^LOCAL /);
+const commit='1'.repeat(40);let localCalls=0,backendCalls=0;
+const env={IUMRAH_WEB_RELEASE:commit,IUMRAH_BACKEND:{fetch:async r=>{backendCalls++;assert.match(new URL(r.url).pathname,/^\/(api\/(package|catalog\/hotels)|\.well-known)/);return Response.json({ok:true});}}};
+const ctx={};const local=async(r,e,c)=>{assert.equal(e,env);assert.equal(c,ctx);localCalls++;return new Response('LOCAL '+new URL(r.url).pathname)};
+for(const host of ['iumrah.uz','iumrah.app']){
+ const request=(p,init)=>new Request('https://'+host+p,init);
+ for(const p of ['/','/hotels','/booking','/account','/support','/discovery-data/hotels','/api/airports','/api/flights/data','/api/storefront/flight-recommendations','/api/account/session']){
+  const r=await routeUz(request(p),env,ctx,local);assert.equal(r.headers.get('x-iumrah-release'),commit);assert.match(await r.text(),/^LOCAL /);
+ }
+ for(const p of ['/api/package/health','/api/package/nuitee/hotels','/api/catalog/hotels'])assert.equal((await routeUz(request(p),env,ctx,local)).status,200);
+ for(const p of ['/api/mcp','/oauth/token','/integrations/chatgpt'])assert.equal((await routeUz(request(p),env,ctx,local)).status,503);
+ assert.equal((await routeUz(request('/api/package/quote',{method:'POST',headers:{origin:'https://evil.example'},body:'{}'}),env,ctx,local)).status,403);
+ assert.equal((await routeUz(request('/%252fapi/bookings'),env,ctx,local)).status,400);
 }
-assert.equal(localCalls, 7); assert.equal(apiCalls, 0);
-for (const p of ['/api/account/session', '/api/bookings', '/api/package/quote', '/api/storefront/hotels', '/api/airports']) {
-  assert.equal(await (await routeUz(req(p), env, ctx, local, api)).text(), 'API');
-}
-assert.equal(apiCalls, 5); assert.equal(localCalls, 7);
-for (const p of ['/api/mcp', '/oauth/token', '/integrations/chatgpt', '/.well-known/oauth-authorization-server']) {
-  assert.equal((await routeUz(req(p), env, ctx, local, api)).status, 503);
-}
-assert.equal((await routeUz(req('/api/bookings',{method:'POST',headers:{origin:'https://evil.example'},body:'{}'}),env,ctx,local,api)).status,403);
-assert.equal((await routeUz(req('/%252fapi/bookings'),env,ctx,local,api)).status,400);
-assert.equal((await routeUz(req('/account',{method:'POST'}),env,ctx,local,api)).status,405);
-assert.equal((await routeUz(new Request('https://iumrah.app/'),env,ctx,local,api)).status,421);
-assert.equal(localCalls,7); assert.equal(apiCalls,5);
-console.log('PASS: local frontend and assets; existing API, auth and disabled MCP routing retained');
+assert.equal(localCalls,20);assert.equal(backendCalls,6);
+assert.equal((await routeUz(req('/api/package/health'),{},ctx,local)).status,503);
+assert.equal((await routeUz(new Request('https://evil.example/'),env,ctx,local)).status,421);
+console.log('PASS: both domains, direct backend binding, local discovery and API routes, no public-domain proxy');
