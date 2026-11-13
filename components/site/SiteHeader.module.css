@@ -359,3 +359,13 @@
 
 /* Home reserves 40px for its overlapping search card. Other tabs do not overlap. */
 .homeHero[data-hero-page="tab"] { padding-bottom:60px; }
+
+/* v5: identical top chrome, route-specific hero geometry. */
+.homeHero[data-hero-page="tab"] { border-radius:0; padding-bottom:28px; }
+.homeHero[data-hero-page="hotels"] { padding-bottom:70px; }
+.heroTitle { position:relative; z-index:1; display:grid; gap:3px; max-width:920px; margin:12px auto 0; }
+.heroTitle strong { font-size:28px; line-height:1.15; font-weight:750; color:#fff; letter-spacing:-.025em; }
+.heroTitle span { font-size:14px; line-height:1.35; color:rgba(255,255,255,.76); }
+.capsuleBrandRow { height:62.4px; }
+.capsuleBrandRow .homeWordmark { width:201.6px; height:62.4px; max-width:100%; }
+.chromeClearance { height:calc(10px + env(safe-area-inset-top, 0px) + 127px); flex-basis:calc(10px + env(safe-area-inset-top, 0px) + 127px); }

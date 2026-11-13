@@ -1,482 +1,73 @@
 "use client";
 
-import { localizeCopy } from "@/lib/web-locale-bridge";
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Symbol } from "@/components/design/Symbol";
-import { PublicFilterSelect } from "@/components/public-ui";
-import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
-import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
-import {
-  STORE_ORIGINS,
-  STOREFRONT_CACHE_REFRESHED_EVENT,
-  loadStorefrontPackages,
-  storefrontOriginCity,
-  type StorefrontPackage,
-} from "@/lib/storefront-packages";
-import { fetchHotelsByCity, type HotelSummary } from "@/lib/web-package";
-import styles from "./HotelsPage.module.css";
+import { localizePhrase } from "@/lib/web-locale-bridge";
+import { localizedDate } from "@/lib/ui-dates";
+import { AirportSheet, CalendarSheet, PassengerSheet, Segments, Sheet } from "@/components/home/HomeJourneySearch";
+import { airlineName, displayMoney, durationText, timeOf, arrivalTime, type FlightOffer, type RecommendedFlight } from "@/lib/flights/discovery";
+import { isBookableDeparture } from "@/lib/flights/validity";
+import { flightTicketHref } from "@/lib/flights/ticket-url";
+import type { Airport } from "@/lib/airports/types";
+import native from "@/components/home/HomeNative.module.css";
+import styles from "./HotelsDiscovery.module.css";
 
-type Copy = {
-  pageTitle: string;
-  platform: string;
-  hotels: string;
-  flights: string;
-  originLabel: string;
-  originHint: string;
-  heroTitle: string;
-  heroBody: string;
-  heroNote: string;
-  eyebrow: string;
-  title: string;
-  subtitle: string;
-  perPilgrim: string;
-  packageForTwo: string;
-  includes: string;
-  loading: string;
-  emptyTitle: string;
-  emptyBody: string;
-  packagePending: string;
-  packagePendingBody: string;
-  share: string;
-  favorite: string;
-  makkah: string;
-  madinah: string;
-  makkahHotels: string;
-  madinahHotels: string;
-};
-
-const COPY: Record<LegacySiteLocale, Copy> = {
-  ru: {
-    pageTitle: "Отели",
-    platform: "Iumrah",
-    hotels: "Отели",
-    flights: "Flights",
-    originLabel: "Город вылета",
-    originHint: "Выберите город вылета, чтобы посмотреть доступные пакеты.",
-    heroTitle: "iumrah Hotels",
-    heroBody: "Выберите отель в Мекке или Медине и найдите подходящий индивидуальный пакет для Умры.",
-    heroNote: "Отели и готовые пакеты для вашей поездки.",
-    eyebrow: "КАТАЛОГ IUMRAH",
-    title: "Все отели",
-    subtitle: "Сравните отели, расположение и готовые варианты поездки.",
-    perPilgrim: "на паломника",
-    packageForTwo: "пакет для двоих",
-    includes: "Перелёт + отель + Iumrah Services",
-    loading: "Iumrah загружает каталог и серверные пакеты…",
-    emptyTitle: "Каталог отелей временно недоступен.",
-    emptyBody: "Попробуйте обновить страницу немного позже.",
-    packagePending: "Пакет формируется",
-    packagePendingBody: "Отель уже доступен в каталоге. Подбираем подходящие рейсы для вашей поездки.",
-    share: "Поделиться пакетом",
-    favorite: "Добавить в избранное",
-    makkah: "Мекка",
-    madinah: "Медина",
-    makkahHotels: "Отели Мекки",
-    madinahHotels: "Отели Медины",
-  },
-  en: {
-    pageTitle: "Hotels",
-    platform: "Iumrah",
-    hotels: "Hotels",
-    flights: "Flights",
-    originLabel: "Departure city",
-    originHint: "Choose a departure city to see available packages.",
-    heroTitle: "iumrah Hotels",
-    heroBody: "Choose a hotel in Makkah or Madinah and find your ideal individual Umrah package.",
-    heroNote: "Hotels and complete travel packages for your journey.",
-    eyebrow: "IUMRAH CATALOGUE",
-    title: "All hotels",
-    subtitle: "Compare hotels, locations and ready-to-book trip options.",
-    perPilgrim: "per pilgrim",
-    packageForTwo: "package for two",
-    includes: "Flight + hotel + Iumrah Services",
-    loading: "Iumrah is loading the hotel catalogue and server packages…",
-    emptyTitle: "The hotel catalogue is temporarily unavailable.",
-    emptyBody: "Please refresh the page or try again later.",
-    packagePending: "Package is being prepared",
-    packagePendingBody: "The hotel is already in the catalogue. We are finding suitable flights for your trip.",
-    share: "Share package",
-    favorite: "Add to favourites",
-    makkah: "Makkah",
-    madinah: "Madinah",
-    makkahHotels: "Makkah hotels",
-    madinahHotels: "Madinah hotels",
-  },
-  uz: {
-    pageTitle: "Mehmonxonalar",
-    platform: "Iumrah",
-    hotels: "Mehmonxonalar",
-    flights: "Aviabiletlar",
-    originLabel: "Uchish shahri",
-    originHint: "Mavjud paketlarni ko‘rish uchun uchish shahrini tanlang.",
-    heroTitle: "iumrah Mehmonxonalar",
-    heroBody: "Makka yoki Madinada mehmonxona tanlang va shaxsiy umra paketingizni toping.",
-    heroNote: "Safaringiz uchun mehmonxonalar va tayyor paketlar.",
-    eyebrow: "IUMRAH KATALOGI",
-    title: "Barcha mehmonxonalar",
-    subtitle: "Mehmonxonalar, ularning joylashuvi va tayyor safar variantlarini solishtiring.",
-    perPilgrim: "ziyoratchi uchun",
-    packageForTwo: "ikki kishilik paket",
-    includes: "Parvoz + mehmonxona + Iumrah Services",
-    loading: "Iumrah katalog va server paketlarini yuklamoqda…",
-    emptyTitle: "Mehmonxonalar katalogi vaqtincha mavjud emas.",
-    emptyBody: "Sahifani yangilang yoki keyinroq qayta urinib ko‘ring.",
-    packagePending: "Paket shakllanmoqda",
-    packagePendingBody: "Mehmonxona katalogda mavjud. Safaringiz uchun mos reyslarni qidirmoqdamiz.",
-    share: "Paketni ulashish",
-    favorite: "Sevimlilarga qo‘shish",
-    makkah: "Makka",
-    madinah: "Madina",
-    makkahHotels: "Makka mehmonxonalari",
-    madinahHotels: "Madina mehmonxonalari",
-  },
-  "uz-Cyrl": {
-    pageTitle: "Меҳмонхоналар",
-    platform: "Iumrah",
-    hotels: "Меҳмонхоналар",
-    flights: "Авиачипталар",
-    originLabel: "Учиш шаҳри",
-    originHint: "Мавжуд пакетларни кўриш учун учиш шаҳрини танланг.",
-    heroTitle: "iumrah Меҳмонхоналар",
-    heroBody: "Макка ёки Мадинада меҳмонхона танланг ва шахсий умра пакетингизни топинг.",
-    heroNote: "Сафарингиз учун меҳмонхоналар ва тайёр пакетлар.",
-    eyebrow: "IUMRAH КАТАЛОГИ",
-    title: "Барча меҳмонхоналар",
-    subtitle: "Меҳмонхоналар, уларнинг жойлашуви ва тайёр сафар вариантларини солиштиринг.",
-    perPilgrim: "зиёратчи учун",
-    packageForTwo: "икки кишилик пакет",
-    includes: "Парвоз + меҳмонхона + Iumrah Services",
-    loading: "Iumrah каталог ва сервер пакетларини юкламоқда…",
-    emptyTitle: "Меҳмонхоналар каталоги вақтинча мавжуд эмас.",
-    emptyBody: "Саҳифани янгиланг ёки кейинроқ қайта уриниб кўринг.",
-    packagePending: "Пакет шаклланмоқда",
-    packagePendingBody: "Меҳмонхона каталогдан жой олган. Сафарингиз учун мос рейсларни қидирмоқдамиз.",
-    share: "Пакетни улашиш",
-    favorite: "Севимлиларга қўшиш",
-    makkah: "Макка",
-    madinah: "Мадина",
-    makkahHotels: "Макка меҳмонхоналари",
-    madinahHotels: "Мадина меҳмонхоналари",
-  },
-};
-
-function localeCode(locale: SiteLocale) {
-  if (locale === "uz-Cyrl") return "uz-Cyrl-UZ";
-  if (locale === "uz") return "uz-UZ";
-  if (locale === "en") return "en-US";
-  if (locale === "tr") return "tr-TR";
-  if (locale === "id") return "id-ID";
-  if (locale === "ms") return "ms-MY";
-  return "ru-RU";
-}
-
-function money(value: number | null, currency: string, locale: SiteLocale) {
-  const amount = Math.round(value ?? 0);
-  if ((currency || "USD").toUpperCase() === "USD") return `$${amount}`;
-  return new Intl.NumberFormat(localeCode(locale), { style: "currency", currency: currency || "USD", maximumFractionDigits: 0 }).format(amount);
-}
-
-function safeImage(value: string) {
-  return value.replace(/["'()]/g, (character) => encodeURIComponent(character));
-}
-
-function hotelFromPackage(item: StorefrontPackage): HotelSummary {
-  const anchorIsMadinah = item.hotelFirstAnchorCity === "Madinah";
-  const id = item.hotelFirstAnchorHotelId || (anchorIsMadinah ? item.madinahHotelId : item.makkahHotelId) || item.makkahHotelId || item.madinahHotelId || item.id;
-  const name = anchorIsMadinah ? (item.hotelSecondaryName ?? item.hotelName) : item.hotelName;
-  return {
-    id,
-    name,
-    city: item.hotelCity || item.hotelFirstAnchorCity || "Makkah",
-    country: "Saudi Arabia",
-    stars: item.hotelStars ?? null,
-    rating: item.hotelRating ?? null,
-    reviewCount: item.hotelReviewCount ?? null,
-    address: "",
-    description: "",
-    checkIn: null,
-    checkOut: null,
-    status: "active",
-    amenities: [],
-    images: item.hotelImages.map((url, index) => ({ id: `${id}:${index}`, url, isCover: index === 0, position: index })),
-    rooms: [],
-  };
-}
-
-function HotelCollage({ hotel, item }: { hotel: HotelSummary; item?: StorefrontPackage }) {
-  const images = useMemo(() => {
-    const hotelImages = hotel.images.map((image) => image.url);
-    const all = [item?.imageUrl ?? "", ...(item?.hotelImages ?? []), ...hotelImages].filter(Boolean);
-    const unique = Array.from(new Set(all));
-    while (unique.length < 3) unique.push(unique[0] || "/iumrah/hotels-showcase.jpeg");
-    return unique.slice(0, 3);
-  }, [hotel, item]);
-
-  return (
-    <div className={styles.collage} aria-hidden="true">
-      <span className={styles.heroImage} style={{ backgroundImage: `url("${safeImage(images[0])}")` }} />
-      <span className={styles.thumbImage} data-side="left" style={{ backgroundImage: `url("${safeImage(images[1])}")` }} />
-      <span className={styles.thumbImage} data-side="right" style={{ backgroundImage: `url("${safeImage(images[2])}")` }} />
-    </div>
-  );
-}
-
-function HotelPackageCard({ hotel, item, copy, locale }: { hotel: HotelSummary; item?: StorefrontPackage; copy: Copy; locale: SiteLocale }) {
-  const [favorite, setFavorite] = useState(false);
-  const href = item ? `/flights/package/${encodeURIComponent(item.id)}` : null;
-  const stars = Math.max(0, Math.min(5, hotel.stars ?? 0));
-
-  async function sharePackage() {
-    if (!href || !item) return;
-    const url = `${window.location.origin}${href}`;
-    const data = { title: hotel.name, text: `${copy.includes} · ${money(item.totalPackagePrice, item.currency, locale)}`, url };
-    if (navigator.share) {
-      try { await navigator.share(data); } catch { /* User cancelled. */ }
-      return;
-    }
-    try { await navigator.clipboard.writeText(url); } catch { /* Clipboard may be unavailable. */ }
-  }
-
-  const content = (
-    <>
-      <div className={styles.mediaColumn}><HotelCollage hotel={hotel} item={item} /></div>
-      <div className={styles.hotelBody}>
-        <div className={styles.hotelTitleRow}><span className={styles.hotelTitleIcon}><Symbol name="bed" size={15} /></span><h3>{hotel.name}</h3></div>
-        <div className={styles.ratingLine}>
-          {stars > 0 ? <span className={styles.stars}>{Array.from({ length: stars }, (_, index) => <Symbol name="star" size={14} key={index} />)}</span> : null}
-          {hotel.rating !== null && hotel.rating !== undefined ? <strong>{hotel.rating.toFixed(1)}</strong> : null}
-        </div>
-        <div className={styles.cityLine}><Symbol name="location" size={16} /><span>{hotel.city || "Makkah"}</span></div>
-        {item ? (
-          <div className={styles.priceArea}>
-            <div className={styles.priceLine}>
-              <strong>{money(item.pricePerPerson, item.currency, locale)}</strong>
-              <span>{copy.perPilgrim}</span>
-            </div>
-            <p>{money(item.totalPackagePrice, item.currency, locale)} · {copy.packageForTwo}</p>
-            <div className={styles.includesLine}><span>{copy.includes}</span><Symbol name="chevronRight" size={16} /></div>
-          </div>
-        ) : (
-          <div className={`${styles.priceArea} ${styles.pendingArea}`}>
-            <div className={styles.pendingTitle}><span className={styles.pendingDot} />{copy.packagePending}</div>
-            <p className={styles.pendingBody}>{copy.packagePendingBody}</p>
-          </div>
-        )}
-      </div>
-    </>
-  );
-
-  return (
-    <article className={styles.hotelCard} data-package-ready={item ? "true" : "false"}>
-      {href ? (
-        <Link href={href} className={styles.cardLink} aria-label={`${hotel.name} — ${money(item?.pricePerPerson ?? null, item?.currency ?? "USD", locale)}`}>
-          {content}
-        </Link>
-      ) : (
-        <div className={`${styles.cardLink} ${styles.cardStatic}`} aria-label={`${hotel.name} — ${copy.packagePending}`}>
-          {content}
-        </div>
-      )}
-      <div className={styles.mediaActions}>
-        <button type="button" aria-label={copy.favorite} data-active={favorite ? "true" : "false"} onClick={() => setFavorite((value) => !value)}>
-          <Symbol name="heart" size={15} />
-        </button>
-        {item ? (
-          <button type="button" aria-label={copy.share} onClick={sharePackage}>
-            <Symbol name="share" size={15} />
-          </button>
-        ) : null}
-      </div>
-    </article>
-  );
-}
-
-type HotelCity = "Makkah" | "Madinah";
-
-function hotelCity(hotel: HotelSummary): HotelCity {
-  return /mad|med/i.test(hotel.city) ? "Madinah" : "Makkah";
-}
-
-function sortHotels(values: HotelSummary[]) {
-  return [...values].sort((a, b) => {
-    const aMakkah = /makk|mecc/i.test(a.city) ? 0 : 1;
-    const bMakkah = /makk|mecc/i.test(b.city) ? 0 : 1;
-    if (aMakkah !== bMakkah) return aMakkah - bMakkah;
-    const stars = (b.stars ?? 0) - (a.stars ?? 0);
-    if (stars !== 0) return stars;
-    return a.name.localeCompare(b.name);
-  });
-}
-
-export function HotelsPage() {
-  const { locale } = useSiteLocale();
-  const copy = localizeCopy(COPY, locale, "hotels");
-  const [packages, setPackages] = useState<StorefrontPackage[]>([]);
-  const [catalogHotels, setCatalogHotels] = useState<HotelSummary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [origin, setOrigin] = useState("TAS");
-  const [leadCity, setLeadCity] = useState<HotelCity>("Makkah");
-
-  useEffect(() => {
-    let cancelled = false;
-
-    Promise.allSettled([
-      Promise.all([
-        fetchHotelsByCity("Makkah"),
-        fetchHotelsByCity("Madinah"),
-      ]),
-      loadStorefrontPackages({ mode: "hotel-first", maxPackages: 1200, origins: [origin] }),
-    ]).then(([hotelResult, packageResult]) => {
-      if (cancelled) return;
-
-      const nextPackages = packageResult.status === "fulfilled"
-        ? packageResult.value.filter((item) => item.entryMode === "hotel-first" && item.pricePerPerson !== null && item.totalPackagePrice !== null)
-        : [];
-      setPackages(nextPackages);
-
-      if (hotelResult.status === "fulfilled") {
-        const merged = new Map<string, HotelSummary>();
-        for (const hotel of [...hotelResult.value[0], ...hotelResult.value[1]]) merged.set(hotel.id, hotel);
-        setCatalogHotels(sortHotels([...merged.values()]));
-      } else {
-        const fallback = new Map<string, HotelSummary>();
-        for (const item of nextPackages) {
-          const hotel = hotelFromPackage(item);
-          fallback.set(hotel.id, hotel);
-        }
-        setCatalogHotels(sortHotels([...fallback.values()]));
-      }
-    }).finally(() => {
-      if (!cancelled) setLoading(false);
-    });
-
-    return () => { cancelled = true; };
-  }, [origin]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    const refreshPackages = () => {
-      void loadStorefrontPackages({ mode: "hotel-first", maxPackages: 1200, origins: [origin] })
-        .then((items) => {
-          if (cancelled) return;
-          setPackages(items.filter((item) => item.entryMode === "hotel-first" && item.pricePerPerson !== null && item.totalPackagePrice !== null));
-        });
-    };
-
-    window.addEventListener(STOREFRONT_CACHE_REFRESHED_EVENT, refreshPackages);
-    return () => {
-      cancelled = true;
-      window.removeEventListener(STOREFRONT_CACHE_REFRESHED_EVENT, refreshPackages);
-    };
-  }, [origin]);
-
-  const packageByHotel = useMemo(() => {
-    const byHotel = new Map<string, StorefrontPackage>();
-    for (const item of packages) {
-      const key = item.hotelFirstAnchorHotelId || item.makkahHotelId || item.madinahHotelId || item.hotelName;
-      const current = byHotel.get(key);
-      if (!current || (item.hotelFirstVariantIndex ?? 99) < (current.hotelFirstVariantIndex ?? 99)) byHotel.set(key, item);
-    }
-    return byHotel;
-  }, [packages]);
-
-  const hotelsByCity = useMemo(() => {
-    const makkah = sortHotels(catalogHotels.filter((hotel) => hotelCity(hotel) === "Makkah"));
-    const madinah = sortHotels(catalogHotels.filter((hotel) => hotelCity(hotel) === "Madinah"));
-    return { Makkah: makkah, Madinah: madinah };
-  }, [catalogHotels]);
-
-  const cityOrder: HotelCity[] = leadCity === "Makkah" ? ["Makkah", "Madinah"] : ["Madinah", "Makkah"];
-
-  return (
-    <main className={styles.page}>
-      <PlatformMediaNav active="hotels" />
-      <div className={styles.shell}>
-        <h1 className={styles.pageTitle}>{copy.pageTitle}</h1>
-
-        <section className={styles.originPanel}>
-          <PublicFilterSelect
-            icon="airplane"
-            label={copy.originLabel}
-            value={origin}
-            onChange={(event) => {
-              setLoading(true);
-              setOrigin(event.target.value);
-            }}
-            options={STORE_ORIGINS.map((code) => ({ value: code, label: `${code} · ${storefrontOriginCity(code)}` }))}
-          />
-          <p>{copy.originHint}</p>
-        </section>
-
-        <section className={styles.showcaseHero}>
-          <div className={styles.showcaseMedia} aria-hidden="true" />
-          <div className={styles.showcaseBody}>
-            <h2>{copy.heroTitle}</h2>
-            <p>{copy.heroBody}</p>
-            <div className={styles.showcaseNote}><Symbol name="check" size={16} /><span>{copy.heroNote}</span></div>
-          </div>
-        </section>
-
-        <div className={styles.citySwitcher} role="tablist" aria-label={copy.hotels}>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={leadCity === "Makkah"}
-            data-active={leadCity === "Makkah" ? "true" : "false"}
-            onClick={() => setLeadCity("Makkah")}
-          >
-            {copy.makkah}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={leadCity === "Madinah"}
-            data-active={leadCity === "Madinah" ? "true" : "false"}
-            onClick={() => setLeadCity("Madinah")}
-          >
-            {copy.madinah}
-          </button>
-        </div>
-
-        <section className={styles.heading}>
-          <p>{copy.eyebrow}</p>
-          <h2>{copy.title}</h2>
-          <span>{copy.subtitle}</span>
-        </section>
-
-        {loading && !catalogHotels.length ? <div className={styles.status}><span className={styles.loader} /><Symbol name="sparkles" size={17} /><p>{copy.loading}</p></div> : null}
-        {!loading && !catalogHotels.length ? <div className={styles.empty}><Symbol name="bed" size={25} /><h3>{copy.emptyTitle}</h3><p>{copy.emptyBody}</p></div> : null}
-
-        <div className={styles.cityLists} aria-live="polite">
-          {cityOrder.map((city, index) => {
-            const values = hotelsByCity[city];
-            if (!values.length) return null;
-            const title = city === "Makkah" ? copy.makkahHotels : copy.madinahHotels;
-            return (
-              <section className={styles.citySection} data-secondary={index === 1 ? "true" : "false"} key={city}>
-                <div className={styles.citySectionHeading}>
-                  <h3>{title}</h3>
-                  <span>{values.length}</span>
-                </div>
-                <div className={styles.hotelList}>
-                  {values.map((hotel) => (
-                    <HotelPackageCard
-                      hotel={hotel}
-                      item={packageByHotel.get(hotel.id)}
-                      copy={copy}
-                      locale={locale}
-                      key={hotel.id}
-                    />
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-      </div>
-    </main>
-  );
+type Copy=[string,string,string,string];
+type Tr=(c:Copy)=>string;
+type City="makkah"|"madinah";
+type Cabin="economy"|"premium_economy"|"business"|"first";
+type Party={adults:number;children:number;infants:number;cabin:Cabin};
+type Hotel={id:string;name:string;city:string;address?:string;stars?:number;rating?:number;reviewCount?:number;coverImageURL?:string;previewImages?:string[];minimumRate?:{price:number;currency:string};rateStatus?:string};
+type Stay={city:City;name:string;checkin:string;nights:number;rooms:number;adults:number;ages:number[]};
+type HotelDetail=Hotel&{description?:string;images?:string[];amenities?:string[];checkin?:string;checkout?:string;policies?:{title:string;description:string}[]};
+type Rate={offerId:string;roomId:string;roomName:string;mealPlan:string;price:number;currency:string;refundable:boolean;cancellationDescription?:string};
+type Flight={id:string;origin:string;destination:string;airline:string;code:string;number:string;departure:string;arrival?:string;duration:number;stops:number;price?:number;offer?:FlightOffer};
+const key=(d:Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const after=(n:number,base?:string)=>{const d=base?new Date(`${base}T12:00:00`):new Date();d.setDate(d.getDate()+n);return key(d)};
+const initialStay=():Stay=>({city:"makkah",name:"",checkin:after(14),nights:7,rooms:1,adults:2,ages:[]});
+const manual=(s:Stay)=>s.rooms>1||s.ages.length>0||s.adults>6;
+const api=async<T,>(kind:string,params:Record<string,string>,signal:AbortSignal):Promise<T>=>{const r=await fetch(`/discovery-data/${kind}?${new URLSearchParams(params)}`,{signal,cache:"no-store"});const data=await r.json();if(!r.ok||data.ok===false)throw Error("Unavailable");return data as T};
+const imageURL=(value?:string)=>{try{const u=new URL(value??"");return u.protocol==="https:"?u.href:undefined}catch{return undefined}};
+const money=(value:number,currency:string)=>displayMoney(value,currency||"USD");
+const cityName=(city:City,tr:Tr)=>city==="makkah"?tr(["Мекка","Makkah","Makka","Макка"]):tr(["Медина","Madinah","Madina","Мадина"]);
+const priceLabel:Copy=["Уточнить цену","Check price","Narxni aniqlash","Нархни аниқлаш"];
+const retryLabel:Copy=["Повторить","Retry","Qayta urinish","Қайта уриниш"];
+const flightLabel:Copy=["Авиабилеты","Flights","Aviachiptalar","Авиачипталар"];
+const hotelLabel:Copy=["Отели","Hotels","Mehmonxonalar","Меҳмонхоналар"];
+const cabinLabels:Record<Cabin,Copy>={economy:["Эконом","Economy","Ekonom","Эконом"],premium_economy:["Премиум","Premium","Premium","Премиум"],business:["Бизнес","Business","Biznes","Бизнес"],first:["Первый","First","Birinchi","Биринчи"]};
+function Photo({src}:{src?:string}){const [failed,setFailed]=useState(false);const url=imageURL(src);return url&&!failed?(
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src={url} alt="" loading="lazy" onError={()=>setFailed(true)}/>
+):<span className={styles.photoPlaceholder}><Symbol name="building" size={26}/></span>}
+function AirlineLogo({code}:{code:string}){const [failed,setFailed]=useState(false);const valid=/^[A-Z0-9]{2}$/.test(code.toUpperCase());return <span className={styles.airlineIcon}>{valid&&!failed?(
+ // eslint-disable-next-line @next/next/no-img-element
+ <img src={`https://www.gstatic.com/flights/airline_logos/70px/${code.toUpperCase()}.png`} alt="" onError={()=>setFailed(true)} loading="lazy"/>
+):code||<Symbol name="airplane" size={16}/>}</span>}
+function Counter({label,value,min,max,change}:{label:string;value:number;min:number;max:number;change:(v:number)=>void}){return <div className={styles.counter}><span>{label}</span><div><button type="button" aria-label={`${label} −`} disabled={value<=min} onClick={()=>change(value-1)}><Symbol name="minus" size={15}/></button><b>{value}</b><button type="button" aria-label={`${label} +`} disabled={value>=max} onClick={()=>change(value+1)}><Symbol name="plus" size={15}/></button></div></div>}
+function Collage({hotel}:{hotel:Hotel}){const images=[...new Set([hotel.coverImageURL,...(hotel.previewImages??[])].filter((v):v is string=>!!imageURL(v)))].slice(0,3);return <div className={styles.collage} data-count={images.length}><Photo key={images[0]} src={images[0]}/>{images.length>1&&<div>{images.slice(1).map(src=><Photo key={src} src={src}/>)}</div>}</div>}
+function HotelCard({hotel,stay,sandbox,favorite,toggle,open,tr}:{hotel:Hotel;stay:Stay;sandbox:boolean;favorite:boolean;toggle:()=>void;open:()=>void;tr:Tr}){const rate=manual(stay)?undefined:hotel.minimumRate;return <article className={styles.hotelCard}><div className={styles.hotelPhoto}><button type="button" className={styles.photoOpen} onClick={open} aria-label={hotel.name}><Collage hotel={hotel}/></button><div className={styles.photoActions}><button type="button" aria-pressed={favorite} onClick={toggle} aria-label={tr(["Избранное","Favorite","Sevimli","Севимли"])}>{favorite?<span>♥</span>:<Symbol name="heart" size={16}/>}</button><button type="button" aria-label={tr(["Поделиться","Share","Ulashish","Улашиш"])} onClick={async()=>{const url=new URL(location.href);url.searchParams.set("hotel",hotel.id);try{if(navigator.share)await navigator.share({title:hotel.name,url:url.href});else await navigator.clipboard.writeText(url.href)}catch{/* user cancelled */}}}><Symbol name="share" size={16}/></button></div></div><button type="button" className={styles.hotelInfo} onClick={open}><strong>{hotel.name}</strong><span>{"★".repeat(Math.max(0,Math.min(5,Math.round(hotel.stars??0))))} {hotel.rating!=null&&<small>{hotel.rating.toFixed(1)}</small>}</span><small><Symbol name="location" size={12}/> {cityName(stay.city,tr)}</small><div className={styles.hotelPrice}>{rate&&rate.price>0?<>{sandbox&&<small>{tr(["Тестовый тариф","Test rate","Sinov tarifi","Синов тарифи"])}</small>}{!sandbox&&hotel.rateStatus==="cached"&&<small>{tr(["Сохранённая цена","Cached price","Saqlangan narx","Сақланган нарх"])}</small>}<b>{money(rate.price,rate.currency)}</b><small>{stay.nights} {tr(["ночей · 1 номер","nights · 1 room","tun · 1 xona","тун · 1 хона"])} · {stay.adults} {tr(["гостя","guests","mehmon","меҳмон"])}</small></>:<small>{manual(stay)?tr(priceLabel):hotel.rateStatus==="loading"?tr(["Загружаем цену…","Loading price…","Narx yuklanmoqda…","Нарх юкланмоқда…"]):hotel.rateStatus==="provider_error"?tr(["Не удалось загрузить цену","Could not load price","Narx yuklanmadi","Нарх юкланмади"]):tr(["Нет тарифа на эти даты","No rate for these dates","Bu sanalarda tarif yo‘q","Бу саналарда тариф йўқ"])}</small>}</div><span className={styles.cardChevron}><Symbol name="chevronRight" size={12}/></span></button></article>}
+function HotelSheet({hotel,stay,onClose,tr,locale}:{hotel:Hotel;stay:Stay;onClose:()=>void;tr:Tr;locale:string}){const [detail,setDetail]=useState<HotelDetail|null>(null);const [rates,setRates]=useState<Rate[]>([]);const [sandbox,setSandbox]=useState(false);const [status,setStatus]=useState("loading");const [detailError,setDetailError]=useState(false);const [revision,setRevision]=useState(0);useEffect(()=>{const ctrl=new AbortController();api<{hotel:HotelDetail}>("hotel",{hotelId:hotel.id,language:locale},ctrl.signal).then(v=>{if(!ctrl.signal.aborted)setDetail(v.hotel)}).catch(()=>{if(!ctrl.signal.aborted)setDetailError(true)});if(!manual(stay))api<{rates:Rate[];sandbox:boolean}>("rates",{hotelId:hotel.id,checkin:stay.checkin,checkout:after(stay.nights,stay.checkin),adults:String(stay.adults),language:locale},ctrl.signal).then(v=>{if(!ctrl.signal.aborted){setRates(v.rates??[]);setSandbox(v.sandbox);setStatus("ready")}}).catch(()=>{if(!ctrl.signal.aborted)setStatus("error")});return()=>ctrl.abort()},[hotel.id,stay,locale,revision]);return <Sheet title={hotel.name} tr={tr} onClose={onClose}><div className={styles.gallery}>{[...new Set([hotel.coverImageURL,...(detail?.images??hotel.previewImages??[])].filter((v):v is string=>!!imageURL(v)))].slice(0,12).map(src=><Photo key={src} src={src}/>)}</div><h2>{hotel.name}</h2><p>{detail?.address??hotel.address}</p>{detail?.description&&<p>{detail.description}</p>}{detailError&&<p>{tr(["Не удалось загрузить описание","Could not load details","Tavsif yuklanmadi","Тавсиф юкланмади"])}</p>}{detail?.amenities?.length?<div className={styles.amenities}>{detail.amenities.map((a,i)=><span key={i}>{a}</span>)}</div>:null}<h3>{tr(["Номера и тарифы","Rooms and rates","Xonalar va tariflar","Хоналар ва тарифлар"])}</h3>{manual(stay)?<p>{tr(["Для этого состава гостей требуется отдельное подтверждение цены.","A separate quote is required for this group.","Bu guruh uchun alohida narx kerak.","Бу гуруҳ учун алоҳида нарх керак."])}</p>:status==="loading"?<p role="status">{tr(["Загружаем цены…","Loading rates…","Narxlar yuklanmoqda…","Нархлар юкланмоқда…"])}</p>:status==="error"?<button type="button" className={native.secondary} onClick={()=>{setStatus("loading");setDetailError(false);setRevision(v=>v+1)}}>{tr(retryLabel)}</button>:!rates.length?<p>{tr(["Нет тарифов на эти даты","No rates for these dates","Bu sanalarda tarif yo‘q","Бу саналарда тариф йўқ"])}</p>:rates.map((r,i)=><article key={`${r.offerId}:${r.roomId}:${i}`} className={styles.rate}><strong>{r.roomName}</strong><small>{r.mealPlan}</small><b>{money(r.price,r.currency)}</b>{sandbox&&<small>{tr(["Тестовый тариф","Test rate","Sinov tarifi","Синов тарифи"])}</small>}{r.cancellationDescription&&<small>{r.cancellationDescription}</small>}</article>)}</Sheet>}
+export function HotelsPage(){
+ const {locale}=useSiteLocale();const router=useRouter();const ix=locale==="ru"?0:locale==="uz"?2:locale==="uz-Cyrl"?3:1;const tr:Tr=c=>localizePhrase(c[ix],locale);
+ const [mode,setMode]=useState<"hotels"|"flights">("hotels");const [expanded,setExpanded]=useState(false);const [draft,setDraft]=useState<Stay>(initialStay);const [stay,setStay]=useState<Stay>(initialStay);const [stars,setStars]=useState(0);const [hotels,setHotels]=useState<Hotel[]>([]);const [sandbox,setSandbox]=useState(false);const [hotelStatus,setHotelStatus]=useState("loading");const [hotelRevision,setHotelRevision]=useState(0);const [visible,setVisible]=useState(20);const [opened,setOpened]=useState<Hotel|null>(null);const [favorites,setFavorites]=useState<string[]>([]);
+ const [airport,setAirport]=useState<Airport|null>(null);const [origin,setOrigin]=useState("TAS");const [destination,setDestination]=useState("JED");const [out,setOut]=useState(()=>after(14));const [back,setBack]=useState(()=>after(21));const [party,setParty]=useState<Party>({adults:2,children:0,infants:0,cabin:"economy"});const [flex,setFlex]=useState(0);const [direction,setDirection]=useState("out");const [modal,setModal]=useState<"airport"|"calendar"|"passengers"|null>(null);const [flights,setFlights]=useState<Flight[]>([]);const [flightStatus,setFlightStatus]=useState("loading");const [flightRevision,setFlightRevision]=useState(0);const [flightDay,setFlightDay]=useState("");const [direct,setDirect]=useState(false);const [airline,setAirline]=useState("");const [sort,setSort]=useState("time");const [flightVisible,setFlightVisible]=useState(30);const [dayModal,setDayModal]=useState(false);const [draftDay,setDraftDay]=useState(()=>after(1));
+ const fmt=(s:string)=>localizedDate(s,locale); const change=(v:Partial<Stay>)=>setDraft(d=>({...d,...v}));
+ useEffect(()=>{window.dispatchEvent(new CustomEvent("iumrah-discovery-mode",{detail:mode}))},[mode]);
+ useEffect(()=>{queueMicrotask(()=>{try{const stored=JSON.parse(localStorage.getItem("iumrah.nuitee.favorites.v1")??"[]");if(Array.isArray(stored))setFavorites(stored.filter(v=>typeof v==="string"))}catch{/* invalid old storage */}})},[]);
+ useEffect(()=>{if(mode!=="hotels")return;const ctrl=new AbortController();queueMicrotask(()=>{if(!ctrl.signal.aborted){setHotelStatus("loading");setHotels([])}});void(async()=>{let loaded:Hotel[]=[];const params={city:stay.city,checkin:stay.checkin,checkout:after(stay.nights,stay.checkin),adults:String(Math.min(6,stay.adults))};try{const v=await api<{hotels:Hotel[];sandbox:boolean}>("hotels",{...params,catalogOnly:"1"},ctrl.signal);if(ctrl.signal.aborted)return;loaded=(v.hotels??[]).map(h=>({...h,rateStatus:h.minimumRate?"available":"loading"}));setHotels(loaded);setSandbox(v.sandbox);setHotelStatus("ready");const id=new URLSearchParams(location.search).get("hotel");const match=loaded.find(h=>h.id===id);if(match)setOpened(match);if(manual(stay))return;const rates=await api<{hotels:Hotel[];sandbox:boolean;pricesStale?:boolean;rateError?:string}>("hotels",{...params,catalogOnly:"0"},ctrl.signal);if(ctrl.signal.aborted)return;setHotels((rates.hotels??[]).map(h=>({...h,rateStatus:h.minimumRate?(rates.pricesStale?"cached":"available"):rates.rateError?"provider_error":"no_availability"})));setSandbox(rates.sandbox)}catch{if(ctrl.signal.aborted)return;if(loaded.length){setHotels(loaded.map(h=>({...h,rateStatus:"provider_error"})));setHotelStatus("ready")}else setHotelStatus("error")}})();return()=>ctrl.abort()},[mode,stay,hotelRevision]);
+ useEffect(()=>{if(mode!=="flights")return;const ctrl=new AbortController();const merged=new Map<string,Flight>();const add=(f:Flight)=>{if(!f.id||!isBookableDeparture(f.departure,f.origin)||f.departure.slice(0,10)<after(1))return;const k=`${f.origin}:${f.destination}:${f.number}:${f.departure.slice(0,10)}`;if(!merged.has(k)||(!merged.get(k)?.price&&f.price))merged.set(k,f)};queueMicrotask(()=>{if(!ctrl.signal.aborted){setFlightStatus("loading");setFlights([])}});void(async()=>{let failures=0;let successes=0;try{const v=await api<{recommendations:RecommendedFlight[]}>("flights",{umrah_origin:origin,from:after(1),to:after(365)},ctrl.signal);successes++;for(const r of v.recommendations??[]){for(const l of [r.outbound,r.inbound])if(l)add({id:`${r.id}:${l.origin}:${l.departure_at}`,origin:l.origin,destination:l.destination,airline:l.airline,code:l.airline_code,number:l.flight_number,departure:l.departure_at,arrival:l.arrival_at,duration:l.duration_minutes,stops:l.stops})}if(!ctrl.signal.aborted)setFlights([...merged.values()])}catch{failures++}const tomorrow=after(1);const nextMonth=new Date(`${tomorrow}T12:00:00`);nextMonth.setDate(1);nextMonth.setMonth(nextMonth.getMonth()+1);const months=[...new Set([tomorrow.slice(0,7),key(nextMonth).slice(0,7),...(flightDay?[flightDay]:[])])];const pairs=["JED","MED"].flatMap(d=>[[origin,d],[d,origin]]);await Promise.all(pairs.flatMap(([a,b])=>months.map(async month=>{try{const v=await api<{offers:FlightOffer[]}>("fares",{origin:a,destination:b,departure:month},ctrl.signal);successes++;for(const f of v.offers??[]){if(f.returnAt)continue;add({id:f.id,origin:f.origin,destination:f.destination,airline:airlineName(f.airlineCode),code:f.airlineCode,number:f.flightNumber,departure:f.departureAt,arrival:f.outboundSegments?.at(-1)?.arrivalAt,duration:f.durationMinutes,stops:f.transfers,price:f.price>0?f.price:undefined,offer:f})}if(!ctrl.signal.aborted)setFlights([...merged.values()])}catch{failures++}})));if(!ctrl.signal.aborted)setFlightStatus(failures&&!successes?"error":"ready")})();return()=>ctrl.abort()},[mode,origin,flightRevision,flightDay]);
+ const filtered=useMemo(()=>hotels.filter(h=>(!stars||Math.round(h.stars??0)===stars)&&stay.name.trim().toLowerCase().split(/\s+/).every(t=>h.name.toLowerCase().includes(t))),[hotels,stars,stay.name]);
+ const directional=flights.filter(f=>direction==="out"?f.origin===origin:f.destination===origin);const calendarFares=directional.filter(f=>(!direct||f.stops===0)&&(!airline||f.code===airline)&&f.price&&Number.isFinite(f.price));const prices=new Map<string,number>();for(const f of calendarFares){const d=f.departure.slice(0,10);prices.set(d,Math.min(prices.get(d)??Infinity,f.price!))}const days=[...prices.keys()].sort();const maxFare=Math.max(1,...prices.values());const filteredFlights=directional.filter(f=>(!flightDay||f.departure.startsWith(flightDay))&&(!direct||f.stops===0)&&(!airline||f.code===airline)).sort((a,b)=>sort==="price"?(a.price??Infinity)-(b.price??Infinity)||a.departure.localeCompare(b.departure):sort==="duration"?(a.duration||Infinity)-(b.duration||Infinity)||a.departure.localeCompare(b.departure):a.departure.localeCompare(b.departure));
+ function chooseCity(city:City){change({city,name:""});setStay(s=>({...s,city,name:""}));setStars(0);setVisible(20)}
+ function submitHotel(){if(draft.checkin<after(0))return;setStay({...draft});setVisible(20);setStars(0);setExpanded(false)}
+ function submitFlight(f?:Flight){let d=out,r=back,dest=destination;if(f){const day=f.departure.slice(0,10);if(direction==="out"){d=day;dest=f.destination;if(r<=d)r=after(7,d)}else{r=day;dest=f.origin==="JED"?"MED":"JED";if(d>=r)d=after(-1,r)}}if(d<after(0)||r<=d||!validParty)return;setExpanded(false);router.push('/flights?'+new URLSearchParams({mode:'recommended',origin,destination:dest,scope:'both',departure:d,returnDate:r,adults:String(party.adults),children:String(party.children),infants:String(party.infants),cabin:party.cabin,flex:String(flex)}))}
+ function changeMode(v:string){setMode(v==="flights"?"flights":"hotels");setExpanded(false);setFlightDay("");setFlightVisible(30)}
+ function favorite(id:string){const next=favorites.includes(id)?favorites.filter(v=>v!==id):[...favorites,id];setFavorites(next);try{localStorage.setItem("iumrah.nuitee.favorites.v1",JSON.stringify(next))}catch{/* browser storage unavailable */}}
+ const nights=tr(["ночей","nights","tun","тун"]);const validParty=party.adults+party.children+party.infants<=9&&party.infants<=party.adults;
+ return <main className={styles.page}><section className={native.searchWrap}><div className={native.search}><button type="button" className={native.summary} aria-expanded={expanded} aria-controls="discovery-fields" onClick={()=>setExpanded(v=>!v)}><Symbol name="magnify" size={23}/><span><strong>{mode==="hotels"?tr(["Поиск отелей","Hotel search","Mehmonxona qidirish","Меҳмонхона қидириш"]):tr(flightLabel)}</strong><small suppressHydrationWarning>{mode==="hotels"?`${fmt(stay.checkin)} · ${stay.nights} ${nights}`:tr(["Даты и пассажиры","Dates and passengers","Sanalar va yo‘lovchilar","Саналар ва йўловчилар"])}</small></span><span className={native.chevron} data-open={expanded}><Symbol name="chevronDown" size={13}/></span></button><div className={native.collapse} data-open={expanded} id="discovery-fields" inert={!expanded}><div className={native.collapseInner}><div className={`${native.fields} ${styles.fields}`}>{mode==="hotels"?<><strong>{tr(["Найти отель","Find a hotel","Mehmonxona qidirish","Меҳмонхона қидириш"])}</strong><label className={styles.inputLabel}><small>{tr(["Название отеля (необязательно)","Hotel name (optional)","Mehmonxona nomi","Меҳмонхона номи"])}</small><input value={draft.name} placeholder={tr(["Например, Hilton","For example, Hilton","Masalan, Hilton","Масалан, Hilton"])} onChange={e=>change({name:e.target.value})}/></label><hr/><label className={styles.dateField}><span>{tr(["Заселение","Check-in","Kirish","Кириш"])}</span><input type="date" min={after(0)} value={draft.checkin} onChange={e=>{if(e.target.value)change({checkin:e.target.value})}}/></label><Counter label={nights} value={draft.nights} min={1} max={28} change={v=>change({nights:v})}/><hr/><Counter label={tr(["Номеров","Rooms","Xonalar","Хоналар"])} value={draft.rooms} min={1} max={4} change={v=>change({rooms:v})}/><Counter label={tr(["Взрослых","Adults","Kattalar","Катталар"])} value={draft.adults} min={1} max={12} change={v=>change({adults:v})}/><Counter label={tr(["Детей","Children","Bolalar","Болалар"])} value={draft.ages.length} min={0} max={4} change={v=>change({ages:Array.from({length:v},(_,i)=>draft.ages[i]??6)})}/>{draft.ages.map((age,i)=><Counter key={i} label={`${tr(["Ребёнок","Child","Bola","Бола"])} ${i+1}`} value={age} min={0} max={17} change={v=>change({ages:draft.ages.map((a,j)=>i===j?v:a)})}/>)}{manual(draft)&&<small>{tr(["Для нескольких номеров или детей требуется отдельное подтверждение цены.","Multiple rooms or children require a separate quote.","Bir nechta xona yoki bolalar uchun alohida narx kerak.","Бир нечта хона ёки болалар учун алоҳида нарх керак."])}</small>}<button className={native.cta} type="button" onClick={submitHotel}>{tr(["Найти отели","Search hotels","Mehmonxona qidirish","Меҳмонхона қидириш"])}</button></>:<><button className={native.airportSelect} type="button" onClick={()=>setModal("airport")}><span className={native.iconCircle}><Symbol name="airplane" size={18}/></span><span><small>{tr(["Аэропорт вылета","Departure airport","Jo‘nash aeroporti","Жўнаш аэропорти"])}</small><strong>{airport?`${airport.city} · ${airport.iata}`:origin}</strong></span></button><hr/><div className={native.fieldGroup}><small>{tr(["Аэропорт прилёта","Arrival airport","Kelish aeroporti","Келиш аэропорти"])}</small><Segments value={destination} change={setDestination} items={[{value:"JED",label:tr(["Джидда","Jeddah","Jidda","Жидда"])},{value:"MED",label:cityName("madinah",tr)}]}/></div><hr/><button className={native.dateRow} type="button" onClick={()=>setModal("calendar")}><span><small>{tr(["Вылет","Departure","Uchish","Учиш"])}</small><strong>{fmt(out)}</strong></span><Symbol name="arrowRight" size={17}/><span><small>{tr(["Обратно","Return","Qaytish","Қайтиш"])}</small><strong>{fmt(back)}</strong></span><Symbol name="calendar" size={19}/></button><hr/><button className={native.partyRow} type="button" onClick={()=>setModal("passengers")}><Symbol name="people" size={20}/><span><small>{tr(["Пассажиры","Passengers","Yo‘lovchilar","Йўловчилар"])}</small><strong>{party.adults+party.children+party.infants} · {tr(cabinLabels[party.cabin])}</strong></span><Symbol name="chevronRight" size={15}/></button><button className={native.cta} type="button" disabled={!validParty||out<after(0)||back<=out} onClick={()=>submitFlight()}>{tr(["Найти авиабилеты","Search flights","Reyslarni topish","Рейсларни топиш"])}</button></>}</div></div></div></div></section>
+ <div className={styles.content}><details className={styles.help}><summary>{tr(["Что делать сейчас","What to do now","Hozir nima qilish kerak","Ҳозир нима қилиш керак"])}<Symbol name="chevronDown" size={14}/></summary><p>{mode==="hotels"?tr(["Выберите город, даты и состав гостей. Сравните отели и тарифы номеров.","Choose a city, dates and guests. Compare hotels and room rates.","Shahar, sana va mehmonlarni tanlang.","Шаҳар, сана ва меҳмонларни танланг."]):tr(["Выберите направление и дату. Нажмите на рейс, чтобы продолжить поиск.","Select a direction and date. Tap a flight to continue.","Yo‘nalish va sanani tanlang.","Йўналиш ва санани танланг."])}</p></details>
+ {mode==="hotels"?<><Segments value={stay.city} change={v=>chooseCity(v as City)} items={[{value:"makkah",label:cityName("makkah",tr)},{value:"madinah",label:cityName("madinah",tr)}]}/><Segments value={String(stars)} change={v=>{setStars(Number(v));setVisible(20)}} items={[{value:"0",label:tr(["Все","All","Barchasi","Барчаси"])},...[1,2,3,4,5].map(n=>({value:String(n),label:`${n}★`}))]}/><h2>{tr(hotelLabel)} · {cityName(stay.city,tr)}</h2>{hotelStatus==="loading"?<p role="status" className={styles.status}>{tr(["Загружаем отели…","Loading hotels…","Mehmonxonalar yuklanmoqda…","Меҳмонхоналар юкланмоқда…"])}</p>:hotelStatus==="error"?<div className={styles.status}><p>{tr(["Не удалось загрузить отели","Could not load hotels","Mehmonxonalar yuklanmadi","Меҳмонхоналар юкланмади"])}</p><button className={native.secondary} onClick={()=>setHotelRevision(v=>v+1)}>{tr(retryLabel)}</button></div>:filtered.length===0?<p className={styles.status}>{tr(["Нет отелей по этим параметрам","No hotels match these filters","Mehmonxonalar topilmadi","Меҳмонхоналар топилмади"])}</p>:<div className={styles.cards}>{filtered.slice(0,visible).map(h=><HotelCard key={h.id} hotel={h} stay={stay} sandbox={sandbox} favorite={favorites.includes(h.id)} toggle={()=>favorite(h.id)} open={()=>setOpened(h)} tr={tr}/>)}</div>}{filtered.length>visible&&<button className={native.secondary} onClick={()=>setVisible(v=>v+20)}>{tr(["Показать ещё","Show more","Yana ko‘rsatish","Яна кўрсатиш"])}</button>}</>:<><Segments value={direction} change={v=>{setDirection(v);setFlightDay("");setAirline("");setFlightVisible(30)}} items={[{value:"out",label:tr(["Туда","Outbound","Borish","Бориш"])},{value:"back",label:tr(["Обратно","Return","Qaytish","Қайтиш"])}]}/><div className={styles.flightFilters}><button type="button" aria-pressed={direct} onClick={()=>setDirect(v=>!v)}>{tr(["Прямые","Non-stop","To‘g‘ri","Тўғри"])}</button><select aria-label={tr(["Авиакомпания","Airline","Aviakompaniya","Авиакомпания"])} value={airline} onChange={e=>setAirline(e.target.value)}><option value="">{tr(["Все авиакомпании","All airlines","Barcha aviakompaniyalar","Барча авиакомпаниялар"])}</option>{[...new Set(directional.map(f=>f.code))].sort().map(c=><option key={c} value={c}>{airlineName(c)}</option>)}</select><select aria-label={tr(["Сортировка","Sort","Saralash","Саралаш"])} value={sort} onChange={e=>setSort(e.target.value)}><option value="time">{tr(["По времени","Time","Vaqt","Вақт"])}</option><option value="price">{tr(["По цене","Price","Narx","Нарх"])}</option><option value="duration">{tr(["По длительности","Duration","Davomiylik","Давомийлик"])}</option></select><button type="button" onClick={()=>{setDraftDay(flightDay||after(1));setDayModal(true)}}>{tr(["Календарь","Calendar","Taqvim","Тақвим"])}</button></div>{(days.length>0||flightDay)&&<><div className={styles.graphTitle}><small>{tr(["Цены по датам · USD","Fares by date · USD","Sanalar bo‘yicha narx · USD","Саналар бўйича нарх · USD"])}</small>{flightDay&&<button type="button" onClick={()=>setFlightDay("")}>{tr(["Все даты","All dates","Barcha sanalar","Барча саналар"])}</button>}</div><div className={styles.dayRail}>{days.map(d=><button key={d} type="button" aria-pressed={flightDay===d} onClick={()=>{setFlightDay(d);setFlightVisible(30)}}><small>{money(prices.get(d)!,"USD")}</small><i style={{height:Math.max(12,52*prices.get(d)!/maxFare)}}/>{fmt(d)}</button>)}</div></>}<h2>{tr(flightLabel)}</h2>{flightStatus==="loading"&&<p role="status" className={styles.status}>{tr(["Загружаем рейсы…","Loading flights…","Reyslar yuklanmoqda…","Рейслар юкланмоқда…"])}</p>}{flightStatus==="error"&&<button className={native.secondary} onClick={()=>setFlightRevision(v=>v+1)}>{tr(retryLabel)}</button>}{flightStatus==="ready"&&!filteredFlights.length&&<p className={styles.status}>{tr(["Нет рейсов на выбранном направлении","No flights for this direction","Reyslar topilmadi","Рейслар топилмади"])}</p>}<div className={styles.cards}>{filteredFlights.slice(0,flightVisible).map(f=><button key={f.id} type="button" className={styles.flightCard} onClick={()=>f.offer&&f.price?router.push(flightTicketHref(f.offer,party.adults,party.children,party.infants)):submitFlight(f)}><div className={styles.flightTop}><AirlineLogo key={f.code} code={f.code}/><span><strong>{f.airline||airlineName(f.code)}</strong><small>{f.number.toUpperCase().startsWith(f.code.toUpperCase())?f.number:`${f.code} ${f.number}`}</small></span><span className={styles.provider}>{f.offer?"Aviasales":"iumrah Direct"}</span></div><div className={styles.timeline}><span><b>{timeOf(f.departure)}</b><small>{f.origin}</small><small>{fmt(f.departure.slice(0,10))}</small></span><span><small>{durationText(f.duration,locale)}</small><i><span/><Symbol name="airplane" size={12}/><span/></i><small>{f.stops===0?tr(["Прямой","Non-stop","To‘g‘ri","Тўғри"]):`${f.stops} ${tr(["перес.","stops","tranzit","транзит"])}`}</small></span><span><b>{f.arrival?timeOf(f.arrival):arrivalTime(f.departure,f.duration,f.destination)}</b><small>{f.destination}</small>{f.arrival&&<small>{fmt(f.arrival.slice(0,10))}</small>}{!f.arrival&&arrivalTime(f.departure,f.duration,f.destination)!=="—"&&<small>{tr(["Расчётное","Estimated","Hisoblangan","Ҳисобланган"])}</small>}</span></div><div className={styles.flightBottom}><small>{tr(["За пассажира","Per passenger","Bir yo‘lovchi uchun","Бир йўловчи учун"])}</small><strong>{f.price?money(f.price,"USD"):tr(["Цена при расчёте","Price on quote","Narx hisobda","Нарх ҳисобда"])}</strong></div></button>)}</div>{filteredFlights.length>flightVisible&&<button className={native.secondary} onClick={()=>setFlightVisible(v=>v+30)}>{tr(["Показать ещё","Show more","Yana ko‘rsatish","Яна кўрсатиш"])}</button>}</>}
+ </div><div className={styles.switcher}><Segments value={mode} change={changeMode} items={[{value:"hotels",label:tr(hotelLabel)},{value:"flights",label:tr(flightLabel)}]}/></div>{dayModal&&<Sheet title={tr(["Календарь цен","Fare calendar","Narxlar taqvimi","Нархлар тақвими"])} tr={tr} onClose={()=>setDayModal(false)} footer={<button className={native.cta} type="button" onClick={()=>{setFlightDay(draftDay);setFlightVisible(30);setDayModal(false)}}>{tr(["Выбрать дату","Select date","Sanani tanlash","Санани танлаш"])}</button>}><label className={styles.dateField}>{tr(["Дата вылета","Departure date","Uchish sanasi","Учиш санаси"])}<input type="date" min={after(1)} value={draftDay} onChange={e=>{if(e.target.value)setDraftDay(e.target.value)}}/></label></Sheet>}{opened&&<HotelSheet key={opened.id} hotel={opened} stay={stay} onClose={()=>setOpened(null)} tr={tr} locale={locale}/>} {modal==="airport"&&<AirportSheet endpoint="/discovery-data/airports" tr={tr} initialOrigin={origin} onClose={()=>setModal(null)} onPick={a=>{setAirport(a);setOrigin(a.iata);setFlightDay("");setModal(null)}}/>}{modal==="calendar"&&<CalendarSheet endpoint="/discovery-data/flights" tr={tr} locale={locale} origin={origin} destination={destination} returnOrigin={destination==="JED"?"MED":"JED"} flex={flex} onClose={()=>setModal(null)} onSave={(d,r,f)=>{setOut(d);setBack(r);setFlex(f);setModal(null)}}/>}{modal==="passengers"&&<PassengerSheet tr={tr} party={party} onClose={()=>setModal(null)} onSave={p=>{setParty(p);setModal(null)}}/>}</main>
 }

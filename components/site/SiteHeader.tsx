@@ -46,6 +46,21 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
   const open = activePanel !== null;
   const home = pathname === "/";
   const hasHero = HERO_ROUTES.has(pathname);
+  const hotelTab = pathname === "/hotels";
+  const [flightBoard, setFlightBoard] = useState(false);
+  const captions: Record<string, [string, string, string, string]> = {
+    "/hotels": flightBoard ? ["Рейсы в Саудовскую Аравию", "Flights to Saudi Arabia", "Saudiya Arabistoniga reyslar", "Саудия Арабистонига рейслар"] : ["Мекка и Медина", "Makkah and Madinah", "Makka va Madina", "Макка ва Мадина"],
+    "/booking": ["Ваши поездки и документы", "Your trips and documents", "Safarlaringiz va hujjatlaringiz", "Сафарларингиз ва ҳужжатларингиз"],
+    "/support": ["Помощь до, во время и после Умры", "Help before, during and after Umrah", "Umradan oldin, davomida va keyin yordam", "Умрадан олдин, давомида ва кейин ёрдам"],
+    "/account": ["Ваш iumrah ID", "Your iumrah ID", "Sizning iumrah ID", "Сизнинг iumrah ID"],
+  };
+  const languageIndex = locale === "ru" ? 0 : locale === "uz" ? 2 : locale === "uz-Cyrl" ? 3 : 1;
+  useEffect(() => {
+    if (!hotelTab) return;
+    const change = (e: Event) => setFlightBoard((e as CustomEvent<string>).detail === "flights");
+    window.addEventListener("iumrah-discovery-mode", change);
+    return () => window.removeEventListener("iumrah-discovery-mode", change);
+  }, [hotelTab]);
   const tabs = ["/", "/hotels", "/booking", "/support", "/account"].map((href, index) => ({
     href, label: (TAB_LABELS[locale] ?? TAB_LABELS.en)[index],
     active: href === "/" ? home : pathname === href || pathname.startsWith(href + "/") || (href === "/hotels" && (pathname === "/flights" || pathname.startsWith("/flights/"))),
@@ -59,6 +74,18 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
     observer.observe(hero);
     return () => observer.disconnect();
   }, [hasHero]);
+
+  // Use browser chrome tint, not a painted fixed strip. Reset when leaving the primary routes.
+  useEffect(() => {
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    const previous = meta?.content;
+    const root = document.documentElement;
+    const previousBackground = root.style.backgroundColor;
+    const atTop = hasHero && !heroPassed;
+    if (meta) meta.content = atTop ? "#09090a" : "#f6f7f9";
+    root.style.backgroundColor = atTop ? "#09090a" : previousBackground;
+    return () => { if (meta && previous !== undefined) meta.content = previous; root.style.backgroundColor = previousBackground; };
+  }, [hasHero, heroPassed]);
 
   const links = useMemo<NavItem[]>(
     () => [
@@ -101,7 +128,7 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
 
   return (
     <>
-      {hasHero && <header ref={heroRef} className={styles.homeHero} data-hero-page={home ? "home" : "tab"}>
+      {hasHero && <header ref={heroRef} className={styles.homeHero} data-hero-page={home ? "home" : hotelTab ? "hotels" : "tab"}>
         <WorldDots opacity={0.495} variant="hero" />
         <div className={styles.homeBrandRow}>
           <button className={styles.homeHeroControl} type="button" onClick={() => setActivePanel("menu")} aria-expanded={activePanel === "menu"} aria-label={t.nav.menuTitle}><Symbol name="menu" size={24}/></button>
@@ -109,9 +136,13 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
           <button className={styles.homeHeroControl} type="button" onClick={() => setActivePanel("locale")} aria-expanded={activePanel === "locale"} aria-label={t.nav.localeTitle}><Symbol name="globe" size={24}/></button>
         </div>
         {renderTabs()}
+        {!home && captions[pathname] && <div className={styles.heroTitle}>
+          <strong>{hotelTab && flightBoard ? localizePhrase(["Авиабилеты", "Flights", "Aviachiptalar", "Авиачипталар"][languageIndex], locale) : tabs.find(tab => tab.active)?.label}</strong>
+          <span>{localizePhrase(captions[pathname][languageIndex], locale)}</span>
+        </div>}
       </header>}
       <header className={`${styles.chrome} ${styles.homeCapsule}`} data-at-top={hasHero && !heroPassed ? "true" : "false"} data-hidden={hasHero && !heroPassed && !open ? "true" : "false"} inert={hasHero && !heroPassed && !open ? true : undefined}>
-        {(!hasHero || heroPassed) && <WorldDots opacity={0.495} variant="capsule" />}
+        {(!hasHero || heroPassed) && <WorldDots opacity={0.297} variant="capsule" />}
         <div className={styles.capsuleBrandRow}>
           <button className={styles.control} type="button" onClick={() => setActivePanel(current => current === "menu" ? null : "menu")} aria-expanded={activePanel === "menu"} aria-label={activePanel === "menu" ? localizePhrase("Close", locale) : t.nav.menuTitle}><Symbol name={activePanel === "menu" ? "close" : "menu"} size={23}/></button>
           <Link href="/" aria-label="iumrah" onClick={close}><Image src="/iumrah/brand/header-wordmark-light.png" alt="iumrah" width={187} height={58} priority className={styles.homeWordmark}/></Link>

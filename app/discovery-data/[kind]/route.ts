@@ -1,0 +1,49 @@
+import { NextRequest, NextResponse } from "next/server";
+import { searchAirports } from "@/lib/airports/search";
+
+export const dynamic = "force-dynamic";
+// Fixed backend origin, never forward between the two public Web hostnames.
+const backend = "https://iumrah-backend.helloiumrah.workers.dev";
+const paths: Record<string, string> = {
+  hotels: "/api/package/nuitee/hotels", hotel: "/api/package/nuitee/hotel",
+  rates: "/api/package/nuitee/rates", flights: "/api/package/flights/recommendations",
+  fares: "/api/package/flights/data",
+};
+const date = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;
+const span = (a: string, b: string) => (Date.parse(b)-Date.parse(a))/86400000;
+const integer = (s: string, min: number, max: number) => /^\d+$/.test(s) && Number(s)>=min && Number(s)<=max;
+const hotelId = (s: string) => !!s && s.length <= 180 && !/[\x00-\x1f]/.test(s);
+const iata = (s: string) => /^[A-Z]{3}$/.test(s);
+function bad() { return NextResponse.json({ok:false,error:"INVALID_DISCOVERY_REQUEST"},{status:400}); }
+async function forward(kind: string, params: URLSearchParams, body?: string) {
+  try {
+    const url = new URL(paths[kind], backend); url.search = params.toString();
+    const response = await fetch(url,{method:body === undefined ? "GET":"POST",headers:{accept:"application/json",...(body===undefined?{}:{"content-type":"application/json"})},body,cache:"no-store",redirect:"error"});
+    if (!(response.headers.get("content-type")??"").includes("json")) throw Error("Invalid upstream response");
+    return new NextResponse(await response.text(),{status:response.status,headers:{"content-type":"application/json","cache-control":"no-store","x-robots-tag":"noindex"}});
+  } catch { return NextResponse.json({ok:false,error:"DISCOVERY_UNAVAILABLE"},{status:503,headers:{"cache-control":"no-store","x-robots-tag":"noindex"}}); }
+}
+export async function GET(req: NextRequest, {params}: {params:Promise<{kind:string}>}) {
+  const {kind}=await params; const p=req.nextUrl.searchParams; const g=(k:string)=>p.get(k)??"";
+  const q=new URLSearchParams(); const copy=(...keys:string[])=>keys.forEach(k=>q.set(k,g(k)));
+  if(kind==="airports") {
+    const query=g("q").trim().slice(0,120);const limit=Math.max(1,Math.min(12,Number(g("limit"))||8));
+    return NextResponse.json({airports:query?searchAirports(query,Math.round(limit)):[]},{headers:{"cache-control":"public, max-age=3600","x-robots-tag":"noindex"}});
+  } else if(kind==="rates") {
+    // Rates are a read-only quote. The legacy edge only serves local GET/HEAD;
+    // use the provider's original POST on the server, not the public domain.
+    if(!hotelId(g("hotelId"))||!date(g("checkin"))||!date(g("checkout"))||g("checkout")<=g("checkin")||span(g("checkin"),g("checkout"))>28||!integer(g("adults"),1,6))return bad();
+    return forward("rates",q,JSON.stringify({hotelId:g("hotelId"),checkin:g("checkin"),checkout:g("checkout"),adults:Number(g("adults")),children:[],language:g("language").slice(0,12)||"en"}));
+  } else if(kind==="hotels") {
+    if(!["makkah","madinah"].includes(g("city"))||!date(g("checkin"))||!date(g("checkout"))||g("checkout")<=g("checkin")||span(g("checkin"),g("checkout"))>28||!integer(g("adults"),1,12)||!["0","1"].includes(g("catalogOnly")))return bad();
+    copy("city","checkin","checkout","adults","catalogOnly");
+  } else if(kind==="hotel") {
+    if(!hotelId(g("hotelId")))return bad(); copy("hotelId");q.set("language",g("language").slice(0,12)||"en");
+  } else if(kind==="flights") {
+    if(!iata(g("umrah_origin"))||!date(g("from"))||!date(g("to"))||g("to")<g("from")||span(g("from"),g("to"))>366)return bad(); copy("umrah_origin","from","to");q.set("limit","1000");
+  } else if(kind==="fares") {
+    if(!iata(g("origin"))||!iata(g("destination"))||g("origin")===g("destination")||!(date(g("departure"))||/^\d{4}-(0[1-9]|1[0-2])$/.test(g("departure"))))return bad();
+    copy("origin","destination","departure");q.set("view","offers");q.set("currency","usd");q.set("limit","100");
+  } else return bad();
+  return forward(kind,q);
+}
