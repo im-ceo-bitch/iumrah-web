@@ -26,8 +26,8 @@ const read=name=>JSON.parse(fs.readFileSync(path.join(__dirname,'..',name),'utf8
   await assert.rejects(verifyRelease(commit,async()=>new Response('<html>old cache</html>'),1,0),/not verified/);
   await assert.rejects(verifyRelease(commit,async()=>new Response('{}',{headers:{'x-iumrah-release':commit}}),1,0),/not verified/);
   await assert.rejects(verifyRelease(commit,async url=>new URL(url).pathname==='/'?new Response('<html>cached</html>',{headers:{'x-iumrah-release':commit}}):Response.json({commit:'old'}),1,0),/not verified/);
-  const checked=[];await verifyDiscovery(async url=>{const u=new URL(url);checked.push(u.hostname);return Response.json(u.pathname.endsWith('/hotels')?{ok:true,hotels:[{id:'lp1'}]}:{ok:true,recommendations:[{id:"published"}]});});
+  const checked=[];await verifyDiscovery(async url=>{const u=new URL(url);checked.push(u.hostname);return Response.json(u.pathname.endsWith('/hotels')?{ok:true,hotels:[{id:'lp1'}]}:{ok:true,recommendations:[{id:"published"}],sourceCounts:{curated:1,flightHub:0,flightHubRaw:0},partial:false});});
   assert.deepEqual([...new Set(checked)],HOSTS);assert.equal(checked.length,6);
-  await assert.rejects(verifyDiscovery(async()=>Response.json({ok:false,error:'FAIL'},{status:503})),/Discovery check failed/);
+  await assert.rejects(verifyDiscovery(async()=>Response.json({ok:false,error:'FAIL'},{status:503})),/Discovery API failed/);
   console.log('PASS: .uz target validation and real homepage release checks (mocked network)');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -44,21 +44,40 @@ async function verifyRelease(commit, fetcher = fetch, attempts = 10, delay = 500
   }
   throw new Error(`Published homepage was not verified on ${host}: ${reason}`);
 }
-// Real read-only smoke checks after publication; no rate quote or supplier search.
+// A release check and an inventory check are separate. Never confuse an
+// empty, successful database query with an OpenNext publication failure.
+const ORIGINS=['TAS','FEG','NMA','AZN','SKD','BHK','KSQ','TMJ','UGC'];
 async function verifyDiscovery(fetcher=fetch) {
   const today=new Date();const day=n=>new Date(today.getTime()+n*86400000).toISOString().slice(0,10);
+  const reports=[];
   for(const host of HOSTS){
-    for(const [kind,params,field] of [
-      ['hotels',{city:'makkah',checkin:day(14),checkout:day(21),adults:'2',catalogOnly:'1'},'hotels'],
-      ['hotels',{city:'madinah',checkin:day(14),checkout:day(21),adults:'2',catalogOnly:'1'},'hotels'],
-      ['flights',{umrah_origin:'TAS',from:day(1),to:day(365)},'recommendations'],
-    ]){
+    async function read(kind,params,field){
       const res=await fetcher(`https://${host}/discovery-data/${kind}?${new URLSearchParams(params)}`,{cache:'no-store',signal:AbortSignal.timeout(90000),redirect:'error'});
       const data=await res.json().catch(()=>null);
-      if(!res.ok||data?.ok!==true||!Array.isArray(data[field])||!data[field].length)throw new Error(`Discovery check failed on ${host}: ${kind} ${params.city||'TAS'} HTTP ${res.status} ${data?.error||'invalid/empty response'}`);
-      console.log(`[iumrah] VERIFIED ${host} ${kind} ${params.city||'TAS'}: ${data[field].length} rows${data.partial?' (partial projection)':''}`);
+      if(!res.ok||data?.ok!==true||!Array.isArray(data[field]))throw Error(`Discovery API failed on ${host}: ${kind} ${params.city||params.umrah_origin} HTTP ${res.status} ${data?.error||'invalid response'}`);
+      return data;
     }
+    for(const city of ['makkah','madinah']){
+      const data=await read('hotels',{city,checkin:day(14),checkout:day(21),adults:'2',catalogOnly:'1'},'hotels');
+      if(!data.hotels.length)throw Error(`Discovery check failed on ${host}: hotels ${city}: empty`);
+      console.log(`[iumrah] VERIFIED ${host} hotels ${city}: ${data.hotels.length} rows`);
+    }
+    let rows=0;let partial=false;const inspect=async origin=>{
+      const data=await read('flights',{umrah_origin:origin,from:day(1),to:day(365)},'recommendations');
+      const count=data.sourceCounts;
+      if(!count||!['curated','flightHub','flightHubRaw'].every(k=>Number.isInteger(count[k])&&count[k]>=0)||count.curated+count.flightHub!==data.recommendations.length)throw Error(`Flight source counts missing or inconsistent on ${host} ${origin}`);
+      console.log(`[iumrah] FLIGHTS ${host} ${origin}: curated=${count.curated}, flightHub=${count.flightHub}, flightHubRaw=${count.flightHubRaw}, partial=${data.partial}`);
+      rows+=data.recommendations.length;partial ||= data.partial===true;
+    };
+    await inspect('TAS');
+    if(!rows){for(let i=1;i<ORIGINS.length;i+=2)await Promise.all(ORIGINS.slice(i,i+2).map(inspect));}
+    if(!rows)console.warn(`::warning::${host}: release is published but both flight catalogues have no eligible future inventory. Inspect FLIGHTS_DB and curated data.`);
+    if(partial)console.warn(`::warning::${host}: at least one flight source is unavailable or incomplete.`);
+    reports.push({host,rows,partial});
   }
+  // Keep a real inventory gate: no green check if no catalogue is usable.
+  if(reports.some(r=>!r.rows))throw Error('Worker published successfully; neither curated nor Flight Hub returned eligible flights on '+reports.filter(r=>!r.rows).map(r=>r.host).join(', '));
+  return reports;
 }
 async function main() {
   const root=path.resolve(__dirname,'..'); process.chdir(root);

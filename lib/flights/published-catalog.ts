@@ -2,7 +2,7 @@ import type { RecommendedFlight, RecommendationLeg } from "@/lib/flights/discove
 import { backendFetch } from "@/lib/unified-backend";
 
 type BoardOption = { id: string; outbound: RecommendationLeg; inbound?: RecommendationLeg | null; currency?: string; perTravelerFare?: number };
-export type PublishedRecommendation = RecommendedFlight & { oneWayPriceUSD?: number };
+export type PublishedRecommendation = RecommendedFlight & { oneWayPriceUSD?: number; catalogSource?: "flight_hub" };
 const saudi = new Set(["JED", "MED"]);
 function validLeg(leg: RecommendationLeg | null | undefined, origin: string): leg is RecommendationLeg {
   return !!leg && leg.stops === 0 && typeof leg.departure_at === "string" && /^\d{4}-\d{2}-\d{2}T/.test(leg.departure_at)
