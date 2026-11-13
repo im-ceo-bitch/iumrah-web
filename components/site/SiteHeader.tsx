@@ -2,12 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { SITE_LOCALES } from "@/lib/site-i18n";
 import { localizePhrase } from "@/lib/web-locale-bridge";
 import { useSiteDictionary, useSiteLocale } from "./SiteLocaleProvider";
+import { WorldDots } from "@/components/platform/WorldDots";
 import styles from "./SiteHeader.module.css";
 
 type ActivePanel = "menu" | "locale" | null;
@@ -24,6 +25,16 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [activePanel, setActivePanel] = useState<ActivePanel>(null);
   const open = activePanel !== null;
+  const home = pathname === "/";
+  const heroRef = useRef<HTMLElement>(null);
+  const [heroPassed, setHeroPassed] = useState(false);
+  useEffect(() => {
+    if (!home || !heroRef.current) return;
+    const hero = heroRef.current;
+    const observer = new IntersectionObserver(([entry]) => setHeroPassed(!entry.isIntersecting && entry.boundingClientRect.top < 0), {rootMargin: "-72px 0px 0px 0px"});
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, [home]);
 
   const links = useMemo<NavItem[]>(
     () => [
@@ -59,7 +70,15 @@ export function SiteHeader() {
 
   return (
     <>
-      <header className={styles.chrome}>
+      {home && <header ref={heroRef} className={styles.homeHero}>
+        <WorldDots opacity={0.33} />
+        <div className={styles.homeBrandRow}>
+          <button className={styles.homeHeroControl} type="button" onClick={() => setActivePanel("menu")} aria-label={t.nav.menuTitle}><Symbol name="menu" size={24}/></button>
+          <Link href="/" aria-label="iumrah" onClick={close}><Image src="/iumrah/brand/header-wordmark-light.png" alt="iumrah" width={187} height={58} priority className={styles.homeWordmark}/></Link>
+          <button className={styles.homeHeroControl} type="button" onClick={() => setActivePanel("locale")} aria-label={t.nav.localeTitle}><Symbol name="globe" size={24}/></button>
+        </div>
+      </header>}
+      <header className={`${styles.chrome} ${home ? styles.homeCapsule : ""}`} data-at-top={home && !heroPassed ? "true" : "false"} data-hidden={home && !heroPassed && !open ? "true" : "false"} inert={home && !heroPassed && !open ? true : undefined}>
         <Link href="/" className={styles.brand} aria-label="iumrah" onClick={close}>
           <Image
             src="/iumrah-logo-clean.png"
@@ -138,7 +157,7 @@ export function SiteHeader() {
         </section>
       </header>
 
-      <div className={styles.chromeClearance} aria-hidden="true" />
+      {!home && <div className={styles.chromeClearance} aria-hidden="true" />}
 
       <button
         className={styles.backdrop}

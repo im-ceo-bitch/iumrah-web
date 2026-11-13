@@ -305,3 +305,23 @@
     transform: none !important;
   }
 }
+
+/* Home only: iOS brand row in scroll flow; existing floating capsule takes over. */
+.homeHero { position:relative; isolation:isolate; overflow:hidden; background:#09090a; color:white; border-radius:0 0 30px 30px; padding:14px 18px 100px; }
+.homeBrandRow { position:relative; display:grid; grid-template-columns:48px minmax(0,1fr) 48px; align-items:center; height:57.6px; max-width:920px; margin:auto; }
+.homeBrandRow > a { display:flex; justify-content:center; min-width:0; }
+.homeWordmark { width:187.2px; max-width:100%; height:57.6px; object-fit:contain; filter:brightness(0) invert(1); }
+.homeHeroControl { display:grid; place-items:center; width:48px; height:48px; border:1px solid rgba(255,255,255,.18); border-radius:50%; background:rgba(255,255,255,.09); color:white; cursor:pointer; }
+.homeCapsule.chrome { background:#09090a!important; --chrome-text:white; --chrome-muted:rgba(255,255,255,.68); --chrome-line:rgba(255,255,255,.17); --chrome-surface:#1b1b1c; transition:opacity .24s ease, transform .3s cubic-bezier(.16,1,.3,1),visibility .24s; }
+.homeCapsule .logo { filter:brightness(0) invert(1)!important; }
+.homeCapsule .control { background:#191919; color:#fff; }
+.homeCapsule .control:hover { background:#303030; }
+.homeCapsule .drawer { background:#151515; color:#fff; }
+.homeCapsule .segments button[data-active="true"] { background:white; color:#111; }
+.homeCapsule .primaryAction { background:white; color:#111; }
+.homeCapsule[data-hidden="true"] { opacity:0; visibility:hidden; transform:translateY(-12px); pointer-events:none; }
+@media(prefers-reduced-motion:reduce){.homeCapsule.chrome{transition:none}}
+
+.homeCapsule[data-at-top="true"] {background:transparent!important;border-color:transparent;pointer-events:none;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+.homeCapsule[data-at-top="true"] > .brand,.homeCapsule[data-at-top="true"] > .actions {visibility:hidden;}
+.homeCapsule[data-at-top="true"] > .drawer[data-open="true"]{pointer-events:auto;}

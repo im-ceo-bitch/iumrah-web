@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { PublicSegmentedNav } from "@/components/platform/PublicSegmentedNav";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
+import { WorldDots } from "@/components/platform/WorldDots";
 import styles from "./HomePage.module.css";
 import storeStyles from "./MarketingFooterStores.module.css";
 
@@ -142,6 +143,7 @@ export function MarketingFooter() {
         <PublicSegmentedNav ariaLabel={copy.quickAria} items={quickItems} activeHref={activeQuickHref} />
       </div>
       <footer className={styles.marketingFooter}>
+      <WorldDots opacity={0.4125} />
       <div className={styles.footerTopGrid}>
         <div className={styles.footerBrandColumn}>
           <Image src="/iumrah-logo-clean.png" alt="iumrah" width={1792} height={704} className={styles.footerBrand} />

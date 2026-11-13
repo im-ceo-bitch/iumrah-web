@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
-import { PlatformMediaNav } from "@/components/platform/PlatformMediaNav";
+import { HomeJourneySearch } from "./HomeJourneySearch";
+import { HomeVideoCarousel } from "./HomeVideoCarousel";
 import { PublicButtonLink } from "@/components/public-ui";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
@@ -485,33 +486,10 @@ const ERA_COPY: Record<LegacySiteLocale, HomeEraCopy> = {
   },
 };
 
-function EraCard({ item }: { item: EraCardCopy }) {
-  return (
-    <article className={styles.eraCard} data-tone={item.tone} data-card={item.id}>
-      <div className={styles.eraMedia}>
-        <Image
-          src={item.image}
-          alt={item.alt}
-          fill
-          sizes="(max-width: 700px) 86vw, 430px"
-          className={styles.eraImage}
-        />
-      </div>
-
-      <div className={styles.eraCardCopy}>
-        <span>{item.eyebrow}</span>
-        <h3>{item.title}</h3>
-        <p>{item.body}</p>
-      </div>
-    </article>
-  );
-}
-
 function EraSection({ copy }: { copy: HomeEraCopy }) {
   return (
     <section className={styles.eraSection}>
       <div className={styles.eraHeader}>
-        <span>{copy.eyebrow}</span>
         <h2>
           <span>{copy.titleLead}</span>
           <strong>{copy.titleAccent}</strong>
@@ -519,9 +497,7 @@ function EraSection({ copy }: { copy: HomeEraCopy }) {
         <p>{copy.subtitle}</p>
       </div>
 
-      <div className={styles.eraRail}>
-        {copy.cards.map((item) => <EraCard key={item.id} item={item} />)}
-      </div>
+
     </section>
   );
 }
@@ -658,7 +634,8 @@ export function HomePage() {
   return (
     <div className={styles.page}>
       <main>
-        <PlatformMediaNav active="platform" />
+        <HomeJourneySearch />
+        <HomeVideoCarousel />
 
         <EraSection copy={era} />
 

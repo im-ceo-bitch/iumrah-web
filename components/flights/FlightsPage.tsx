@@ -17,6 +17,7 @@ import {
 import { localizedDate } from "@/lib/ui-dates";
 import { isBookableDeparture } from "@/lib/flights/validity";
 import { flightTicketHref } from "@/lib/flights/ticket-url";
+import { parseHomeSearch } from "@/lib/home-search-handoff";
 import styles from "./FlightsPage.module.css";
 
 type Modal = "origin" | "destination" | "calendar" | "passengers" | "filters" | "airlines" | "graph" | "favorites" | null;
@@ -100,6 +101,8 @@ export function FlightsPage() {
   const { locale } = useSiteLocale();
   const localeIndex = { ru: 0, en: 1, uz: 2, "uz-Cyrl": 3, tr: 1, id: 1, ms: 1 }[locale];
   const tr = useCallback((s: [string, string, string, string]) => localizePhrase(s[localeIndex], locale), [localeIndex, locale]);
+  const [homeCabin, setHomeCabin] = useState("economy");
+  const [homeFlex, setHomeFlex] = useState<number | null>(null);
   const [mode, setMode] = useState<FlightMode>("global");
   const [scope, setScope] = useState<Scope>("both");
   const [origin, setOrigin] = useState("TAS");
@@ -139,6 +142,19 @@ export function FlightsPage() {
   const [pickedRecommendations, setPickedRecommendations] = useState<Record<string, string>>({});
   const runRef = useRef(0);
 
+  useEffect(() => {
+    // Read URL after hydration; do not change the default direct /flights route.
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (cancelled) return;
+      const p = parseHomeSearch(window.location.search, initialDay(0));
+      if (!p) return;
+      setMode("recommended"); setScope(p.scope); setOrigin(p.origin); setDestination(p.destination);
+      setDeparture(p.departure); setReturnDate(p.returnDate); setAdults(p.adults); setChildren(p.children); setInfants(p.infants);
+      setHomeCabin(p.cabin); setHomeFlex(p.flex); setRoundTrip(true); setNonstop(true);
+    });
+    return () => { cancelled = true; };
+  }, []);
   useEffect(() => {
     const refresh = () => setClockNow(Date.now());
     const timer = window.setInterval(refresh, 60_000);
@@ -409,6 +425,13 @@ export function FlightsPage() {
   const getRecommended = (dir: "outbound" | "return") => recommendations.filter(item => {
     const role = item.journeyRole ?? (item.inbound ? "complete" : "outbound");
     const leg = item.outbound;
+    if (homeFlex !== null) {
+      const expected = dir === "outbound" ? departure : returnDate;
+      const delta = Math.abs(Date.parse(item.outboundDate) - Date.parse(expected)) / 86400000;
+      const cabin = (leg.cabin_class ?? "").toLowerCase().replace(/[ -]/g,"_");
+      if (!Number.isFinite(delta) || delta > homeFlex || (cabin ? cabin !== homeCabin : homeCabin !== "economy")) return false;
+      if (dir === "return" && leg.origin !== (scope === "both" && destination === "JED" ? "MED" : "JED")) return false;
+    }
     if (dir === "outbound") return role === "outbound" && !item.inbound && leg.origin.toUpperCase() === origin && leg.destination.toUpperCase() === destination;
     return role === "return" && !item.inbound && (scope === "both" ? ["JED", "MED"].includes(leg.origin.toUpperCase()) : leg.origin.toUpperCase() === "JED") && leg.destination.toUpperCase() === origin;
   });
@@ -424,7 +447,7 @@ export function FlightsPage() {
     <main className={styles.main}>
       <div className={styles.pageTitle}><span className={styles.titleIcon}><Glyph name="airplane" size={22} /></span><h1>iumrah Flights</h1><p>{tr(["Авиабилеты для вашего путешествия", "Flights for your journey", "Sayohatingiz uchun aviachiptalar", "Саёҳатингиз учун авиачипталар"])}</p></div>
       <div className={styles.flightContent}>
-        <div className={styles.segment} role="group" aria-label={tr(["Режим поиска", "Search mode", "Qidiruv rejimi", "Қидирув режими"])}><button type="button" aria-pressed={mode === "global"} className={mode === "global" ? styles.segmentSelected : ""} onClick={() => setMode("global")}>{tr(["Глобальный поиск", "Global search", "Global qidiruv", "Глобал қидирув"])}</button><button type="button" aria-pressed={mode === "recommended"} className={mode === "recommended" ? styles.segmentSelected : ""} onClick={() => setMode("recommended")}>{tr(["Рекомендует iumrah", "iumrah recommends", "iumrah tavsiya qiladi", "iumrah тавсия қилади"])}</button></div>
+        <div className={styles.segment} role="group" aria-label={tr(["Режим поиска", "Search mode", "Qidiruv rejimi", "Қидирув режими"])}><button type="button" aria-pressed={mode === "global"} className={mode === "global" ? styles.segmentSelected : ""} onClick={() => { setMode("global"); setHomeCabin("economy"); setHomeFlex(null); }}>{tr(["Глобальный поиск", "Global search", "Global qidiruv", "Глобал қидирув"])}</button><button type="button" aria-pressed={mode === "recommended"} className={mode === "recommended" ? styles.segmentSelected : ""} onClick={() => setMode("recommended")}>{tr(["Рекомендует iumrah", "iumrah recommends", "iumrah tavsiya qiladi", "iumrah тавсия қилади"])}</button></div>
         <section className={styles.configuration} aria-label={tr(["Поиск авиабилетов", "Flight search", "Aviachipta qidiruvi", "Авиачипта қидируви"])}>
           <button type="button" className={styles.routeRow} onClick={() => openAirport("origin")}><span className={styles.roundBlue}><Glyph name="airplane" size={17} /></span><span className={styles.routeText}><small>{tr(["ОТКУДА", "FROM", "QAYERDAN", "ҚАЕРДАН"])}</small><strong>{airportName(origin)}</strong><span>{origin}</span></span><Glyph name="chevronRight" size={15} /></button>
           <div className={styles.rowDivider} />
@@ -432,7 +455,7 @@ export function FlightsPage() {
           <div className={styles.rowDividerFull} />
           <div className={styles.scopeRow}><label>{tr(["Маршрут Umrah", "Umrah route", "Umra yo‘nalishi", "Умра йўналиши"])}</label><div className={styles.segment} role="group"><button type="button" className={scope === "makkah" ? styles.segmentSelected : ""} onClick={() => { setScope("makkah"); setDestination("JED"); }}>{tr(["Мекка", "Makkah", "Makka", "Макка"])}</button><button type="button" className={scope === "both" ? styles.segmentSelected : ""} onClick={() => setScope("both")}>{tr(["Мекка + Медина", "Makkah + Madinah", "Makka + Madina", "Макка + Мадина"])}</button></div></div>
           <div className={styles.rowDividerFull} />
-          <div className={styles.configBottom}><button type="button" onClick={openCalendar}><span className={styles.roundBlue}><Glyph name="calendar" size={17} /></span><span><small>{tr(["ДАТЫ", "DATES", "SANALAR", "САНАЛАР"])}</small><strong>{displayDate(departure, dateLocale[locale])}{roundTrip || mode === "recommended" ? ` – ${displayDate(returnDate, dateLocale[locale])}` : ""}</strong></span></button><div className={styles.configVerticalDivider} /><button type="button" onClick={() => setModal("passengers")}><span className={styles.roundBlue}><Glyph name="people" size={17} /></span><span><small>{tr(["ПАЛОМНИКИ", "PILGRIMS", "ZIYORATCHILAR", "ЗИЁРАТЧИЛАР"])}</small><strong>{adults + children + infants}, {tr(["эконом", "economy", "ekonom", "эконом"])}</strong></span></button></div>
+          <div className={styles.configBottom}><button type="button" onClick={openCalendar}><span className={styles.roundBlue}><Glyph name="calendar" size={17} /></span><span><small>{tr(["ДАТЫ", "DATES", "SANALAR", "САНАЛАР"])}</small><strong>{displayDate(departure, dateLocale[locale])}{roundTrip || mode === "recommended" ? ` – ${displayDate(returnDate, dateLocale[locale])}` : ""}</strong></span></button><div className={styles.configVerticalDivider} /><button type="button" onClick={() => setModal("passengers")}><span className={styles.roundBlue}><Glyph name="people" size={17} /></span><span><small>{tr(["ПАЛОМНИКИ", "PILGRIMS", "ZIYORATCHILAR", "ЗИЁРАТЧИЛАР"])}</small><strong>{adults + children + infants}, {tr(homeCabin === "business" ? ["бизнес", "business", "biznes", "бизнес"] : homeCabin === "first" ? ["первый", "first", "birinchi", "биринчи"] : homeCabin === "premium_economy" ? ["премиум", "premium economy", "premium", "премиум"] : ["эконом", "economy", "ekonom", "эконом"])}</strong></span></button></div>
         </section>
         {mode === "global" ? <>
           <div className={styles.segment} role="group" aria-label={tr(["Тип поездки", "Trip type", "Safar turi", "Сафар тури"])}><button type="button" aria-pressed={!roundTrip} className={!roundTrip ? styles.segmentSelected : ""} onClick={() => setRoundTrip(false)}>{tr(["В одну сторону", "One way", "Bir tomonga", "Бир томонга"])}</button><button type="button" aria-pressed={roundTrip} className={roundTrip ? styles.segmentSelected : ""} onClick={() => { setRoundTrip(true); if (returnDate <= departure) setReturnDate(isoDay(addDays(new Date(`${departure}T12:00:00`), 7))); }}>{tr(["Туда-обратно", "Round trip", "Borib-kelish", "Бориб-келиш"])}</button></div>
