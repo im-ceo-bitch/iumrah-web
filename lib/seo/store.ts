@@ -1,8 +1,7 @@
 import { cache } from "react";
-import { storefrontDepartureIsEligible, storefrontGenerationIsOutdated } from "@/lib/storefront-date-policy";
-import { ensureStorefrontCacheSchema, getStorefrontDb } from "@/lib/storefront-cache";
-import { FLIGHT_FIRST_ENGINE_VERSION, HOTEL_FIRST_ENGINE_VERSION, type StorefrontPackage } from "@/lib/storefront-packages";
-import { descriptors, groupPackages, type SeoDescriptor, type SeoGroup } from "./catalog";
+import { getStorefrontDb } from "@/lib/storefront-cache";
+import { type StorefrontPackage } from "@/lib/storefront-packages";
+import { descriptors, type SeoDescriptor, type SeoGroup } from "./catalog";
 
 type Db = NonNullable<ReturnType<typeof getStorefrontDb>>;
 let schema: Promise<void> | undefined;
@@ -26,47 +25,8 @@ export async function registerSeoPackages(db: Db, items: StorefrontPackage[], up
 }
 
 export const loadSeoCatalog = cache(async (): Promise<{ groups: Map<string, SeoGroup>; known: Map<string, SeoDescriptor> }> => {
-  const db = getStorefrontDb();
-  if (!db) throw new Error("SEO_DATABASE_UNAVAILABLE");
-  await ensureStorefrontCacheSchema(db);
-  await ensureSeoSchema(db);
-  const rows = await db.prepare(`SELECT cache_key, payload_json, generated_at, expires_at FROM storefront_package_cache
-    WHERE cache_key = 'storefront:flight-first:daily' OR cache_key = 'storefront:hotel-first:daily'
-    OR cache_key LIKE 'storefront:hotel-first:___:daily'`).all<{ cache_key: string; payload_json: string; generated_at: string; expires_at: string }>();
-  const items: StorefrontPackage[] = [];
-  const timestamps = new Map<string, string>();
-  const historical = new Map<string, SeoDescriptor>();
-  for (const row of rows.results) {
-    const parsed = JSON.parse(row.payload_json) as StorefrontPackage[];
-    if (!Array.isArray(parsed)) throw new Error("SEO_INVALID_CACHE");
-    for (const item of parsed) {
-      for (const descriptor of descriptors(item)) historical.set(descriptor.key, descriptor);
-      const versionOk = item.entryMode === "flight-first" ? item.flightFirstEngineVersion === FLIGHT_FIRST_ENGINE_VERSION : item.hotelFirstEngineVersion === HOTEL_FIRST_ENGINE_VERSION;
-      if (!Number.isFinite(Date.parse(row.expires_at)) || Date.parse(row.expires_at) <= Date.now()
-        || storefrontGenerationIsOutdated(row.generated_at) || !versionOk
-        || !storefrontDepartureIsEligible(item.startDate)) continue;
-      items.push(item);
-      timestamps.set(item.id, row.generated_at);
-    }
-  }
-  const groups = groupPackages(items);
-  for (const group of groups.values()) group.updatedAt = group.items.map((item) => timestamps.get(item.id) ?? "").sort().at(-1);
-  const registry = await db.prepare("SELECT descriptor_json FROM seo_page_registry").all<{ descriptor_json: string }>();
-  const known = new Map<string, SeoDescriptor>();
-  for (const row of registry.results) {
-    const descriptor = JSON.parse(row.descriptor_json) as SeoDescriptor;
-    known.set(descriptor.key, descriptor);
-  }
-  // Persist previously published routes on first deployment, even if the next
-  // snapshot drops a direction. ON CONFLICT protects concurrent publications.
-  const missing = [...historical.values()].filter((descriptor) => !known.has(descriptor.key));
-  for (let offset = 0; offset < missing.length; offset += 80) {
-    await db.batch(missing.slice(offset, offset + 80).map((descriptor) => db.prepare(
-      "INSERT INTO seo_page_registry (page_key, descriptor_json, updated_at) VALUES (?, ?, ?) ON CONFLICT(page_key) DO NOTHING",
-    ).bind(descriptor.key, JSON.stringify(descriptor), new Date().toISOString())));
-  }
-  // Existing installations are discoverable immediately, before the first new snapshot write.
-  for (const [key, descriptor] of historical) known.set(key, descriptor);
-  known.set("", { key: "", kind: "all" });
-  return { groups, known };
+  const response = await fetch("https://iumrah-backend.helloiumrah.workers.dev/api/seo/catalog", { cache: "no-store" });
+  if (!response.ok) throw new Error("SEO_DATABASE_UNAVAILABLE");
+  const data = await response.json() as {groups: [string, SeoGroup][]; known: [string, SeoDescriptor][]};
+  return {groups: new Map(data.groups), known: new Map(data.known)};
 });

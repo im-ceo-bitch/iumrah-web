@@ -1,16 +1,3 @@
-import { NextResponse } from "next/server";
-import { readCookie, STAFF_SESSION_COOKIE, verifyStaffSessionToken } from "@/lib/staff-auth";
-
+import { unifiedProxy } from "@/lib/unified-backend-proxy";
 export const dynamic = "force-dynamic";
-
-export async function GET(request: Request) {
-  const token = readCookie(request.headers.get("cookie"), STAFF_SESSION_COOKIE);
-  const session = await verifyStaffSessionToken(token);
-  if (!session) {
-    return NextResponse.json({ authenticated: false }, { status: 401, headers: { "Cache-Control": "no-store" } });
-  }
-  return NextResponse.json(
-    { authenticated: true, user: { login: session.sub, role: session.role, displayName: session.displayName } },
-    { headers: { "Cache-Control": "no-store" } },
-  );
-}
+export const GET = unifiedProxy;

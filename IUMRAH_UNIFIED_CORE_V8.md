@@ -1,0 +1,2 @@
+# Unified Core V8 — Web
+First-party APIs proxy to iumrah-backend. Cookies and response status are preserved. SEO catalog reads use the unified Worker. Apply only AFTER Business V8 D1/R2 parity and core activation: current Web workflow can deploy immediately to .uz. Existing .app/.us/.com deployments and Android need independent cutover verification. No workflows changed. No full Next.js build or production deployment performed here. See Business IUMRAH_UNIFIED_CORE_V8.md for migration instructions.
