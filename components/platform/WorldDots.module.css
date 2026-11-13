@@ -1,2 +1,8 @@
 .world { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
 .canvas { position:absolute; width:clamp(300px,94%,920px); height:auto; aspect-ratio:2; left:57%; top:50%; transform:translate(-50%,-50%); mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.32) 25%,#000 61%); }
+
+/* Keep the atlas in the intended region, not the center of a long footer. */
+.world[data-variant="hero"] .canvas { left:54%; width:clamp(320px,100%,980px); mask-image:linear-gradient(90deg,rgba(0,0,0,.42),#000 48%); }
+.world[data-variant="capsule"] { border-radius:inherit; }
+.world[data-variant="capsule"] .canvas { width:clamp(300px,88%,480px); left:50%; top:50%; mask-image:none; }
+.world[data-variant="footer"] .canvas { width:clamp(300px,100%,680px); left:52%; top:50%; mask-image:none; }

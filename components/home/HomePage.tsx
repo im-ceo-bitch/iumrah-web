@@ -635,9 +635,8 @@ export function HomePage() {
     <div className={styles.page}>
       <main>
         <HomeJourneySearch />
-        <HomeVideoCarousel />
-
         <EraSection copy={era} />
+        <HomeVideoCarousel />
 
         <section className={styles.contentSection}>
           <SectionHeader title={copy.audienceTitle} />

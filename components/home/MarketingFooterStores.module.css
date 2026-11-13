@@ -82,3 +82,12 @@
 @media (prefers-reduced-motion: reduce) {
   .storeButton { transition: none; }
 }
+
+/* Two compact store links in one row on mobile; same destination and labels. */
+.storeButtons { margin-top:12px; gap:8px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.storeButton { height:60px; padding:8px 10px; gap:8px; border-radius:17px; box-shadow:none; }
+.storeLogo { width:26px; height:26px; flex-basis:26px; }
+.storeLabel { gap:3px; }
+.storeLabel small { font-size:10px; white-space:normal; }
+.storeLabel strong { font-size:clamp(15px,4vw,20px); }
+@media (max-width:350px) { .storeButton { padding-inline:7px; gap:5px; } .storeLogo { width:22px; height:22px; flex-basis:22px; } }

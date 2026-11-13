@@ -19,6 +19,16 @@ type NavItem = {
   icon: SymbolName;
 };
 
+const TAB_LABELS: Record<string, string[]> = {
+  ru: ["Главная", "Отели", "Бронирования", "Поддержка", "Аккаунт"],
+  en: ["Home", "Hotels", "Bookings", "Support", "Account"],
+  uz: ["Bosh sahifa", "Mehmonxona", "Bronlar", "Yordam", "Akkaunt"],
+  "uz-Cyrl": ["Бош саҳифа", "Меҳмонхона", "Бронлар", "Ёрдам", "Аккаунт"],
+  tr: ["Ana sayfa", "Oteller", "Rezervasyon", "Destek", "Hesap"],
+  id: ["Beranda", "Hotel", "Pesanan", "Bantuan", "Akun"],
+  ms: ["Utama", "Hotel", "Tempahan", "Bantuan", "Akaun"],
+};
+
 export function SiteHeader() {
   const t = useSiteDictionary();
   const { locale, setLocale } = useSiteLocale();
@@ -26,12 +36,16 @@ export function SiteHeader() {
   const [activePanel, setActivePanel] = useState<ActivePanel>(null);
   const open = activePanel !== null;
   const home = pathname === "/";
+  const tabs = ["/", "/hotels", "/booking", "/support", "/account"].map((href, index) => ({
+    href, label: (TAB_LABELS[locale] ?? TAB_LABELS.en)[index],
+    active: href === "/" ? home : pathname === href || pathname.startsWith(href + "/") || (href === "/hotels" && (pathname === "/flights" || pathname.startsWith("/flights/"))),
+  }));
   const heroRef = useRef<HTMLElement>(null);
   const [heroPassed, setHeroPassed] = useState(false);
   useEffect(() => {
     if (!home || !heroRef.current) return;
     const hero = heroRef.current;
-    const observer = new IntersectionObserver(([entry]) => setHeroPassed(!entry.isIntersecting && entry.boundingClientRect.top < 0), {rootMargin: "-72px 0px 0px 0px"});
+    const observer = new IntersectionObserver(([entry]) => setHeroPassed(!entry.isIntersecting && entry.boundingClientRect.top < 0), {rootMargin: "-112px 0px 0px 0px"});
     observer.observe(hero);
     return () => observer.disconnect();
   }, [home]);
@@ -42,6 +56,7 @@ export function SiteHeader() {
       { href: "/flights", label: t.nav.flights, icon: "airplane" },
       { href: "/hotels", label: t.nav.hotels, icon: "bed" },
       { href: "/generator", label: t.nav.configurator, icon: "sparkles" },
+      { href: "/booking", label: (TAB_LABELS[locale] ?? TAB_LABELS.en)[2], icon: "documentText" },
       { href: "/support", label: t.nav.care, icon: "message" },
       { href: "/help", label: ({ ru: "Центр помощи", en: "Help Center", uz: "Yordam markazi", "uz-Cyrl": "Ёрдам маркази" } as Record<string, string>)[locale] ?? "Help Center", icon: "documentText" },
       { href: "/account", label: t.nav.account, icon: "person" },
@@ -68,48 +83,32 @@ export function SiteHeader() {
   }
 
 
+  function renderTabs() {
+    return <nav className={styles.textTabs} aria-label={localizePhrase("Quick navigation", locale)}>
+      {tabs.map(tab => <Link key={tab.href} href={tab.href} onClick={close} aria-current={tab.active ? "page" : undefined}>{tab.label}</Link>)}
+    </nav>;
+  }
+
   return (
     <>
+      <div className={styles.statusBarTint} aria-hidden="true" />
       {home && <header ref={heroRef} className={styles.homeHero}>
-        <WorldDots opacity={0.33} />
+        <WorldDots opacity={0.495} variant="hero" />
         <div className={styles.homeBrandRow}>
           <button className={styles.homeHeroControl} type="button" onClick={() => setActivePanel("menu")} aria-label={t.nav.menuTitle}><Symbol name="menu" size={24}/></button>
           <Link href="/" aria-label="iumrah" onClick={close}><Image src="/iumrah/brand/header-wordmark-light.png" alt="iumrah" width={187} height={58} priority className={styles.homeWordmark}/></Link>
           <button className={styles.homeHeroControl} type="button" onClick={() => setActivePanel("locale")} aria-label={t.nav.localeTitle}><Symbol name="globe" size={24}/></button>
         </div>
+        {renderTabs()}
       </header>}
-      <header className={`${styles.chrome} ${home ? styles.homeCapsule : ""}`} data-at-top={home && !heroPassed ? "true" : "false"} data-hidden={home && !heroPassed && !open ? "true" : "false"} inert={home && !heroPassed && !open ? true : undefined}>
-        <Link href="/" className={styles.brand} aria-label="iumrah" onClick={close}>
-          <Image
-            src="/iumrah-logo-clean.png"
-            alt="iumrah"
-            width={856}
-            height={334}
-            className={styles.logo}
-            priority
-          />
-        </Link>
-
-        <div className={styles.actions}>
-          <button
-            className={styles.control}
-            type="button"
-            onClick={() => setActivePanel((current) => (current === "locale" ? null : "locale"))}
-            aria-expanded={activePanel === "locale"}
-            aria-label={t.nav.localeTitle}
-          >
-            <Symbol name="globe" size={23} />
-          </button>
-          <button
-            className={styles.control}
-            type="button"
-            onClick={() => setActivePanel((current) => (current === "menu" ? null : "menu"))}
-            aria-expanded={activePanel === "menu"}
-            aria-label={activePanel === "menu" ? localizePhrase("Close", locale) : t.nav.menuTitle}
-          >
-            <Symbol name={activePanel === "menu" ? "close" : "menu"} size={23} />
-          </button>
+      <header className={`${styles.chrome} ${styles.homeCapsule}`} data-at-top={home && !heroPassed ? "true" : "false"} data-hidden={home && !heroPassed && !open ? "true" : "false"} inert={home && !heroPassed && !open ? true : undefined}>
+        {(!home || heroPassed) && <WorldDots opacity={0.495} variant="capsule" />}
+        <div className={styles.capsuleBrandRow}>
+          <button className={styles.control} type="button" onClick={() => setActivePanel(current => current === "menu" ? null : "menu")} aria-expanded={activePanel === "menu"} aria-label={activePanel === "menu" ? localizePhrase("Close", locale) : t.nav.menuTitle}><Symbol name={activePanel === "menu" ? "close" : "menu"} size={23}/></button>
+          <Link href="/" aria-label="iumrah" onClick={close}><Image src="/iumrah/brand/header-wordmark-light.png" alt="iumrah" width={187} height={58} priority className={styles.homeWordmark}/></Link>
+          <button className={styles.control} type="button" onClick={() => setActivePanel(current => current === "locale" ? null : "locale")} aria-expanded={activePanel === "locale"} aria-label={t.nav.localeTitle}><Symbol name="globe" size={23}/></button>
         </div>
+        {renderTabs()}
 
         <section className={styles.drawer} data-open={open ? "true" : "false"} aria-hidden={!open}>
           {activePanel === "menu" ? (

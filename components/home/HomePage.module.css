@@ -1212,3 +1212,32 @@
 
 .marketingFooter { position:relative; isolation:isolate; }
 .marketingFooter > :not([aria-hidden="true"]) { position:relative; z-index:1; }
+
+/* Compact footer — retain every destination, put the animation above the link grid. */
+.marketingFooter { padding-top:28px; padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
+.footerBrandHero { position:relative; isolation:isolate; overflow:hidden; min-height:174px; display:flex; align-items:center; }
+.footerBrandContent { position:relative; z-index:1; width:100%; }
+.footerBrand { width:184px; filter:brightness(0) invert(1); }
+.footerBrandColumn p { font-size:15px!important; line-height:1.4; margin:12px 0 0; color:rgba(255,255,255,.78); text-shadow:0 1px 5px #050506,0 0 8px #050506; }
+.footerNav { gap:20px; }
+.footerNav > div { gap:7px; }
+.footerNav a { font-size:15px!important; line-height:1.32!important; font-weight:550; }
+.footerNav strong { font-size:11px!important; margin-bottom:2px; }
+.footerContact { margin-top:24px; padding-top:16px; gap:8px 16px; }
+.footerContact a { font-size:15px; }
+.footerBottom { margin-top:24px; padding-top:16px; gap:12px; font-size:12px; }
+.footerDomains { display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:flex-start; }
+.footerDomains a { font-size:12px; }
+.eraSection { padding-top:12px; }
+.eraHeader { margin-bottom:22px; }
+@media (max-width:700px) {
+  .marketingFooter { padding:18px 18px calc(18px + env(safe-area-inset-bottom)); }
+  .footerTopGrid { gap:24px; }
+  .footerBrandHero { min-height:160px; }
+  .footerNav { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 16px; }
+  .footerNav > div:last-child { grid-column:1 / -1; }
+  .footerNav a { font-size:14px!important; }
+  .footerBottom { margin-top:20px; }
+  .eraSection { padding-top:12px; }
+  .eraHeader { margin-bottom:18px; }
+}

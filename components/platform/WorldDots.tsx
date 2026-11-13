@@ -7,7 +7,7 @@ import styles from "./WorldDots.module.css";
  * The low-resolution luminance field is multiplied into the full-resolution
  * atlas. The geographic dot positions never move. No network animation/video.
  */
-export function WorldDots({ opacity = 0.33, speed = 0.56, intensity = 0.78 }: { opacity?: number; speed?: number; intensity?: number }) {
+export function WorldDots({ opacity = 0.33, speed = 0.56, intensity = 0.78, variant = "hero" }: { opacity?: number; speed?: number; intensity?: number; variant?: "hero" | "capsule" | "footer" }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const target = canvas.current;
@@ -71,5 +71,5 @@ export function WorldDots({ opacity = 0.33, speed = 0.56, intensity = 0.78 }: { 
     atlas.src = "/iumrah/brand/world-dots-dense.png";
     return () => { stopped = true; cancelAnimationFrame(frame); observer.disconnect(); document.removeEventListener("visibilitychange", sync); motion.removeEventListener("change", sync); atlas.onload = null; };
   }, [opacity, speed, intensity]);
-  return <div className={styles.world} aria-hidden="true"><canvas ref={canvas} className={styles.canvas} width={1600} height={800} /></div>;
+  return <div className={styles.world} data-variant={variant} aria-hidden="true"><canvas ref={canvas} className={styles.canvas} width={1600} height={800} /></div>;
 }

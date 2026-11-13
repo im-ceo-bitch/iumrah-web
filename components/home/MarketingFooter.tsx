@@ -3,8 +3,6 @@
 import { localizeCopy } from "@/lib/web-locale-bridge";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { PublicSegmentedNav } from "@/components/platform/PublicSegmentedNav";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
 import { WorldDots } from "@/components/platform/WorldDots";
@@ -118,36 +116,14 @@ const COPY: Record<LegacySiteLocale, FooterCopy> = {
 
 export function MarketingFooter() {
   const { locale } = useSiteLocale();
-  const pathname = usePathname();
   const copy = localizeCopy(COPY, locale, "footer");
-  const activeQuickHref = pathname === "/"
-    ? "/"
-    : pathname.startsWith("/hotels")
-      ? "/hotels"
-      : pathname.startsWith("/support")
-        ? "/support"
-        : pathname.startsWith("/account")
-          ? "/account"
-          : null;
-
-  const quickItems = [
-    { href: "/", label: copy.quickHome, icon: "sparkles" as const },
-    { href: "/hotels", label: copy.quickHotels, icon: "bed" as const },
-    { href: "/support", label: copy.quickSupport, icon: "message" as const },
-    { href: "/account", label: copy.quickAccount, icon: "person" as const },
-  ];
-
   return (
     <>
-      <div className={styles.footerQuickNav}>
-        <PublicSegmentedNav ariaLabel={copy.quickAria} items={quickItems} activeHref={activeQuickHref} />
-      </div>
       <footer className={styles.marketingFooter}>
-      <WorldDots opacity={0.4125} />
       <div className={styles.footerTopGrid}>
         <div className={styles.footerBrandColumn}>
-          <Image src="/iumrah-logo-clean.png" alt="iumrah" width={1792} height={704} className={styles.footerBrand} />
-          <p>{copy.description}</p>
+          <div className={styles.footerBrandHero}><WorldDots opacity={0.62} variant="footer" /><div className={styles.footerBrandContent}><Image src="/iumrah-logo-clean.png" alt="iumrah" width={1792} height={704} className={styles.footerBrand} />
+          <p>{copy.description}</p></div></div>
           <div className={storeStyles.storeButtons} aria-label={copy.mobileAppAria}>
             <a className={storeStyles.storeButton} href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" aria-label={`${copy.download} ${copy.appStore}`}>
               <Image className={storeStyles.storeLogo} src="/store-logos/apple.png" alt="" aria-hidden="true" width={256} height={256} />

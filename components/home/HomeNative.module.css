@@ -73,3 +73,21 @@
 .mapToggle{border:0;background:transparent;color:inherit;padding:2px;display:grid;place-items:center;flex:none;}
 .airportMap{border-radius:24px;overflow:hidden;background:#fff;display:grid;gap:10px;padding:10px;}.airportMap svg{width:100%;height:auto;display:block;border-radius:16px;}.airportMap circle{cursor:pointer;}.airportMap>.secondary{justify-self:center;}
 @media(prefers-color-scheme:dark){.airportMap{background:#242426}}
+
+/* Consistent search field rhythm, labels above controls, readable dates. */
+.fields { padding:20px 24px 24px; gap:12px; }
+.fields .fieldGroup { display:grid; gap:7px; min-width:0; }
+.fields .fieldGroup > small { padding-inline:0; }
+.fields .airportRow { min-height:60px; padding:0; gap:6px; }
+.fields .airportSelect { gap:10px; }
+.fields .airportSelect strong { font-size:19px; }
+.fields .dateRow, .fields .partyRow { min-height:60px; padding:0; gap:10px; }
+.fields .dateRow > span { min-width:0; }
+.fields .dateRow strong { font-size:19px; font-weight:700; white-space:normal; overflow-wrap:normal; }
+.fields .dateRow > :global(.ui-symbol), .fields .partyRow > :global(.ui-symbol) { flex:none; }
+.fields .partyRow strong { font-size:16px; }
+.fields .segments { min-height:46px; }
+.fields .segments button { font-size:14px; }
+.fields .cta { margin-top:2px; }
+@media (max-width:390px) { .fields { padding:18px 18px 22px; gap:11px; } .fields .dateRow { gap:7px; } .fields .dateRow strong { font-size:17px; } .fields .segments button { font-size:13px; } }
+@media (max-width:350px) { .fields { padding-inline:14px; } .fields .dateRow strong { font-size:16px; } }
