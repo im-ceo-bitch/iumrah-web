@@ -29,13 +29,23 @@ const TAB_LABELS: Record<string, string[]> = {
   ms: ["Utama", "Hotel", "Tempahan", "Bantuan", "Akaun"],
 };
 
+// Only the five primary tab landing pages use the full scrolling hero.
+// Other flows keep their existing floating header and reserved clearance.
+const HERO_ROUTES = new Set(["/", "/hotels", "/booking", "/support", "/account"]);
+
 export function SiteHeader() {
+  const pathname = usePathname();
+  // Reset the observer and its state on route changes (including browser Back).
+  return <SiteHeaderForRoute key={pathname} pathname={pathname} />;
+}
+
+function SiteHeaderForRoute({ pathname }: { pathname: string }) {
   const t = useSiteDictionary();
   const { locale, setLocale } = useSiteLocale();
-  const pathname = usePathname();
   const [activePanel, setActivePanel] = useState<ActivePanel>(null);
   const open = activePanel !== null;
   const home = pathname === "/";
+  const hasHero = HERO_ROUTES.has(pathname);
   const tabs = ["/", "/hotels", "/booking", "/support", "/account"].map((href, index) => ({
     href, label: (TAB_LABELS[locale] ?? TAB_LABELS.en)[index],
     active: href === "/" ? home : pathname === href || pathname.startsWith(href + "/") || (href === "/hotels" && (pathname === "/flights" || pathname.startsWith("/flights/"))),
@@ -43,12 +53,12 @@ export function SiteHeader() {
   const heroRef = useRef<HTMLElement>(null);
   const [heroPassed, setHeroPassed] = useState(false);
   useEffect(() => {
-    if (!home || !heroRef.current) return;
+    if (!hasHero || !heroRef.current) return;
     const hero = heroRef.current;
     const observer = new IntersectionObserver(([entry]) => setHeroPassed(!entry.isIntersecting && entry.boundingClientRect.top < 0), {rootMargin: "-112px 0px 0px 0px"});
     observer.observe(hero);
     return () => observer.disconnect();
-  }, [home]);
+  }, [hasHero]);
 
   const links = useMemo<NavItem[]>(
     () => [
@@ -91,18 +101,17 @@ export function SiteHeader() {
 
   return (
     <>
-      <div className={styles.statusBarTint} aria-hidden="true" />
-      {home && <header ref={heroRef} className={styles.homeHero}>
+      {hasHero && <header ref={heroRef} className={styles.homeHero} data-hero-page={home ? "home" : "tab"}>
         <WorldDots opacity={0.495} variant="hero" />
         <div className={styles.homeBrandRow}>
-          <button className={styles.homeHeroControl} type="button" onClick={() => setActivePanel("menu")} aria-label={t.nav.menuTitle}><Symbol name="menu" size={24}/></button>
+          <button className={styles.homeHeroControl} type="button" onClick={() => setActivePanel("menu")} aria-expanded={activePanel === "menu"} aria-label={t.nav.menuTitle}><Symbol name="menu" size={24}/></button>
           <Link href="/" aria-label="iumrah" onClick={close}><Image src="/iumrah/brand/header-wordmark-light.png" alt="iumrah" width={187} height={58} priority className={styles.homeWordmark}/></Link>
-          <button className={styles.homeHeroControl} type="button" onClick={() => setActivePanel("locale")} aria-label={t.nav.localeTitle}><Symbol name="globe" size={24}/></button>
+          <button className={styles.homeHeroControl} type="button" onClick={() => setActivePanel("locale")} aria-expanded={activePanel === "locale"} aria-label={t.nav.localeTitle}><Symbol name="globe" size={24}/></button>
         </div>
         {renderTabs()}
       </header>}
-      <header className={`${styles.chrome} ${styles.homeCapsule}`} data-at-top={home && !heroPassed ? "true" : "false"} data-hidden={home && !heroPassed && !open ? "true" : "false"} inert={home && !heroPassed && !open ? true : undefined}>
-        {(!home || heroPassed) && <WorldDots opacity={0.495} variant="capsule" />}
+      <header className={`${styles.chrome} ${styles.homeCapsule}`} data-at-top={hasHero && !heroPassed ? "true" : "false"} data-hidden={hasHero && !heroPassed && !open ? "true" : "false"} inert={hasHero && !heroPassed && !open ? true : undefined}>
+        {(!hasHero || heroPassed) && <WorldDots opacity={0.495} variant="capsule" />}
         <div className={styles.capsuleBrandRow}>
           <button className={styles.control} type="button" onClick={() => setActivePanel(current => current === "menu" ? null : "menu")} aria-expanded={activePanel === "menu"} aria-label={activePanel === "menu" ? localizePhrase("Close", locale) : t.nav.menuTitle}><Symbol name={activePanel === "menu" ? "close" : "menu"} size={23}/></button>
           <Link href="/" aria-label="iumrah" onClick={close}><Image src="/iumrah/brand/header-wordmark-light.png" alt="iumrah" width={187} height={58} priority className={styles.homeWordmark}/></Link>
@@ -156,7 +165,7 @@ export function SiteHeader() {
         </section>
       </header>
 
-      {!home && <div className={styles.chromeClearance} aria-hidden="true" />}
+      {!hasHero && <div className={styles.chromeClearance} aria-hidden="true" />}
 
       <button
         className={styles.backdrop}

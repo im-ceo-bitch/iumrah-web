@@ -306,7 +306,7 @@
   }
 }
 
-/* Home only: iOS brand row in scroll flow; existing floating capsule takes over. */
+/* Primary tabs: iOS brand row in scroll flow; floating capsule takes over. */
 .homeHero { position:relative; isolation:isolate; overflow:hidden; background:#09090a; color:white; border-radius:0 0 30px 30px; padding:14px 18px 100px; }
 .homeBrandRow { position:relative; display:grid; grid-template-columns:48px minmax(0,1fr) 48px; align-items:center; height:57.6px; max-width:920px; margin:auto; }
 .homeBrandRow > a { display:flex; justify-content:center; min-width:0; }
@@ -327,11 +327,7 @@
 .homeCapsule[data-at-top="true"] > .drawer[data-open="true"]{pointer-events:auto;}
 
 /* Home v2 — text-only navigation and matching two-row floating chrome. */
-:global(html):has(.homeHero) { background:#09090a; }
-.statusBarTint { position:fixed; top:0; left:0; right:0; height:0; z-index:1189; background:#09090a; pointer-events:none; }
-@media (max-width:700px) {
-  .statusBarTint { height:max(7px, env(safe-area-inset-top, 0px)); }
-}
+/* Keep the actual hero black; never paint a separate fixed status-bar strip. */
 .homeHero { padding-top:calc(14px + env(safe-area-inset-top, 0px)); padding-bottom:100px; }
 .homeHero .textTabs { margin:6px auto 0; min-height:44px; max-width:920px; }
 .textTabs { position:relative; z-index:1; display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; width:100%; font-family:var(--public-font); }
@@ -339,16 +335,16 @@
 .textTabs a[aria-current="page"], .textTabs a:hover, .textTabs a:focus-visible { color:#fff; }
 .textTabs a[aria-current="page"] { font-weight:760; }
 .textTabs a:focus-visible { outline:1px solid white; outline-offset:2px; border-radius:3px; }
-.homeCapsule.chrome { top:calc(var(--public-chrome-top) + env(safe-area-inset-top, 0px)); left:4px; right:4px; padding:6px 14px 4px; display:grid; grid-template-columns:minmax(0,1fr); gap:0; min-height:110px; border-radius:32px; isolation:isolate; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; }
+.homeCapsule.chrome { top:calc(10px + env(safe-area-inset-top, 0px)); left:4px; right:4px; padding:6px 14px 4px; display:grid; grid-template-columns:minmax(0,1fr); gap:0; min-height:110px; border-radius:32px; isolation:isolate; -webkit-backdrop-filter:none!important; backdrop-filter:none!important; }
 .capsuleBrandRow { position:relative; z-index:1; display:grid; grid-template-columns:48px minmax(0,1fr) 48px; align-items:center; height:56px; }
 .capsuleBrandRow > a { display:grid; place-items:center; min-width:0; }
 .capsuleBrandRow .homeWordmark { width:168px; height:52px; }
 .capsuleBrandRow .control { width:44px; height:44px; justify-self:center; background:rgba(30,30,30,.9); }
 .homeCapsule .textTabs { padding:0 1px; }
-.homeCapsule .drawer { top:calc(100% + 6px); max-height:calc(100dvh - 126px - env(safe-area-inset-top, 0px)); }
+.homeCapsule .drawer { top:calc(100% + 6px); max-height:calc(100dvh - 136px - env(safe-area-inset-top, 0px)); }
 .homeCapsule[data-at-top="true"] > .capsuleBrandRow, .homeCapsule[data-at-top="true"] > .textTabs { visibility:hidden; pointer-events:none; }
 .homeCapsule[data-at-top="true"] > .drawer[data-open="true"] { pointer-events:auto; }
-.chromeClearance { height:calc(var(--public-chrome-top) + env(safe-area-inset-top, 0px) + 112px); flex-basis:calc(var(--public-chrome-top) + env(safe-area-inset-top, 0px) + 112px); }
+.chromeClearance { height:calc(10px + env(safe-area-inset-top, 0px) + 120px); flex-basis:calc(10px + env(safe-area-inset-top, 0px) + 120px); }
 @media (max-width:390px) {
   .homeHero { padding-inline:13px; }
   .homeCapsule.chrome { padding-inline:10px; }
@@ -360,4 +356,6 @@
   .homeCapsule .textTabs { max-width:700px; margin-inline:auto; }
   .homeHero .textTabs { max-width:700px; }
 }
-:global(body):has(.homeHero) { background:#09090a; }
+
+/* Home reserves 40px for its overlapping search card. Other tabs do not overlap. */
+.homeHero[data-hero-page="tab"] { padding-bottom:60px; }
