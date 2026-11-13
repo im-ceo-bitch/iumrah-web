@@ -1,0 +1,2 @@
+# V18 — web client
+Both booking creation flows send the server quoteProof. No pricing algorithm, backend copy, workflow, domain or deployment configuration changes. Apply to Web V9. New core booking creation requires a freshly calculated quote proof. Live Next.js build and deployment not verified; do not enable production core cutover until client compatibility and actual D1/R2 data migration are verified.

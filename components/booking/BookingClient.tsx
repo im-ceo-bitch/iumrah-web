@@ -107,6 +107,7 @@ function bookingPayload(draft: WebPackageDraft, profile: BookingContactProfile, 
 
   return {
     lang: locale === "uz-Cyrl" ? "uz-cyrl" : locale,
+    quoteProof: draft.quote.quoteProof,
     booking: {
       planId: draft.tier,
       totalUsd: draft.quote.totalPackagePrice,

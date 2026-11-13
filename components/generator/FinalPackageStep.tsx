@@ -88,6 +88,7 @@ function bookingPayload(draft: WebPackageDraft, profile: BookingContactProfile, 
   const trace = buildGeneratorTrace(draft);
   return {
     lang: locale === "uz-Cyrl" ? "uz-cyrl" : locale,
+    quoteProof: draft.quote.quoteProof,
     booking: {
       planId: draft.tier,
       totalUsd: draft.quote.totalPackagePrice,
@@ -107,7 +108,7 @@ function bookingPayload(draft: WebPackageDraft, profile: BookingContactProfile, 
       },
       route: { originCode: draft.originCode, outboundDestination: draft.journey.outbound.destination, returnOrigin: draft.journey.inbound.origin },
       stay: draft.stay,
-      selection: { flightId: `${draft.journey.outboundOfferId}|${draft.journey.inboundOfferId}`, makkahHotelId: draft.makkahHotel.id, madinahHotelId: draft.madinahHotel.id },
+      selection: { flightId: `${draft.journey.outboundOfferId}|${draft.journey.inboundOfferId}`, makkahHotelId: draft.makkahHotel.id, madinahHotelId: draft.stay.madinahNights > 0 ? draft.madinahHotel.id : null },
       customization: { accompaniment: true, guideMeetingPoint: "airport", ziyaratMakkah: true, ziyaratMadinah: draft.stay.madinahNights > 0, meals: true, esim: true },
       includedServices: ["flight", "makkahHotel", ...(draft.stay.madinahNights > 0 ? ["madinahHotel"] : []), "visa", "meals", "transfer", ...(draft.haramainEnabled ? ["haramainTrain"] : []), "accompaniment", "ziyaratMakkah", ...(draft.stay.madinahNights > 0 ? ["ziyaratMadinah"] : []), "care", "esim"],
       hotelNames: { makkah: draft.makkahHotel.name, madinah: draft.madinahHotel.name },
