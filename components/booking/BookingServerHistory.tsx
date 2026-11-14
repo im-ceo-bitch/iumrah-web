@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import { GuestVerification, type ContactProof } from "./GuestVerification";
+import { maskBookingContact } from "@/lib/booking-created-experience";
 import { reconcileStoredBooking, saveBooking, type StoredWebBooking } from "@/lib/web-package";
 import styles from "./BookingClient.module.css";
 
@@ -48,7 +49,7 @@ export function BookingServerHistory({ booking, onChange, fallback }: { booking?
   if (!booking || busy) return;
   setBusy(true); setError(false);
   try {
-   const current = proof ? { ...booking, pendingContact: { channel: proof.channel, verificationToken: proof.verificationToken, locale: proof.locale, expiresAt: proof.expiresAt }, contactVerificationPending: true } : booking;
+   const current = proof ? { ...booking, pendingContact: { channel: proof.channel, verificationToken: proof.verificationToken, locale: proof.locale, expiresAt: proof.expiresAt, destination: maskBookingContact(proof.channel, proof.contact) }, contactVerificationPending: true } : booking;
    saveBooking(current);
    const result = await reconcileStoredBooking(current, link);
    onChange?.(result.booking);

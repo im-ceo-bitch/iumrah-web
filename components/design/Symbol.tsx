@@ -62,7 +62,9 @@ export type SymbolName =
   | "checkSeal"
   | "chartBar"
   | "building"
-  | "magnify";
+  | "magnify"
+  | "clock"
+  | "refresh";
 
 type IconDefinition = {
   body: ReactNode;
@@ -147,6 +149,8 @@ const CUPERTINO_FALLBACK = 0xf46a; // CupertinoIcons.ellipsis
 const stroke = 1.6;
 
 const icons: Record<SymbolName, IconDefinition> = {
+  clock: { body: <><circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.8 2.2"/></> },
+  refresh: { body: <><path d="M20 10a8.2 8.2 0 1 0-1.5 7.1M20 4v6h-6"/></> },
   chartBar: { body: <><path d="M3.5 20.2h17M5.25 16V9.4M9.65 16V5.6M14.05 16v-4M18.45 16V3.8" /><path d="M3.6 20.2V3.5" /></> },
   building: { body: <><rect x="3.5" y="9" width="7.3" height="12" rx="1.2" /><rect x="10.8" y="3.3" width="9.7" height="17.7" rx="1.2" /><path d="M6.1 12h2M6.1 15h2M13.7 7h3.3M13.7 10.5h3.3M13.7 14h3.3M15.3 21v-3.4" /></> },
   magnify: { body: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5.1 5.1" /></> },
@@ -471,7 +475,7 @@ export function Symbol({ name, size = 20, className }: { name: SymbolName; size?
 
   // Two source-specific navigation icon shapes use deterministic compatible
   // vectors. Every other icon has an explicit valid Flutter Cupertino codepoint.
-  if (cupertinoOnly && (name === "chartBar" || name === "building")) {
+  if (cupertinoOnly && (name === "chartBar" || name === "building" || name === "clock" || name === "refresh")) {
     return <svg aria-hidden="true" className={classNames} data-symbol={name} data-icon-system="cupertino-compatible-vector" style={{ width: size, height: size, flex: `0 0 ${size}px` }} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">{icons[name].body}</svg>;
   }
 

@@ -65,3 +65,5 @@ const room = rooms.customerRoomName('IUM-HOTEL-EXPEDIA-89778443:DOUBLE', 'IUM-HO
 assert.equal(room.includes('IUM-'), false);
 assert.ok(room.includes('Двухместный номер') && room.includes('2 гостей'));
 console.log('PASS: expired TAS/JED flights, airport offsets, Tashkent D+3, atomic hotel packages, UZ month names, RU declensions, customer room names');
+// Native booking-created experience regressions (no browser or backend required).
+require('./test-booking-created-experience.cjs');

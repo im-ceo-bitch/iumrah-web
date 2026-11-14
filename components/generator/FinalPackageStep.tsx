@@ -27,6 +27,8 @@ import {
 } from "@/lib/web-package";
 import styles from "./FinalPackageStep.module.css";
 import { GuestVerification, type ContactProof } from "@/components/booking/GuestVerification";
+import { BookingCreatedExperience } from "@/components/booking/BookingCreatedExperience";
+import { prepareBookingCreatedSound, maskBookingContact } from "@/lib/booking-created-experience";
 import { TelegramConsentControl } from "@/components/telegram/TelegramConsentControl";
 
 type HotelBundleLike = {
@@ -41,7 +43,6 @@ type TransferVehicle = "malibu" | "carnival" | "yukon";
 type SheetKind = "visa" | "guide" | "care" | "refund" | "payment" | null;
 type ExpandedService = "outbound" | "makkah" | "madinah" | "return" | "transfer" | "haramain" | "visa" | "meals" | null;
 
-const APP_STORE_URL = "https://apps.apple.com/uz/app/iumrah-%D0%BF%D1%80%D0%B8%D0%B2%D0%B0%D1%82%D0%BD%D0%B0%D1%8F-%D1%83%D0%BC%D1%80%D0%B0/id6759577859?l=ru";
 
 const tierMeta: Record<PackageTier, { title: string; stars: string; position: string; body: string; benefits: string[]; className: string }> = {
   economy: {
@@ -186,101 +187,6 @@ function ProfileSheet({ busy, onClose, onContinue }: { busy: boolean; onClose: (
   </div>;
 }
 
-function bookingReference(booking: StoredWebBooking) {
-  if (booking.bookingDisplayNumber?.trim()) return booking.bookingDisplayNumber.trim();
-  if (typeof booking.bookingNumber === "number" && Number.isFinite(booking.bookingNumber)) return `#${String(Math.trunc(booking.bookingNumber)).padStart(4, "0")}`;
-  return "—";
-}
-
-function BookingCelebration({ booking, onOpen, onHome, telegramFailed = false }: { booking: StoredWebBooking; onOpen: () => void; onHome: () => void; telegramFailed?: boolean }) {
-  const { locale } = useSiteLocale();
-  const comingSoon = { ru: "Скоро", en: "Coming soon", uz: "Tez kunda", "uz-Cyrl": "Тез кунда", tr: "Yakında", id: "Segera hadir", ms: "Akan datang" }[locale];
-  const [now, setNow] = useState(() => Date.now());
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  const deadline = booking.availabilityDeadlineAt ? Date.parse(booking.availabilityDeadlineAt) : now;
-  const seconds = Math.max(0, Math.floor((deadline - now) / 1000));
-  const countdown = [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60].map((value) => String(value).padStart(2, "0")).join(":");
-  const reference = bookingReference(booking);
-  const iumrahID = booking.iumrahID || booking.pilgrimID || null;
-
-  async function copyBookingReference() {
-    try {
-      await navigator.clipboard.writeText(reference);
-    } catch {
-      const textarea = document.createElement("textarea");
-      textarea.value = reference;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      textarea.remove();
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2600);
-  }
-
-  return <section className={styles.celebration}>
-    <div className={styles.successMark}><Cupertino name="checkmark" size={28} /></div>
-    <span className={styles.celebrationEyebrow}>{localizeGeneratorText("БРОНИРОВАНИЕ СОЗДАНО", locale)}</span>
-    <h1>{localizeGeneratorText("Ваша Umrah создана", locale)}</h1>
-    <p className={styles.celebrationLead}>{localizeGeneratorText("Бронирование передано на проверку наличия. Статус обновится автоматически — продолжать поездку удобнее в мобильном приложении iumrah.", locale)}</p>
-    {booking.pendingIdentitySync || booking.pendingQuoteProof || booking.contactVerificationPending ? <p role="status">{({ru:"Бронь сохранена. Номер и контакт ещё синхронизируются. Откройте бронирования для повторной синхронизации.",en:"Booking saved. Number and contact are still syncing. Open bookings to retry.",uz:"Bron saqlandi. Raqam va kontakt sinxronlanmoqda. Qayta urinish uchun bronlarni oching.","uz-Cyrl":"Брон сақланди. Рақам ва контакт синхронланмоқда. Қайта уриниш учун бронларни очинг.",tr:"Rezervasyon kaydedildi. Numara ve iletişim eşitleniyor. Tekrar denemek için rezervasyonları açın.",id:"Pemesanan disimpan. Nomor dan kontak masih disinkronkan. Buka pemesanan untuk mencoba lagi.",ms:"Tempahan disimpan. Nombor dan hubungan sedang disegerakkan. Buka tempahan untuk mencuba lagi."})[locale]}</p> : null}
-    {telegramFailed ? <p role="status" style={{ padding: 15, borderRadius: 14, background: "#fff1db", color: "#88541a" }}>{({ ru: "Бронь создана, но Telegram не подтвердил доставку. Откройте бронирование и подключите Telegram повторно.", uz: "Bron yaratildi, ammo Telegram xabar yetkazilganini tasdiqlamadi. Bronni ochib qayta ulang.", "uz-Cyrl": "Брон яратилди, аммо Telegram хабар етказилганини тасдиқламади. Бронни очиб қайта уланг.", en: "Booking created, but Telegram delivery was not confirmed. Open the booking to reconnect.", tr: "Rezervasyon oluşturuldu, ancak Telegram mesajın ulaştığını doğrulamadı. Yeniden bağlanmak için rezervasyonu açın.", id: "Pemesanan dibuat, tetapi pengiriman pesan Telegram belum dikonfirmasi. Buka pemesanan untuk menghubungkan kembali.", ms: "Tempahan dibuat, tetapi penghantaran mesej Telegram belum disahkan. Buka tempahan untuk menyambung semula." })[locale]}</p> : null}
-
-    {booking.availabilityDeadlineAt && (!booking.status || booking.status.toLowerCase() === "availability_check") ? <div className={styles.availabilityTimer}>
-      <span>{localizeGeneratorText("ПРОВЕРКА НАЛИЧИЯ", locale)}</span>
-      <strong>{localizeGeneratorText(countdown, locale)}</strong>
-      <p>{localizeGeneratorText("После проверки наличия iumrah обновит статус рейсов, отелей и остальных компонентов бронирования.", locale)}</p>
-    </div> : null}
-
-    <section className={styles.bookingReferenceCard}>
-      <div className={styles.bookingReferenceTop}>
-        <div><span>{localizeGeneratorText("НОМЕР БРОНИРОВАНИЯ", locale)}</span><strong>{localizeGeneratorText(reference, locale)}</strong></div>
-        <button type="button" disabled={reference === "—"} onClick={() => void copyBookingReference()} aria-label={localizeGeneratorText("Скопировать номер бронирования", locale)}><Cupertino name={copied ? "checkmark" : "doc_on_doc"} size={19} />{localizeGeneratorText(copied ? localizeGeneratorText("Скопировано", locale) : localizeGeneratorText("Копировать", locale), locale)}</button>
-      </div>
-      <p>{localizeGeneratorText("Сохраните этот номер. В мобильном приложении вставьте его в разделе подключения бронирования, затем войдите или зарегистрируйте email — существующий iumrah ID будет связан с вашим единым аккаунтом.", locale)}</p>
-      <div className={styles.bookingReferenceMeta}>
-        <span>Web ID <b>{localizeGeneratorText(booking.id, locale)}</b></span>
-        {localizeGeneratorText(iumrahID ? <span>iumrah ID <b>{localizeGeneratorText(iumrahID, locale)}</b></span> : null, locale)}
-      </div>
-    </section>
-
-    <section className={styles.mobileContinueCard}>
-      <div className={styles.mobileContinueHead}>
-        <Image src="/iumrah/booking-app-icon.png" alt="iumrah" width={132} height={132} className={styles.mobileAppIcon} priority />
-        <div><span>{localizeGeneratorText("ПРОДОЛЖИТЬ В ПРИЛОЖЕНИИ", locale)}</span><h2>{localizeGeneratorText("Вся поездка — всегда с вами", locale)}</h2><p>{localizeGeneratorText("В приложении удобнее получать обновления и хранить всё, что относится к вашей Umrah.", locale)}</p></div>
-      </div>
-      <div className={styles.mobileBenefits}>
-        <span><Cupertino name="bell_fill" size={17} /> {localizeGeneratorText(" Статусы бронирования и уведомления", locale)}</span>
-        <span><Cupertino name="airplane" size={17} /> {localizeGeneratorText(" Изменения и статусы авиарейсов", locale)}</span>
-        <span><Cupertino name="doc_text_fill" size={17} /> {localizeGeneratorText(" Документы и номера подтверждений", locale)}</span>
-        <span><Cupertino name="person_crop_circle_fill" size={17} /> {localizeGeneratorText(" Активация iumrah ID и единого аккаунта", locale)}</span>
-      </div>
-      <div className={styles.mobileSteps}>
-        <span><b>1</b><em>{localizeGeneratorText("Установите iumrah", locale)}</em></span>
-        <span><b>2</b><em>{localizeGeneratorText("Выберите «У меня есть бронирование»", locale)}</em></span>
-        <span><b>3</b><em>{localizeGeneratorText("Вставьте номер ", locale)}{localizeGeneratorText(reference, locale)}</em></span>
-      </div>
-      <div className={styles.storeActions}>
-        <a href={APP_STORE_URL} target="_blank" rel="noreferrer" className={styles.appStoreButton}><span className={styles.appleMark}></span><span><small>{localizeGeneratorText("Загрузить в", locale)}</small><strong>App Store</strong></span></a>
-        <button type="button" className={styles.googlePlayButton} disabled><Cupertino name="play_fill" size={18} /><span><small>Google Play</small><strong>{comingSoon}</strong></span></button>
-      </div>
-    </section>
-
-    <div className={styles.celebrationActions}>
-      <button type="button" className={styles.celebrationPrimary} onClick={onOpen}>{localizeGeneratorText("Открыть бронирование ", locale)}<Cupertino name="arrow_right" size={16} /></button>
-      <button type="button" className={styles.celebrationHome} onClick={onHome}><Cupertino name="house_fill" size={15} /> {localizeGeneratorText(" На главную", locale)}</button>
-    </div>
-
-    {localizeGeneratorText(copied ? <div className={styles.copyToast} role="status"><span><Cupertino name="checkmark_circle_fill" size={18} /></span><div><strong>{localizeGeneratorText("Номер бронирования скопирован", locale)}</strong><small>{localizeGeneratorText("Вставьте этот номер брони в мобильном приложении iumrah.", locale)}</small></div></div> : null, locale)}
-  </section>;
-}
-
 export function FinalPackageStep({
   draft,
   comparisons,
@@ -379,27 +285,28 @@ export function FinalPackageStep({
   async function createBooking(profile: BookingContactProfile, telegramConsentTicket: string, proof: ContactProof) {
     if (submitting || bookingSubmitLock.current) return;
     bookingSubmitLock.current = true;
+    prepareBookingCreatedSound();
     setSubmitting(true);
     setBookingError("");
     try {
       if (draft.quote.bookingAllowed === false || !draft.quote.quoteId?.startsWith("server-") || !draft.quote.quoteProof?.trim()) throw new Error("AUTHORITATIVE_QUOTE_REQUIRED");
       const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...bookingPayload(draft, profile, locale), telegramConsentTicket }) });
-      const result = await response.json() as { booking?: { id?: string }; accessToken?: string; error?: string; telegramNotification?: string; telegramConsentExpired?: boolean };
+      const result = await response.json() as { booking?: { id?: string; createdAt?: string; status?: string; availabilityStartedAt?: string; availabilityDeadlineAt?: string }; accessToken?: string; error?: string; telegramNotification?: string; telegramConsentExpired?: boolean };
       const id = result.booking?.id ?? "";
       const accessToken = result.accessToken ?? "";
       if (!response.ok || !id || !accessToken) throw new Error(result.error || "BOOKING_CREATE_FAILED");
       setTelegramNoticeFailed(Boolean(telegramConsentTicket && (result.telegramConsentExpired || result.telegramNotification !== "sent")));
       const safeDraft: StoredWebBooking["draft"] = { ...draft, quote: { totalPackagePrice: draft.quote.totalPackagePrice, pricePerPerson: draft.quote.pricePerPerson, currency: draft.quote.currency, isEstimated: draft.quote.isEstimated, quoteId: draft.quote.quoteId } };
-      const pending: StoredWebBooking = { id, accessToken, createdAt: new Date().toISOString(), draft: safeDraft, profile, generatorTrace: buildGeneratorTrace(draft), pendingQuoteProof: draft.quote.quoteProof, pendingIdentitySync: true, pendingContact: { channel: proof.channel, verificationToken: proof.verificationToken, locale: proof.locale, expiresAt: proof.expiresAt } };
+      const pending: StoredWebBooking = { id, accessToken, createdAt: result.booking?.createdAt || new Date().toISOString(), status: result.booking?.status, availabilityStartedAt: result.booking?.availabilityStartedAt, availabilityDeadlineAt: result.booking?.availabilityDeadlineAt, draft: safeDraft, profile, generatorTrace: buildGeneratorTrace(draft), pendingQuoteProof: draft.quote.quoteProof, pendingIdentitySync: true, pendingContact: { channel: proof.channel, verificationToken: proof.verificationToken, locale: proof.locale, expiresAt: proof.expiresAt, destination: maskBookingContact(proof.channel, proof.contact) } };
       saveBooking(pending);
       clearPackageDraft();
       setProfileOpen(false);
-      setCreatedBooking(pending);
       try {
         const reconciled = await reconcileStoredBooking(pending, true);
         setCreatedBooking(reconciled.booking);
       } catch {
         // The booking itself is already saved; reconciliation can retry later from /booking.
+        setCreatedBooking(pending);
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch {
@@ -408,7 +315,7 @@ export function FinalPackageStep({
     } finally { bookingSubmitLock.current = false; setSubmitting(false); }
   }
 
-  if (createdBooking) return <BookingCelebration booking={createdBooking} telegramFailed={telegramNoticeFailed} onOpen={() => router.push("/booking")} onHome={() => router.push("/")} />;
+  if (createdBooking) return <BookingCreatedExperience booking={createdBooking} celebrate telegramFailed={telegramNoticeFailed} onOpen={() => router.push("/booking")} onDone={() => router.push("/")} />;
 
   return <div className={styles.finalPage}>
     <header className={styles.finalHeader}>

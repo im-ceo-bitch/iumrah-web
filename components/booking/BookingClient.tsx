@@ -21,8 +21,11 @@ import {
   type WebPackageDraft,
 } from "@/lib/web-package";
 import styles from "./BookingClient.module.css";
+import { BookingAppContinuation } from "./BookingAppContinuation";
 import { BookingServerHistory } from "./BookingServerHistory";
 import { GuestVerification, type ContactProof } from "@/components/booking/GuestVerification";
+import { BookingCreatedExperience } from "@/components/booking/BookingCreatedExperience";
+import { prepareBookingCreatedSound, maskBookingContact } from "@/lib/booking-created-experience";
 import { TelegramConsentControl } from "@/components/telegram/TelegramConsentControl";
 
 type Copy = {
@@ -178,6 +181,7 @@ export function BookingClient() {
   const bookingUi = localizeCopy(BOOKING_PAGE_COPY, locale, "bookingPage");
   const [draft, setDraft] = useState<WebPackageDraft | null>(null);
   const [stored, setStored] = useState<StoredWebBooking | null>(null);
+  const [celebrate, setCelebrate] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [phone, setPhone] = useState("");
@@ -225,6 +229,7 @@ export function BookingClient() {
   async function submitBooking(proof?: ContactProof) {
     if (!draft || !firstName.trim() || !lastName.trim() || !proof || submitting || bookingSubmitLock.current) return;
     bookingSubmitLock.current = true;
+    prepareBookingCreatedSound();
     setProfileOpen(false);
     setSubmitting(true);
     setError("");
@@ -235,22 +240,29 @@ export function BookingClient() {
     try {
       if (draft.quote.bookingAllowed === false || !draft.quote.quoteId?.startsWith("server-") || !draft.quote.quoteProof?.trim()) throw new Error("AUTHORITATIVE_QUOTE_REQUIRED");
       const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...bookingPayload(draft, profile, locale), telegramConsentTicket }) });
-      const result = await response.json() as { booking?: { id?: string }; accessToken?: string; error?: string; telegramNotification?: string; telegramConsentExpired?: boolean };
+      const result = await response.json() as { booking?: { id?: string; createdAt?: string; status?: string; availabilityStartedAt?: string; availabilityDeadlineAt?: string }; accessToken?: string; error?: string; telegramNotification?: string; telegramConsentExpired?: boolean };
       const bookingId = result.booking?.id ?? "";
       const accessToken = result.accessToken ?? "";
       if (!response.ok || !bookingId || !accessToken) throw new Error(result.error || "BOOKING_CREATE_FAILED");
 
       const safeQuote = { totalPackagePrice: draft.quote.totalPackagePrice, pricePerPerson: draft.quote.pricePerPerson, currency: draft.quote.currency, isEstimated: draft.quote.isEstimated, quoteId: draft.quote.quoteId };
       const safeDraft: StoredWebBooking["draft"] = { ...draft, quote: safeQuote };
-      const pending: StoredWebBooking = { id: bookingId, accessToken, createdAt: new Date().toISOString(), draft: safeDraft, profile, generatorTrace: buildGeneratorTrace(draft), pendingQuoteProof: draft.quote.quoteProof, pendingIdentitySync: true, pendingContact: { channel: proof.channel, verificationToken: proof.verificationToken, locale: proof.locale, expiresAt: proof.expiresAt } };
+      const pending: StoredWebBooking = { id: bookingId, accessToken, createdAt: result.booking?.createdAt || new Date().toISOString(), status: result.booking?.status, availabilityStartedAt: result.booking?.availabilityStartedAt, availabilityDeadlineAt: result.booking?.availabilityDeadlineAt, draft: safeDraft, profile, generatorTrace: buildGeneratorTrace(draft), pendingQuoteProof: draft.quote.quoteProof, pendingIdentitySync: true, pendingContact: { channel: proof.channel, verificationToken: proof.verificationToken, locale: proof.locale, expiresAt: proof.expiresAt, destination: maskBookingContact(proof.channel, proof.contact) } };
       saveBooking(pending);
       clearPackageDraft();
-      setStored(pending);
+      // Keep the review screen busy until the existing saved booking is reconciled.
+      // This avoids showing a finished seal before the one-time native animation.
+      try {
+        const reconciled = await reconcileStoredBooking(pending, true);
+        setStored(reconciled.booking);
+        setCelebrate(true);
+        if (!reconciled.commitOk || !reconciled.syncOk) setCommitWarning(t.syncWarning);
+      } catch {
+        setStored(pending);
+        setCommitWarning(t.syncWarning);
+      }
       setDraft(null);
-
-      const reconciled = await reconcileStoredBooking(pending, true);
-      setStored(reconciled.booking);
-      if (!reconciled.commitOk || !reconciled.syncOk) setCommitWarning(t.syncWarning);
+      window.scrollTo({ top: 0, behavior: "smooth" });
       if (telegramConsentTicket && (result.telegramConsentExpired || result.telegramNotification !== "sent")) {
         setCommitWarning(({ ru: "Бронирование создано, но Telegram не подтвердил доставку. Повторно разрешите уведомления ниже.", uz: "Bron yaratildi, lekin Telegram xabar yetkazilganini tasdiqlamadi. Quyida qayta ulang.", "uz-Cyrl": "Брон яратилди, лекин Telegram хабар етказилганини тасдиқламади. Қуйида қайта уланг.", en: "Booking created, but Telegram delivery was not confirmed. Reconnect below.", tr: "Rezervasyon oluşturuldu, ancak Telegram mesajın ulaştığını doğrulamadı. Aşağıdan yeniden bağlanın.", id: "Pemesanan dibuat, tetapi pengiriman pesan Telegram belum dikonfirmasi. Hubungkan kembali di bawah.", ms: "Tempahan dibuat, tetapi penghantaran mesej Telegram belum disahkan. Sambung semula di bawah." })[locale]);
       }
@@ -309,10 +321,8 @@ export function BookingClient() {
       { icon: "message" as const, label: "WhatsApp", value: profile.whatsapp?.trim() || bookingUi.notProvided },
     ];
 
-    return <main className={styles.page}><div className={styles.container}><section className={`${styles.stateCard} ${styles.successState}`}><span className={`${styles.stateIcon} ${styles.successIcon}`}><Symbol name="check" size={26} /></span><span className={styles.eyebrow}>{t.successKicker}</span><h1>{t.successTitle}</h1><p>{t.successBody}</p><div className={styles.bookingNumber}><small>{t.bookingId}</small><strong>{stored.bookingDisplayNumber ?? (stored.bookingNumber ? `#${String(stored.bookingNumber).padStart(4, "0")}` : "—")}</strong></div><div className={styles.successRoute}><span>{formatTripDate(stored.draft.journey.outbound.departure_at)} — {formatTripDate(stored.draft.journey.inbound.departure_at)}</span><strong>{stored.draft.originCode} → {stored.draft.journey.outbound.destination}{medinahIncluded ? " · MED" : ""} → {stored.draft.originCode}</strong></div><div className={styles.successPrice}>{formatMoney(stored.draft.quote.totalPackagePrice, stored.draft.quote.currency)}</div>{(stored.pendingQuoteProof || stored.pendingIdentitySync || stored.contactVerificationPending || commitWarning) ? <div className={styles.warning}>{commitWarning || t.syncing}</div> : null}<div className={styles.stateActions}><Link href="/support" className={styles.primaryLink}>iumrah Care <Symbol name="message" size={16} /></Link><Link href="/generator" className={styles.secondaryLink}>{t.newPackage}</Link></div></section>
-
-      <BookingServerHistory booking={stored} onChange={setStored} />
-      <div style={{ marginTop: 18 }}><TelegramConsentControl locale={locale} bookingId={stored.id} bookingToken={stored.accessToken} /></div>
+    return <main className={styles.page}><div className={styles.container}><BookingCreatedExperience booking={stored} celebrate={celebrate} warning={commitWarning} onOpen={() => { document.getElementById("booking-details")?.scrollIntoView({ behavior: "smooth" }); }} />
+      <div id="booking-details"><BookingServerHistory booking={stored} onChange={setStored} /></div>
       <section className={styles.bookingDetailsSection}>
         <div className={styles.bookingDetailsHeader}>
           <div>
@@ -337,7 +347,7 @@ export function BookingClient() {
           </div>
           <div className={styles.profileInfoGrid}>{profileRows.map((row) => <div key={row.label} className={styles.profileInfoRow}><span className={styles.profileInfoIcon}><Symbol name={row.icon} size={16} /></span><div><small>{row.label}</small><strong>{row.value}</strong></div></div>)}</div>
         </article>
-      </section></div>
+      </section>{stored.bookingDisplayNumber || stored.bookingNumber ? <BookingAppContinuation reference={stored.bookingDisplayNumber ?? `#${String(stored.bookingNumber).padStart(4, "0")}`} /> : null}</div>
 
       {profileOpen ? <ProfileCaptureSheet t={t} firstName={firstName} lastName={lastName} phone={phone} telegram={telegram} whatsapp={whatsapp} valid={valid} submitting={savingProfile} setFirstName={setFirstName} setLastName={setLastName} setPhone={setPhone} setTelegram={setTelegram} setWhatsapp={setWhatsapp} onTelegramTicket={setTelegramConsentTicket} bookingId={stored.id} bookingToken={stored.accessToken} locale={locale} onClose={() => setProfileOpen(false)} onSubmit={() => void saveProfileChanges()} /> : null}</main>;
   }

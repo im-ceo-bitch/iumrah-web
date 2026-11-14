@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { SiteLocale } from "@/lib/site-i18n";
 import { localizeCopy } from "@/lib/web-locale-bridge";
+import { Symbol } from "@/components/design/Symbol";
 import styles from "./TelegramConsentControl.module.css";
 
 type LoginResult = { id_token?: string; error?: string };
@@ -27,6 +28,7 @@ type Props = {
   bookingId?: string;
   bookingToken?: string;
   compact?: boolean;
+  appearance?: "confirmation";
 };
 
 let scriptPromise: Promise<void> | undefined;
@@ -43,7 +45,7 @@ function loadOfficialSdk() {
   return scriptPromise;
 }
 
-export function TelegramConsentControl({ locale, onTicket, bookingId, bookingToken, compact = false }: Props) {
+export function TelegramConsentControl({ locale, onTicket, bookingId, bookingToken, compact = false, appearance }: Props) {
   const t = localizeCopy(TEXT, locale, "telegramConsent");
   const [clientId, setClientId] = useState("");
   const [nonce, setNonce] = useState("");
@@ -161,11 +163,11 @@ export function TelegramConsentControl({ locale, onTicket, bookingId, bookingTok
     } catch { if (authWatchdog.current) clearTimeout(authWatchdog.current); busyRef.current = false; setBusy(false); setError(true); }
   }
 
-  return <div className={styles.control} data-compact={compact ? "true" : "false"}>
-    <div className={styles.heading}><span aria-hidden="true" className={styles.icon}>✈</span><div><strong>{t.label}</strong><p>{t.body}</p></div></div>
+  return <div className={styles.control} data-compact={compact ? "true" : "false"} data-appearance={appearance}>
+    <div className={styles.heading}><span aria-hidden="true" className={styles.icon}>{appearance === "confirmation" ? <Symbol name="message" size={21} /> : "✈"}</span><div><strong>{t.label}</strong><p>{t.body}</p></div></div>
     {enabled === false ? <small className={styles.unavailable}>{t.unavailable}</small> :
       <button type="button" className={styles.button} onClick={connect} disabled={busy || connected || !enabled || !sdkReady || !nonce}>
-        <span aria-hidden="true">{connected ? "✓" : "↗"}</span>
+        <span aria-hidden="true">{appearance === "confirmation" ? <Symbol name={connected ? "check" : "arrowRight"} size={15} /> : connected ? "✓" : "↗"}</span>
         {connected ? `${t.connected}${username ? ` · @${username}` : ""}` : busy ? t.verifying : t.button}
       </button>}
     {connected && bookingId && bookingToken ? <button type="button" className={styles.disconnect} onClick={() => void disconnect()} disabled={disconnecting}>{locale === "ru" ? "Отключить уведомления" : locale.startsWith("uz") ? "Xabarnomalarni o‘chirish" : locale === "tr" ? "Bildirimleri kapat" : locale === "id" ? "Nonaktifkan notifikasi" : locale === "ms" ? "Matikan pemberitahuan" : "Disable notifications"}</button> : null}

@@ -1,3 +1,4 @@
+import { maskBookingContact } from "@/lib/booking-created-experience";
 export type PackageTier = "economy" | "standard" | "comfort" | "luxury";
 
 export type StorefrontLeg = {
@@ -189,9 +190,11 @@ export type StoredWebBooking = {
   pendingAccountLink?: string;
   linkedAccountID?: string;
   status?: string;
-  pendingContact?: { channel: "sms" | "email"; verificationToken: string; locale: string; expiresAt?: string };
+  pendingContact?: { channel: "sms" | "email"; verificationToken: string; locale: string; expiresAt?: string; destination?: string };
   contactVerificationPending?: boolean;
   availabilityDeadlineAt?: string;
+  availabilityStartedAt?: string;
+  verifiedNotificationContact?: { channel: "sms" | "email"; destination: string };
   bookingNumber?: number | null;
   bookingDisplayNumber?: string | null;
   pilgrimID?: string | null;
@@ -773,7 +776,9 @@ async function reconcileBookingOnce(booking: StoredWebBooking, linkAccount: bool
           current = {
             ...current,
             status: firstString("status") ?? current.status,
-            availabilityDeadlineAt: firstString("availabilityDeadlineAt") ?? current.availabilityDeadlineAt,
+            availabilityDeadlineAt: firstString("availabilityDeadlineAt", "availability_deadline_at") ?? current.availabilityDeadlineAt,
+            availabilityStartedAt: firstString("availabilityStartedAt", "availability_started_at") ?? current.availabilityStartedAt,
+            createdAt: firstString("createdAt", "created_at") ?? current.createdAt,
             bookingNumber: bookingNumber ?? current.bookingNumber ?? null,
             bookingDisplayNumber: bookingDisplayNumber ?? current.bookingDisplayNumber ?? null,
             pilgrimID: pilgrimID ?? current.pilgrimID ?? null,
@@ -791,7 +796,7 @@ async function reconcileBookingOnce(booking: StoredWebBooking, linkAccount: bool
     try {
       const contact = current.pendingContact;
       const response = await fetch(`/api/package/booking/${encodeURIComponent(current.id)}/verified-${contact.channel === "sms" ? "phone" : "email"}`, { method: "POST", headers: { "content-type": "application/json", "x-booking-token": current.accessToken }, body: JSON.stringify({ verificationToken: contact.verificationToken, locale: contact.locale }) });
-      if (response.ok) { current = { ...current, contactVerificationPending: false }; delete current.pendingContact; }
+      if (response.ok) { current = { ...current, contactVerificationPending: false, verifiedNotificationContact: { channel: contact.channel, destination: contact.destination ?? (contact.channel === "sms" ? maskBookingContact("sms", current.profile?.phone ?? "") : "") } }; delete current.pendingContact; }
       else if (response.status === 400 || response.status === 409) { current = { ...current, contactVerificationPending: true }; delete current.pendingContact; }
     } catch { /* Retry the existing booking, never create another one. */ }
   }

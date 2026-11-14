@@ -907,6 +907,7 @@ html {
 
   --public-shadow-control: inset 0 1px 0 rgba(255,255,255,.44), 0 5px 16px rgba(15,18,22,.045);
   --public-shadow-card: none;
+  --public-shadow-booking-confirmation: 0 6px 12px rgba(0,0,0,.15);
   --public-shadow-card-hover: none;
   --public-shadow-panel: none;
   --public-shadow-overlay: 0 28px 80px rgba(0,0,0,.18);
@@ -938,6 +939,7 @@ html {
   --public-radius-compact: 18px;
   --public-radius-control: 22px;
   --public-radius-media: 24px;
+  --public-radius-booking-panel: 20px;
   --public-radius-card-compact: 28px;
   --public-radius-card: 30px;
   --public-radius-card-large: 34px;
