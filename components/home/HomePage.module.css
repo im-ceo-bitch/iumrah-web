@@ -1241,3 +1241,24 @@
   .eraSection { padding-top:12px; }
   .eraHeader { margin-bottom:18px; }
 }
+
+/* v11 — a concise sitemap with larger links and a quiet brand signoff. */
+.footerNav { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 22px; }
+.footerNav > div { gap:9px; }
+.footerNav > div:last-child { grid-column:auto; }
+.footerNav a { font-size:18px!important; line-height:1.35!important; font-weight:600; }
+.footerNav strong { font-size:13px!important; color:rgba(255,255,255,.52); }
+.footerContact { display:flex; flex-wrap:wrap; gap:12px 22px; }
+.footerContact a { font-size:18px; overflow-wrap:anywhere; min-width:0; }
+.footerBottom { flex-direction:column; align-items:flex-start; gap:24px; }
+.footerDomains { justify-content:flex-start; }
+.footerDomains a { font-size:14px; }
+.footerSignoff { width:100%; display:grid; gap:14px; justify-items:center; text-align:center; padding:12px 0 0; }
+.footerEndLogo { width:min(240px,72%); height:auto; filter:brightness(0) invert(1); opacity:.5; }
+.footerSignoff strong { color:rgba(255,255,255,.76); font-size:clamp(18px,4.5vw,24px); line-height:1.3; font-weight:650; }
+@media(max-width:700px){
+  .footerNav { gap:22px 16px; }
+  .footerNav > div:last-child { grid-column:1/-1; }
+  .footerContact { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px 12px; }
+  .footerContact a[href^="mailto:"] { grid-column:1/-1; }
+}

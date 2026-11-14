@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
+import { navigationCopy } from "@/lib/navigation-copy";
 import { SITE_LOCALES } from "@/lib/site-i18n";
 import { localizePhrase } from "@/lib/web-locale-bridge";
 import { useSiteDictionary, useSiteLocale } from "./SiteLocaleProvider";
@@ -48,6 +49,7 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
   const { locale, setLocale } = useSiteLocale();
   const [activePanel, setActivePanel] = useState<ActivePanel>(null);
   const open = activePanel !== null;
+  const labels = navigationCopy(locale);
   const home = pathname === "/";
   const hasHero = HERO_ROUTES.has(pathname);
   const hotelTab = pathname === "/hotels";
@@ -66,7 +68,7 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
     return () => window.removeEventListener("iumrah-discovery-mode", change);
   }, [hotelTab]);
   const tabs = ["/", "/hotels", "/booking", "/support", "/account"].map((href, index) => ({
-    href, label: (TAB_LABELS[locale] ?? TAB_LABELS.en)[index],
+    href, label: index === 0 ? labels.build : (TAB_LABELS[locale] ?? TAB_LABELS.en)[index],
     active: href === "/" ? home : pathname === href || pathname.startsWith(href + "/") || (href === "/hotels" && (pathname === "/flights" || pathname.startsWith("/flights/"))),
   }));
   const heroRef = useRef<HTMLElement>(null);
@@ -101,19 +103,16 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
     return () => { if (meta && previous !== undefined) meta.content = previous; root.style.backgroundColor = previousBackground; };
   }, [hasHero, heroPassed]);
 
-  const links = useMemo<NavItem[]>(
-    () => [
-      { href: "/", label: t.nav.home, icon: "map" },
-      { href: "/flights", label: t.nav.flights, icon: "airplane" },
-      { href: "/hotels", label: t.nav.hotels, icon: "bed" },
-      { href: "/generator", label: t.nav.configurator, icon: "sparkles" },
-      { href: "/booking", label: (TAB_LABELS[locale] ?? TAB_LABELS.en)[2], icon: "documentText" },
-      { href: "/support", label: t.nav.care, icon: "message" },
-      { href: "/help", label: ({ ru: "Центр помощи", en: "Help Center", uz: "Yordam markazi", "uz-Cyrl": "Ёрдам маркази" } as Record<string, string>)[locale] ?? "Help Center", icon: "documentText" },
-      { href: "/account", label: t.nav.account, icon: "person" },
-    ],
-    [t, locale],
-  );
+  const links: NavItem[] = [
+    { href: "/", label: labels.build, icon: "map" },
+    { href: "/flights", label: t.nav.flights, icon: "airplane" },
+    { href: "/hotels", label: t.nav.hotels, icon: "bed" },
+    { href: "/generator", label: labels.configurator, icon: "sparkles" },
+    { href: "/booking", label: (TAB_LABELS[locale] ?? TAB_LABELS.en)[2], icon: "documentText" },
+    { href: "/support", label: labels.support, icon: "message" },
+    { href: "/help", label: labels.help, icon: "documentText" },
+    { href: "/account", label: t.nav.account, icon: "person" },
+  ];
 
   useEffect(() => {
     if (!open) return;
@@ -147,7 +146,7 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
         <div className={styles.homeBrandRow}>
           <button className={styles.homeHeroControl} type="button" onClick={() => setActivePanel("menu")} aria-expanded={activePanel === "menu"} aria-label={t.nav.menuTitle}><Symbol name="menu" size={24}/></button>
           <Link href="/" aria-label="iumrah" onClick={close}><Image src="/iumrah/brand/header-wordmark-light.png" alt="iumrah" width={187} height={58} priority className={styles.homeWordmark}/></Link>
-          <button className={styles.homeHeroControl} type="button" onClick={() => setActivePanel("locale")} aria-expanded={activePanel === "locale"} aria-label={t.nav.localeTitle}><Symbol name="globe" size={24}/></button>
+          <button className={styles.homeHeroControl} type="button" onClick={() => setActivePanel("locale")} aria-expanded={activePanel === "locale"} aria-label={labels.language}><Symbol name="globe" size={24}/></button>
         </div>
         {renderTabs(true)}
         <div className={styles.heroTitle}>
@@ -160,7 +159,7 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
         <div className={styles.capsuleBrandRow}>
           <button className={styles.control} type="button" onClick={() => setActivePanel(current => current === "menu" ? null : "menu")} aria-expanded={activePanel === "menu"} aria-label={activePanel === "menu" ? localizePhrase("Close", locale) : t.nav.menuTitle}><Symbol name={activePanel === "menu" ? "close" : "menu"} size={23}/></button>
           <Link href="/" aria-label="iumrah" onClick={close}><Image src="/iumrah/brand/header-wordmark-light.png" alt="iumrah" width={187} height={58} priority className={styles.homeWordmark}/></Link>
-          <button className={styles.control} type="button" onClick={() => setActivePanel(current => current === "locale" ? null : "locale")} aria-expanded={activePanel === "locale"} aria-label={t.nav.localeTitle}><Symbol name="globe" size={23}/></button>
+          <button className={styles.control} type="button" onClick={() => setActivePanel(current => current === "locale" ? null : "locale")} aria-expanded={activePanel === "locale"} aria-label={labels.language}><Symbol name="globe" size={23}/></button>
         </div>
         {renderTabs()}
 
@@ -180,20 +179,21 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
           {activePanel === "locale" ? (
             <div className={styles.settings} data-compact="true">
               <div className={styles.settingGroup}>
-                <span>{t.nav.localeTitle}</span>
-                <div className={styles.segments}>
+                <span>{labels.language}</span>
+                <div className={styles.segments} data-language-picker="true">
                   {SITE_LOCALES.map((item) => (
                     <button
                       type="button"
                       key={item.code}
                       data-active={locale === item.code ? "true" : "false"}
+                      aria-pressed={locale === item.code}
+                      lang={item.code}
                       onClick={() => {
                         setLocale(item.code);
                         close();
                       }}
                     >
-                      <b>{item.short}</b>
-                      <small>{item.label}</small>
+                      <b>{item.label}</b>
                     </button>
                   ))}
                 </div>
@@ -202,8 +202,8 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
           ) : null}
 
           {activePanel === "menu" ? (
-            <Link href="/generator" className={styles.primaryAction} onClick={close}>
-              <span>{t.home.primaryCta}</span>
+            <Link href="/about" className={styles.primaryAction} onClick={close}>
+              <span>iumrah Project</span>
               <Symbol name="arrowRight" size={18} />
             </Link>
           ) : null}

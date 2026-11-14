@@ -380,3 +380,12 @@
 @keyframes heroTitleIn{from{opacity:.35;translate:0 -5px}to{opacity:1;translate:0 0}}
 @media(max-width:350px){.homeHero .textTabs[data-four="true"] a{font-size:clamp(9px,2.95vw,11px)}}
 @media(prefers-reduced-motion:reduce){.heroTitle strong,.heroTitle span{animation:none}}
+
+/* v11 — readable native-language names, with room for longer navigation labels. */
+.segments[data-language-picker="true"] { grid-template-columns:repeat(2,minmax(0,1fr)); border-radius:22px; }
+.segments[data-language-picker="true"] button { min-height:44px; padding:8px 6px; border-radius:17px; }
+.segments[data-language-picker="true"] button b { font-size:14px; line-height:1.2; overflow-wrap:anywhere; text-align:center; }
+.homeCapsule .textTabs { gap:5px; }
+.homeCapsule .textTabs a { flex:0 1 auto; min-width:0; font-size:clamp(10px,2.85vw,14px); white-space:normal; text-align:center; overflow-wrap:normal; }
+.homeHero .textTabs[data-four="true"] a { flex:0 1 auto; white-space:normal; text-align:center; }
+@media(max-width:350px){ .homeCapsule .textTabs { gap:3px; } .homeCapsule .textTabs a { font-size:10px; } }

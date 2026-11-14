@@ -91,3 +91,45 @@
 .fields .cta { margin-top:2px; }
 @media (max-width:390px) { .fields { padding:18px 18px 22px; gap:11px; } .fields .dateRow { gap:7px; } .fields .dateRow strong { font-size:17px; } .fields .segments button { font-size:13px; } }
 @media (max-width:350px) { .fields { padding-inline:14px; } .fields .dateRow strong { font-size:16px; } }
+
+/* Compact home search only; keep hotel/flight search and all shared sheets unchanged. */
+.compactHomeSearch .summary { min-height:62px; padding:10px 14px; }
+.compactHomeSearch .summary strong { font-size:15px; }
+.compactHomeSearch .fields { padding:8px 14px 12px; gap:4px; }
+.compactHomeSearch .fields .airportRow { min-height:44px; padding:0; }
+.compactHomeSearch .fields .airportSelect { min-height:44px; gap:8px; }
+.compactHomeSearch .fields .airportSelect > span:last-child { gap:0; }
+.compactHomeSearch .fields .airportSelect strong { font-size:17px; }
+.compactHomeSearch .iconCircle { width:34px; height:34px; }
+.compactHomeSearch .locate { width:44px; height:44px; }
+.compactHomeSearch .fields .fieldGroup { gap:3px; }
+.compactHomeSearch .fields small { font-size:11px; line-height:1.2; }
+.compactHomeSearch .fields .segments { min-height:44px; padding:2px; }
+.compactHomeSearch .fields .segments button { font-size:13px; padding:3px 4px; }
+.compactHomeSearch .fields .dateRow, .compactHomeSearch .fields .partyRow { min-height:44px; gap:8px; padding:0; }
+.compactHomeSearch .fields .dateRow > span, .compactHomeSearch .fields .partyRow > span { gap:2px; }
+.compactHomeSearch .fields .dateRow strong { font-size:18px; }
+.compactHomeSearch .fields .partyRow strong { font-size:15px; }
+.compactHomeSearch .fields .cta { min-height:44px; margin-top:2px; padding:8px 12px; font-size:15px; }
+@media(min-width:701px){
+  .compactHomeSearch .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px; padding:12px 18px 16px; }
+  .compactHomeSearch .fields > hr { display:none; }
+  .compactHomeSearch .fields .airportRow, .compactHomeSearch .fields .cta { grid-column:1/-1; }
+  .compactHomeSearch .fields .dateRow, .compactHomeSearch .fields .partyRow { border-top:1px solid #8884; padding-top:6px; }
+}
+@media(max-width:350px){ .compactHomeSearch .fields { padding-inline:10px; } .compactHomeSearch .fields .dateRow strong { font-size:16px; } .compactHomeSearch .fields .segments button { font-size:12px; } }
+
+/* Place the two route choices side by side, avoiding a whole extra row on phones. */
+@media(max-width:700px){
+  .compactHomeSearch .fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 8px; }
+  .compactHomeSearch .fields > hr { display:none; }
+  .compactHomeSearch .fields .airportRow, .compactHomeSearch .fields .dateRow, .compactHomeSearch .fields .partyRow, .compactHomeSearch .fields .cta { grid-column:1/-1; }
+  .compactHomeSearch .fields[data-route-scope="makkah"] .fieldGroup { grid-column:1/-1; }
+  .compactHomeSearch .fields .fieldGroup { grid-template-rows:minmax(26px,auto) 1fr; }
+  .compactHomeSearch .fields .fieldGroup > small { align-self:end; }
+  .compactHomeSearch .fields .segments button { font-size:12px; white-space:normal; overflow-wrap:anywhere; padding-inline:3px; }
+  .compactHomeSearch .fields .dateRow, .compactHomeSearch .fields .partyRow { border-top:1px solid #8884; padding-top:3px; }
+}
+@media(max-width:350px){ .compactHomeSearch .fields .segments button { font-size:11px; } }
+.compactHomeSearch .fields .segments { min-height:48px; }
+.compactHomeSearch .fields .segments button { min-height:44px; }

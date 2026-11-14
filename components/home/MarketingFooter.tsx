@@ -1,15 +1,19 @@
 "use client";
 
+import { navigationCopy } from "@/lib/navigation-copy";
 import { localizeCopy } from "@/lib/web-locale-bridge";
 import Image from "next/image";
 import Link from "next/link";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
-import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
+import type { LegacySiteLocale } from "@/lib/site-i18n";
 import { WorldDots } from "@/components/platform/WorldDots";
 import styles from "./HomePage.module.css";
 import storeStyles from "./MarketingFooterStores.module.css";
 
 const APP_STORE_URL = "https://apps.apple.com/uz/app/iumrah-%D0%BF%D1%80%D0%B8%D0%B2%D0%B0%D1%82%D0%BD%D0%B0%D1%8F-%D1%83%D0%BC%D1%80%D0%B0/id6759577859?l=ru";
+const SUPPORT_EMAIL = "support@iumrah.app";
+// Only show WhatsApp when the official URL is supplied. Never guess the number.
+const WHATSAPP_URL = process.env.NEXT_PUBLIC_IUMRAH_WHATSAPP_URL;
 const GOOGLE_PLAY_URL = "https://play.google.com/store/apps/details?id=com.iumrah.app&pcampaignid=web_share";
 
 type FooterCopy = {
@@ -117,6 +121,8 @@ const COPY: Record<LegacySiteLocale, FooterCopy> = {
 export function MarketingFooter() {
   const { locale } = useSiteLocale();
   const copy = localizeCopy(COPY, locale, "footer");
+  const labels = navigationCopy(locale);
+  const whatsapp = WHATSAPP_URL && /^https:\/\/(?:wa\.me|api\.whatsapp\.com|www\.whatsapp\.com|chat\.whatsapp\.com)\//i.test(WHATSAPP_URL) ? WHATSAPP_URL : null;
   return (
     <>
       <footer className={styles.marketingFooter}>
@@ -145,31 +151,25 @@ export function MarketingFooter() {
         <nav className={styles.footerNav} aria-label={copy.sitemapAria}>
           <div>
             <strong>{copy.platform}</strong>
-            <Link href="/">{copy.home}</Link>
+            <Link href="/">{labels.build}</Link>
             <Link href="/flights">{copy.flights}</Link>
             <Link href={`/${locale}/umrah`}>{copy.destinations}</Link>
             <Link href="/hotels">{copy.hotels}</Link>
-            <Link href="/generator">{copy.configurator}</Link>
+            <Link href="/generator">{labels.configurator}</Link>
             <Link href="/booking">{copy.bookings}</Link>
             <Link href="/account">{copy.id}</Link>
           </div>
           <div>
             <strong>{copy.services}</strong>
-            <Link href="/care">{copy.care}</Link>
             <Link href="/products/advisor">{copy.advisor}</Link>
             <Link href="/package-engine-system">{copy.packageEngineSystem}</Link>
-            <Link href="/journey">{copy.journey}</Link>
+            <Link href="/integrations/chatgpt">{copy.chatgpt}</Link>
           </div>
           <div>
             <strong>{copy.company}</strong>
-            <Link href="/about">{copy.about}</Link>
-            <Link href="/support">{copy.support}</Link>
-            <Link href="/help">{copy.help}</Link>
-          </div>
-          <div>
-            <strong>{copy.integrations}</strong>
-            <Link href="/integrations/telegram">{copy.telegram}</Link>
-            <Link href="/integrations/chatgpt">{copy.chatgpt}</Link>
+            <Link href="/about">iumrah Project</Link>
+            <Link href="/support">{labels.support}</Link>
+            <Link href="/help">{labels.help}</Link>
           </div>
           <div>
             <strong>{copy.policies}</strong>
@@ -182,16 +182,21 @@ export function MarketingFooter() {
 
       <div className={styles.footerContact}>
         <a href="tel:+998508898845">+998 50 889 88 45</a>
-        <a href="tg://resolve?phone=998508898845">Telegram · +998 50 889 88 45</a>
+        <a href="tg://resolve?phone=998508898845">Telegram</a>
+        <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+        {whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
       </div>
 
       <div className={styles.footerBottom}>
-        <span>© 2026 iumrah. {copy.copyright}</span>
         <span className={styles.footerDomains}>
           <a href="https://iumrah.uz">iumrah.uz</a>
           <a href="https://iumrahproject.com">iumrahproject.com</a>
           <a href="https://iumrah.app">iumrah.app</a>
         </span>
+        <div className={styles.footerSignoff}>
+          <Image src="/iumrah-logo-clean.png" alt="iumrah" width={1792} height={704} className={styles.footerEndLogo} />
+          <strong>© 2026. {labels.copyright}</strong>
+        </div>
       </div>
       </footer>
     </>
