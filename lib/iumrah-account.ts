@@ -67,7 +67,7 @@ export type PublicIdentityResponse = {
 
 function cleanOrigin(value: string | undefined) {
   const trimmed = value?.trim().replace(/\/+$/, "");
-  return trimmed || "https://iumrah.app";
+  return trimmed || "https://iumrah-backend.helloiumrah.workers.dev";
 }
 
 export function accountApiOrigin() {

@@ -2,7 +2,7 @@
 
 import { localizeCopy } from "@/lib/web-locale-bridge";
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
@@ -21,6 +21,8 @@ import {
   type WebPackageDraft,
 } from "@/lib/web-package";
 import styles from "./BookingClient.module.css";
+import { BookingServerHistory } from "./BookingServerHistory";
+import { GuestVerification, type ContactProof } from "@/components/booking/GuestVerification";
 import { TelegramConsentControl } from "@/components/telegram/TelegramConsentControl";
 
 type Copy = {
@@ -144,6 +146,8 @@ function bookingPayload(draft: WebPackageDraft, profile: BookingContactProfile, 
         flightId: `${draft.journey.outboundOfferId}|${draft.journey.inboundOfferId}`,
         makkahHotelId: draft.makkahHotel.id,
         madinahHotelId: includesMadinah ? draft.madinahHotel.id : null,
+        makkahRoomId: draft.makkahRoomId,
+        madinahRoomId: includesMadinah ? draft.madinahRoomId : null,
       },
       customization: {
         accompaniment: true,
@@ -184,6 +188,7 @@ export function BookingClient() {
   const [refundOpen, setRefundOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const bookingSubmitLock = useRef(false);
   const [savingProfile, setSavingProfile] = useState(false);
   const [error, setError] = useState("");
   const [commitWarning, setCommitWarning] = useState("");
@@ -204,12 +209,12 @@ export function BookingClient() {
         setWhatsapp(currentBooking.profile.whatsapp || "");
         setTelegram(currentBooking.profile.telegram || "");
       }
-      if (currentBooking?.pendingQuoteProof) {
+      if (currentBooking && (currentBooking.pendingQuoteProof || currentBooking.pendingIdentitySync || currentBooking.pendingContact || currentBooking.contactVerificationPending || !currentBooking.pilgrimID)) {
         void reconcileStoredBooking(currentBooking).then((result) => {
           if (cancelled) return;
           setStored(result.booking);
           if (!result.commitOk || !result.syncOk) setCommitWarning(t.syncWarning);
-        });
+        }).catch(() => { if (!cancelled) setCommitWarning(t.syncWarning); });
       }
     });
     return () => { cancelled = true; };
@@ -217,16 +222,18 @@ export function BookingClient() {
 
   const valid = Boolean(firstName.trim() && lastName.trim() && (phone.trim().length >= 6 || whatsapp.trim().length >= 6 || telegram.trim().length >= 2));
 
-  async function submitBooking() {
-    if (!draft || !valid || submitting) return;
+  async function submitBooking(proof?: ContactProof) {
+    if (!draft || !firstName.trim() || !lastName.trim() || !proof || submitting || bookingSubmitLock.current) return;
+    bookingSubmitLock.current = true;
     setProfileOpen(false);
     setSubmitting(true);
     setError("");
     setCommitWarning("");
     setProfileStatus("");
-    const profile: BookingContactProfile = { firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim(), telegram: telegram.trim(), whatsapp: whatsapp.trim() };
+    const profile: BookingContactProfile = { firstName: firstName.trim(), lastName: lastName.trim(), phone: proof.channel === "sms" ? proof.contact : undefined, telegram: telegram.trim(), whatsapp: whatsapp.trim() };
 
     try {
+      if (draft.quote.bookingAllowed === false || !draft.quote.quoteId?.startsWith("server-") || !draft.quote.quoteProof?.trim()) throw new Error("AUTHORITATIVE_QUOTE_REQUIRED");
       const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...bookingPayload(draft, profile, locale), telegramConsentTicket }) });
       const result = await response.json() as { booking?: { id?: string }; accessToken?: string; error?: string; telegramNotification?: string; telegramConsentExpired?: boolean };
       const bookingId = result.booking?.id ?? "";
@@ -235,13 +242,13 @@ export function BookingClient() {
 
       const safeQuote = { totalPackagePrice: draft.quote.totalPackagePrice, pricePerPerson: draft.quote.pricePerPerson, currency: draft.quote.currency, isEstimated: draft.quote.isEstimated, quoteId: draft.quote.quoteId };
       const safeDraft: StoredWebBooking["draft"] = { ...draft, quote: safeQuote };
-      const pending: StoredWebBooking = { id: bookingId, accessToken, createdAt: new Date().toISOString(), draft: safeDraft, profile, generatorTrace: buildGeneratorTrace(draft), pendingQuoteProof: draft.quote.quoteProof };
+      const pending: StoredWebBooking = { id: bookingId, accessToken, createdAt: new Date().toISOString(), draft: safeDraft, profile, generatorTrace: buildGeneratorTrace(draft), pendingQuoteProof: draft.quote.quoteProof, pendingIdentitySync: true, pendingContact: { channel: proof.channel, verificationToken: proof.verificationToken, locale: proof.locale, expiresAt: proof.expiresAt } };
       saveBooking(pending);
       clearPackageDraft();
       setStored(pending);
       setDraft(null);
 
-      const reconciled = await reconcileStoredBooking(pending);
+      const reconciled = await reconcileStoredBooking(pending, true);
       setStored(reconciled.booking);
       if (!reconciled.commitOk || !reconciled.syncOk) setCommitWarning(t.syncWarning);
       if (telegramConsentTicket && (result.telegramConsentExpired || result.telegramNotification !== "sent")) {
@@ -251,6 +258,7 @@ export function BookingClient() {
       // Never expose provider diagnostics or untranslated API messages to customers.
       setError(t.createError);
     } finally {
+      bookingSubmitLock.current = false;
       setSubmitting(false);
     }
   }
@@ -276,6 +284,8 @@ export function BookingClient() {
       const nextStored = { ...stored, profile: result.profile ?? profile } satisfies StoredWebBooking;
       saveBooking(nextStored);
       setStored(nextStored);
+      const reconciled = await reconcileStoredBooking(nextStored);
+      setStored(reconciled.booking);
       setProfileStatus(bookingUi.saveSuccess);
       setProfileOpen(false);
     } catch {
@@ -286,7 +296,7 @@ export function BookingClient() {
   }
 
   if (!draft && !stored) {
-    return <main className={styles.page}><section className={styles.stateCard}><span className={styles.stateIcon}><Symbol name="calendar" size={26} /></span><span className={styles.eyebrow}>{t.emptyKicker}</span><h1>{t.emptyTitle}</h1><p>{t.emptyBody}</p><Link href="/generator" className={styles.primaryLink}>{t.buildTrip}<Symbol name="chevronRight" size={16} /></Link></section></main>;
+    return <main className={styles.page}><BookingServerHistory fallback={<><p>{t.emptyBody}</p><Link href="/generator" className={styles.primaryLink}>{t.buildTrip}<Symbol name="chevronRight" size={16} /></Link></>} /></main>;
   }
 
   if (stored && !draft) {
@@ -299,8 +309,9 @@ export function BookingClient() {
       { icon: "message" as const, label: "WhatsApp", value: profile.whatsapp?.trim() || bookingUi.notProvided },
     ];
 
-    return <main className={styles.page}><div className={styles.container}><section className={`${styles.stateCard} ${styles.successState}`}><span className={`${styles.stateIcon} ${styles.successIcon}`}><Symbol name="check" size={26} /></span><span className={styles.eyebrow}>{t.successKicker}</span><h1>{t.successTitle}</h1><p>{t.successBody}</p><div className={styles.bookingNumber}><small>{t.bookingId}</small><strong>{stored.bookingDisplayNumber ?? stored.id}</strong></div><div className={styles.successRoute}><span>{formatTripDate(stored.draft.journey.outbound.departure_at)} — {formatTripDate(stored.draft.journey.inbound.departure_at)}</span><strong>{stored.draft.originCode} → {stored.draft.journey.outbound.destination}{medinahIncluded ? " · MED" : ""} → {stored.draft.originCode}</strong></div><div className={styles.successPrice}>{formatMoney(stored.draft.quote.totalPackagePrice, stored.draft.quote.currency)}</div>{(stored.pendingQuoteProof || commitWarning) ? <div className={styles.warning}>{commitWarning || t.syncing}</div> : null}<div className={styles.stateActions}><Link href="/support" className={styles.primaryLink}>iumrah Care <Symbol name="message" size={16} /></Link><Link href="/generator" className={styles.secondaryLink}>{t.newPackage}</Link></div></section>
+    return <main className={styles.page}><div className={styles.container}><section className={`${styles.stateCard} ${styles.successState}`}><span className={`${styles.stateIcon} ${styles.successIcon}`}><Symbol name="check" size={26} /></span><span className={styles.eyebrow}>{t.successKicker}</span><h1>{t.successTitle}</h1><p>{t.successBody}</p><div className={styles.bookingNumber}><small>{t.bookingId}</small><strong>{stored.bookingDisplayNumber ?? (stored.bookingNumber ? `#${String(stored.bookingNumber).padStart(4, "0")}` : "—")}</strong></div><div className={styles.successRoute}><span>{formatTripDate(stored.draft.journey.outbound.departure_at)} — {formatTripDate(stored.draft.journey.inbound.departure_at)}</span><strong>{stored.draft.originCode} → {stored.draft.journey.outbound.destination}{medinahIncluded ? " · MED" : ""} → {stored.draft.originCode}</strong></div><div className={styles.successPrice}>{formatMoney(stored.draft.quote.totalPackagePrice, stored.draft.quote.currency)}</div>{(stored.pendingQuoteProof || stored.pendingIdentitySync || stored.contactVerificationPending || commitWarning) ? <div className={styles.warning}>{commitWarning || t.syncing}</div> : null}<div className={styles.stateActions}><Link href="/support" className={styles.primaryLink}>iumrah Care <Symbol name="message" size={16} /></Link><Link href="/generator" className={styles.secondaryLink}>{t.newPackage}</Link></div></section>
 
+      <BookingServerHistory booking={stored} onChange={setStored} />
       <div style={{ marginTop: 18 }}><TelegramConsentControl locale={locale} bookingId={stored.id} bookingToken={stored.accessToken} /></div>
       <section className={styles.bookingDetailsSection}>
         <div className={styles.bookingDetailsHeader}>
@@ -312,7 +323,7 @@ export function BookingClient() {
         </div>
         {profileStatus ? <div className={styles.successNote}>{profileStatus}</div> : null}
         <div className={styles.bookingFactsGrid}>
-          <article className={styles.factCard}><span><Symbol name="calendar" size={16} /> {t.booking}</span><strong>{stored.bookingDisplayNumber ?? stored.id}</strong><small>{formatTripDate(stored.draft.journey.outbound.departure_at)} — {formatTripDate(stored.draft.journey.inbound.departure_at)}</small></article>
+          <article className={styles.factCard}><span><Symbol name="calendar" size={16} /> {t.booking}</span><strong>{stored.bookingDisplayNumber ?? (stored.bookingNumber ? `#${String(stored.bookingNumber).padStart(4, "0")}` : "—")}</strong><small>{formatTripDate(stored.draft.journey.outbound.departure_at)} — {formatTripDate(stored.draft.journey.inbound.departure_at)}</small></article>
           <article className={styles.factCard}><span><Symbol name="airplane" size={16} /> {t.flights}</span><strong>{stored.draft.originCode} → {stored.draft.journey.outbound.destination} → {stored.draft.originCode}</strong><small>{stored.draft.journey.outbound.airline} · {stored.draft.journey.outbound.flight_number}</small></article>
           <article className={styles.factCard}><span><Symbol name="bed" size={16} /> {t.hotels}</span><strong>{stored.draft.makkahHotel.name}</strong><small>{medinahIncluded ? stored.draft.madinahHotel.name : t.notIncluded}</small></article>
         </div>
@@ -386,7 +397,7 @@ export function BookingClient() {
 
       {refundOpen ? <RefundPolicySheet locale={locale} done={t.close} onClose={() => setRefundOpen(false)} /> : null}
       {paymentOpen ? <PaymentSecuritySheet locale={locale} t={t} onClose={() => setPaymentOpen(false)} /> : null}
-      {profileOpen ? <ProfileCaptureSheet t={t} firstName={firstName} lastName={lastName} phone={phone} telegram={telegram} whatsapp={whatsapp} valid={valid} submitting={submitting} setFirstName={setFirstName} setLastName={setLastName} setPhone={setPhone} setTelegram={setTelegram} setWhatsapp={setWhatsapp} onTelegramTicket={setTelegramConsentTicket} locale={locale} onClose={() => setProfileOpen(false)} onSubmit={() => void submitBooking()} /> : null}
+      {profileOpen ? <ProfileCaptureSheet t={t} firstName={firstName} lastName={lastName} phone={phone} telegram={telegram} whatsapp={whatsapp} valid={Boolean(firstName.trim() && lastName.trim())} submitting={submitting} setFirstName={setFirstName} setLastName={setLastName} setPhone={setPhone} setTelegram={setTelegram} setWhatsapp={setWhatsapp} onTelegramTicket={setTelegramConsentTicket} locale={locale} onClose={() => setProfileOpen(false)} onSubmit={(proof) => void submitBooking(proof)} /> : null}
     </main>
   );
 }
@@ -488,10 +499,11 @@ function PolicyRule({ rule }: { rule: CheckoutPolicyPoint }) {
 
 function ProfileCaptureSheet({ t, firstName, lastName, phone, telegram, whatsapp, valid, submitting, setFirstName, setLastName, setPhone, setTelegram, setWhatsapp, onTelegramTicket, bookingId, bookingToken, locale, onClose, onSubmit }: {
   t: Copy; firstName: string; lastName: string; phone: string; telegram: string; whatsapp: string; valid: boolean; submitting: boolean;
-  setFirstName: (value: string) => void; setLastName: (value: string) => void; setPhone: (value: string) => void; setTelegram: (value: string) => void; setWhatsapp: (value: string) => void; onTelegramTicket: (ticket: string) => void; bookingId?: string; bookingToken?: string; locale: SiteLocale; onClose: () => void; onSubmit: () => void;
+  setFirstName: (value: string) => void; setLastName: (value: string) => void; setPhone: (value: string) => void; setTelegram: (value: string) => void; setWhatsapp: (value: string) => void; onTelegramTicket: (ticket: string) => void; bookingId?: string; bookingToken?: string; locale: SiteLocale; onClose: () => void; onSubmit: (proof?: ContactProof) => void;
 }) {
-  const action = <button type="button" className={styles.sheetNavAction} disabled={!valid || submitting} onClick={onSubmit}>{submitting ? <span className={styles.spinner} /> : t.save}</button>;
-  return <BottomSheet title={t.profileTitle} onClose={onClose} action={action}><div className={styles.profileFormBody}><section className={styles.profileInfoSection}><p>{t.profileBody}</p></section><small className={styles.profileSectionTitle}>{t.profileSection}</small><div className={styles.form}><label><span>{t.firstName}</span><input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" /></label><label><span>{t.lastName}</span><input value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" /></label><label><span>{t.phone}</span><input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label><label><span>{t.telegram}</span><input value={telegram} onChange={(event) => setTelegram(event.target.value)} autoCapitalize="none" placeholder="@username" /></label><label><span>{t.whatsapp}</span><input value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label></div><TelegramConsentControl locale={locale} bookingId={bookingId} bookingToken={bookingToken} compact onTicket={(ticket) => onTelegramTicket(ticket)} /></div></BottomSheet>;
+  const [proof, setProof] = useState<ContactProof | null>(null);
+  const action = <button type="button" className={styles.sheetNavAction} disabled={!valid || submitting || (!bookingId && !proof)} onClick={() => onSubmit(proof ?? undefined)}>{submitting ? <span className={styles.spinner} /> : t.save}</button>;
+  return <BottomSheet title={t.profileTitle} onClose={onClose} action={action}><div className={styles.profileFormBody}><section className={styles.profileInfoSection}><p>{t.profileBody}</p></section><small className={styles.profileSectionTitle}>{t.profileSection}</small><div className={styles.form}><label><span>{t.firstName}</span><input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" /></label><label><span>{t.lastName}</span><input value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" /></label>{bookingId ? <label><span>{t.phone}</span><input value={phone} onChange={(event) => setPhone(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label> : null}<label><span>{t.telegram}</span><input value={telegram} onChange={(event) => setTelegram(event.target.value)} autoCapitalize="none" placeholder="@username" /></label><label><span>{t.whatsapp}</span><input value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label></div>{!bookingId ? <GuestVerification locale={locale} onVerified={setProof} busy={submitting} /> : null}<TelegramConsentControl locale={locale} bookingId={bookingId} bookingToken={bookingToken} compact onTicket={(ticket) => onTelegramTicket(ticket)} /></div></BottomSheet>;
 }
 
 function BottomSheet({ title, onClose, action, children }: { title: string; onClose: () => void; action?: ReactNode; children: ReactNode }) {

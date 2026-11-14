@@ -7,6 +7,7 @@ import { PublicButton, PublicButtonLink, PublicTextField } from "@/components/pu
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { IumrahAccountProfile, PublicIdentityTrip } from "@/lib/iumrah-account";
 import styles from "./AccountExperience.module.css";
+import { AccountCodeAuth } from "./AccountCodeAuth";
 
 type DashboardTrip = PublicIdentityTrip & { pilgrimID?: string };
 type Dashboard = {
@@ -354,6 +355,7 @@ export function AccountExperience() {
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [legacyPassword, setLegacyPassword] = useState(false);
   const googleMount = useRef<HTMLDivElement | null>(null);
 
   const loadDashboard = useCallback(async () => {
@@ -378,7 +380,8 @@ export function AccountExperience() {
     return () => window.clearTimeout(task);
   }, []);
 
-  const activeTrip = useMemo(() => dashboard?.trips.find((trip) => !isPastTrip(trip)) ?? null, [dashboard]);
+  const activeTrips = useMemo(() => dashboard?.trips.filter((trip) => !isPastTrip(trip)) ?? [], [dashboard]);
+  const activeTrip = activeTrips[0] ?? null;
   const pastTrips = useMemo(() => dashboard?.trips.filter(isPastTrip) ?? [], [dashboard]);
 
   async function submit(event: FormEvent) {
@@ -399,6 +402,7 @@ export function AccountExperience() {
 
   function switchAuthMode(mode: "login" | "register" | "recovery") {
     setAuthMode(mode);
+    setLegacyPassword(false);
     setAuthStep("form");
     setChallengeID("");
     setVerificationCode("");
@@ -565,7 +569,9 @@ export function AccountExperience() {
               <button type="button" role="tab" aria-selected={authMode === "register"} data-active={authMode === "register" ? "true" : "false"} onClick={() => switchAuthMode("register")}>{authCopy.registerTab}</button>
             </div> : null}
 
-            {authMode === "login" ? <form onSubmit={submit} className={styles.form}>
+            {authMode !== "recovery" && !legacyPassword ? <AccountCodeAuth key={authMode} mode={authMode} locale={locale} device={() => deviceIdentity(locale)} onSuccess={loadDashboard} message={code => errorMessage(code, locale)} /> : null}
+            {authMode !== "recovery" ? <button type="button" className={styles.textAction} onClick={() => setLegacyPassword(value => !value)}>{legacyPassword ? ({ru:"Войти по коду",en:"Use a code",uz:"Kod orqali", "uz-Cyrl":"Код орқали",tr:"Kod ile",id:"Gunakan kode",ms:"Guna kod"})[locale] : ({ru:"Использовать пароль",en:"Use a password",uz:"Parol orqali", "uz-Cyrl":"Парол орқали",tr:"Şifre kullan",id:"Gunakan kata sandi",ms:"Guna kata laluan"})[locale]}</button> : null}
+            {authMode === "login" && legacyPassword ? <form onSubmit={submit} className={styles.form}>
               <PublicTextField label={copy.idOrEmail} hint={copy.idHint} leadingIcon="person" value={identifier} onChange={(event) => setIdentifier(event.target.value.slice(0, 254))} autoComplete="username" inputMode={identifier.includes("@") ? "email" : "text"} placeholder="00000016 / name@example.com" required />
               <PublicTextField label={copy.password} leadingIcon="lock" type="password" value={password} onChange={(event) => setPassword(event.target.value.slice(0, 128))} autoComplete="current-password" required />
               <button type="button" className={styles.textAction} onClick={() => { setEmail(identifier.includes("@") ? identifier : ""); switchAuthMode("recovery"); }}>{authCopy.forgotPassword}</button>
@@ -574,7 +580,7 @@ export function AccountExperience() {
               <PublicButton type="submit" disabled={working || password.length < 8 || !identifier.trim()} trailingIcon="arrowRight">{working ? copy.signingIn : copy.signIn}</PublicButton>
             </form> : null}
 
-            {authMode === "register" ? <>
+            {authMode === "register" && legacyPassword ? <>
               <div className={styles.modeIntro}><strong>{authCopy.registerTab}</strong><p>{authCopy.registrationBody}</p></div>
               {authStep === "form" ? <form onSubmit={startRegistration} className={styles.form}>
                 <div className={styles.nameGrid}>
@@ -653,7 +659,7 @@ export function AccountExperience() {
 
       <section className={styles.tripSection}>
         <div className={styles.sectionHeading}><span>{copy.activeTrip}</span><h2>{activeTrip ? statusLabel(activeTrip.status, locale) : copy.noTrips}</h2></div>
-        {activeTrip ? <TripCard trip={activeTrip} copy={copy} locale={locale} /> : <div className={styles.emptyState}><span><Symbol name="map" size={23} /></span><div><strong>{copy.noTrips}</strong><p>{copy.noTripsBody}</p></div><PublicButtonLink href="/generator" size="compact" trailingIcon="arrowRight">{copy.createCta}</PublicButtonLink></div>}
+        {activeTrip ? <div className={styles.pastGrid}>{activeTrips.map(trip => <TripCard key={trip.bookingID} trip={trip} copy={copy} locale={locale} />)}</div> : <div className={styles.emptyState}><span><Symbol name="map" size={23} /></span><div><strong>{copy.noTrips}</strong><p>{copy.noTripsBody}</p></div><PublicButtonLink href="/generator" size="compact" trailingIcon="arrowRight">{copy.createCta}</PublicButtonLink></div>}
       </section>
 
       {pastTrips.length ? <section className={styles.tripSection}><div className={styles.sectionHeading}><span>{copy.previousTrips}</span><h2>{pastTrips.length}</h2></div><div className={styles.pastGrid}>{pastTrips.map((trip) => <TripCard key={trip.bookingID} trip={trip} copy={copy} locale={locale} />)}</div></section> : null}

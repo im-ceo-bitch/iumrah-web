@@ -1,3 +1,3 @@
-import { unifiedProxy } from "@/lib/unified-backend-proxy";
+import { forwardCanonicalBooking } from "@/lib/canonical-booking-server";
 export const dynamic = "force-dynamic";
-export const POST = unifiedProxy;
+export async function POST(request: Request) { return forwardCanonicalBooking(request, "/api/bookings"); }

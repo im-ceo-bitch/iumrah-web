@@ -1,7 +1,7 @@
 // Both custom domains are the same worker. Never proxy a request to the other domain.
 const HOSTS=new Set(['iumrah.uz','iumrah.app']);
 const disabled=/^\/(?:api\/mcp(?:-secure)?(?:\/|$)|oauth(?:\/|$)|iumrah-plugin-auth(?:\/|$)|integrations\/chatgpt(?:\/|$)|\.well-known\/(?:oauth-authorization-server|oauth-protected-resource|openai-apps-challenge)(?:\/|$))/i;
-const direct=/^\/(?:api\/package(?:\/|$)|api\/catalog\/hotels(?:\/|$)|\.well-known\/apple-app-site-association$)/;
+const direct=/^\/(?:api\/package(?:\/|$)|api\/catalog\/(?:hotels|ziyarats)(?:\/|$)|api\/(?:bookings|chat|telegram|internal\/telegram|admin\/bookings|admin\/chats|auth\/staff)(?:\/|$)|\.well-known\/apple-app-site-association$)/;
 const unavailable=(status,error)=>Response.json({ok:false,error},{status,headers:{'cache-control':'no-store'}});
 export async function routeUz(request,env,ctx,local) {
   const url=new URL(request.url);
@@ -19,7 +19,17 @@ export async function routeUz(request,env,ctx,local) {
     try{
       // Preserve the original request host, authentication and body for the
       // backend. Service binding dispatches internally regardless of DNS.
-      return await env.IUMRAH_BACKEND.fetch(request);
+      const headers=new Headers(request.headers);
+      // Web account sessions are host-only HttpOnly cookies; the shared client
+      // API uses bearer auth. Do not override explicit booking-token auth.
+      if(/^\/api\/catalog\/hotels\/client(?:\/|$)/.test(pathname)&&!headers.has('authorization')&&!headers.has('x-booking-token')){
+        const cookie=headers.get('cookie')?.match(/(?:^|;\s*)iumrah_account_session=([^;]+)/)?.[1];
+        if(cookie){try{const token=decodeURIComponent(cookie);if(/^[A-Za-z0-9_-]{24,256}$/.test(token))headers.set('authorization',`Bearer ${token}`)}catch{/* Invalid cookie: backend returns unauthorized. */}}
+      }
+      const upstream=await env.IUMRAH_BACKEND.fetch(new Request(request,{headers,redirect:'manual'}));
+      const responseHeaders=new Headers(upstream.headers);
+      if(/^\/api\/(?:bookings|chat|telegram|account|auth|admin|internal|catalog\/hotels\/client|package\/(?:booking|client\/account|quote))/.test(pathname))responseHeaders.set('cache-control','private, no-store');
+      return new Response(upstream.body,{status:upstream.status,statusText:upstream.statusText,headers:responseHeaders});
     }catch(error){console.error('[iumrah-backend]',pathname,error?.message);return unavailable(502,'BACKEND_UNAVAILABLE')}
   }
   if(!['GET','HEAD','OPTIONS'].includes(request.method)&&!/^\/api(?:\/|$)/i.test(pathname))return unavailable(405,'METHOD_NOT_ALLOWED');

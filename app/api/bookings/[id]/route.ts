@@ -1,4 +1,8 @@
-import { unifiedProxy } from "@/lib/unified-backend-proxy";
+import { forwardCanonicalBooking } from "@/lib/canonical-booking-server";
 export const dynamic = "force-dynamic";
-export const GET = unifiedProxy;
-export const PATCH = unifiedProxy;
+async function handle(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return forwardCanonicalBooking(request, `/api/bookings/${encodeURIComponent(id)}`);
+}
+export const GET = handle;
+export const PATCH = handle;

@@ -1,5 +1,3 @@
-import { targetUrl as apiUrl, targetFetch, type BackendTarget } from "@/lib/backend-transport";
-
 export type PackageTier = "economy" | "standard" | "comfort" | "luxury";
 
 export type StorefrontLeg = {
@@ -30,6 +28,7 @@ export type CuratedFlightRecommendation = {
   recommendationLabel: string;
   offerType: string | null;
   journeyRole: string | null;
+  catalogSource?: "flight_hub";
 };
 
 export type StorefrontFlightOption = {
@@ -108,6 +107,7 @@ export type PackageQuote = {
   isEstimated: boolean;
   quoteId: string;
   quoteProof: string;
+  bookingAllowed?: boolean;
 };
 
 // Public storefront previews intentionally do not carry a quote proof. The
@@ -174,7 +174,7 @@ export type GeneratorTrace = {
   outbound: Record<string, unknown>;
   inbound: Record<string, unknown>;
   makkahHotel: Record<string, unknown>;
-  madinahHotel: Record<string, unknown>;
+  madinahHotel: Record<string, unknown> | null;
 };
 
 export type StoredWebBooking = {
@@ -185,6 +185,13 @@ export type StoredWebBooking = {
   profile?: BookingContactProfile;
   generatorTrace?: GeneratorTrace;
   pendingQuoteProof?: string;
+  pendingIdentitySync?: boolean;
+  pendingAccountLink?: string;
+  linkedAccountID?: string;
+  status?: string;
+  pendingContact?: { channel: "sms" | "email"; verificationToken: string; locale: string; expiresAt?: string };
+  contactVerificationPending?: boolean;
+  availabilityDeadlineAt?: string;
   bookingNumber?: number | null;
   bookingDisplayNumber?: string | null;
   pilgrimID?: string | null;
@@ -261,6 +268,18 @@ function futureDate(days: number) {
   return date.toISOString().slice(0, 10);
 }
 
+/** Server callers can use a Cloudflare service binding without leaving the account. */
+export type BackendTarget = string | { origin: string; fetch: typeof fetch };
+
+function apiUrl(path: string, baseUrl?: BackendTarget) {
+  if (!baseUrl) return path;
+  return new URL(path, typeof baseUrl === "string" ? baseUrl : baseUrl.origin).toString();
+}
+
+function backendRequest(target: BackendTarget | undefined, url: string, init?: RequestInit): Promise<Response> {
+  return target && typeof target !== "string" ? target.fetch(url, init) : fetch(url, init);
+}
+
 export async function fetchCuratedRecommendations(origin: string, baseUrl?: BackendTarget): Promise<CuratedFlightRecommendation[]> {
   const params = new URLSearchParams({
     umrah_origin: origin.toUpperCase(),
@@ -271,14 +290,18 @@ export async function fetchCuratedRecommendations(origin: string, baseUrl?: Back
     // read so the web catalogue is not silently narrowed to that default page.
     limit: "500",
   });
-  // Both public domains use the same local storefront routes; server reads use the backend service binding.
+  // Browser traffic can arrive through both iumrah.app and iumrah.uz. The
+  // PackageEngine route is canonical on iumrah.app, while a relative /api/package
+  // request on another public domain may hit a different/stale worker route.
+  // Keep browser reads on a same-origin storefront proxy; that proxy forwards to
+  // the canonical PackageEngine without CORS and makes desktop/mobile identical.
   const endpoint = baseUrl
     ? apiUrl(`/api/package/flights/recommendations?${params.toString()}`, baseUrl)
     : `/api/storefront/flight-recommendations?${params.toString()}`;
-  const response = await targetFetch(endpoint, { cache: "no-store" }, baseUrl);
+  const response = await backendRequest(baseUrl, endpoint, { cache: "no-store" });
   const body = await response.json().catch(() => null) as { ok?: boolean; recommendations?: CuratedFlightRecommendation[]; error?: string } | null;
   if (!response.ok || !body?.ok) throw new Error(body?.error || "FLIGHTS_UNAVAILABLE");
-  return (Array.isArray(body.recommendations) ? body.recommendations : []).filter((item) => item.nonstop);
+  return (Array.isArray(body.recommendations) ? body.recommendations : []).filter((item) => item.nonstop && item.catalogSource !== "flight_hub" && !item.id.startsWith("hub:"));
 }
 
 export async function fetchStorefrontFlightBoard(origin = "TAS", baseUrl?: BackendTarget): Promise<StorefrontFlightBoardResponse> {
@@ -288,7 +311,7 @@ export async function fetchStorefrontFlightBoard(origin = "TAS", baseUrl?: Backe
     // source of truth when the backend supports a larger page size.
     limit: "500",
   });
-  const response = await targetFetch(apiUrl(`/api/package/storefront/flights?${params.toString()}`, baseUrl), { cache: "no-store" }, baseUrl);
+  const response = await backendRequest(baseUrl, apiUrl(`/api/package/storefront/flights?${params.toString()}`, baseUrl), { cache: "no-store" });
   const body = await response.json() as StorefrontFlightBoardResponse & { error?: string };
   if (!response.ok || !body.ok || !Array.isArray(body.options)) {
     throw new Error(body.error || "STOREFRONT_FLIGHTS_UNAVAILABLE");
@@ -422,7 +445,7 @@ export async function resolvePublishedSelection(input: {
   const endpoint = baseUrl
     ? apiUrl("/api/package/flights/recommendations/resolve", baseUrl)
     : "/api/storefront/flight-resolve";
-  const response = await targetFetch(endpoint, {
+  const response = await backendRequest(baseUrl, endpoint, {
     method: "POST",
     headers: { "content-type": "application/json" },
     cache: "no-store",
@@ -436,7 +459,7 @@ export async function resolvePublishedSelection(input: {
       returnOrigin: input.returnOrigin ?? "JED",
       returnDestination: input.origin.toUpperCase(),
     }),
-  }, baseUrl);
+  });
   // Safari can surface an HTML error page as an opaque parsing exception.
   // Keep UI failures machine-readable and do not proceed with an invalid fare.
   const body = await response.json().catch(() => null) as ResolveResponse | null;
@@ -459,7 +482,7 @@ export async function fetchPrimaryHotel(tier: PackageTier, city: "Makkah" | "Mad
   const stars = hotelStarsForTier(tier);
   const path = `/api/package/primary-hotel?tier=${tier}&stars=${stars}&city=${encodeURIComponent(city)}`;
   const url = baseUrl ? apiUrl(path, baseUrl) : `/api/storefront/primary-hotel?tier=${tier}&stars=${stars}&city=${encodeURIComponent(city)}`;
-  const response = await targetFetch(url, { cache: "no-store" }, baseUrl);
+  const response = await backendRequest(baseUrl, url, { cache: "no-store" });
   const body = await response.json().catch(() => null) as (PrimaryHotelResolution & { error?: string }) | null;
   if (!response.ok || !body?.ok) throw new Error(body?.error || "HOTEL_UNAVAILABLE");
   return body;
@@ -469,7 +492,7 @@ export async function fetchHotelDetail(id: string, baseUrl?: BackendTarget): Pro
   const url = baseUrl
     ? apiUrl(`/api/catalog/hotels/${encodeURIComponent(id)}`, baseUrl)
     : `/api/storefront/hotel-detail?id=${encodeURIComponent(id)}`;
-  const response = await targetFetch(url, { cache: "no-store" }, baseUrl);
+  const response = await backendRequest(baseUrl, url, { cache: "no-store" });
   const body = await response.json().catch(() => null) as { ok?: boolean; hotel?: HotelSummary; error?: string } | null;
   if (!response.ok || !body?.hotel) throw new Error(body?.error || "HOTEL_DETAIL_UNAVAILABLE");
   return body.hotel;
@@ -479,7 +502,7 @@ export async function fetchRoomCategories(hotelId: string, baseUrl?: BackendTarg
   const url = baseUrl
     ? apiUrl(`/api/package/hotel/${encodeURIComponent(hotelId)}/room-categories`, baseUrl)
     : `/api/storefront/hotel-rooms?id=${encodeURIComponent(hotelId)}`;
-  const response = await targetFetch(url, { cache: "no-store" }, baseUrl);
+  const response = await backendRequest(baseUrl, url, { cache: "no-store" });
   const body = await response.json().catch(() => null) as { ok?: boolean; categories?: RoomCategory[]; error?: string } | null;
   if (!response.ok || !body?.ok) throw new Error(body?.error || "ROOMS_UNAVAILABLE");
   return body.categories ?? [];
@@ -567,11 +590,11 @@ export async function requestPackageQuote(input: {
     },
   };
   const quoteUrl = baseUrl ? apiUrl("/api/package/quote", baseUrl) : "/api/storefront/package-quote";
-  const response = await targetFetch(quoteUrl, {
+  const response = await backendRequest(baseUrl, quoteUrl, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
-  }, baseUrl);
+  });
   const result = await response.json().catch(() => null) as { ok?: boolean; quote?: PackageQuote; error?: string } | null;
   if (!response.ok || !result?.ok || !result.quote) throw new Error(result?.error || "QUOTE_UNAVAILABLE");
   return result.quote;
@@ -592,7 +615,7 @@ export async function requestHotelStorefrontQuote(input: {
   inboundDestination: string;
   inboundDate: string;
 }, baseUrl?: BackendTarget): Promise<StorefrontPreviewQuote> {
-  const response = await targetFetch(apiUrl("/api/package/storefront/quote", baseUrl), {
+  const response = await backendRequest(baseUrl, apiUrl("/api/package/storefront/quote", baseUrl), {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
@@ -612,7 +635,7 @@ export async function requestHotelStorefrontQuote(input: {
         inboundDate: input.inboundDate,
       },
     }),
-  }, baseUrl);
+  });
   const result = await response.json() as { ok?: boolean; quote?: StorefrontPreviewQuote; error?: string };
   if (!response.ok || !result.ok || !result.quote) throw new Error(result.error || "STOREFRONT_QUOTE_UNAVAILABLE");
   return result.quote;
@@ -655,11 +678,20 @@ export function buildGeneratorTrace(draft: WebPackageDraft | StoredWebBooking["d
     outbound: flightSnapshot(draft.journey.outbound, draft.journey.outboundOfferId),
     inbound: flightSnapshot(draft.journey.inbound, draft.journey.inboundOfferId),
     makkahHotel: hotelSnapshot(draft.makkahHotel, draft.makkahRoomId),
-    madinahHotel: hotelSnapshot(draft.madinahHotel, draft.madinahRoomId),
+    madinahHotel: draft.stay.madinahNights > 0 ? hotelSnapshot(draft.madinahHotel, draft.madinahRoomId) : null,
   };
 }
 
-export async function reconcileStoredBooking(booking: StoredWebBooking): Promise<{ booking: StoredWebBooking; commitOk: boolean; syncOk: boolean }> {
+type BookingSyncResult = { booking: StoredWebBooking; commitOk: boolean; syncOk: boolean };
+const bookingSyncInFlight = new Map<string, Promise<BookingSyncResult>>();
+export function reconcileStoredBooking(booking: StoredWebBooking, linkAccount = false): Promise<BookingSyncResult> {
+  const existing = bookingSyncInFlight.get(booking.id);
+  if (existing) return existing;
+  const operation = reconcileBookingOnce(booking, linkAccount).finally(() => bookingSyncInFlight.delete(booking.id));
+  bookingSyncInFlight.set(booking.id, operation);
+  return operation;
+}
+async function reconcileBookingOnce(booking: StoredWebBooking, linkAccount: boolean): Promise<BookingSyncResult> {
   let current = booking;
   let commitOk = !booking.pendingQuoteProof;
   if (booking.pendingQuoteProof) {
@@ -679,6 +711,30 @@ export async function reconcileStoredBooking(booking: StoredWebBooking): Promise
     } catch { commitOk = false; }
   }
   let syncOk = false;
+  // Account link before operational sync: avoids assigning a new guest identity
+  // to a trip that belongs to the authenticated account. A guest is valid too.
+  let linkOk = true;
+  try {
+    if (!current.linkedAccountID && (linkAccount || current.pendingAccountLink)) {
+      const session = await fetch("/api/account/session", { cache: "no-store" });
+      if (session.ok) {
+        const identity = await session.json() as { account?: { iumrahID?: string } };
+        const targetID = identity.account?.iumrahID;
+        if (!targetID || (current.pendingAccountLink && current.pendingAccountLink !== targetID)) throw new Error("ACCOUNT_CHANGED");
+        current = { ...current, pendingAccountLink: targetID };
+        saveBooking(current);
+        const linked = await fetch("/api/account/link-booking", { method: "POST", headers: { "content-type": "application/json", "x-booking-token": current.accessToken }, body: JSON.stringify({ bookingID: current.id }) });
+        linkOk = linked.ok;
+        current = { ...current, pendingAccountLink: linked.ok ? undefined : targetID };
+        if (linked.ok) {
+          const data = await linked.json() as { pilgrimID?: string; bookingNumber?: number; bookingDisplayNumber?: string };
+          current = { ...current, linkedAccountID: identity.account?.iumrahID, pilgrimID: data.pilgrimID ?? current.pilgrimID, iumrahID: data.pilgrimID ?? current.iumrahID, bookingNumber: data.bookingNumber ?? current.bookingNumber, bookingDisplayNumber: data.bookingDisplayNumber ?? current.bookingDisplayNumber };
+          saveBooking(current);
+        }
+      } else if (session.status !== 401 || current.pendingAccountLink) { linkOk = false; }
+    }
+  } catch { linkOk = false; }
+  if (!linkOk) { current = { ...current, pendingIdentitySync: true }; saveBooking(current); return { booking: current, commitOk, syncOk: false }; }
   try {
     const profile = current.profile;
     const trace = current.generatorTrace ?? buildGeneratorTrace(current.draft);
@@ -716,6 +772,8 @@ export async function reconcileStoredBooking(booking: StoredWebBooking): Promise
         if (bookingNumber !== null || bookingDisplayNumber || pilgrimID || iumrahID) {
           current = {
             ...current,
+            status: firstString("status") ?? current.status,
+            availabilityDeadlineAt: firstString("availabilityDeadlineAt") ?? current.availabilityDeadlineAt,
             bookingNumber: bookingNumber ?? current.bookingNumber ?? null,
             bookingDisplayNumber: bookingDisplayNumber ?? current.bookingDisplayNumber ?? null,
             pilgrimID: pilgrimID ?? current.pilgrimID ?? null,
@@ -726,6 +784,20 @@ export async function reconcileStoredBooking(booking: StoredWebBooking): Promise
       } catch { /* Some sync implementations return an empty body; the booking remains valid. */ }
     }
   } catch { syncOk = false; }
+  if (current.pendingContact?.expiresAt && Date.parse(current.pendingContact.expiresAt) <= Date.now()) {
+    current = { ...current, contactVerificationPending: true }; delete current.pendingContact;
+  }
+  if (current.pendingContact && (current.bookingDisplayNumber || current.bookingNumber) && current.pilgrimID) {
+    try {
+      const contact = current.pendingContact;
+      const response = await fetch(`/api/package/booking/${encodeURIComponent(current.id)}/verified-${contact.channel === "sms" ? "phone" : "email"}`, { method: "POST", headers: { "content-type": "application/json", "x-booking-token": current.accessToken }, body: JSON.stringify({ verificationToken: contact.verificationToken, locale: contact.locale }) });
+      if (response.ok) { current = { ...current, contactVerificationPending: false }; delete current.pendingContact; }
+      else if (response.status === 400 || response.status === 409) { current = { ...current, contactVerificationPending: true }; delete current.pendingContact; }
+    } catch { /* Retry the existing booking, never create another one. */ }
+  }
+  syncOk = syncOk && Boolean(current.pilgrimID && (current.bookingDisplayNumber || current.bookingNumber)) && !current.pendingContact && !current.contactVerificationPending;
+  current = { ...current, pendingIdentitySync: !syncOk };
+  saveBooking(current);
   return { booking: current, commitOk, syncOk };
 }
 
@@ -743,13 +815,21 @@ export function loadPackageDraft(): WebPackageDraft | null {
 }
 
 export function saveBooking(booking: StoredWebBooking) {
-  window.localStorage.setItem(BOOKING_KEY, JSON.stringify(booking));
+  // A short-lived contact proof is not retained in persistent browser storage.
+  const { pendingContact, ...persistent } = booking;
+  if (pendingContact) window.sessionStorage.setItem(`${BOOKING_KEY}.contact.${booking.id}`, JSON.stringify(pendingContact));
+  else window.sessionStorage.removeItem(`${BOOKING_KEY}.contact.${booking.id}`);
+  window.localStorage.setItem(BOOKING_KEY, JSON.stringify({ ...persistent, contactVerificationPending: Boolean(pendingContact || persistent.contactVerificationPending) }));
 }
 
 export function loadBooking(): StoredWebBooking | null {
   try {
     const value = window.localStorage.getItem(BOOKING_KEY);
-    return value ? JSON.parse(value) as StoredWebBooking : null;
+    if (!value) return null;
+    const booking = JSON.parse(value) as StoredWebBooking;
+    const proof = window.sessionStorage.getItem(`${BOOKING_KEY}.contact.${booking.id}`);
+    if (proof) booking.pendingContact = JSON.parse(proof) as StoredWebBooking["pendingContact"];
+    return booking;
   } catch { return null; }
 }
 
@@ -818,7 +898,10 @@ function normalizeHotelListItem(hotel: HotelListItem): HotelSummary {
 }
 
 export async function fetchHotelsByCity(city: "Makkah" | "Madinah", baseUrl?: BackendTarget): Promise<HotelSummary[]> {
-  // Both domains use the same local route. Server builders receive the direct backend transport.
+  // Browser traffic may be served from iumrah.uz while the canonical Hotels Worker
+  // is routed on iumrah.app. Keep the browser same-origin and let our Next route
+  // proxy the canonical database API. Server builders receive baseUrl explicitly
+  // and continue talking to the canonical backend directly.
   if (!baseUrl) {
     const response = await fetch(`/api/storefront/hotels?city=${encodeURIComponent(city)}`, { cache: "no-store" });
     const body = await response.json() as { hotels?: HotelListItem[]; error?: string };
@@ -833,7 +916,7 @@ export async function fetchHotelsByCity(city: "Makkah" | "Madinah", baseUrl?: Ba
     ? ["Makkah"]
     : ["Madinah", "Medina", "Madina", "Medinah", "Al Madinah", "Al Medina", "Madinah Al Munawwarah", "Al Madinah Al Munawwarah"];
   const settled = await Promise.allSettled(aliases.map(async (alias) => {
-    const response = await targetFetch(apiUrl(`/api/catalog/hotels?city=${encodeURIComponent(alias)}`, baseUrl), { cache: "no-store" }, baseUrl);
+    const response = await backendRequest(baseUrl, apiUrl(`/api/catalog/hotels?city=${encodeURIComponent(alias)}`, baseUrl), { cache: "no-store" });
     const body = await response.json() as { hotels?: HotelListItem[]; error?: string };
     if (!response.ok) throw new Error(body.error || "HOTELS_UNAVAILABLE");
     return (body.hotels ?? []).map(normalizeHotelListItem);
