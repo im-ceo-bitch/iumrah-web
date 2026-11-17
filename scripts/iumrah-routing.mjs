@@ -1,6 +1,6 @@
 // Single production Worker for both domains. Native API requests go directly to
 // the backend service binding; public pages and Web API adapters stay local.
-export const HOSTS = ['iumrah.app', 'iumrah.uz'];
+export const HOSTS = ['iumrah.app', 'iumrah.uz', 'iumrah.us'];
 export const BACKEND = 'https://iumrah-backend.helloiumrah.workers.dev';
 const HOP = new Set(['connection','keep-alive','proxy-authenticate','proxy-authorization','te','trailer','transfer-encoding','upgrade','host']);
 const privateHeaders = /^(?:cf-|x-forwarded-|forwarded$|x-middleware-|x-original-url$|x-rewrite-url$)/i;
@@ -38,7 +38,7 @@ export async function routeRequest(request, env, ctx, local) {
     const cookies = response.headers.getSetCookie?.() ?? response.headers.getAll?.('Set-Cookie') ?? [];
     if (cookies.length) {
       out.delete('set-cookie');
-      for (const cookie of cookies) out.append('set-cookie',cookie.replace(/;\s*Domain=\.?(?:iumrah\.app|iumrah\.uz|iumrah-backend\.helloiumrah\.workers\.dev)(?=\s*;|\s*$)/gi,''));
+      for (const cookie of cookies) out.append('set-cookie',cookie.replace(/;\s*Domain=\.?(?:iumrah\.app|iumrah\.uz|iumrah\.us|iumrah-backend\.helloiumrah\.workers\.dev)(?=\s*;|\s*$)/gi,''));
     }
     out.set('cache-control','private, no-store');
     response = new Response(response.body,{status:response.status,statusText:response.statusText,headers:out});

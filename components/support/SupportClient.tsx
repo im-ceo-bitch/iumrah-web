@@ -14,7 +14,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { loadBooking, reconcileStoredBooking, type StoredWebBooking } from "@/lib/web-package";
+import { loadBookings, reconcileStoredBooking } from "@/lib/web-package";
+import {getChatBooking,type ChatBooking} from "@/lib/guest-booking-reference";
 import styles from "./SupportChat.module.css";
 
 type LocalMessageState = "sending" | "failed";
@@ -118,7 +119,7 @@ function dateLabel(raw: string, locale: SiteLocale) {
 export function SupportClient() {
   const { locale } = useSiteLocale();
   const t = useCallback((value: string) => chatT(value, locale), [locale]);
-  const [booking, setBooking] = useState<StoredWebBooking | null>(null);
+  const [booking, setBooking] = useState<ChatBooking | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -131,7 +132,7 @@ export function SupportClient() {
   const composerRef = useRef<HTMLTextAreaElement>(null);
   const stickToBottomRef = useRef(true);
 
-  const loadMessages = useCallback(async (current: StoredWebBooking, silent = false) => {
+  const loadMessages = useCallback(async (current: ChatBooking, silent = false) => {
     if (!silent) setLoading(true);
     if (!silent) setError("");
     try {
@@ -141,16 +142,12 @@ export function SupportClient() {
       });
       const body = await response.json() as { messages?: ChatMessage[]; error?: string };
       if (!response.ok) throw new Error(body.error || "CHAT_UNAVAILABLE");
-      const incoming = (body.messages ?? []).slice().sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      const incoming = (body.messages ?? []).map(m=>({...m,id:String(m.id)})).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
       setMessages((previous) => {
         const pending = previous.filter((item) => item.localState === "sending" || item.localState === "failed");
         return [...incoming, ...pending.filter((item) => !incoming.some((remote) => remote.id === item.id))];
       });
-      void fetch(`/api/catalog/hotels/client/chats/${encodeURIComponent(current.id)}/read`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-booking-token": current.accessToken },
-        body: "{}",
-      }).catch(() => undefined);
+      void fetch(`/api/catalog/hotels/client/chats/${encodeURIComponent(current.id)}/read`, {method:"POST",headers:{"content-type":"application/json","x-booking-token":current.accessToken},body:"{}"}).catch(()=>undefined);
     } catch {
       if (!silent) setError(t("Чат временно недоступен."));
     } finally {
@@ -162,11 +159,13 @@ export function SupportClient() {
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
-      const current = loadBooking();
+      const current = getChatBooking(new URLSearchParams(window.location.search).get("booking"));
       setBooking(current);
       if (!current) return;
 
-      void reconcileStoredBooking(current).then((result) => {
+      const saved=loadBookings().find(b=>b.id===current.id);
+      if(!saved){void loadMessages(current);return;}
+      void reconcileStoredBooking(saved).then((result) => {
         if (cancelled) return;
         setBooking(result.booking);
         void loadMessages(result.booking);
@@ -200,8 +199,8 @@ export function SupportClient() {
     };
   }), [messages]);
 
-  const route = booking ? `${booking.draft.originCode} → ${booking.draft.journey.outbound.destination}` : "";
-  const bookingLabel = booking?.id ? booking.id.slice(0, 8).toUpperCase() : "";
+  const route = booking?.draft ? `${booking.draft.originCode} → ${booking.draft.journey.outbound.destination}` : "";
+  const bookingLabel = booking?.bookingDisplayNumber || booking?.id || "";
 
   function resizeComposer(target: HTMLTextAreaElement) {
     target.style.height = "44px";
@@ -258,7 +257,7 @@ export function SupportClient() {
       });
       const body = await response.json() as { message?: ChatMessage; error?: string };
       if (!response.ok || !body.message) throw new Error(body.error || "MESSAGE_SEND_FAILED");
-      setMessages((current) => current.map((item) => item.id === localID ? body.message as ChatMessage : item));
+      setMessages((current) => current.map((item) => item.id === localID ? {...body.message as ChatMessage,id:String((body.message as ChatMessage).id)} : item));
       await loadMessages(booking, true);
     } catch {
       setMessages((current) => current.map((item) => item.id === localID ? { ...item, localState: "failed" } : item));
@@ -312,7 +311,7 @@ export function SupportClient() {
             <>
               <div className={styles.bookingStrip}>
                 <span className={styles.liveDot}><i /></span>
-                <span><strong>{t("Активная поездка")}</strong><small>№ {bookingLabel} · {route} · {CHAT_TIER_LABELS[locale][booking.draft.tier] ?? booking.draft.tier}</small></span>
+                <span><strong>{t("Активная поездка")}</strong><small>№ {bookingLabel}{booking.draft ? ` · ${route} · ${CHAT_TIER_LABELS[locale][booking.draft.tier] ?? booking.draft.tier}` : ""}</small></span>
                 <CupertinoIcon name="checkmark_shield_fill" size={18} />
               </div>
 
@@ -391,7 +390,7 @@ export function SupportClient() {
             <span className={styles.infoAvatar}><Image src="/iumrah/support/care-chat-avatar.png" alt="iumrah Care" fill sizes="82px" /></span>
             <h2>iumrah Care</h2>
             <p>{t("Помощь до, во время и после вашей поездки. Чат связан с конкретным бронированием, поэтому контекст не теряется.")}</p>
-            {booking ? <div className={styles.infoBooking}><strong>№ {bookingLabel}</strong><span>{route} · {booking.draft.tier}</span></div> : null}
+            {booking ? <div className={styles.infoBooking}><strong>№ {bookingLabel}</strong><span>{booking.draft ? `${route} · ${booking.draft.tier}` : ""}</span></div> : null}
             <div className={styles.infoActions}>
               <a href="tel:+998508898845"><span><CupertinoIcon name="phone_fill" size={18} /></span><strong>{t("Позвонить")}</strong><small>+998 50 889 88 45</small></a>
               <a href="https://t.me/saudiclub966" target="_blank" rel="noreferrer"><span><CupertinoIcon name="paperplane_fill" size={18} /></span><strong>Telegram</strong><small>@saudiclub966</small></a>

@@ -1,11 +1,11 @@
-// Deploy one frontend to both existing custom domains on the same account.
+// Deploy one frontend to three custom domains on the same account.
 // No Cloudflare zone discovery, cross-account D1 IDs, provisioning or migrations.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync, execFileSync } = require('node:child_process');
 const HOST = 'iumrah.uz';
-const HOSTS = [HOST,'iumrah.app'];
+const HOSTS = [HOST,'iumrah.app','iumrah.us'];
 const ACCOUNT = 'c773a3908d44d06095342849b9ef61f8';
 const WORKER = 'iumrah-web';
 const CONFIG = 'wrangler.uz.jsonc';

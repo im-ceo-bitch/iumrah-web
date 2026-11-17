@@ -13,6 +13,10 @@
     {
       "pattern": "iumrah.app",
       "custom_domain": true
+    },
+    {
+      "pattern": "iumrah.us",
+      "custom_domain": true
     }
   ],
   "observability": {
@@ -38,7 +42,8 @@
       "/integrations/chatgpt",
       "/integrations/chatgpt/*",
       "/discovery-data",
-      "/discovery-data/*"
+      "/discovery-data/*",
+      "/offer/*"
     ]
   },
   "services": [

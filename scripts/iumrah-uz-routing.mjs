@@ -1,7 +1,7 @@
 // Both custom domains are the same worker. Never proxy a request to the other domain.
-const HOSTS=new Set(['iumrah.uz','iumrah.app']);
+const HOSTS=new Set(['iumrah.uz','iumrah.app','iumrah.us']);
 const disabled=/^\/(?:api\/mcp(?:-secure)?(?:\/|$)|oauth(?:\/|$)|iumrah-plugin-auth(?:\/|$)|integrations\/chatgpt(?:\/|$)|\.well-known\/(?:oauth-authorization-server|oauth-protected-resource|openai-apps-challenge)(?:\/|$))/i;
-const direct=/^\/(?:api\/package(?:\/|$)|api\/catalog\/(?:hotels|ziyarats)(?:\/|$)|api\/(?:bookings|chat|telegram|internal\/telegram|admin\/bookings|admin\/chats|auth\/staff)(?:\/|$)|\.well-known\/apple-app-site-association$)/;
+const direct=/^\/(?:api\/package(?:\/|$)|api\/catalog\/(?:hotels|ziyarats)(?:\/|$)|api\/(?:offers|bookings|chat|telegram|internal\/telegram|admin\/bookings|admin\/chats|auth\/staff)(?:\/|$)|offer\/[a-f0-9]{64}$|\.well-known\/apple-app-site-association$)/;
 const unavailable=(status,error)=>Response.json({ok:false,error},{status,headers:{'cache-control':'no-store'}});
 export async function routeUz(request,env,ctx,local) {
   const url=new URL(request.url);
@@ -28,7 +28,7 @@ export async function routeUz(request,env,ctx,local) {
       }
       const upstream=await env.IUMRAH_BACKEND.fetch(new Request(request,{headers,redirect:'manual'}));
       const responseHeaders=new Headers(upstream.headers);
-      if(/^\/api\/(?:bookings|chat|telegram|account|auth|admin|internal|catalog\/hotels\/client|package\/(?:booking|client\/account|quote))/.test(pathname))responseHeaders.set('cache-control','private, no-store');
+      if(/^\/api\/(?:offers|bookings|chat|telegram|account|auth|admin|internal|catalog\/hotels\/client|package\/(?:booking|client\/account|quote))/.test(pathname))responseHeaders.set('cache-control','private, no-store');
       return new Response(upstream.body,{status:upstream.status,statusText:upstream.statusText,headers:responseHeaders});
     }catch(error){console.error('[iumrah-backend]',pathname,error?.message);return unavailable(502,'BACKEND_UNAVAILABLE')}
   }

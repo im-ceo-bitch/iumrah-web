@@ -166,6 +166,7 @@ export type BookingContactProfile = {
   firstName: string;
   lastName: string;
   phone?: string;
+  email?: string;
   telegram: string;
   whatsapp: string;
 };
@@ -187,6 +188,7 @@ export type StoredWebBooking = {
   generatorTrace?: GeneratorTrace;
   pendingQuoteProof?: string;
   pendingIdentitySync?: boolean;
+  guestCheckout?: boolean;
   pendingAccountLink?: string;
   linkedAccountID?: string;
   status?: string;
@@ -717,6 +719,7 @@ async function reconcileBookingOnce(booking: StoredWebBooking, linkAccount: bool
   // Account link before operational sync: avoids assigning a new guest identity
   // to a trip that belongs to the authenticated account. A guest is valid too.
   let linkOk = true;
+  if(current.guestCheckout) { current = {...current, pendingAccountLink: undefined}; linkAccount = false; }
   try {
     if (!current.linkedAccountID && (linkAccount || current.pendingAccountLink)) {
       const session = await fetch("/api/account/session", { cache: "no-store" });
@@ -819,12 +822,31 @@ export function loadPackageDraft(): WebPackageDraft | null {
   } catch { return null; }
 }
 
+export function guestRequestID(quoteId: string): string {
+  const key = `${BOOKING_KEY}.request.${quoteId}`;
+  const existing = window.sessionStorage.getItem(key);
+  if (existing && /^[a-f0-9]{64}$/.test(existing)) return existing;
+  const value = Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, "0")).join("");
+  window.sessionStorage.setItem(key,value); return value;
+}
+export function validGuestContact(first: string,last: string,phone: string,email: string) {
+  return Boolean(first.trim() && last.trim() && /^\+998\d{9}$/.test(normalizeGuestPhone(phone)) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) && email.trim().length<=180);
+}
+export function normalizeGuestPhone(phone: string) { const digits=phone.replace(/\D/g, ""); return `+${digits.length===9?"998"+digits:digits}`; }
+export function loadBookings(): StoredWebBooking[] {
+  try { const rows = JSON.parse(window.localStorage.getItem(`${BOOKING_KEY}.history`) || "[]") as StoredWebBooking[];
+    const current=loadBooking(); return current ? [current,...rows.filter(row=>row.id!==current.id)] : rows;
+  } catch { const current=loadBooking(); return current?[current]:[]; }
+}
 export function saveBooking(booking: StoredWebBooking) {
   // A short-lived contact proof is not retained in persistent browser storage.
   const { pendingContact, ...persistent } = booking;
   if (pendingContact) window.sessionStorage.setItem(`${BOOKING_KEY}.contact.${booking.id}`, JSON.stringify(pendingContact));
   else window.sessionStorage.removeItem(`${BOOKING_KEY}.contact.${booking.id}`);
-  window.localStorage.setItem(BOOKING_KEY, JSON.stringify({ ...persistent, contactVerificationPending: Boolean(pendingContact || persistent.contactVerificationPending) }));
+  const saved={ ...persistent, contactVerificationPending: Boolean(pendingContact || persistent.contactVerificationPending) };
+  const history=loadBookings().filter(row=>row.id!==booking.id).map(row=>{const safe={...row};delete safe.pendingContact;return safe;});
+  window.localStorage.setItem(`${BOOKING_KEY}.history`,JSON.stringify([saved,...history].slice(0,50)));
+  window.localStorage.setItem(BOOKING_KEY, JSON.stringify(saved));
 }
 
 export function loadBooking(): StoredWebBooking | null {

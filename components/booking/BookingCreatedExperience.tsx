@@ -6,6 +6,8 @@ import { Symbol } from "@/components/design/Symbol";
 import { TelegramConsentControl } from "@/components/telegram/TelegramConsentControl";
 import { PublicButton } from "@/components/public-ui";
 import { generatorDateLocale } from "@/lib/generator-i18n";
+import { tripStatusLabel } from "@/lib/guest-trip-status";
+import { guestCopy } from "@/lib/guest-booking-copy";
 import { type StoredWebBooking } from "@/lib/web-package";
 import { availabilityRemaining, drawBookingDome, ESTIMATE_SECONDS, isCheckingAvailability, playBookingCreatedSound, replayBookingCreatedSound } from "@/lib/booking-created-experience";
 import { actions, copy } from "./booking-created-copy";
@@ -42,6 +44,8 @@ function SpectralDome() {
 export function BookingCreatedExperience({ booking, celebrate=false, telegramFailed=false, warning, onOpen, onDone }: { booking: StoredWebBooking; celebrate?: boolean; telegramFailed?: boolean; warning?: string; onOpen:()=>void; onDone?:()=>void }) {
   const {locale}=useSiteLocale();
   const t=copy[locale], a=actions[locale];
+  const g=guestCopy(locale);
+  const [shared,setShared]=useState(false);
   const [now,setNow]=useState(()=>Date.now());
   const [live,setLive]=useState<{id:string;trip:TripStatus}|null>(null);
   const [soundBlocked,setSoundBlocked]=useState(false);
@@ -63,7 +67,6 @@ export function BookingCreatedExperience({ booking, celebrate=false, telegramFai
   },[checking]);
   const id=booking.id, token=booking.accessToken;
   useEffect(()=>{
-    if (!checking) return;
     let stopped=false, busy=false; const controller=new AbortController();
     async function refresh(){
       if (stopped||busy||document.hidden) return; busy=true;
@@ -79,7 +82,7 @@ export function BookingCreatedExperience({ booking, celebrate=false, telegramFai
     }
     void refresh(); const timer=window.setInterval(()=>void refresh(),20_000);const visible=()=>void refresh();document.addEventListener("visibilitychange",visible);
     return ()=>{stopped=true;controller.abort();window.clearInterval(timer);document.removeEventListener("visibilitychange",visible);};
-  },[id,token,checking]);
+  },[id,token]);
   const animate=celebrate&&!pending;
   useEffect(()=>{
     if (!animate||played.current) return;
@@ -104,23 +107,24 @@ export function BookingCreatedExperience({ booking, celebrate=false, telegramFai
     </div>
     <div className={styles.confirmation}>
       <svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" className={styles.seal}><circle className={styles.ring} cx="32" cy="32" r="30.8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" pathLength="1" transform="rotate(-90 32 32)"/><path className={styles.tick} d="M17 32 L28 43 L47 22" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" pathLength="1"/></svg>
-      <h1>{t[4]}</h1><p>{checking?t[5]:t[12]}</p>
+      <h1>{checking?t[4]:tripStatusLabel(current?.status??booking.status,locale)}</h1><p>{checking?t[5]:t[12]}</p>
       {soundBlocked?<button className={styles.sound} type="button" onClick={()=>void replayBookingCreatedSound().then(ok=>{if(ok)setSoundBlocked(false);})}><Symbol name="speaker" size={16}/>{a[3]}</button>:null}
       {pending||warning?<p className={styles.notice} role="status">{warning||a[6]}</p>:null}
     </div>
     <section className={styles.panel} aria-label={t[6]}>
-      <div className={styles.timerHeading}><div><h2>{checking?(delayed?t[9]:t[6]):t[11]}</h2>{checking&&!delayed?<strong className={seconds===null?styles.estimate:styles.countdown} aria-label={t[7]}>{seconds===null?t[7]:`${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`}</strong>:null}</div><Symbol name={checking?"clock":"refresh"} size={24}/></div>
+      <div className={styles.timerHeading}><div><h2>{checking?(delayed?t[9]:t[6]):tripStatusLabel(current?.status??booking.status,locale)}</h2>{checking&&!delayed?<strong className={seconds===null?styles.estimate:styles.countdown} aria-label={t[7]}>{seconds===null?t[7]:`${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`}</strong>:null}</div><Symbol name={checking?"clock":"refresh"} size={24}/></div>
       {checking&&seconds!==null&&seconds>0?<div className={styles.progress} aria-hidden="true"><div style={{width:`${seconds/ESTIMATE_SECONDS*100}%`}}/></div>:null}
       <p>{checking?(delayed?t[10]:t[8]):t[12]}</p>
     </section>
     <section className={styles.panel}>
       <h2>{t[13]}</h2>
       {contact&&!booking.pendingContact&&!booking.contactVerificationPending?<><div className={styles.contact}><span className={styles.icon}><Symbol name={contact.channel==="email"?"envelope":"message"} size={21}/></span><div><strong>{contact.channel==="email"?t[14]:"SMS"}</strong>{contact.destination?<p>{contact.destination}</p>:null}</div><span className={styles.verified} aria-label={t[15]}><Symbol name="checkSeal" size={22}/></span></div><p>{t[16]}</p><hr/></>:pending?<p role="status">{a[2]}</p>:null}
+      {booking.guestCheckout&&booking.profile?<p>{g[12]}: {booking.profile.phone} · {booking.profile.email}</p>:null}
       {telegramFailed?<p role="status">{a[4]}</p>:null}
       <TelegramConsentControl key={id} locale={locale} bookingId={id} bookingToken={token} appearance="confirmation" />
       <p>{t[17]}</p>
     </section>
     <section className={styles.panel}><h2>{t[18]}</h2>{[[t[6],t[19]],[t[20],t[21]],[t[22],t[23]]].map(([title,detail],i)=><div className={styles.step} key={title}><span>{i+1}</span><div><strong>{title}</strong><p>{detail}</p></div></div>)}</section>
-    <div className={styles.buttons}><PublicButton onClick={onOpen}>{a[0]}</PublicButton>{onDone?<PublicButton tone="quiet" onClick={onDone}>{a[1]}</PublicButton>:null}</div>
+    <div className={styles.buttons}>{reference?<PublicButton tone="quiet" onClick={()=>{const text=`iumrah · ${reference} · https://iumrah.uz/booking`;if(navigator.share){void navigator.share({text}).catch(()=>{});}else if(navigator.clipboard){void navigator.clipboard.writeText(text).then(()=>setShared(true)).catch(()=>{});}}}>{shared?g[14]:g[11]}</PublicButton>:null}<PublicButton onClick={onOpen}>{a[0]}</PublicButton>{onDone?<PublicButton tone="quiet" onClick={onDone}>{a[1]}</PublicButton>:null}</div>
   </section>;
 }

@@ -40,19 +40,19 @@ console.log('iumrah.uz edge routing, auth forwarding, redirect safety, MCP and z
 
 const { routeUz } = await import('./iumrah-uz-routing.mjs');
 const commit='1'.repeat(40);let localCalls=0,backendCalls=0;
-const env={IUMRAH_WEB_RELEASE:commit,IUMRAH_BACKEND:{fetch:async r=>{backendCalls++;assert.match(new URL(r.url).pathname,/^\/(api\/(package|catalog\/hotels)|\.well-known)/);return Response.json({ok:true});}}};
+const env={IUMRAH_WEB_RELEASE:commit,IUMRAH_BACKEND:{fetch:async r=>{backendCalls++;assert.match(new URL(r.url).pathname,/^\/(api\/(package|offers|bookings|catalog\/hotels)|\.well-known)/);return Response.json({ok:true});}}};
 const ctx={};const local=async(r,e,c)=>{assert.equal(e,env);assert.equal(c,ctx);localCalls++;return new Response('LOCAL '+new URL(r.url).pathname)};
-for(const host of ['iumrah.uz','iumrah.app']){
+for(const host of ['iumrah.uz','iumrah.app','iumrah.us']){
  const request=(p,init)=>new Request('https://'+host+p,init);
  for(const p of ['/','/hotels','/booking','/account','/support','/discovery-data/hotels','/api/airports','/api/flights/data','/api/storefront/flight-recommendations','/api/account/session']){
   const r=await routeUz(request(p),env,ctx,local);assert.equal(r.headers.get('x-iumrah-release'),commit);assert.match(await r.text(),/^LOCAL /);
  }
- for(const p of ['/api/package/health','/api/package/nuitee/hotels','/api/catalog/hotels'])assert.equal((await routeUz(request(p),env,ctx,local)).status,200);
+ for(const p of ['/api/package/health','/api/package/nuitee/hotels','/api/catalog/hotels','/api/offers','/api/bookings/offers/'+('a'.repeat(64))])assert.equal((await routeUz(request(p),env,ctx,local)).status,200);
  for(const p of ['/api/mcp','/oauth/token','/integrations/chatgpt'])assert.equal((await routeUz(request(p),env,ctx,local)).status,503);
  assert.equal((await routeUz(request('/api/package/quote',{method:'POST',headers:{origin:'https://evil.example'},body:'{}'}),env,ctx,local)).status,403);
  assert.equal((await routeUz(request('/%252fapi/bookings'),env,ctx,local)).status,400);
 }
-assert.equal(localCalls,20);assert.equal(backendCalls,6);
+assert.equal(localCalls,30);assert.equal(backendCalls,15);
 assert.equal((await routeUz(req('/api/package/health'),{},ctx,local)).status,503);
 assert.equal((await routeUz(new Request('https://evil.example/'),env,ctx,local)).status,421);
 console.log('PASS: both domains, direct backend binding, local discovery and API routes, no public-domain proxy');

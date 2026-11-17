@@ -21,10 +21,10 @@ type NavItem = {
 };
 
 const TAB_LABELS: Record<string, string[]> = {
-  ru: ["Главная", "Отели", "Бронирования", "Поддержка", "Аккаунт"],
-  en: ["Home", "Hotels", "Bookings", "Support", "Account"],
-  uz: ["Bosh sahifa", "Mehmonxona", "Bronlar", "Yordam", "Akkaunt"],
-  "uz-Cyrl": ["Бош саҳифа", "Меҳмонхона", "Бронлар", "Ёрдам", "Аккаунт"],
+  ru: ["Главная", "Отели", "Бронирования", "Поддержка", "Мои поездки"],
+  en: ["Home", "Hotels", "Bookings", "Support", "My trips"],
+  uz: ["Bosh sahifa", "Mehmonxona", "Bronlar", "Yordam", "Safarlarim"],
+  "uz-Cyrl": ["Бош саҳифа", "Меҳмонхона", "Бронлар", "Ёрдам", "Сафарларим"],
   tr: ["Ana sayfa", "Oteller", "Rezervasyon", "Destek", "Hesap"],
   id: ["Beranda", "Hotel", "Pesanan", "Bantuan", "Akun"],
   ms: ["Utama", "Hotel", "Tempahan", "Bantuan", "Akaun"],
@@ -58,7 +58,7 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
     "/hotels": flightBoard ? ["Рейсы в Саудовскую Аравию", "Flights to Saudi Arabia", "Saudiya Arabistoniga reyslar", "Саудия Арабистонига рейслар"] : ["Мекка и Медина", "Makkah and Madinah", "Makka va Madina", "Макка ва Мадина"],
     "/booking": ["Ваши поездки и документы", "Your trips and documents", "Safarlaringiz va hujjatlaringiz", "Сафарларингиз ва ҳужжатларингиз"],
     "/support": ["Помощь до, во время и после Умры", "Help before, during and after Umrah", "Umradan oldin, davomida va keyin yordam", "Умрадан олдин, давомида ва кейин ёрдам"],
-    "/account": ["Ваш iumrah ID", "Your iumrah ID", "Sizning iumrah ID", "Сизнинг iumrah ID"],
+    "/account": ["Управление поездками", "Manage trips", "Safarlarni boshqarish", "Сафарларни бошқариш"],
   };
   const languageIndex = locale === "ru" ? 0 : locale === "uz" ? 2 : locale === "uz-Cyrl" ? 3 : 1;
   useEffect(() => {
@@ -111,7 +111,7 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
     { href: "/booking", label: (TAB_LABELS[locale] ?? TAB_LABELS.en)[2], icon: "documentText" },
     { href: "/support", label: labels.support, icon: "message" },
     { href: "/help", label: labels.help, icon: "documentText" },
-    { href: "/account", label: t.nav.account, icon: "person" },
+    { href: "/account", label: (TAB_LABELS[locale] ?? TAB_LABELS.en)[4], icon: "person" },
   ];
 
   useEffect(() => {

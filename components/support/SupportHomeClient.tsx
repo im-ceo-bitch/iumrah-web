@@ -8,7 +8,7 @@ import { helpUI } from "@/lib/help-ui";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { loadBooking, type StoredWebBooking } from "@/lib/web-package";
+import { getChatBooking, type ChatBooking } from "@/lib/guest-booking-reference";
 import styles from "./SupportHome.module.css";
 
 function CupertinoIcon({ name, size = 20 }: { name: string; size?: number }) {
@@ -66,18 +66,18 @@ export function SupportHomeClient() {
   const { locale } = useSiteLocale();
   const t = (text: string) => localizePhrase(text, locale);
   const help = helpUI[helpLanguage(locale)];
-  const [booking, setBooking] = useState<StoredWebBooking | null>(null);
+  const [booking, setBooking] = useState<ChatBooking | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => {
-      if (!cancelled) setBooking(loadBooking());
+      if (!cancelled) setBooking(getChatBooking());
     });
     return () => { cancelled = true; };
   }, []);
 
-  const route = booking ? `${booking.draft.originCode} → ${booking.draft.journey.outbound.destination}` : "";
-  const shortID = booking?.id ? booking.id.slice(0, 8).toUpperCase() : "";
+  const route = booking?.draft ? `${booking.draft.originCode} → ${booking.draft.journey.outbound.destination}` : "";
+  const shortID = booking?.bookingDisplayNumber || booking?.id.slice(0, 8).toUpperCase() || "";
 
   return (
     <main className={styles.page}>
@@ -103,7 +103,7 @@ export function SupportHomeClient() {
 
             <div className={styles.actions}>
               {booking ? (
-                <Link href="/support/chat" className={styles.actionTile}>
+                <Link href={`/support/chat?booking=${encodeURIComponent(booking.id)}`} className={styles.actionTile}>
                   <span className={styles.actionIcon}><CupertinoIcon name="chat_bubble_fill" size={21} /></span>
                   <strong>{t('Чат')}</strong>
                   <small>{t('Доступен')}</small>
@@ -130,11 +130,11 @@ export function SupportHomeClient() {
             </div>
 
             {booking ? (
-              <Link href="/support/chat" className={styles.bookingContext}>
+              <Link href={`/support/chat?booking=${encodeURIComponent(booking.id)}`} className={styles.bookingContext}>
                 <span className={styles.bookingDot}><i /></span>
                 <span className={styles.bookingText}>
                   <strong>{t('Care привязан к вашей активной поездке')}</strong>
-                  <small>№ {shortID} · {route} · {({ economy: { ru: "Эконом", en: "Economy", uz: "Tejamkor", "uz-Cyrl": "Тежамкор" }, standard: { ru: "Стандарт", en: "Standard", uz: "Standart", "uz-Cyrl": "Стандарт" }, comfort: { ru: "Комфорт", en: "Comfort", uz: "Qulaylik", "uz-Cyrl": "Қулайлик" }, luxury: { ru: "Люкс", en: "Luxury", uz: "Lyuks", "uz-Cyrl": "Люкс" } } as Record<string, Record<string, string>>)[booking.draft.tier]?.[locale] ?? booking.draft.tier}</small>
+                  <small>№ {shortID}{route ? ` · ${route}` : ""}{booking.draft ? " · " : ""}{booking.draft ? ({ economy: { ru: "Эконом", en: "Economy", uz: "Tejamkor", "uz-Cyrl": "Тежамкор" }, standard: { ru: "Стандарт", en: "Standard", uz: "Standart", "uz-Cyrl": "Стандарт" }, comfort: { ru: "Комфорт", en: "Comfort", uz: "Qulaylik", "uz-Cyrl": "Қулайлик" }, luxury: { ru: "Люкс", en: "Luxury", uz: "Lyuks", "uz-Cyrl": "Люкс" } } as Record<string, Record<string, string>>)[booking.draft.tier]?.[locale] ?? booking.draft.tier : ""}</small>
                 </span>
                 <CupertinoIcon name="chevron_right" size={15} />
               </Link>

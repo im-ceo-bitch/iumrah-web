@@ -4,6 +4,7 @@ import Link from "next/link";
 import {Symbol} from "@/components/design/Symbol";
 import {useSiteLocale} from "@/components/site/SiteLocaleProvider";
 import {localizePhrase} from "@/lib/web-locale-bridge";
+import {distinctHotelPhotos} from "@/lib/hotel-photo-identity";
 import styles from "./Detail.module.css";
 export type Copy=[string,string,string,string];
 export function useDetailCopy(){const {locale}=useSiteLocale();const index=locale==="ru"?0:locale==="uz"?2:locale==="uz-Cyrl"?3:1;return {locale,t:(v:Copy)=>localizePhrase(v[index],locale)}}
@@ -11,7 +12,7 @@ export function dayAfter(n:number,base?:string){const d=base?new Date(`${base}T1
 export function validDay(s:string){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s}
 export function bounded(v:string|undefined,min:number,max:number,fallback:number){const n=Number(v);return Number.isInteger(n)&&n>=min&&n<=max?n:fallback}
 export async function readDiscovery<T>(kind:string,params:Record<string,string>,signal:AbortSignal):Promise<T>{const response=await fetch(`/discovery-data/${kind}?${new URLSearchParams(params)}`,{signal,cache:"no-store"});const data=await response.json();if(!response.ok||data.ok===false)throw Error("Unavailable");return data as T}
-export function safePhotos(values:(string|undefined)[]){return [...new Set(values.filter((v):v is string=>{try{return typeof v==="string"&&new URL(v).protocol==="https:"}catch{return false}}))]}
+export const safePhotos=distinctHotelPhotos;
 export function Photo({src,alt=""}:{src?:string;alt?:string}){const [broken,setBroken]=useState(false);return src&&!broken?(// eslint-disable-next-line @next/next/no-img-element
 <img src={src} alt={alt} onError={()=>setBroken(true)} loading="lazy"/>):<span className={styles.placeholder}><Symbol name="building" size={30}/></span>}
 export function DetailBar({title,back,onBack,share=true}:{title:string;back:string;onBack?:()=>void;share?:boolean}){const {t}=useDetailCopy();const [notice,setNotice]=useState(false);useEffect(()=>{if(!notice)return;const id=setTimeout(()=>setNotice(false),2500);return()=>clearTimeout(id)},[notice]);async function send(){try{if(navigator.share)await navigator.share({title,url:location.href});else{await navigator.clipboard.writeText(location.href);setNotice(true)}}catch{/* cancelled */}}return <header className={styles.bar}><div className={styles.barInner}>{onBack?<button type="button" onClick={onBack} aria-label={t(["Назад","Back","Orqaga","Орқага"])}><Symbol name="arrowLeft" size={22}/></button>:<Link href={back} aria-label={t(["Назад","Back","Orqaga","Орқага"])}><Symbol name="arrowLeft" size={22}/></Link>}<strong>{title}</strong><div className={styles.barTools}>{share&&<button type="button" onClick={()=>void send()} aria-label={t(["Поделиться","Share","Ulashish","Улашиш"])}><Symbol name="share" size={21}/></button>}<Link href="/support" aria-label={t(["Помощь","Help","Yordam","Ёрдам"])}>?</Link></div></div>{notice&&<small role="status">{t(["Ссылка скопирована","Link copied","Havola nusxalandi","Ҳавола нусхаланди"])}</small>}</header>}

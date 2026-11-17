@@ -14,7 +14,7 @@ const json=(body,status=200)=>Response.json(body,{status});
 (async()=>{
  const { routeUz }=await import('./iumrah-uz-routing.mjs');
  const proof='A'.repeat(32), id='IUM-2026-ABCDEFG';
- for(const host of ['iumrah.uz','iumrah.app']) {
+ for(const host of ['iumrah.uz','iumrah.app','iumrah.us']) {
   let calls=0;
   const env={IUMRAH_BACKEND:{fetch:async r=>{calls++;const path=new URL(r.url).pathname;
    if(path==='/api/bookings') {assert.equal(r.method,'POST');assert.equal((await r.json()).quoteProof,'server-proof');}
@@ -30,7 +30,7 @@ const json=(body,status=200)=>Response.json(body,{status});
   assert.deepEqual(await (await routeUz(req('/api/account/otp/login/email/start',{method:'POST',body:'{}'}),env,{},local)).json(),{local:true});
   assert.equal(calls,3);
  }
- const { reconcileStoredBooking,loadBooking,saveBooking,fetchCuratedRecommendations }=load('lib/web-package.ts');
+ const { reconcileStoredBooking,loadBooking,loadBookings,saveBooking,guestRequestID,validGuestContact,fetchCuratedRecommendations }=load('lib/web-package.ts');
  global.window={sessionStorage:storage(),localStorage:storage()};
  const pending={id,accessToken:proof,createdAt:'2026-11-14',draft:{},generatorTrace:{quoteId:'server-1'},pendingQuoteProof:'signed',pendingIdentitySync:true,pendingContact:{channel:'email',verificationToken:'private-proof',locale:'en',destination:'a•••@example.com',expiresAt:new Date(Date.now()+60000).toISOString()}};
  saveBooking(pending); assert.ok(![...window.localStorage.map.values()].join('').includes('private-proof'));assert.equal(loadBooking().pendingContact.verificationToken,'private-proof');
@@ -42,6 +42,9 @@ const json=(body,status=200)=>Response.json(body,{status});
  calls.length=0;sessionID='00000016';linkStatus=200;result=await reconcileStoredBooking(result.booking,true);assert.equal(result.syncOk,true);assert.ok(!calls.includes('/api/bookings'));
  calls.length=0;global.fetch=async url=>{calls.push(url);if(url.endsWith('/sync'))return json({trip:{bookingNumber:42,pilgrimID:'00000016'}});throw Error(url);};
  result=await reconcileStoredBooking({...pending,pendingQuoteProof:undefined,pendingContact:{...pending.pendingContact,expiresAt:'2020-01-01'}});assert.equal(result.syncOk,false);assert.equal(result.booking.contactVerificationPending,true);assert.equal(result.booking.pendingContact,undefined);assert.ok(!calls.some(x=>x.includes('verified-email')));
+ calls.length=0;result=await reconcileStoredBooking({...pending,guestCheckout:true,pendingQuoteProof:undefined,pendingContact:undefined,contactVerificationPending:false,pendingAccountLink:'00000016'},true);assert.equal(result.syncOk,true);assert.equal(result.booking.pendingAccountLink,undefined);assert.deepEqual(calls,['/api/catalog/hotels/client/trips/'+id+'/sync']);
+ assert.equal(validGuestContact('A','B','901234567','x@example.com'),true);assert.equal(validGuestContact('A','B','901234567','bad'),false);assert.equal(guestRequestID('q1'),guestRequestID('q1'));assert.notEqual(guestRequestID('q1'),guestRequestID('q2'));
+ saveBooking({...result.booking,id:'IUM-2026-BCDEFGH'});assert.equal(loadBookings().length,2);assert.equal(loadBookings()[0].id,'IUM-2026-BCDEFGH');
  global.fetch=async()=>json({ok:true,recommendations:[{id:'hub:foo',nonstop:true,catalogSource:'flight_hub'},{id:'curated-1',nonstop:true},{id:'curated-2',nonstop:false}]});assert.deepEqual((await fetchCuratedRecommendations('TAS')).map(x=>x.id),['curated-1']);
  // The real compiler error concerned the object transport accepted by server builders.
  const webPackage=load('lib/web-package.ts');

@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { AccountExperience } from "@/components/account/AccountExperience";
+import { GuestBookingAccess } from "@/components/booking/GuestBookingAccess";
 
 export const metadata: Metadata = {
-  title: "Iumrah ID — Account",
-  description: "One Iumrah account for your digital pilgrim ID, active trip, hotels, flights and trip history.",
+  title: "Iumrah — My trips",
+  description: "Find and manage your Iumrah booking without an account.",
 };
 
 export const viewport: Viewport = { themeColor: "#09090a", viewportFit: "cover", width: "device-width", initialScale: 1 };
 
 export default function AccountPage() {
-  return <AccountExperience />;
+  return <main style={{padding:"16px"}}><GuestBookingAccess /></main>;
 }

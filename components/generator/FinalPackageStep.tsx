@@ -11,6 +11,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode, type ChangeEvent,
 import { useRouter } from "next/navigation";
 import {
   buildGeneratorTrace,
+  guestRequestID, validGuestContact, normalizeGuestPhone,
   clearPackageDraft,
   formatMoney,
   formatTime,
@@ -26,9 +27,9 @@ import {
   type WebPackageDraft,
 } from "@/lib/web-package";
 import styles from "./FinalPackageStep.module.css";
-import { GuestVerification, type ContactProof } from "@/components/booking/GuestVerification";
+import { guestCopy } from "@/lib/guest-booking-copy";
 import { BookingCreatedExperience } from "@/components/booking/BookingCreatedExperience";
-import { prepareBookingCreatedSound, maskBookingContact } from "@/lib/booking-created-experience";
+import { prepareBookingCreatedSound } from "@/lib/booking-created-experience";
 import { TelegramConsentControl } from "@/components/telegram/TelegramConsentControl";
 
 type HotelBundleLike = {
@@ -160,29 +161,29 @@ function PackageSheet({ kind, onClose }: { kind: Exclude<SheetKind, null>; onClo
   </div>;
 }
 
-function ProfileSheet({ busy, onClose, onContinue }: { busy: boolean; onClose: () => void; onContinue: (profile: BookingContactProfile, ticket: string, proof: ContactProof) => void }) {
+function ProfileSheet({ busy, onClose, onContinue }: { busy: boolean; onClose: () => void; onContinue: (profile: BookingContactProfile, ticket: string) => void }) {
   const { locale } = useSiteLocale();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
-  const [whatsapp, setWhatsapp] = useState("");
-  const [telegram, setTelegram] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const g=guestCopy(locale);
   const [telegramConsentTicket, setTelegramConsentTicket] = useState("");
-  const [proof, setProof] = useState<ContactProof | null>(null);
-  const valid = Boolean(firstName.trim() && lastName.trim() && proof);
+  const valid = validGuestContact(firstName,lastName,phone,email);
   return <div className={styles.sheetBackdrop} role="presentation" onMouseDown={(event: MouseEvent<HTMLDivElement>) => { if (event.currentTarget === event.target) onClose(); }}>
     <section className={`${styles.infoSheet} ${styles.profileSheet}`} role="dialog" aria-modal="true" aria-label={localizeGeneratorText("Данные паломника", locale)}>
       <span className={styles.sheetHandle} />
       <div className={styles.sheetTopbar}><button type="button" onClick={onClose} aria-label={localizeGeneratorText("Закрыть", locale)}><Cupertino name="xmark" size={20} /></button><strong>{localizeGeneratorText("ДАННЫЕ ПАЛОМНИКА", locale)}</strong><span /></div>
       <div className={styles.sheetHero}><span><Cupertino name="person_crop_circle_fill" size={24} /></span><h2>{localizeGeneratorText("Как с Вами связаться?", locale)}</h2><p>{localizeGeneratorText("Имя и контакт нужны iumrah Care только для этой поездки.", locale)}</p></div>
       <div className={styles.profileFields}>
-        <label><span>{localizeGeneratorText("Имя", locale)}</span><input value={firstName} onChange={(e: ChangeEvent<HTMLInputElement>) => setFirstName(e.target.value)} autoComplete="given-name" placeholder={localizeGeneratorText("Ваше имя", locale)} /></label>
-        <label><span>{localizeGeneratorText("Фамилия", locale)}</span><input value={lastName} onChange={(e: ChangeEvent<HTMLInputElement>) => setLastName(e.target.value)} autoComplete="family-name" placeholder={localizeGeneratorText("Ваша фамилия", locale)} /></label>
-        <label><span>WhatsApp</span><input value={whatsapp} onChange={(e: ChangeEvent<HTMLInputElement>) => setWhatsapp(e.target.value)} autoComplete="tel" inputMode="tel" placeholder="+998 …" /></label>
-        <label><span>Telegram</span><input value={telegram} onChange={(e: ChangeEvent<HTMLInputElement>) => setTelegram(e.target.value)} autoCapitalize="none" placeholder={localizeGeneratorText("@username (необязательно)", locale)} /></label>
+        <label><span>{g[1]}</span><input value={firstName} onChange={(e: ChangeEvent<HTMLInputElement>) => setFirstName(e.target.value)} autoComplete="given-name" placeholder={localizeGeneratorText("Ваше имя", locale)} /></label>
+        <label><span>{g[2]}</span><input value={lastName} onChange={(e: ChangeEvent<HTMLInputElement>) => setLastName(e.target.value)} autoComplete="family-name" placeholder={localizeGeneratorText("Ваша фамилия", locale)} /></label>
+        <label><span>{g[17]}</span><input value={phone} onChange={e=>setPhone(e.target.value)} autoComplete="tel" type="tel" placeholder="+998 …" /></label>
+        <label><span>{g[0]}</span><input value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" type="email" placeholder="name@example.com" /></label>
       </div>
-      <GuestVerification locale={locale} onVerified={setProof} busy={busy} />
+      <p>{g[3]}</p>
       <TelegramConsentControl locale={locale} compact onTicket={(ticket) => setTelegramConsentTicket(ticket)} />
-      <button type="button" className={styles.sheetDone} disabled={!valid || busy} onClick={() => { if (proof) onContinue({ firstName: firstName.trim(), lastName: lastName.trim(), phone: proof.channel === "sms" ? proof.contact : undefined, whatsapp: whatsapp.trim(), telegram: telegram.trim() }, telegramConsentTicket, proof); }}>{localizeGeneratorText(busy ? localizeGeneratorText("Создаём бронирование…", locale) : localizeGeneratorText("Сохранить и продолжить", locale), locale)}</button>
+      <button type="button" className={styles.sheetDone} disabled={!valid || busy} onClick={() => { if (valid) onContinue({ firstName: firstName.trim(), lastName: lastName.trim(), phone: normalizeGuestPhone(phone), email:email.trim().toLowerCase(), whatsapp:"", telegram:"" }, telegramConsentTicket); }}>{localizeGeneratorText(busy ? localizeGeneratorText("Создаём бронирование…", locale) : g[4], locale)}</button>
     </section>
   </div>;
 }
@@ -282,7 +283,7 @@ export function FinalPackageStep({
     } catch { /* Browser may not expose notification permission in all modes. */ }
   }
 
-  async function createBooking(profile: BookingContactProfile, telegramConsentTicket: string, proof: ContactProof) {
+  async function createBooking(profile: BookingContactProfile, telegramConsentTicket: string) {
     if (submitting || bookingSubmitLock.current) return;
     bookingSubmitLock.current = true;
     prepareBookingCreatedSound();
@@ -290,19 +291,19 @@ export function FinalPackageStep({
     setBookingError("");
     try {
       if (draft.quote.bookingAllowed === false || !draft.quote.quoteId?.startsWith("server-") || !draft.quote.quoteProof?.trim()) throw new Error("AUTHORITATIVE_QUOTE_REQUIRED");
-      const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...bookingPayload(draft, profile, locale), telegramConsentTicket }) });
+      const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...bookingPayload(draft, profile, locale), telegramConsentTicket, guestRequestID:guestRequestID(draft.quote.quoteId) }) });
       const result = await response.json() as { booking?: { id?: string; createdAt?: string; status?: string; availabilityStartedAt?: string; availabilityDeadlineAt?: string }; accessToken?: string; error?: string; telegramNotification?: string; telegramConsentExpired?: boolean };
       const id = result.booking?.id ?? "";
       const accessToken = result.accessToken ?? "";
       if (!response.ok || !id || !accessToken) throw new Error(result.error || "BOOKING_CREATE_FAILED");
       setTelegramNoticeFailed(Boolean(telegramConsentTicket && (result.telegramConsentExpired || result.telegramNotification !== "sent")));
       const safeDraft: StoredWebBooking["draft"] = { ...draft, quote: { totalPackagePrice: draft.quote.totalPackagePrice, pricePerPerson: draft.quote.pricePerPerson, currency: draft.quote.currency, isEstimated: draft.quote.isEstimated, quoteId: draft.quote.quoteId } };
-      const pending: StoredWebBooking = { id, accessToken, createdAt: result.booking?.createdAt || new Date().toISOString(), status: result.booking?.status, availabilityStartedAt: result.booking?.availabilityStartedAt, availabilityDeadlineAt: result.booking?.availabilityDeadlineAt, draft: safeDraft, profile, generatorTrace: buildGeneratorTrace(draft), pendingQuoteProof: draft.quote.quoteProof, pendingIdentitySync: true, pendingContact: { channel: proof.channel, verificationToken: proof.verificationToken, locale: proof.locale, expiresAt: proof.expiresAt, destination: maskBookingContact(proof.channel, proof.contact) } };
+      const pending: StoredWebBooking = { id, accessToken, createdAt: result.booking?.createdAt || new Date().toISOString(), status: result.booking?.status, availabilityStartedAt: result.booking?.availabilityStartedAt, availabilityDeadlineAt: result.booking?.availabilityDeadlineAt, draft: safeDraft, profile, generatorTrace: buildGeneratorTrace(draft), pendingQuoteProof: draft.quote.quoteProof, pendingIdentitySync: true, guestCheckout:true };
       saveBooking(pending);
       clearPackageDraft();
       setProfileOpen(false);
       try {
-        const reconciled = await reconcileStoredBooking(pending, true);
+        const reconciled = await reconcileStoredBooking(pending);
         setCreatedBooking(reconciled.booking);
       } catch {
         // The booking itself is already saved; reconciliation can retry later from /booking.
@@ -407,7 +408,7 @@ export function FinalPackageStep({
     {localizeGeneratorText(focusedTier === currentTier ? <button type="button" className={styles.primaryAction} onClick={() => setProfileOpen(true)} disabled={submitting}><span>{localizeGeneratorText(submitting ? localizeGeneratorText("Создаём бронирование…", locale) : localizeGeneratorText("Продолжить бронирование", locale), locale)}</span><Cupertino name="arrow_right" size={15} /></button> : focusedOption ? <button type="button" className={styles.primaryAction} onClick={() => applyComparison(focusedOption)}><span>{localizeGeneratorText("Выбрать ", locale)}{localizeGeneratorText(tierMeta[focusedTier].title, locale)}{localizeGeneratorText(focusedOption.quote ? ` · ${focusedOption.quote.totalPackagePrice >= currentQuote.totalPackagePrice ? "+" : "−"}${formatMoney(Math.abs(focusedOption.quote.totalPackagePrice - currentQuote.totalPackagePrice), focusedOption.quote.currency)}` : "", locale)}</span><Cupertino name="arrow_right" size={15} /></button> : null, locale)}
 
     {localizeGeneratorText(sheet ? <PackageSheet kind={sheet} onClose={() => setSheet(null)} /> : null, locale)}
-    {localizeGeneratorText(profileOpen ? <ProfileSheet busy={submitting} onClose={() => setProfileOpen(false)} onContinue={(profile, ticket, proof) => void createBooking(profile, ticket, proof)} /> : null, locale)}
+    {localizeGeneratorText(profileOpen ? <ProfileSheet busy={submitting} onClose={() => setProfileOpen(false)} onContinue={(profile, ticket) => void createBooking(profile, ticket)} /> : null, locale)}
   </div>;
 }
 

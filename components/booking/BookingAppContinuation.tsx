@@ -17,7 +17,6 @@ export function BookingAppContinuation({reference}: {reference: string}) {
         <span><Symbol name="message" size={17} /> {localizeGeneratorText(" Статусы бронирования и уведомления", locale)}</span>
         <span><Symbol name="airplane" size={17} /> {localizeGeneratorText(" Изменения и статусы авиарейсов", locale)}</span>
         <span><Symbol name="documentText" size={17} /> {localizeGeneratorText(" Документы и номера подтверждений", locale)}</span>
-        <span><Symbol name="person" size={17} /> {localizeGeneratorText(" Активация iumrah ID и единого аккаунта", locale)}</span>
       </div>
       <div className={styles.mobileSteps}>
         <span><b>1</b><em>{localizeGeneratorText("Установите iumrah", locale)}</em></span>

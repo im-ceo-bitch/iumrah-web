@@ -22,6 +22,6 @@ for(const host of HOSTS){
   assert.equal((await routeRequest(req(host,'/api/package/health'),{...env,IUMRAH_BACKEND:{fetch:async()=>{throw Error('offline');}}},{},local)).status,502);
   assert.equal((await routeRequest(req(host,'/api/package%252fhealth'),env,{},local)).status,400);
 }
-assert.equal(locals,16);assert.equal(forwards,16);
+assert.equal(locals,24);assert.equal(forwards,24);
 assert.equal((await routeRequest(req('unknown.example','/'),env,{},local)).status,421);
 console.log('PASS: both domains share local pages and Web APIs; native backend binding, auth, cookies, release asset, redirects, and failure safety');
