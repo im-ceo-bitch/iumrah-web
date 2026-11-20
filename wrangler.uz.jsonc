@@ -13,10 +13,6 @@
     {
       "pattern": "iumrah.app",
       "custom_domain": true
-    },
-    {
-      "pattern": "iumrah.us",
-      "custom_domain": true
     }
   ],
   "observability": {
