@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { HomeJourneySearch } from "./HomeJourneySearch";
+import { HomeConfiguratorModes } from "./HomeConfiguratorModes";
 import { HomeVideoCarousel } from "./HomeVideoCarousel";
 import { PublicButtonLink } from "@/components/public-ui";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
@@ -637,6 +638,7 @@ export function HomePage() {
         <HomeJourneySearch />
         <EraSection copy={era} />
         <HomeVideoCarousel />
+        <HomeConfiguratorModes />
 
         <section className={styles.contentSection}>
           <SectionHeader title={copy.audienceTitle} />

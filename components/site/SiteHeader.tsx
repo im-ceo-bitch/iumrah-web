@@ -150,7 +150,10 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
         </div>
         {renderTabs(true)}
         <div className={styles.heroTitle}>
-          <strong ref={titleRef} aria-current="page" key={flightBoard?"flights":"tab"}>{hotelTab && flightBoard ? localizePhrase(["Авиабилеты", "Flights", "Aviachiptalar", "Авиачипталар"][languageIndex], locale) : tabs.find(tab => tab.active)?.label}</strong>
+          {hotelTab ? <div className={styles.discoveryHeadings} role="group" aria-label={localizePhrase(["Каталог поездки", "Discover", "Sayohat katalogi", "Сафар каталоги"][languageIndex], locale)}>
+            <button type="button" aria-pressed={!flightBoard} data-active={!flightBoard} onClick={() => window.dispatchEvent(new CustomEvent("iumrah-discovery-set-mode", { detail: "hotels" }))}>{localizePhrase(["Отели", "Hotels", "Mehmonxonalar", "Меҳмонхоналар"][languageIndex], locale)}</button>
+            <button type="button" aria-pressed={flightBoard} data-active={flightBoard} onClick={() => window.dispatchEvent(new CustomEvent("iumrah-discovery-set-mode", { detail: "flights" }))}>{localizePhrase(["Авиабилеты", "Flights", "Aviachiptalar", "Авиачипталар"][languageIndex], locale)}</button>
+          </div> : <strong ref={titleRef} aria-current="page">{tabs.find(tab => tab.active)?.label}</strong>}
           {captions[pathname] && <span>{localizePhrase(captions[pathname][languageIndex], locale)}</span>}
         </div>
       </header>}

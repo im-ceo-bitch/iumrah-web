@@ -849,6 +849,9 @@ export function FixedDatesGenerator() {
   const [comparisonLoading, setComparisonLoading] = useState(false);
   const [error, setError] = useState("");
   const [importedDiscovery, setImportedDiscovery] = useState<FlightTicket | null>(null);
+  const initialLinkLoaded = useRef(false);
+  const smartPreselectionDone = useRef(false);
+  const flightRequestSequence = useRef(0);
 
   const outboundDestination: SaudiArrivalAirport = routeScope === "makkah" ? "JED" : arrivalAirport;
   const returnOrigin: SaudiArrivalAirport = routeScope === "makkah" ? "JED" : (arrivalAirport === "JED" ? "MED" : "JED");
@@ -886,6 +889,9 @@ export function FixedDatesGenerator() {
   // for the current origin; never trust a selection saved in browser storage.
   useEffect(() => {
     if (!recommendations.length) return;
+    if (new URLSearchParams(window.location.search).has("shared") ||
+        new URLSearchParams(window.location.search).has("outboundId") ||
+        new URLSearchParams(window.location.search).has("completeId")) return;
     // Browser storage is asynchronous relative to React's effect setup.
     // Cancellation also prevents stale recommendations from applying selection.
     let cancelled = false;
@@ -940,19 +946,22 @@ export function FixedDatesGenerator() {
   const transferVehicleDelta = (vehicle: TransferVehicle) => vehicle === "yukon" && routeScope === "both" ? 750 : 0;
 
   const loadRecommendations = useCallback(async (code: string) => {
+    const requestSequence = ++flightRequestSequence.current;
     setLoadingFlights(true);
     setFlightLoadError(false);
     setError("");
     try {
       const next = await fetchCuratedRecommendations(code);
+      if (requestSequence !== flightRequestSequence.current) return;
       setRecommendations(next);
       setSelection({ completeID: null, outboundID: null, returnID: null });
     } catch (requestError) {
+      if (requestSequence !== flightRequestSequence.current) return;
       setFlightLoadError(true);
       setRecommendations([]);
       setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось загрузить опубликованные рейсы. Попробуйте ещё раз.", locale), locale));
     } finally {
-      setLoadingFlights(false);
+      if (requestSequence === flightRequestSequence.current) setLoadingFlights(false);
     }
   }, [locale]);
 
@@ -961,6 +970,95 @@ export function FixedDatesGenerator() {
     queueMicrotask(() => { if (!cancelled) void loadRecommendations("TAS"); });
     return () => { cancelled = true; };
   }, [loadRecommendations]);
+
+  // Public shared trips and Smart results are a *new* trip draft, never a
+  // pointer to the original booking. Selected IDs are revalidated against the
+  // latest published inventory and prices must be requoted by PackageEngine.
+  useEffect(() => {
+    if (initialLinkLoaded.current) return;
+    initialLinkLoaded.current = true;
+    const query = new URLSearchParams(window.location.search);
+    const share = query.get("shared");
+    const mode = query.get("mode");
+    let cancelled = false;
+    const apply = async (input: {origin: string|null; start:string|null; end:string|null; scope:string|null; arrival:string|null}) => {
+      if (cancelled) return;
+      if (input.scope === "makkah" || input.scope === "both") setRouteScope(input.scope);
+      if (input.arrival === "JED" || input.arrival === "MED") setArrivalAirport(input.arrival);
+      if (input.start && /^\d{4}-\d{2}-\d{2}$/.test(input.start)) setCalendarDeparture(input.start);
+      if (input.end && /^\d{4}-\d{2}-\d{2}$/.test(input.end)) setCalendarReturn(input.end);
+      setFlightPathMode(mode === "smart" ? "direct" : "dates");
+      setSelection({ completeID: null, outboundID: null, returnID: null });
+      setJourney(null); setHotels(null); setQuote(null);
+      const code = input.origin?.toUpperCase() ?? "TAS";
+      if (/^[A-Z]{3}$/.test(code) && code !== "TAS") {
+        try {
+          const response = await fetch(`/api/airports?q=${encodeURIComponent(code)}&limit=10`, {cache:"no-store"});
+          const body = await response.json() as {airports?:Airport[]};
+          const airport = (body.airports??[]).find(item => item.iata === code);
+          if (!cancelled && airport) {
+            setOrigin(airport); setAirportQuery(airport.iata);
+            void loadRecommendations(code);
+          }
+        } catch { /* The user can still select a departure airport manually. */ }
+      }
+    };
+    if (share && /^[A-Za-z0-9_-]{43}$/.test(share)) {
+      void fetch(`/api/package/shares/${share}`, {cache:"no-store"}).then(async r => r.ok ? await r.json() as {
+        ok?:boolean;trip?:{dates?:{start?:string|null;end?:string|null};route?:{origin?:string|null;arrival?:string|null};hotels?:{city:string}[];permissions?:{viewer?:boolean;canManage?:boolean}};
+      }:null).then(body => {
+        if (cancelled || !body?.ok || body.trip?.permissions?.viewer !== true || body.trip?.permissions?.canManage !== false) return;
+        const trip = body.trip;
+        void apply({
+          origin: trip.route?.origin ?? null,
+          start: trip.dates?.start?.slice(0,10) ?? null,
+          end: trip.dates?.end?.slice(0,10) ?? null,
+          scope: trip.hotels?.some(item => item.city === "madinah") ? "both" : "makkah",
+          arrival: trip.route?.arrival ?? null,
+        });
+      }).catch(() => {});
+    } else if (mode === "smart" || mode === "manual") {
+      void apply({origin:query.get("origin"),start:query.get("start"),end:query.get("end"),scope:query.get("scope"),arrival:query.get("arrival")});
+    }
+    return () => { cancelled = true; };
+  }, [loadRecommendations]);
+
+  useEffect(() => {
+    if (!recommendations.length || smartPreselectionDone.current) return;
+    const query = new URLSearchParams(window.location.search);
+    if (query.get("mode") !== "smart" || query.get("origin") !== origin.iata) return;
+    const groups = publishedFlightGroups(recommendations, origin.iata,
+      routeScope === "makkah" ? "JED" : arrivalAirport,
+      routeScope === "makkah" ? "JED" : arrivalAirport === "MED" ? "JED" : "MED");
+    const complete = groups.complete.find(item => item.id === query.get("completeId"));
+    const outbound = groups.outbound.find(item => item.id === query.get("outboundId"));
+    const inbound = groups.returns.find(item => item.id === query.get("returnId"));
+    // Recommendations arrive asynchronously. Defer the initial choice to a
+    // cancellable callback instead of synchronously setting React state in an
+    // effect (react-hooks/set-state-in-effect). Revalidate on dependency change.
+    const preselection = complete && complete.inboundDate
+      ? {
+          selection: {completeID:complete.id,outboundID:null,returnID:null},
+          departure: complete.outboundDate.slice(0,10),
+          arrival: complete.inboundDate.slice(0,10),
+        }
+      : outbound && inbound && inbound.outboundDate > outbound.outboundDate
+        ? {
+            selection: {completeID:null,outboundID:outbound.id,returnID:inbound.id},
+            departure: outbound.outboundDate.slice(0,10),
+            arrival: inbound.outboundDate.slice(0,10),
+          }
+        : null;
+    if (!preselection) return;
+    const timer = window.setTimeout(() => {
+      if (smartPreselectionDone.current) return;
+      smartPreselectionDone.current = true;
+      setSelection(preselection.selection);
+      setCalendarDeparture(preselection.departure);
+      setCalendarReturn(preselection.arrival);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [recommendations,origin.iata,routeScope,arrivalAirport]);
 
   const shouldSearchAirports = airportSheetOpen && airportQuery.trim().length >= 2;
   useEffect(() => {
