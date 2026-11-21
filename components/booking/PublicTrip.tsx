@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import { tripStatusLabel } from "@/lib/guest-trip-status";
 import styles from "./PublicTrip.module.css";
+import { bookmarkSharedTrip, readSharedBookmarks } from "@/lib/saved-shared-trips";
 
 type Flight = { airline: string | null; number: string | null; origin: string | null; destination: string | null; departureAt: string | null; arrivalAt: string | null };
 type Hotel = { city: "makkah" | "madinah"; name: string; room: string | null; checkin: string | null; checkout: string | null; nights: number | null; hotelId: string | null };
@@ -141,6 +142,7 @@ export function PublicTrip({token}:{token:string}) {
   const {locale}=useSiteLocale();
   const t: readonly string[] = UI[locale as keyof typeof UI] ?? UI.en;
   const [trip,setTrip]=useState<SharedTrip|null>(null);
+  const [bookmarked,setBookmarked]=useState(false);
   const [state,setState]=useState<"loading"|"ready"|"error">("loading");
   const [revision,setRevision]=useState(0);
   useEffect(() => {
@@ -154,13 +156,13 @@ export function PublicTrip({token}:{token:string}) {
     const controller=new AbortController();
     void fetch(`/api/package/shares/${encodeURIComponent(token)}`, {signal:controller.signal,cache:"no-store"})
       .then(async r=>r.ok? await r.json() as {ok?:boolean;trip?:SharedTrip}: null)
-      .then(result=> { if(controller.signal.aborted)return; if(result?.ok && result.trip?.permissions?.viewer===true && result.trip.permissions.canManage===false) {setTrip(result.trip);setState("ready");} else setState("error"); })
+      .then(result=> { if(controller.signal.aborted)return; if(result?.ok && result.trip?.permissions?.viewer===true && result.trip.permissions.canManage===false) {setTrip(result.trip);setBookmarked(readSharedBookmarks().some(item=>item.token===token));setState("ready");} else setState("error"); })
       .catch(()=>{ if(!controller.signal.aborted)setState("error"); });
     return ()=>controller.abort();
   },[token,revision]);
   return <main className={styles.page}>
     {state==="loading"&&/^[A-Za-z0-9_-]{43}$/.test(token)?<div className={styles.loading} role="status">{t[32]}…</div>:
     state==="error"||!trip?<div className={styles.loading}><h1>{t[4]}</h1><Link href="/">iumrah</Link></div>:
-    <><SharedContent trip={trip} t={t} locale={locale} token={token}/><button type="button" className={styles.refresh} onClick={()=>{setState("loading");setRevision(v=>v+1)}}>{t[29]}</button></>}
+    <><SharedContent trip={trip} t={t} locale={locale} token={token}/><div className={styles.publicActions}><button type="button" disabled={bookmarked} onClick={()=>{if(bookmarkSharedTrip(token,trip.dates))setBookmarked(true)}}>{bookmarked?({ru:"Предложение сохранено",en:"Offer saved",uz:"Taklif saqlandi","uz-Cyrl":"Таклиф сақланди"}[locale as "ru"|"en"|"uz"|"uz-Cyrl"]??"Offer saved"):({ru:"Сохранить предложение",en:"Save offer",uz:"Taklifni saqlash","uz-Cyrl":"Таклифни сақлаш"}[locale as "ru"|"en"|"uz"|"uz-Cyrl"]??"Save offer")}</button></div><button type="button" className={styles.refresh} onClick={()=>{setState("loading");setRevision(v=>v+1)}}>{t[29]}</button></>}
   </main>;
 }

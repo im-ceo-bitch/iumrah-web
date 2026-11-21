@@ -5,8 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Symbol, type SymbolName } from "@/components/design/Symbol";
 import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { LegacySiteLocale, SiteLocale } from "@/lib/site-i18n";
-import {
-  buildGeneratorTrace,
+import {buildGeneratorTrace,
   guestRequestID, validGuestContact, normalizeGuestPhone,
   clearPackageDraft,
   formatMoney,
@@ -19,12 +18,14 @@ import {
   type BookingContactProfile,
   type StoredWebBooking,
   type WebPackageDraft,
-} from "@/lib/web-package";
+  quoteReadyForBooking } from "@/lib/web-package";
 import styles from "./BookingClient.module.css";
 import { BookingAppContinuation } from "./BookingAppContinuation";
 import { GuestBookingAccess } from "./GuestBookingAccess";
 import { TripActions } from "./TripActions";
 import { BookingServerHistory } from "./BookingServerHistory";
+import { BookingSchedulePanel } from "./BookingSchedulePanel";
+import tabStyles from "./BookingSectionTabs.module.css";
 import { guestCopy } from "@/lib/guest-booking-copy";
 import { BookingCreatedExperience } from "@/components/booking/BookingCreatedExperience";
 import { prepareBookingCreatedSound } from "@/lib/booking-created-experience";
@@ -183,6 +184,7 @@ export function BookingClient() {
   const bookingUi = localizeCopy(BOOKING_PAGE_COPY, locale, "bookingPage");
   const [draft, setDraft] = useState<WebPackageDraft | null>(null);
   const [stored, setStored] = useState<StoredWebBooking | null>(null);
+  const [bookingTab, setBookingTab] = useState<"booking" | "status" | "package" | "schedule">("booking");
   const [celebrate, setCelebrate] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -242,7 +244,7 @@ export function BookingClient() {
     const profile: BookingContactProfile = { firstName: firstName.trim(), lastName: lastName.trim(), phone: normalizeGuestPhone(phone), email:email.trim().toLowerCase(), telegram: "", whatsapp: "" };
 
     try {
-      if (draft.quote.bookingAllowed === false || !draft.quote.quoteId?.startsWith("server-") || !draft.quote.quoteProof?.trim()) throw new Error("AUTHORITATIVE_QUOTE_REQUIRED");
+      if (!quoteReadyForBooking(draft)) throw new Error("AUTHORITATIVE_QUOTE_REQUIRED");
       const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...bookingPayload(draft, profile, locale), telegramConsentTicket, guestRequestID:guestRequestID(draft.quote.quoteId) }) });
       const result = await response.json() as { booking?: { id?: string; createdAt?: string; status?: string; availabilityStartedAt?: string; availabilityDeadlineAt?: string }; accessToken?: string; error?: string; telegramNotification?: string; telegramConsentExpired?: boolean };
       const bookingId = result.booking?.id ?? "";
@@ -270,9 +272,15 @@ export function BookingClient() {
       if (telegramConsentTicket && (result.telegramConsentExpired || result.telegramNotification !== "sent")) {
         setCommitWarning(({ ru: "Бронирование создано, но Telegram не подтвердил доставку. Повторно разрешите уведомления ниже.", uz: "Bron yaratildi, lekin Telegram xabar yetkazilganini tasdiqlamadi. Quyida qayta ulang.", "uz-Cyrl": "Брон яратилди, лекин Telegram хабар етказилганини тасдиқламади. Қуйида қайта уланг.", en: "Booking created, but Telegram delivery was not confirmed. Reconnect below.", tr: "Rezervasyon oluşturuldu, ancak Telegram mesajın ulaştığını doğrulamadı. Aşağıdan yeniden bağlanın.", id: "Pemesanan dibuat, tetapi pengiriman pesan Telegram belum dikonfirmasi. Hubungkan kembali di bawah.", ms: "Tempahan dibuat, tetapi penghantaran mesej Telegram belum disahkan. Sambung semula di bawah." })[locale]);
       }
-    } catch {
-      // Never expose provider diagnostics or untranslated API messages to customers.
-      setError(t.createError);
+    } catch (failure) {
+      // Never expose provider diagnostics or raw quote secrets to customers.
+      // Nuitee offers expire after ten minutes; explain how to request fresh rates.
+      if (failure instanceof Error && failure.message === "AUTHORITATIVE_QUOTE_REQUIRED") {
+        setError(locale === "ru" ? "Подтверждение цены истекло или недействительно. Вернитесь в конфигуратор и обновите стоимость перед бронированием."
+          : locale === "uz" ? "Tasdiqlangan narx eskirgan. Bron qilishdan oldin paket narxini qayta tekshiring."
+          : locale === "uz-Cyrl" ? "Тасдиқланган нарх эскирган. Брон қилишдан олдин пакет нархини қайта текширинг."
+          : "Your verified price has expired or is invalid. Return to the configurator to obtain a fresh quote before booking.");
+      } else setError(t.createError);
     } finally {
       bookingSubmitLock.current = false;
       setSubmitting(false);
@@ -324,9 +332,14 @@ export function BookingClient() {
       { icon: "envelope" as const, label: guestCopy(locale)[0], value: profile.email?.trim() || bookingUi.notProvided },
     ];
 
-    return <main className={styles.page}><div className={styles.container}><BookingCreatedExperience key={stored.id} booking={stored} celebrate={celebrate} warning={commitWarning} onOpen={() => { document.getElementById("booking-details")?.scrollIntoView({ behavior: "smooth" }); }} />
-      <div id="booking-details"><BookingServerHistory booking={stored} onChange={b=>{setStored(b);setFirstName(b.profile?.firstName||"");setLastName(b.profile?.lastName||"");setPhone(b.profile?.phone||"");setEmail(b.profile?.email||"");setCelebrate(false);}} /><TripActions key={stored.id} id={stored.id} token={stored.accessToken} initialStatus={stored.status} reference={stored.bookingDisplayNumber??undefined}/></div>
-      <section className={styles.bookingDetailsSection}>
+    const tabLabels = ({ru:["Бронирование","Статус","Пакет","Расписание"],en:["Booking","Status","Package","Schedule"],uz:["Bronlash","Holat","Paket","Jadval"],"uz-Cyrl":["Бронлаш","Ҳолат","Пакет","Жадвал"],tr:["Rezervasyon","Durum","Paket","Program"],id:["Pemesanan","Status","Paket","Jadwal"],ms:["Tempahan","Status","Pakej","Jadual"]})[locale];
+    const tabNames = ["booking","status","package","schedule"] as const;
+    return <main className={styles.page}><div className={styles.container}>
+      <nav role="tablist" aria-label="Iumrah booking" className={tabStyles.nav}>{tabNames.map((tab,i)=><button key={tab} type="button" role="tab" id={`booking-tab-${tab}`} aria-controls={`booking-panel-${tab}`} aria-selected={bookingTab===tab} onClick={()=>setBookingTab(tab)}>{tabLabels[i]}</button>)}</nav>
+      {bookingTab==="booking"&&<div role="tabpanel" id="booking-panel-booking" aria-labelledby="booking-tab-booking" className={tabStyles.panel}><BookingCreatedExperience key={stored.id} booking={stored} celebrate={celebrate} warning={commitWarning} onOpen={() => { setBookingTab("status"); }} /><div id="booking-details"><TripActions key={stored.id} id={stored.id} token={stored.accessToken} initialStatus={stored.status} reference={stored.bookingDisplayNumber??undefined}/></div></div>}
+      {bookingTab==="status"&&<div role="tabpanel" id="booking-panel-status" aria-labelledby="booking-tab-status" className={tabStyles.panel}><BookingServerHistory booking={stored} onChange={b=>{setStored(b);setFirstName(b.profile?.firstName||"");setLastName(b.profile?.lastName||"");setPhone(b.profile?.phone||"");setEmail(b.profile?.email||"");setCelebrate(false);}} /></div>}
+      {bookingTab==="schedule"&&<div role="tabpanel" id="booking-panel-schedule" aria-labelledby="booking-tab-schedule" className={tabStyles.panel}><BookingSchedulePanel id={stored.id} token={stored.accessToken}/></div>}
+      {bookingTab==="package"&&<div role="tabpanel" id="booking-panel-package" aria-labelledby="booking-tab-package" className={tabStyles.panel}><section className={styles.bookingDetailsSection}>
         <div className={styles.bookingDetailsHeader}>
           <div>
             <h2>{bookingUi.detailsTitle}</h2>
@@ -350,7 +363,8 @@ export function BookingClient() {
           </div>
           <div className={styles.profileInfoGrid}>{profileRows.map((row) => <div key={row.label} className={styles.profileInfoRow}><span className={styles.profileInfoIcon}><Symbol name={row.icon} size={16} /></span><div><small>{row.label}</small><strong>{row.value}</strong></div></div>)}</div>
         </article>
-      </section>{stored.bookingDisplayNumber || stored.bookingNumber ? <BookingAppContinuation reference={stored.bookingDisplayNumber ?? `#${String(stored.bookingNumber).padStart(4, "0")}`} /> : null}</div>
+      </section></div>}
+      {stored.bookingDisplayNumber || stored.bookingNumber ? <BookingAppContinuation reference={stored.bookingDisplayNumber ?? `#${String(stored.bookingNumber).padStart(4, "0")}`} /> : null}</div>
 
       {profileOpen ? <ProfileCaptureSheet t={t} firstName={firstName} lastName={lastName} phone={phone} email={email} setEmail={setEmail} telegram={telegram} whatsapp={whatsapp} valid={valid} submitting={savingProfile} setFirstName={setFirstName} setLastName={setLastName} setPhone={setPhone} setTelegram={setTelegram} setWhatsapp={setWhatsapp} onTelegramTicket={setTelegramConsentTicket} bookingId={stored.id} bookingToken={stored.accessToken} locale={locale} onClose={() => setProfileOpen(false)} onSubmit={() => void saveProfileChanges()} /> : null}</main>;
   }

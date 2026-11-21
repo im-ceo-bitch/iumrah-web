@@ -152,7 +152,7 @@ export function MarketingFooter() {
           <div>
             <strong>{copy.platform}</strong>
             <Link href="/">{labels.build}</Link>
-            <Link href="/flights">{copy.flights}</Link>
+            <Link href="/hotels?mode=flights">{copy.flights}</Link>
             <Link href={`/${locale}/umrah`}>{copy.destinations}</Link>
             <Link href="/hotels">{copy.hotels}</Link>
             <Link href="/generator">{labels.configurator}</Link>

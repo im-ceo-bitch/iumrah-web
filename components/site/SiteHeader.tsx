@@ -105,7 +105,7 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
 
   const links: NavItem[] = [
     { href: "/", label: labels.build, icon: "map" },
-    { href: "/flights", label: t.nav.flights, icon: "airplane" },
+    { href: "/hotels?mode=flights", label: t.nav.flights, icon: "airplane" },
     { href: "/hotels", label: t.nav.hotels, icon: "bed" },
     { href: "/generator", label: labels.configurator, icon: "sparkles" },
     { href: "/booking", label: (TAB_LABELS[locale] ?? TAB_LABELS.en)[2], icon: "documentText" },
@@ -170,7 +170,7 @@ function SiteHeaderForRoute({ pathname }: { pathname: string }) {
           {activePanel === "menu" ? (
             <nav className={styles.nav} aria-label={t.nav.menuTitle}>
               {links.map((item) => (
-                <Link href={item.href} key={item.href} onClick={close} data-active={pathname === item.href ? "true" : "false"}>
+                <Link href={item.href} key={item.href} onClick={()=>{if(item.href.startsWith("/hotels"))window.dispatchEvent(new CustomEvent("iumrah-discovery-set-mode",{detail:item.href.includes("mode=flights")?"flights":"hotels"}));close()}} data-active={item.href.startsWith("/hotels") ? pathname==="/hotels" && (item.href.includes("mode=flights")===flightBoard) ? "true" : "false" : pathname===item.href ? "true" : "false"}>
                   <Symbol name={item.icon} size={19} />
                   <span>{item.label}</span>
                   <Symbol name="chevronRight" size={17} />

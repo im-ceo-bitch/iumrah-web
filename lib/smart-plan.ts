@@ -3,6 +3,7 @@
  * direct flights; it does not invent seat availability, ticket prices, or hotel
  * rates. Any selection must still be resolved and requoted by PackageEngine.
  */
+import { validPublishedSmartPair } from "./smart/ios-v7-contract";
 import {
   publishedFlightGroups,
   type CuratedFlightRecommendation,
@@ -79,4 +80,48 @@ export function planPublishedSmartFlights(
     seen.add(key);
     return true;
   }).slice(0,8);
+}
+
+/**
+ * iOS V7 SmartConfiguratorStore uses the PackageEngine's published ranking.
+ * Do not re-rank server results locally: their deviation/order may differ
+ * from the old client-only cross product. Only hydrate verified public IDs.
+ */
+export function planServerPublishedSmartFlights(
+  rows: CuratedFlightRecommendation[],
+  approved: import("./smart/ios-v7-contract").SmartPublishedPair[],
+  preferences: import("./smart/ios-v7-contract").SmartPreferences,
+  today: string,
+): SmartFlightCandidate[] {
+  const byID = new Map(rows.map(row => [row.id, row]));
+  const origin = preferences.origin;
+  const outboundDestination = preferences.scope === "makkah" ? "JED" : preferences.firstCity;
+  const returnOrigin = preferences.scope === "makkah" ? "JED" : outboundDestination === "MED" ? "JED" : "MED";
+  const output: SmartFlightCandidate[] = [];
+  const seen = new Set<string>();
+  for (const pair of approved) {
+    if (!validPublishedSmartPair(pair, preferences, today)) continue;
+    const outgoing = byID.get(pair.completeID || pair.outboundID || "");
+    const incoming = pair.returnID ? byID.get(pair.returnID) : null;
+    if (!outgoing || (!!pair.returnID && !incoming)) continue;
+    const outLeg = outgoing.outbound;
+    const backLeg = pair.completeID ? outgoing.inbound : incoming?.outbound;
+    if (!backLeg || !outgoing.nonstop || outLeg.stops !== 0 || backLeg.stops !== 0 ||
+        incoming && !incoming.nonstop ||
+        outLeg.origin !== origin || outLeg.destination !== outboundDestination ||
+        backLeg.origin !== returnOrigin || backLeg.destination !== origin ||
+        outgoing.outboundDate.slice(0, 10) !== pair.departureDay ||
+        (pair.completeID ? outgoing.inboundDate : incoming?.outboundDate)?.slice(0, 10) !== pair.returnDay ||
+        pair.completeID && !outgoing.inbound) continue;
+    const key = `${pair.departureDay}:${pair.returnDay}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const nights = Math.round((dateDay(pair.returnDay) - dateDay(pair.departureDay)) / 86400000);
+    output.push({
+      departureDay: pair.departureDay, returnDay: pair.returnDay, nights,
+      deviation: Math.abs(nights + 1 - preferences.durationDays), outgoing, incoming: incoming || null,
+      selection: {completeID: pair.completeID || null, outboundID: pair.outboundID || null, returnID: pair.returnID || null},
+    });
+  }
+  return output.slice(0, 8);
 }

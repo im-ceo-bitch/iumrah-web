@@ -15,7 +15,7 @@ type NavItem = {
 
 
 const NAV_COPY: Record<SiteLocale, { home: string; build: string; booking: string; support: string; hotels: string; bookings: string; care: string; account: string; navigation: string; }> = {
-  "ru": {"home": "Главная", "build": "Собрать", "booking": "Бронь", "support": "Поддержка", "hotels": "Отели", "bookings": "Бронирование", "care": "Care", "account": "Account", "navigation": "Основная навигация"},
+  "ru": {"home": "Главная", "build": "Собрать", "booking": "Бронь", "support": "Поддержка", "hotels": "Отели", "bookings": "Бронирование", "care": "Care", "account": "Аккаунт", "navigation": "Основная навигация"},
   "en": {"home": "Home", "build": "Build", "booking": "Booking", "support": "Support", "hotels": "Hotels", "bookings": "Bookings", "care": "Care", "account": "Account", "navigation": "Main navigation"},
   "uz": {"home": "Bosh sahifa", "build": "Umra tuzish", "booking": "Bron", "support": "Yordam", "hotels": "Mehmonxonalar", "bookings": "Bronlash", "care": "Care", "account": "Akkaunt", "navigation": "Asosiy navigatsiya"},
   "uz-Cyrl": {"home": "Бош саҳифа", "build": "Умра тузиш", "booking": "Брон", "support": "Ёрдам", "hotels": "Меҳмонхоналар", "bookings": "Бронлаш", "care": "Care", "account": "Аккаунт", "navigation": "Асосий навигация"},
@@ -26,9 +26,10 @@ const NAV_COPY: Record<SiteLocale, { home: string; build: string; booking: strin
 
 const items: NavItem[] = [
   { href: "/", label: "Главная", icon: "sparkles", matches: (path) => path === "/" },
-  { href: "/generator", label: "Собрать", icon: "airplane", matches: (path) => path.startsWith("/generator") },
-  { href: "/booking", label: "Бронь", icon: "calendar", matches: (path) => path.startsWith("/booking") },
+  { href: "/hotels", label: "Отели", icon: "bed", matches: (path) => path.startsWith("/hotels") || path.startsWith("/flights") },
+  { href: "/booking", label: "Бронирование", icon: "calendar", matches: (path) => path.startsWith("/booking") },
   { href: "/support", label: "Поддержка", icon: "message", matches: (path) => path.startsWith("/support") },
+  { href: "/account", label: "Аккаунт", icon: "person", matches: (path) => path.startsWith("/account") },
 ];
 
 const generatorItems = [
@@ -71,7 +72,7 @@ export function BottomNav() {
       <nav className="bottom-nav" data-generator="true" aria-label={labels.navigation}>
         <ul className="bottom-nav-inner">
           {generatorItems.map((item) => {
-            const active = item.href === "/booking";
+            const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
             return (
               <li key={item.href} className="bottom-nav-slot">
                 <Link
@@ -107,7 +108,7 @@ export function BottomNav() {
                 <span className="bottom-nav-icon" aria-hidden="true">
                   <Symbol name={item.icon} size={20} />
                 </span>
-                <span className="bottom-nav-label">{({ "/": labels.home, "/generator": labels.build, "/booking": labels.booking, "/support": labels.support } as Record<string, string>)[item.href] ?? item.label}</span>
+                <span className="bottom-nav-label">{({ "/": labels.home, "/hotels": labels.hotels, "/booking": labels.bookings, "/support": labels.support, "/account": labels.account } as Record<string, string>)[item.href] ?? item.label}</span>
               </Link>
             </li>
           );

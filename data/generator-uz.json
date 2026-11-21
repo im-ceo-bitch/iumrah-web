@@ -410,5 +410,15 @@
   "PRIMARY HOTEL": "PRIMARY HOTEL",
   "Standard · $150": "Standart · $150",
   "Business · $200": "Biznes · $200",
-  "Тез кунда": "Tez kunda"
+  "Тез кунда": "Tez kunda",
+  "Возраст детей для тарифа отеля": "Mehmonxona narxlari uchun bolalar yoshi",
+  "Nuitee рассчитывает доступность каждого номера по точному возрасту ребёнка. Без возраста стоимость нельзя подтвердить.": "Nuitee har bir bolaning aniq yoshiga qarab xona mavjudligini tekshiradi. Yoshsiz narxni tasdiqlab bo‘lmaydi.",
+  "Указать возраст": "Yoshni tanlang",
+  "Номера в Мекке": "Makkadagi xonalar",
+  "Номера в Медине": "Madinadagi xonalar",
+  "Выберите реальные номера и тарифы Nuitee": "Nuitee xonalari va haqiqiy tariflarini tanlang",
+  "Для продолжения подтвердите тариф каждого номера в обоих городах. Непроверенные цены не используются.": "Davom etish uchun har bir shahardagi xonalar tarifini tasdiqlang. Tekshirilmagan narxlar ishlatilmaydi.",
+  "Выбрано {0} · подтверждение Nuitee": "{0} xona tanlangan · Nuitee tasdiqlangan",
+  "Ребёнок {0}": "Bola {0}",
+  "Младенец {0}": "Chaqaloq {0}"
 }

@@ -26,6 +26,8 @@ import {
   type StoredWebBooking,
   type WebPackageDraft,
 } from "@/lib/web-package";
+import type { NuiteeRoomSelection } from "@/lib/nuitee/web-quote-contract";
+import { quoteReadyForBooking } from "@/lib/web-package";
 import styles from "./FinalPackageStep.module.css";
 import { guestCopy } from "@/lib/guest-booking-copy";
 import { BookingCreatedExperience } from "@/components/booking/BookingCreatedExperience";
@@ -39,7 +41,7 @@ type HotelBundleLike = {
   madinahRoomId: string | null;
 };
 
-type ComparisonOptionLike = { tier: PackageTier; quote: PackageQuote; hotels: HotelBundleLike };
+type ComparisonOptionLike = { tier: PackageTier; quote: PackageQuote; hotels: HotelBundleLike; nuiteeRooms:NuiteeRoomSelection[]; issuedAt:string };
 type TransferVehicle = "malibu" | "carnival" | "yukon";
 type SheetKind = "visa" | "guide" | "care" | "refund" | "payment" | null;
 type ExpandedService = "outbound" | "makkah" | "madinah" | "return" | "transfer" | "haramain" | "visa" | "meals" | null;
@@ -117,6 +119,7 @@ function bookingPayload(draft: WebPackageDraft, profile: BookingContactProfile, 
       hotelNames: { makkah: draft.makkahHotel.name, madinah: draft.stay.madinahNights > 0 ? draft.madinahHotel.name : "" },
       flight: `${draft.journey.outbound.airline} ${draft.journey.outbound.flight_number} / ${draft.journey.inbound.airline} ${draft.journey.inbound.flight_number}`,
       generatorTrace: trace,
+      ...(draft.nuiteeRooms?.length ? {nuiteeRooms: draft.nuiteeRooms} : {}),
       pilgrimProfile: profile,
     },
   };
@@ -216,7 +219,7 @@ export function FinalPackageStep({
   const [notificationAllowed, setNotificationAllowed] = useState(false);
 
   const people = draft.travelers.adults + draft.travelers.children + draft.travelers.infants;
-  const focusedOption = useMemo(() => comparisons[focusedTier] ?? (focusedTier === currentTier ? { tier: currentTier, quote: draft.quote, hotels: { makkahHotel: draft.makkahHotel, madinahHotel: draft.madinahHotel, makkahRoomId: draft.makkahRoomId, madinahRoomId: draft.madinahRoomId } } : undefined), [comparisons, focusedTier, currentTier, draft.quote, draft.makkahHotel, draft.madinahHotel, draft.makkahRoomId, draft.madinahRoomId]);
+  const focusedOption = useMemo(() => comparisons[focusedTier] ?? (focusedTier === currentTier ? { tier: currentTier, quote: draft.quote, hotels: { makkahHotel: draft.makkahHotel, madinahHotel: draft.madinahHotel, makkahRoomId: draft.makkahRoomId, madinahRoomId: draft.madinahRoomId }, nuiteeRooms: draft.nuiteeRooms ?? [], issuedAt: draft.createdAt } : undefined), [comparisons, focusedTier, currentTier, draft.quote, draft.makkahHotel, draft.madinahHotel, draft.makkahRoomId, draft.madinahRoomId, draft.nuiteeRooms, draft.createdAt]);
   const focusedMeta = tierMeta[focusedTier];
   const currentQuote = draft.quote;
   const differenceTarget = useMemo(() => {
@@ -290,7 +293,7 @@ export function FinalPackageStep({
     setSubmitting(true);
     setBookingError("");
     try {
-      if (draft.quote.bookingAllowed === false || !draft.quote.quoteId?.startsWith("server-") || !draft.quote.quoteProof?.trim()) throw new Error("AUTHORITATIVE_QUOTE_REQUIRED");
+      if (!quoteReadyForBooking(draft)) throw new Error("AUTHORITATIVE_QUOTE_REQUIRED");
       const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...bookingPayload(draft, profile, locale), telegramConsentTicket, guestRequestID:guestRequestID(draft.quote.quoteId) }) });
       const result = await response.json() as { booking?: { id?: string; createdAt?: string; status?: string; availabilityStartedAt?: string; availabilityDeadlineAt?: string }; accessToken?: string; error?: string; telegramNotification?: string; telegramConsentExpired?: boolean };
       const id = result.booking?.id ?? "";
@@ -332,7 +335,7 @@ export function FinalPackageStep({
         <div className={styles.tierCarousel} ref={carouselRef} onScroll={focusFromScroll}>
           {localizeGeneratorText((["economy", "standard", "comfort", "luxury"] as PackageTier[]).map((tier) => {
             const meta = tierMeta[tier];
-            const option = comparisons[tier] ?? (tier === currentTier ? { tier, quote: draft.quote, hotels: { makkahHotel: draft.makkahHotel, madinahHotel: draft.madinahHotel, makkahRoomId: draft.makkahRoomId, madinahRoomId: draft.madinahRoomId } } : undefined);
+            const option = comparisons[tier] ?? (tier === currentTier ? { tier, quote: draft.quote, hotels: { makkahHotel: draft.makkahHotel, madinahHotel: draft.madinahHotel, makkahRoomId: draft.makkahRoomId, madinahRoomId: draft.madinahRoomId }, nuiteeRooms: draft.nuiteeRooms ?? [], issuedAt: draft.createdAt } : undefined);
             const isCurrent = tier === currentTier;
             const isFocused = tier === focusedTier;
             const delta = option ? option.quote.totalPackagePrice - currentQuote.totalPackagePrice : null;

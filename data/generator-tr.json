@@ -385,5 +385,15 @@
   "Train": "Tren",
   "Intercity": "Şehirler arası",
   "Business": "Business",
-  "Standard": "Standart"
+  "Standard": "Standart",
+  "Возраст детей для тарифа отеля": "Otel tarifleri için çocukların yaşları",
+  "Nuitee рассчитывает доступность каждого номера по точному возрасту ребёнка. Без возраста стоимость нельзя подтвердить.": "Nuitee, oda müsaitliğini her çocuğun tam yaşına göre kontrol eder. Yaş olmadan fiyat onaylanamaz.",
+  "Указать возраст": "Yaş seçin",
+  "Номера в Мекке": "Mekke’deki odalar",
+  "Номера в Медине": "Medine’deki odalar",
+  "Выберите реальные номера и тарифы Nuitee": "Gerçek Nuitee odaları ve fiyatlarını seçin",
+  "Для продолжения подтвердите тариф каждого номера в обоих городах. Непроверенные цены не используются.": "Devam etmek için her iki şehirdeki odaların canlı fiyatlarını onaylayın. Doğrulanmamış fiyatlar kullanılmaz.",
+  "Выбрано {0} · подтверждение Nuitee": "{0} oda seçildi · Nuitee doğrulandı",
+  "Ребёнок {0}": "Çocuk {0}",
+  "Младенец {0}": "Bebek {0}"
 }

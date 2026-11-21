@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),ts=require('typescript');
+const file=path.resolve(__dirname,'../lib/web-package.ts');
+const javascript=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const m={exports:{}};
+vm.runInNewContext(javascript,{module:m,exports:m.exports,require:()=>({}),Date,Number,Math,Array,JSON,Map,Set,URL,URLSearchParams,Error,Intl}, {filename:file});
+const {stayPlanForJourney,saudiAirportDateKey}=m.exports;
+assert.equal(saudiAirportDateKey('2027-02-02T22:30:00Z'),'2027-02-03');
+assert.equal(saudiAirportDateKey('2027-02-03T02:00:00+03:00'),'2027-02-03');
+assert.equal(saudiAirportDateKey('2027-02-03'),'2027-02-03');
+const stay=stayPlanForJourney({outbound:{arrival_at:'2027-02-02T22:30:00Z'},inbound:{departure_at:'2027-02-09T22:30:00Z'}});
+assert.equal(stay.startDate,'2027-02-03');assert.equal(stay.endDate,'2027-02-10');assert.equal(stay.totalNights,7);
+console.log('PASS: Saudi airport-local arrival and return dates match TripStayPlanner across UTC midnight');

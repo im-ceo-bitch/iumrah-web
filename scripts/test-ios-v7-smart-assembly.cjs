@@ -1,0 +1,14 @@
+const fs=require('node:fs');const assert=require('node:assert/strict');const path=require('node:path');
+const root=path.resolve(__dirname,'..');
+const impl=fs.readFileSync(path.join(root,'lib/smart/assemble-ios-v7.ts'),'utf8');
+const ui=fs.readFileSync(path.join(root,'components/smart/SmartConfigurator.tsx'),'utf8');
+const expect=(v,why)=>assert.ok(v,why);
+expect(impl.includes('resolvePublishedSelection')&&impl.includes('requestPackageQuote'),'Smart must resolve published flights and price through backend');
+expect(impl.includes('listNuiteeRates')&&impl.includes('offerId'),'Supplier Nuitee rooms are mandatory');
+expect(impl.includes('validateSupplierRooms'),'Supplier room occupancy must be validated');
+expect(impl.includes('signalCheck(signal)'),'Cancellation must prevent stale draft');
+expect(impl.includes('quote.bookingAllowed!==true'),'Never accept an unverified booking quote');
+expect(impl.includes('for(let start=0;start<candidates.length;start+=40)'),'Smart must not restrict eligible hotels to one visible page');
+expect(impl.includes('journey.outbound.stops!==0'),'Published flight must be non-stop');
+expect(ui.includes('assembleSmartPublished'),'Smart UI must assemble a complete verified package');
+console.log('iOS V7 Smart assembler source contracts: OK');
