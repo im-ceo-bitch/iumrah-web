@@ -833,7 +833,7 @@ export function PackageDetailPage({ packageId }: { packageId: string }) {
   }
 
   if (loading) return <main className={styles.page}><div className={styles.loadingCard}><span className={styles.spinner} /><span>{t.repricing}</span></div></main>;
-  if (!item) return <main className={styles.page}><div className={styles.notFound}><Symbol name="airplane" size={30} /><h1>{t.noFlights}</h1><Link href="/hotels?mode=flights" className={styles.neutralButton}>{t.back}</Link></div></main>;
+  if (!item) return <main className={styles.page}><div className={styles.notFound}><Symbol name="airplane" size={30} /><h1>{t.noFlights}</h1><Link href="/flights" className={styles.neutralButton}>{t.back}</Link></div></main>;
 
   const scope = item.kind === "makkah-only" ? t.makkahOnly : t.makkahMadinah;
   const hotelFirstCopy = hotelFirstPageCopy(locale);

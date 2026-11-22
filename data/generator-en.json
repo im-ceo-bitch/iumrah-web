@@ -410,15 +410,5 @@
   "PRIMARY HOTEL": "PRIMARY HOTEL",
   "Standard · $150": "Standard · $150",
   "Business · $200": "Business · $200",
-  "Тез кунда": "Soon",
-  "Возраст детей для тарифа отеля": "Child ages for hotel rates",
-  "Nuitee рассчитывает доступность каждого номера по точному возрасту ребёнка. Без возраста стоимость нельзя подтвердить.": "Nuitee checks room availability using each child’s exact age. A rate cannot be confirmed without it.",
-  "Указать возраст": "Select age",
-  "Номера в Мекке": "Rooms in Makkah",
-  "Номера в Медине": "Rooms in Madinah",
-  "Выберите реальные номера и тарифы Nuitee": "Choose live Nuitee rooms and rates",
-  "Для продолжения подтвердите тариф каждого номера в обоих городах. Непроверенные цены не используются.": "Confirm the live rate for every room in each city to continue. Unverified prices are not used.",
-  "Выбрано {0} · подтверждение Nuitee": "{0} rooms selected · Nuitee verified",
-  "Ребёнок {0}": "Child {0}",
-  "Младенец {0}": "Infant {0}"
+  "Тез кунда": "Soon"
 }

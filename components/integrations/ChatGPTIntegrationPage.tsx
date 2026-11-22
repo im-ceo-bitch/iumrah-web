@@ -187,7 +187,7 @@ export function ChatGPTIntegrationPage() {
           <span className={styles.eyebrow}>{t.eyebrow}</span>
           <h1><span>{t.titleA}</span><strong>{t.titleB}</strong></h1>
           <p>{t.lead}</p>
-          <Link href="/hotels?mode=flights" className={styles.primaryCta}>{t.cta}<Symbol name="arrowRight" size={18} /></Link>
+          <Link href="/flights" className={styles.primaryCta}>{t.cta}<Symbol name="arrowRight" size={18} /></Link>
         </div>
 
         <div className={styles.demoShell}>
@@ -236,7 +236,7 @@ export function ChatGPTIntegrationPage() {
           ))}
         </div>
         <div className={styles.actionRow}>
-          <Link href="/hotels?mode=flights">{t.openFlights}<Symbol name="arrowRight" size={17} /></Link>
+          <Link href="/flights">{t.openFlights}<Symbol name="arrowRight" size={17} /></Link>
           <Link href="/generator">{t.buildUmrah}<Symbol name="sparkles" size={17} /></Link>
         </div>
       </section>

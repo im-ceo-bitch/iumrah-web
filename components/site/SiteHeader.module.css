@@ -389,11 +389,3 @@
 .homeCapsule .textTabs a { flex:0 1 auto; min-width:0; font-size:clamp(10px,2.85vw,14px); white-space:normal; text-align:center; overflow-wrap:normal; }
 .homeHero .textTabs[data-four="true"] a { flex:0 1 auto; white-space:normal; text-align:center; }
 @media(max-width:350px){ .homeCapsule .textTabs { gap:3px; } .homeCapsule .textTabs a { font-size:10px; } }
-
-/* Discovery: the active heading grows, inactive heading stays compact. The mode
-   remains controlled by HotelsPage; no duplicate local catalogue data. */
-.discoveryHeadings{display:flex;align-items:baseline;gap:clamp(14px,4vw,36px);max-width:100%;flex-wrap:wrap}
-.discoveryHeadings button{color:rgba(255,255,255,.61);background:none;border:0;padding:4px 0 7px;font-family:inherit;font-weight:730;font-size:clamp(16px,3.7vw,20px);letter-spacing:-.032em;line-height:1.08;cursor:pointer;transition:font-size .23s cubic-bezier(.2,.8,.2,1),color .23s ease,opacity .23s ease}
-.discoveryHeadings button[data-active="true"]{font-size:clamp(25px,5.2vw,29px);color:#fff;letter-spacing:-.04em}
-.discoveryHeadings button:focus-visible{outline:2px solid #fff;outline-offset:4px;border-radius:3px}
-@media(prefers-reduced-motion:reduce){.discoveryHeadings button{transition:none}}

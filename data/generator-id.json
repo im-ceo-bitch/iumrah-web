@@ -385,15 +385,5 @@
   "Train": "Kereta api",
   "Intercity": "Antarkota",
   "Business": "Bisnis",
-  "Standard": "Standar",
-  "Возраст детей для тарифа отеля": "Usia anak untuk tarif hotel",
-  "Nuitee рассчитывает доступность каждого номера по точному возрасту ребёнка. Без возраста стоимость нельзя подтвердить.": "Nuitee memeriksa ketersediaan kamar berdasarkan usia tepat setiap anak. Tarif tidak dapat dikonfirmasi tanpa usia.",
-  "Указать возраст": "Pilih usia",
-  "Номера в Мекке": "Kamar di Makkah",
-  "Номера в Медине": "Kamar di Madinah",
-  "Выберите реальные номера и тарифы Nuitee": "Pilih kamar dan tarif Nuitee yang tersedia",
-  "Для продолжения подтвердите тариф каждого номера в обоих городах. Непроверенные цены не используются.": "Konfirmasikan tarif setiap kamar di setiap kota. Harga yang belum diverifikasi tidak digunakan.",
-  "Выбрано {0} · подтверждение Nuitee": "{0} kamar dipilih · Nuitee terverifikasi",
-  "Ребёнок {0}": "Anak {0}",
-  "Младенец {0}": "Bayi {0}"
+  "Standard": "Standar"
 }

@@ -1,4 +1,3 @@
-import { validateSupplierRooms, type NuiteeRoomSelection } from "@/lib/nuitee/web-quote-contract";
 import { maskBookingContact } from "@/lib/booking-created-experience";
 export type PackageTier = "economy" | "standard" | "comfort" | "luxury";
 
@@ -110,7 +109,6 @@ export type PackageQuote = {
   quoteId: string;
   quoteProof: string;
   bookingAllowed?: boolean;
-  resolvedTier?: PackageTier;
 };
 
 // Public storefront previews intentionally do not carry a quote proof. The
@@ -162,7 +160,6 @@ export type WebPackageDraft = {
   makkahRoomId: string | null;
   madinahRoomId: string | null;
   quote: PackageQuote;
-  nuiteeRooms?: NuiteeRoomSelection[];
 };
 
 export type BookingContactProfile = {
@@ -206,19 +203,6 @@ export type StoredWebBooking = {
   iumrahID?: string | null;
 };
 
-/** Client-side early-warning only: the backend remains authoritative about quote expiry.
- * Nuitee offer snapshots expire at 10 minutes in Business PackageEngine.
- * We stop initiating bookings at minute 8 to leave a network safety margin.
- */
-export const NUITEE_QUOTE_BOOKING_SAFETY_MS = 8 * 60 * 1000;
-export function quoteReadyForBooking(draft: WebPackageDraft, nowMs = Date.now()): boolean {
-  if (!draft.quote.quoteId?.startsWith("server-") || !draft.quote.quoteProof?.trim() ||
-      draft.quote.bookingAllowed !== true || !Number.isFinite(draft.quote.totalPackagePrice) || draft.quote.totalPackagePrice <= 0) return false;
-  if (!draft.nuiteeRooms?.length) return true; // Other quotes are validated by backend, not Nuitee's ten-minute rule.
-  const issuedAt = Date.parse(draft.createdAt);
-  return Number.isFinite(issuedAt) && nowMs >= issuedAt && nowMs - issuedAt < NUITEE_QUOTE_BOOKING_SAFETY_MS;
-}
-
 export const PACKAGE_DRAFT_KEY = "iumrah.web.package-draft.v1";
 export const BOOKING_KEY = "iumrah.web.booking.v1";
 
@@ -252,21 +236,9 @@ export function nightsBetween(start: string, end: string) {
   return Math.max(1, Math.round(ms / 86_400_000));
 }
 
-/** TripStayPlanner parity: Saudi arrival and departure dates are airport-local,
- * never extracted from a UTC timestamp near midnight. */
-export function saudiAirportDateKey(value: string): string {
-  if (!/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) return dateOnly(value);
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return dateOnly(value);
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit",
-  }).formatToParts(date);
-  const item = (part: string) => parts.find(x => x.type === part)?.value || "";
-  return `${item("year")}-${item("month")}-${item("day")}`;
-}
 export function stayPlanForJourney(journey: DirectJourneyOption): StayPlan {
-  const startDate = saudiAirportDateKey(journey.outbound.arrival_at || journey.outbound.departure_at);
-  const endDate = saudiAirportDateKey(journey.inbound.departure_at);
+  const startDate = dateOnly(journey.outbound.arrival_at || journey.outbound.departure_at);
+  const endDate = dateOnly(journey.inbound.departure_at);
   const totalNights = nightsBetween(startDate, endDate);
   const makkahNights = totalNights > 1 ? Math.max(1, Math.min(totalNights - 1, Math.ceil(totalNights * 0.6))) : totalNights;
   const madinahNights = totalNights > 1 ? Math.max(1, totalNights - makkahNights) : 0;
@@ -591,12 +563,9 @@ export async function requestPackageQuote(input: {
   makkahRoomId: string | null;
   madinahHotelId: string | null;
   madinahRoomId: string | null;
-  nuiteeRooms?: NuiteeRoomSelection[];
 }, baseUrl?: BackendTarget): Promise<PackageQuote> {
   const includeMadinah = input.stay.madinahNights > 0 && Boolean(input.madinahHotelId);
-  if(input.nuiteeRooms && !validateSupplierRooms(input.nuiteeRooms,{adults:input.travelers.adults,children:input.travelers.children,infants:input.travelers.infants,rooms:input.travelers.rooms,includeMadinah,stays:input.stay})) throw new Error("NUITEE_ROOM_SELECTION_INCOMPLETE");
   const body = {
-    ...(input.nuiteeRooms ? {nuiteeRooms: input.nuiteeRooms} : {}),
     tier: input.tier,
     tripType: "roundTrip",
     includeMadinah,

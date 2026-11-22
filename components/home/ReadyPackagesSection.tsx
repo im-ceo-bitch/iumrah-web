@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { smartTodayKey } from "@/lib/smart/ios-v7-contract";
 import { Symbol } from "@/components/design/Symbol";
 import { PublicButtonLink, PublicCountPill } from "@/components/public-ui";
 import { useSiteDictionary } from "@/components/site/SiteLocaleProvider";
@@ -12,7 +11,7 @@ import styles from "./HomePage.module.css";
 const HOME_CARD_DISPLAY = 10;
 const HOME_CARD_LOAD = 500;
 
-export function ReadyPackagesSection({ showsFallback = true }: { showsFallback?: boolean }) {
+export function ReadyPackagesSection() {
   const t = useSiteDictionary();
   const [packages, setPackages] = useState<StorefrontPackage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -40,18 +39,13 @@ export function ReadyPackagesSection({ showsFallback = true }: { showsFallback?:
   useEffect(() => {
     const onCacheRefresh = () => {
       loadStorefrontPackages({ maxPackages: HOME_CARD_LOAD }).then((result) => {
-        setPackages(result);
+        if (result.length) setPackages(result);
       }).catch(() => undefined);
     };
     window.addEventListener(STOREFRONT_CACHE_REFRESHED_EVENT, onCacheRefresh);
     return () => window.removeEventListener(STOREFRONT_CACHE_REFRESHED_EVENT, onCacheRefresh);
   }, []);
 
-  const today=smartTodayKey();
-  const available = packages.filter(p=>p.status==='ready'&&p.startDate.slice(0,10)>=today&&
-    Number.isFinite(p.pricePerPerson)&&Number(p.pricePerPerson)>0&&Number.isFinite(p.totalPackagePrice)&&Number(p.totalPackagePrice)>0&&
-    !!p.providerItineraryId&&p.outbound.stops===0&&p.inbound.stops===0);
-  if(!loading&&!showsFallback&&!available.length)return null;
   return (
     <section className={styles.readyPackages} id="ready-packages">
       <div className={styles.wideInner}>
@@ -67,9 +61,9 @@ export function ReadyPackagesSection({ showsFallback = true }: { showsFallback?:
               <p>{t.home.readyBody}</p>
             </div>
             <div className={styles.readyHeaderActions}>
-              <PublicCountPill icon="sparkles">{loading ? "—" : available.length} {t.home.publishedCount}</PublicCountPill>
-              <PublicButtonLink href="/hotels?mode=flights" trailingIcon="arrowRight">
-                {t.home.viewAllPackages} ({loading ? "—" : available.length})
+              <PublicCountPill icon="sparkles">{loading ? "—" : packages.length} {t.home.publishedCount}</PublicCountPill>
+              <PublicButtonLink href="/flights" trailingIcon="arrowRight">
+                {t.home.viewAllPackages} ({loading ? "—" : packages.length})
               </PublicButtonLink>
             </div>
           </div>
@@ -91,24 +85,24 @@ export function ReadyPackagesSection({ showsFallback = true }: { showsFallback?:
               ))}
             </div>
           </div>
-        ) : available.length ? (
+        ) : packages.length ? (
           <div className={styles.readyPackagesScroller}>
             <div className={styles.readyPackagesRail}>
-              {available.slice(0, HOME_CARD_DISPLAY).map((item) => (
+              {packages.slice(0, HOME_CARD_DISPLAY).map((item) => (
                 <div className={styles.readyPackageRailItem} key={item.id}>
                   <StorefrontPackageCard item={item} variant="rail" />
                 </div>
               ))}
             </div>
           </div>
-        ) : showsFallback ? (
+        ) : (
           <div className={styles.readyPackagesEmpty}>
             <span className={styles.readyPackagesEmptyIcon}><Symbol name="airplane" size={28} /></span>
             <h3>{t.home.readyEmptyTitle}</h3>
             <p>{t.home.readyEmptyBody}</p>
             <PublicButtonLink href="/generator" trailingIcon="arrowRight">{t.home.openConfigurator}</PublicButtonLink>
           </div>
-        ) : null}
+        )}
 
         <div className={styles.readyPackagesFootnote}>
           <span>{t.home.footnoteIndividual}</span>

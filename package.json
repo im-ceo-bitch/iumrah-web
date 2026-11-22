@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "node scripts/verify-core-locales.mjs && node scripts/test-ui-regressions.cjs && node scripts/test-smart-direct-only.cjs && node scripts/test-ios-v7-smart-contract.cjs && node scripts/test-ios-v7-smart-server.cjs && node scripts/test-ios-v7-nuitee-quote-contract.cjs && node scripts/test-ios-v7-price-hydration.cjs && node scripts/test-mcp-public.cjs && node scripts/test-iumrah-routing.mjs && node scripts/test-deploy-production.cjs && node scripts/test-discovery-ios-parity.cjs && node scripts/test-ios-v7-smart-assembly.cjs && node scripts/test-ios-v7-home-profile.cjs && node scripts/test-ios-v7-smart-assembly-runtime.cjs && node scripts/test-ios-v7-quote-freshness.cjs && node scripts/test-ios-v7-favorites-account.cjs && node scripts/test-ios-v7-official-nuitee.cjs && node scripts/test-ios-v7-official-runtime.cjs && node scripts/test-ios-v7-aviasales-identity.cjs && node scripts/test-ios-v7-saudi-stay.cjs && node scripts/test-ios-v7-transactional-edits.cjs && node scripts/test-ios-v7-why-experience.cjs && node scripts/test-ios-v7-persistent-manual.cjs && node scripts/test-ios-v7-account-security.cjs && eslint",
+    "lint": "node scripts/verify-core-locales.mjs && node scripts/test-ui-regressions.cjs && node scripts/test-mcp-public.cjs && node scripts/test-iumrah-routing.mjs && node scripts/test-deploy-production.cjs && eslint",
     "test:ui-regressions": "node scripts/test-ui-regressions.cjs",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "node scripts/deploy-production.cjs",

@@ -119,13 +119,13 @@ export function FlightTicketPage() {
     setAdded(true);
   };
 
-  if (!offer || !ticket) return <div className={styles.page}><main className={styles.content}><Link className={styles.navBack} href="/hotels?mode=flights">{icon("arrowLeft")} {tr(["Назад к авиабилетам", "Back to flights", "Reyslarga qaytish", "Рейсларга қайтиш"])}</Link><div className={styles.tile}><h1>{tr(["Авиабилет не найден", "Flight not found", "Aviachipta topilmadi", "Авиачипта топилмади"])}</h1><p>{tr(["Вернитесь к поиску и выберите предложение заново.", "Return to search and choose a fare again.", "Qidiruvga qaytib, reysni qayta tanlang.", "Қидирувга қайтиб, рейсни қайта танланг."])}</p></div></main></div>;
+  if (!offer || !ticket) return <div className={styles.page}><main className={styles.content}><Link className={styles.navBack} href="/flights">{icon("arrowLeft")} {tr(["Назад к авиабилетам", "Back to flights", "Reyslarga qaytish", "Рейсларга қайтиш"])}</Link><div className={styles.tile}><h1>{tr(["Авиабилет не найден", "Flight not found", "Aviachipta topilmadi", "Авиачипта топилмади"])}</h1><p>{tr(["Вернитесь к поиску и выберите предложение заново.", "Return to search and choose a fare again.", "Qidiruvga qaytib, reysni qayta tanlang.", "Қидирувга қайтиб, рейсни қайта танланг."])}</p></div></main></div>;
 
   if (!checkedAt) return <main className={styles.page}><div className={styles.content}><div className={styles.tile}>{tr(["Проверяем актуальность рейса…", "Checking flight availability…", "Reys dolzarbligi tekshirilmoqda…", "Рейс долзарблиги текширилмоқда…"])}</div></div></main>;
   if (!isBookableDeparture(offer.departureAt, offer.originAirport || offer.origin, checkedAt)
     || (offer.returnAt && !isBookableDeparture(offer.returnAt, offer.destinationAirport || offer.destination, checkedAt, 0))) {
     return <main className={styles.page}><div className={styles.content}>
-      <Link className={styles.navBack} href="/hotels?mode=flights">{icon("arrowLeft")} {tr(["Назад к авиабилетам", "Back to flights", "Reyslarga qaytish", "Рейсларга қайтиш"])}</Link>
+      <Link className={styles.navBack} href="/flights">{icon("arrowLeft")} {tr(["Назад к авиабилетам", "Back to flights", "Reyslarga qaytish", "Рейсларга қайтиш"])}</Link>
       <div className={styles.tile}><h1>{tr(["Вылет уже недоступен", "This flight has expired", "Bu reys muddati o‘tgan", "Бу рейс муддати ўтган"])}</h1><p>{tr(["Выберите другую дату. Истёкшие предложения нельзя бронировать.", "Choose another date. Expired fares cannot be booked.", "Boshqa sanani tanlang. Eskirgan reyslarni bron qilib bo‘lmaydi.", "Бошқа санани танланг. Эскирган рейсларни брон қилиб бўлмайди."])}</p></div>
     </div></main>;
   }
@@ -164,7 +164,7 @@ export function FlightTicketPage() {
       <div className={styles.orangeNotice}>{icon("exclamationCircle")} {tr(["Это недавно найденная цена. Перед оплатой проверьте тариф, багаж и наличие мест.", "This is a recently found fare. Verify price, baggage, and seat availability before payment.", "To‘lovdan oldin narx, bagaj va o‘rinlarni tekshiring.", "Тўловдан олдин нарх, багаж ва ўринларни текширинг."])}</div>
       <a href={buyUrl} target="_blank" rel="noopener noreferrer" className={styles.buyButton}>{icon("airplane", 20)} {tr(["Проверить и купить", "Check fare & buy", "Tekshirish va sotib olish", "Текшириш ва сотиб олиш"])} <span>↗</span></a>
       {includesUmrah && <button type="button" className={styles.addButton} onClick={addToUmrah}>{icon(added ? "check" : "plus", 19)} {added ? tr(["Рейс сохранён для сборки", "Flight saved for package", "Reys paket uchun saqlandi", "Рейс пакет учун сақланди"]) : tr(["Сохранить для сборки Umrah", "Save for Umrah package", "Umra paketi uchun saqlash", "Умра пакети учун сақлаш"])} {icon("arrowRight", 16)}</button>}
-      {added && <Link href="/manual" className={styles.nextLink}>{tr(["Перейти к сборке Umrah", "Continue to Umrah package", "Umra paketiga o‘tish", "Умра пакетига ўтиш"])} →</Link>}
+      {added && <Link href="/generator" className={styles.nextLink}>{tr(["Перейти к сборке Umrah", "Continue to Umrah package", "Umra paketiga o‘tish", "Умра пакетига ўтиш"])} →</Link>}
     </main>
   </div>;
 }

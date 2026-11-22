@@ -132,7 +132,7 @@ export function PlatformMediaNav({ active }: { active: PlatformSection }) {
           <span className={styles.tabIcon}><Symbol name="sparkles" size={18} /></span>
           <span>Iumrah</span>
         </Link>
-        <Link href="/hotels?mode=flights" className={styles.tab} data-active={active === "flights" ? "true" : "false"} aria-current={active === "flights" ? "page" : undefined}>
+        <Link href="/flights" className={styles.tab} data-active={active === "flights" ? "true" : "false"} aria-current={active === "flights" ? "page" : undefined}>
           <span className={styles.tabIcon}><Symbol name="airplane" size={18} /></span>
           <span>{t.nav.flights}</span>
         </Link>
