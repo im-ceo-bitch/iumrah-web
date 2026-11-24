@@ -8,6 +8,9 @@ import { useSiteLocale } from "@/components/site/SiteLocaleProvider";
 import type { IumrahAccountProfile, PublicIdentityTrip } from "@/lib/iumrah-account";
 import styles from "./AccountExperience.module.css";
 import { AccountCodeAuth } from "./AccountCodeAuth";
+import { GuestBookingAccess } from "@/components/booking/GuestBookingAccess";
+import { guestCopy } from "@/lib/guest-booking-copy";
+import Link from "next/link";
 
 type DashboardTrip = PublicIdentityTrip & { pilgrimID?: string };
 type Dashboard = {
@@ -308,7 +311,7 @@ function errorMessage(code: string, locale: string) {
   return locale === "ru" ? (ru[code] ?? "Не удалось выполнить действие. Попробуйте ещё раз.") : (en[code] ?? "We couldn't complete that action. Please try again.");
 }
 
-function TripCard({ trip, copy, locale }: { trip: DashboardTrip; copy: Copy; locale: string }) {
+function TripCard({ trip, copy, locale, canManage = false }: { trip: DashboardTrip; copy: Copy; locale: string; canManage?: boolean }) {
   const route = [trip.route?.origin, trip.route?.destination].filter(Boolean).join(" → ") || "—";
   const dates = trip.startDate || trip.endDate ? `${displayDate(trip.startDate, locale)} — ${displayDate(trip.endDate, locale)}` : "—";
   const airline = trip.flight?.airline || trip.flight?.summary || "—";
@@ -327,6 +330,7 @@ function TripCard({ trip, copy, locale }: { trip: DashboardTrip; copy: Copy; loc
         <Fact icon="bed" label={copy.hotelMakkah} value={trip.hotels?.makkah || "—"} />
         <Fact icon="bed" label={copy.hotelMadinah} value={trip.hotels?.madinah || "—"} />
       </div>
+      {canManage && trip.bookingID ? <Link className={styles.manageTrip} href={`/account/trip/${encodeURIComponent(trip.bookingID)}`}>{({ru:"Управлять поездкой",en:"Manage trip",uz:"Safarni boshqarish","uz-Cyrl":"Сафарни бошқариш",tr:"Seyahati yönet",id:"Kelola perjalanan",ms:"Urus perjalanan"} as Record<string,string>)[locale] ?? "Manage trip"}<Symbol name="chevronRight" size={16}/></Link> : null}
     </article>
   );
 }
@@ -341,6 +345,7 @@ export function AccountExperience() {
   const authCopy = localizeCopy(AUTH_COPY, locale, "auth");
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [loading, setLoading] = useState(true);
+  const [dashboardUnavailable, setDashboardUnavailable] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register" | "recovery">("login");
   const [authStep, setAuthStep] = useState<"form" | "code">("form");
   const [identifier, setIdentifier] = useState("");
@@ -360,11 +365,14 @@ export function AccountExperience() {
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
+    setDashboardUnavailable(false);
     try {
       const response = await fetch("/api/account/dashboard", { cache: "no-store" });
-      if (!response.ok) { setDashboard(null); return; }
-      setDashboard(await response.json() as Dashboard);
-    } finally { setLoading(false); }
+      if (!response.ok) { setDashboard(null); setDashboardUnavailable(response.status !== 401); return; }
+      const next = await response.json() as Dashboard;
+      if (!next.account || !Array.isArray(next.trips)) throw new Error("INVALID_DASHBOARD");
+      setDashboard(next);
+    } catch { setDashboard(null); setDashboardUnavailable(true); } finally { setLoading(false); }
   }, []);
 
   useEffect(() => {
@@ -551,11 +559,13 @@ export function AccountExperience() {
     finally { setWorking(false); }
   }
 
-  if (loading) return <main className={styles.page}><div className={styles.loadingCard}><span className={styles.loadingMark}><Symbol name="person" size={26} /></span><strong>{copy.loading}</strong></div></main>;
+  if (loading) return <main className={styles.page}><GuestBookingAccess /><p role="status" className={styles.accountMessage}>{copy.loading}</p></main>;
 
   if (!dashboard) {
     return (
       <main className={styles.page}>
+        <GuestBookingAccess />
+        {dashboardUnavailable ? <div className={styles.accountMessage} role="alert"><p>{({ru:"Не удалось загрузить аккаунт. Поиск бронирования доступен без входа.",en:"Could not load your account. You can still find a booking without signing in.",uz:"Akkaunt yuklanmadi. Bronni kirmasdan topish mumkin.","uz-Cyrl":"Аккаунт юкланмади. Бронни кирмасдан топиш мумкин."} as Record<string,string>)[locale] ?? "Account unavailable. Guest access is still available."}</p><PublicButton size="compact" onClick={()=>void loadDashboard()}>{guestCopy(locale)[16]}</PublicButton></div> : null}
         <section className={styles.authHero}>
           <div className={styles.authIntro}>
             <span className={styles.eyebrow}>{copy.eyebrow}</span>
@@ -659,10 +669,11 @@ export function AccountExperience() {
 
       <section className={styles.tripSection}>
         <div className={styles.sectionHeading}><span>{copy.activeTrip}</span><h2>{activeTrip ? statusLabel(activeTrip.status, locale) : copy.noTrips}</h2></div>
-        {activeTrip ? <div className={styles.pastGrid}>{activeTrips.map(trip => <TripCard key={trip.bookingID} trip={trip} copy={copy} locale={locale} />)}</div> : <div className={styles.emptyState}><span><Symbol name="map" size={23} /></span><div><strong>{copy.noTrips}</strong><p>{copy.noTripsBody}</p></div><PublicButtonLink href="/generator" size="compact" trailingIcon="arrowRight">{copy.createCta}</PublicButtonLink></div>}
+        {activeTrip ? <div className={styles.pastGrid}>{activeTrips.map(trip => <TripCard key={trip.bookingID} trip={trip} copy={copy} locale={locale} canManage />)}</div> : <div className={styles.emptyState}><span><Symbol name="map" size={23} /></span><div><strong>{copy.noTrips}</strong><p>{copy.noTripsBody}</p></div><PublicButtonLink href="/generator" size="compact" trailingIcon="arrowRight">{copy.createCta}</PublicButtonLink></div>}
       </section>
 
-      {pastTrips.length ? <section className={styles.tripSection}><div className={styles.sectionHeading}><span>{copy.previousTrips}</span><h2>{pastTrips.length}</h2></div><div className={styles.pastGrid}>{pastTrips.map((trip) => <TripCard key={trip.bookingID} trip={trip} copy={copy} locale={locale} />)}</div></section> : null}
+      {pastTrips.length ? <section className={styles.tripSection}><div className={styles.sectionHeading}><span>{copy.previousTrips}</span><h2>{pastTrips.length}</h2></div><div className={styles.pastGrid}>{pastTrips.map((trip) => <TripCard key={trip.bookingID} trip={trip} copy={copy} locale={locale} canManage />)}</div></section> : null}
+      <GuestBookingAccess />
     </main>
   );
 }

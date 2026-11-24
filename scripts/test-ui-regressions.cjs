@@ -67,3 +67,5 @@ assert.ok(room.includes('Двухместный номер') && room.includes('2
 console.log('PASS: expired TAS/JED flights, airport offsets, Tashkent D+3, atomic hotel packages, UZ month names, RU declensions, customer room names');
 // Native booking-created experience regressions (no browser or backend required).
 require('./test-booking-created-experience.cjs');
+
+require("./test-account-trip-access.cjs");

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { GuestBookingAccess } from "@/components/booking/GuestBookingAccess";
+import { AccountExperience } from "@/components/account/AccountExperience";
 
 export const metadata: Metadata = {
   title: "Iumrah — My trips",
@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#09090a", viewportFit: "cover", width: "device-width", initialScale: 1 };
 
 export default function AccountPage() {
-  return <main style={{padding:"16px"}}><GuestBookingAccess /></main>;
+  return <AccountExperience />;
 }

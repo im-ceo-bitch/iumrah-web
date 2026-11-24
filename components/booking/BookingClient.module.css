@@ -1943,3 +1943,13 @@
   .bookingFactsGrid,
   .profileInfoGrid { grid-template-columns: 1fr; }
 }
+
+.tripTabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; padding:5px; width:100%; border-radius:18px; background:#f0f1f3; }
+.tripTabs button { min-height:44px; min-width:0; border:0; background:transparent; color:#555; border-radius:14px; font:inherit; font-size:13px; font-weight:650; cursor:pointer; overflow-wrap:anywhere; }
+.tripTabs button[aria-pressed="true"] { background:#151515; color:#fff; }
+.tripTabPanel { width:100%; display:grid; gap:12px; text-align:left; }
+.tripTabPanel[hidden] { display:none; }
+
+.tripHistory { display:grid; gap:12px; margin:0; padding:0 0 0 20px; }
+.tripHistory li { padding-left:4px; }
+.tripHistory small { display:block; margin-top:4px; color:#666; }
