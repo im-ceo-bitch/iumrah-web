@@ -14,13 +14,10 @@ import { parseFlightTicket, type FlightTicket } from "@/lib/flights/ticket-url";
 import { dateKey, displayDate, displayMoney } from "@/lib/flights/discovery";
 import {
   fetchCuratedRecommendations,
-  fetchHotelDetail,
-  fetchHotelsByCity,
   formatMoney,
   formatTime,
   publishedFlightGroups,
   requestPackageQuote,
-  resolveHotelRoom,
   resolveHotelsForTier,
   selectableHotelStarsForTier,
   resolvePublishedSelection,
@@ -36,6 +33,10 @@ import {
   type TravelerSelection,
   type WebPackageDraft,
 } from "@/lib/web-package";
+import {OfficialRateSheet} from "./OfficialRateSheet";
+import { officialHotelCatalog, officialRatesForHotel, officialSelectedRooms, officialStayWindows } from "@/lib/journey/official-nuitee";
+import { validateSupplierRooms, type NuiteeRoomSelection } from "@/lib/nuitee/web-quote-contract";
+import { quoteReadyForBooking } from "@/lib/web-package";
 import styles from "./FixedDatesGenerator.module.css";
 
 type GeneratorStage = "trip" | "hotel" | "transfer" | "ready";
@@ -48,6 +49,8 @@ type ComparisonOption = {
   tier: PackageTier;
   quote: PackageQuote;
   hotels: HotelBundle;
+  nuiteeRooms: NuiteeRoomSelection[];
+  issuedAt: string;
 };
 
 const initialTravelers: TravelerSelection = { adults: 2, children: 0, infants: 0, rooms: 1 };
@@ -743,71 +746,6 @@ function PrimaryCTA({ children, disabled, busy, onClick }: { children: React.Rea
   return <button type="button" className={styles.primaryCTA} disabled={disabled || busy} onClick={onClick}>{localizeGeneratorText(busy ? <span className={styles.spinner} /> : null, locale)}<span>{localizeGeneratorText(children, locale)}</span>{localizeGeneratorText(!busy ? <span className={styles.ctaArrow}><Symbol name="chevron" size={15} /></span> : null, locale)}</button>;
 }
 
-function TransferSearchExperience({
-  second,
-  duration,
-  travelers,
-  route,
-}: {
-  second: number;
-  duration: number;
-  travelers: number;
-  route: string;
-}) {
-  const { locale } = useSiteLocale();
-  const progress = Math.max(0, Math.min(100, Math.round((second / Math.max(duration, 1)) * 100)));
-  const status = second < 5
-    ? localizeGeneratorText("Сканируем дороги рядом с Харамом", locale)
-    : second < 10
-      ? localizeGeneratorText("Проверяем доступность водителей", locale)
-      : second < 15
-        ? localizeGeneratorText("Сопоставляем ваши даты", locale)
-        : second < 20
-          ? localizeGeneratorText("Учитываем гостей и багаж", locale)
-          : second < 25
-            ? localizeGeneratorText("Проверяем маршрут Мекка — Медина", locale)
-            : localizeGeneratorText("Закрепляем лучший доступный вариант", locale);
-  const nearby = Math.min(11, 2 + Math.floor(second / 3));
-
-  return (
-    <section className={styles.transferSearchExperience} aria-live="polite">
-      <div className={styles.transferMapShell}>
-        <iframe
-          className={styles.transferMapFrame}
-          title={localizeGeneratorText("Поиск трансфера в Мекке", locale)}
-          src="https://www.openstreetmap.org/export/embed.html?bbox=39.789%2C21.389%2C39.900%2C21.480&layer=mapnik"
-          loading="eager"
-          tabIndex={-1}
-        />
-        <div className={styles.transferMapShade} />
-        <span className={`${styles.transferMapPulse} ${styles.transferMapPulseOne}`}><i><CupertinoGlyph name="car_fill" size={15} /></i></span>
-        <span className={`${styles.transferMapPulse} ${styles.transferMapPulseTwo}`}><i><CupertinoGlyph name="car_fill" size={13} /></i></span>
-        <span className={`${styles.transferMapPulse} ${styles.transferMapPulseThree}`}><i><CupertinoGlyph name="car_fill" size={14} /></i></span>
-        <span className={styles.transferMapCenter}><CupertinoGlyph name="location_fill" size={20} /></span>
-        <div className={styles.transferSearchRoutePill}><CupertinoGlyph name="map_fill" size={14} /><span>{localizeGeneratorText(route, locale)}</span></div>
-      </div>
-
-      <div className={styles.transferSearchSheet}>
-        <div className={styles.transferSearchHeader}>
-          <span className={styles.transferSearchIcon}><CupertinoGlyph name="car_fill" size={20} /></span>
-          <div>
-            <strong>{localizeGeneratorText("Ищем свободный трансфер", locale)}</strong>
-            <small>{localizeGeneratorText(status, locale)}</small>
-          </div>
-          <span className={styles.transferSearchTimer}><b>{localizeGeneratorText(second, locale)}s</b><small>{localizeGeneratorText("идёт поиск", locale)}</small></span>
-        </div>
-        <div className={styles.transferSearchProgress}><i style={{ width: `${progress}%` }} /></div>
-        <div className={styles.transferSearchChips}>
-          <span><CupertinoGlyph name="location_fill" size={13} /> {localizeGeneratorText(route, locale)}</span>
-          <span><CupertinoGlyph name="person_2_fill" size={13} /> {localizeGeneratorText(travelers, locale)}</span>
-          <span><CupertinoGlyph name="car_fill" size={13} /> {localizeGeneratorText(nearby, locale)} {localizeGeneratorText(" рядом", locale)}</span>
-        </div>
-        <p>{localizeGeneratorText("Проверяем автомобили в Мекке, маршрут поездки, количество гостей и багаж. После проверки iumrah предложит подходящий свободный автомобиль.", locale)}</p>
-      </div>
-    </section>
-  );
-}
-
 export function FixedDatesGenerator() {
   const { locale } = useSiteLocale();
   const router = useRouter();
@@ -828,6 +766,13 @@ export function FixedDatesGenerator() {
   const [travelers, setTravelers] = useState<TravelerSelection>(initialTravelers);
   const [journey, setJourney] = useState<DirectJourneyOption | null>(null);
   const [hotels, setHotels] = useState<HotelBundle | null>(null);
+  const [nuiteeRooms,setNuiteeRooms] = useState<NuiteeRoomSelection[]>([]);
+  const [officialRoomCity,setOfficialRoomCity] = useState<"makkah"|"madinah"|null>(null);
+  const [childAges,setChildAges]=useState<number[]>([]);
+  const [infantAges,setInfantAges]=useState<number[]>([]);
+  const supplierAges=useMemo(()=>[...childAges,...infantAges],[childAges,infantAges]);
+  const completeAges=childAges.length===travelers.children && infantAges.length===travelers.infants &&
+    childAges.every(age=>Number.isInteger(age)&&age>=2&&age<=11) && infantAges.every(age=>Number.isInteger(age)&&age>=0&&age<=1);
   const [meals, setMeals] = useState<MealSelection>(() => mealsForTier("standard", true));
   const [hotelSheet, setHotelSheet] = useState<{ mode: "detail" | "select"; role: "makkah" | "madinah" } | null>(null);
   const [hotelRefundOpen, setHotelRefundOpen] = useState(false);
@@ -838,9 +783,10 @@ export function FixedDatesGenerator() {
   const [haramainEnabled, setHaramainEnabled] = useState(false);
   const [haramainFareClass, setHaramainFareClass] = useState<"economy" | "business">("economy");
   const [quote, setQuote] = useState<PackageQuote | null>(null);
-  const [matching, setMatching] = useState(false);
-  const [transferSearchSecond, setTransferSearchSecond] = useState(0);
-  const [transferSearchDuration, setTransferSearchDuration] = useState(24);
+  const [quoteIssuedAt,setQuoteIssuedAt]=useState("");
+  const [confirmedQuoteSignature,setConfirmedQuoteSignature]=useState("");
+  const quoteRequestRef=useRef(0);
+  const comparisonRequestRef=useRef(0);
   const [loadingFlights, setLoadingFlights] = useState(true);
   const [flightLoadError, setFlightLoadError] = useState(false);
   const [loadingStage, setLoadingStage] = useState(false);
@@ -849,6 +795,9 @@ export function FixedDatesGenerator() {
   const [comparisonLoading, setComparisonLoading] = useState(false);
   const [error, setError] = useState("");
   const [importedDiscovery, setImportedDiscovery] = useState<FlightTicket | null>(null);
+  const initialLinkLoaded = useRef(false);
+  const smartPreselectionDone = useRef(false);
+  const flightRequestSequence = useRef(0);
 
   const outboundDestination: SaudiArrivalAirport = routeScope === "makkah" ? "JED" : arrivalAirport;
   const returnOrigin: SaudiArrivalAirport = routeScope === "makkah" ? "JED" : (arrivalAirport === "JED" ? "MED" : "JED");
@@ -886,6 +835,9 @@ export function FixedDatesGenerator() {
   // for the current origin; never trust a selection saved in browser storage.
   useEffect(() => {
     if (!recommendations.length) return;
+    if (new URLSearchParams(window.location.search).has("shared") ||
+        new URLSearchParams(window.location.search).has("outboundId") ||
+        new URLSearchParams(window.location.search).has("completeId")) return;
     // Browser storage is asynchronous relative to React's effect setup.
     // Cancellation also prevents stale recommendations from applying selection.
     let cancelled = false;
@@ -927,11 +879,15 @@ export function FixedDatesGenerator() {
     return groups.returns.filter((item) => item.outboundDate.slice(0, 10) > departure);
   }, [groups.returns, selectedOutbound]);
   const travelerCount = totalTravelers(travelers);
-  const stay = useMemo(() => journey ? stayPlanForJourney(journey) : null, [journey]);
+  const stay = useMemo(() => journey ? officialStayWindows(stayPlanForJourney(journey),routeScope,arrivalAirport) : null, [journey,routeScope,arrivalAirport]);
+  const supplierRoomsReady=Boolean(stay && completeAges && validateSupplierRooms(nuiteeRooms,{...travelers,includeMadinah:routeScope==="both",stays:stay}));
   const effectiveMeals = useMemo(() => mealsForTier(tier, routeScope === "both", meals), [tier, routeScope, meals]);
   const mealUnit = tier === "luxury" ? 50 : 30;
   const currentVehicle = vehicles.find((item) => item.id === transferVehicle) ?? vehicles[1];
   const haramainTicketCount = Math.min(9, travelers.adults + travelers.children);
+  const quoteSignature=JSON.stringify({journey:journey?.id,rooms:nuiteeRooms.map(r=>[r.city,r.hotelId,r.offerId,r.roomId,r.checkin,r.checkout,r.adults,r.children]),
+    tier,travelers,meals:effectiveMeals,transferVehicle,haramainEnabled,haramainFareClass,haramainTicketCount});
+  const verifiedQuote=confirmedQuoteSignature===quoteSignature&&quote?.bookingAllowed===true&&quote.quoteId?.startsWith("server-")&&!!quote.quoteProof?.trim()?quote:null;
   const transferRouteTitle = routeScope === "makkah"
     ? "JED → Makkah"
     : arrivalAirport === "MED"
@@ -940,19 +896,22 @@ export function FixedDatesGenerator() {
   const transferVehicleDelta = (vehicle: TransferVehicle) => vehicle === "yukon" && routeScope === "both" ? 750 : 0;
 
   const loadRecommendations = useCallback(async (code: string) => {
+    const requestSequence = ++flightRequestSequence.current;
     setLoadingFlights(true);
     setFlightLoadError(false);
     setError("");
     try {
       const next = await fetchCuratedRecommendations(code);
+      if (requestSequence !== flightRequestSequence.current) return;
       setRecommendations(next);
       setSelection({ completeID: null, outboundID: null, returnID: null });
     } catch (requestError) {
+      if (requestSequence !== flightRequestSequence.current) return;
       setFlightLoadError(true);
       setRecommendations([]);
       setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось загрузить опубликованные рейсы. Попробуйте ещё раз.", locale), locale));
     } finally {
-      setLoadingFlights(false);
+      if (requestSequence === flightRequestSequence.current) setLoadingFlights(false);
     }
   }, [locale]);
 
@@ -961,6 +920,108 @@ export function FixedDatesGenerator() {
     queueMicrotask(() => { if (!cancelled) void loadRecommendations("TAS"); });
     return () => { cancelled = true; };
   }, [loadRecommendations]);
+
+  // Public shared trips and Smart results are a *new* trip draft, never a
+  // pointer to the original booking. Selected IDs are revalidated against the
+  // latest published inventory and prices must be requoted by PackageEngine.
+  useEffect(() => {
+    if (initialLinkLoaded.current) return;
+    initialLinkLoaded.current = true;
+    const query = new URLSearchParams(window.location.search);
+    const share = query.get("shared");
+    const mode = query.get("mode");
+    let cancelled = false;
+    const apply = async (input: {origin: string|null; start:string|null; end:string|null; scope:string|null; arrival:string|null}) => {
+      if (cancelled) return;
+      // The Smart flow supplies exact guest composition and hotel tier. These
+      // values are inputs only; supplier prices and availability are never reused.
+      const tierHint = query.get("tier");
+      if (tierHint && ["economy", "standard", "comfort", "luxury"].includes(tierHint)) setTier(tierHint as PackageTier);
+      const numberHint = (key: string, fallback: number, min: number, max: number) => {
+        const raw = query.get(key);
+        if (!raw || !/^\d{1,2}$/.test(raw)) return fallback;
+        return Math.min(max, Math.max(min, Number(raw)));
+      };
+      if (mode === "smart") {
+        const adults = numberHint("adults", 2, 1, 9);
+        setTravelers({ adults, children: numberHint("children", 0, 0, 8), infants: numberHint("infants", 0, 0, adults), rooms: Math.max(Math.ceil(adults/5),Math.min(adults,numberHint("rooms", 1, 1, 6))) });
+      }
+      if (input.scope === "makkah" || input.scope === "both") setRouteScope(input.scope);
+      if (input.arrival === "JED" || input.arrival === "MED") setArrivalAirport(input.arrival);
+      if (input.start && /^\d{4}-\d{2}-\d{2}$/.test(input.start)) setCalendarDeparture(input.start);
+      if (input.end && /^\d{4}-\d{2}-\d{2}$/.test(input.end)) setCalendarReturn(input.end);
+      setFlightPathMode(mode === "smart" ? "direct" : "dates");
+      setSelection({ completeID: null, outboundID: null, returnID: null });
+      setJourney(null); setHotels(null); setQuote(null);
+      const code = input.origin?.toUpperCase() ?? "TAS";
+      if (/^[A-Z]{3}$/.test(code) && code !== "TAS") {
+        try {
+          const response = await fetch(`/api/airports?q=${encodeURIComponent(code)}&limit=10`, {cache:"no-store"});
+          const body = await response.json() as {airports?:Airport[]};
+          const airport = (body.airports??[]).find(item => item.iata === code);
+          if (!cancelled && airport) {
+            setOrigin(airport); setAirportQuery(airport.iata);
+            void loadRecommendations(code);
+          }
+        } catch { /* The user can still select a departure airport manually. */ }
+      }
+    };
+    if (share && /^[A-Za-z0-9_-]{43}$/.test(share)) {
+      void fetch(`/api/package/shares/${share}`, {cache:"no-store"}).then(async r => r.ok ? await r.json() as {
+        ok?:boolean;trip?:{dates?:{start?:string|null;end?:string|null};route?:{origin?:string|null;arrival?:string|null};hotels?:{city:string}[];permissions?:{viewer?:boolean;canManage?:boolean}};
+      }:null).then(body => {
+        if (cancelled || !body?.ok || body.trip?.permissions?.viewer !== true || body.trip?.permissions?.canManage !== false) return;
+        const trip = body.trip;
+        void apply({
+          origin: trip.route?.origin ?? null,
+          start: trip.dates?.start?.slice(0,10) ?? null,
+          end: trip.dates?.end?.slice(0,10) ?? null,
+          scope: trip.hotels?.some(item => item.city === "madinah") ? "both" : "makkah",
+          arrival: trip.route?.arrival ?? null,
+        });
+      }).catch(() => {});
+    } else if (mode === "smart" || mode === "manual") {
+      void apply({origin:query.get("origin"),start:query.get("start"),end:query.get("end"),scope:query.get("scope"),arrival:query.get("arrival")});
+    }
+    return () => { cancelled = true; };
+  }, [loadRecommendations]);
+
+  useEffect(() => {
+    if (!recommendations.length || smartPreselectionDone.current) return;
+    const query = new URLSearchParams(window.location.search);
+    if (query.get("mode") !== "smart" || query.get("origin") !== origin.iata) return;
+    const groups = publishedFlightGroups(recommendations, origin.iata,
+      routeScope === "makkah" ? "JED" : arrivalAirport,
+      routeScope === "makkah" ? "JED" : arrivalAirport === "MED" ? "JED" : "MED");
+    const complete = groups.complete.find(item => item.id === query.get("completeId"));
+    const outbound = groups.outbound.find(item => item.id === query.get("outboundId"));
+    const inbound = groups.returns.find(item => item.id === query.get("returnId"));
+    // Recommendations arrive asynchronously. Defer the initial choice to a
+    // cancellable callback instead of synchronously setting React state in an
+    // effect (react-hooks/set-state-in-effect). Revalidate on dependency change.
+    const preselection = complete && complete.inboundDate
+      ? {
+          selection: {completeID:complete.id,outboundID:null,returnID:null},
+          departure: complete.outboundDate.slice(0,10),
+          arrival: complete.inboundDate.slice(0,10),
+        }
+      : outbound && inbound && inbound.outboundDate > outbound.outboundDate
+        ? {
+            selection: {completeID:null,outboundID:outbound.id,returnID:inbound.id},
+            departure: outbound.outboundDate.slice(0,10),
+            arrival: inbound.outboundDate.slice(0,10),
+          }
+        : null;
+    if (!preselection) return;
+    const timer = window.setTimeout(() => {
+      if (smartPreselectionDone.current) return;
+      smartPreselectionDone.current = true;
+      setSelection(preselection.selection);
+      setCalendarDeparture(preselection.departure);
+      setCalendarReturn(preselection.arrival);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [recommendations,origin.iata,routeScope,arrivalAirport]);
 
   const shouldSearchAirports = airportSheetOpen && airportQuery.trim().length >= 2;
   useEffect(() => {
@@ -983,6 +1044,8 @@ export function FixedDatesGenerator() {
   }, [airportSheetOpen, calendarSheetOpen]);
 
   function resetAfterTripChange() {
+    quoteRequestRef.current+=1;setConfirmedQuoteSignature("");setQuoteIssuedAt("");setQuote(null);
+    setNuiteeRooms([]);setOfficialRoomCity(null);
     setJourney(null);
     setHotels(null);
     setQuote(null);
@@ -1006,8 +1069,14 @@ export function FixedDatesGenerator() {
       const next = { ...current, [field]: value };
       if (totalTravelers(next) > 9) return current;
       if (next.infants > next.adults) next.infants = next.adults;
+      // The supplier quote cannot authorize a room without an adult or with
+      // more than five adults. Enforce this at selection, not only on checkout.
+      next.rooms = Math.max(Math.ceil(next.adults / 5), Math.min(next.rooms, next.adults));
       return next;
     });
+    if(field==="children")setChildAges(a=>a.slice(0,value).concat(Array(Math.max(0,value-a.length)).fill(-1)));
+    if(field==="infants")setInfantAges(a=>a.slice(0,value).concat(Array(Math.max(0,value-a.length)).fill(-1)));
+    setNuiteeRooms([]);
     resetAfterTripChange();
   }
 
@@ -1154,12 +1223,17 @@ export function FixedDatesGenerator() {
     setLoadingStage(true);
     setError("");
     try {
-      const [resolvedJourney, hotelBundle] = await Promise.all([
-        resolvePublishedSelection({ selection, travelerCount, origin: origin.iata, outboundDestination, returnOrigin }),
-        resolveHotelsForTier(tier, travelers),
+      if(!completeAges)throw Error("OFFICIAL_GUEST_AGES_REQUIRED");
+      const resolvedJourney=await resolvePublishedSelection({ selection, travelerCount, origin: origin.iata, outboundDestination, returnOrigin });
+      const windows=officialStayWindows(stayPlanForJourney(resolvedJourney),routeScope,arrivalAirport);
+      const [makkah,madinah]=await Promise.all([
+        officialHotelCatalog("makkah",tier,windows,travelers),
+        routeScope==="both"?officialHotelCatalog("madinah",tier,windows,travelers):Promise.resolve([]),
       ]);
+      if(!makkah[0]||(routeScope==="both"&&!madinah[0]))throw Error("OFFICIAL_NUITEE_HOTELS_UNAVAILABLE");
       setJourney(resolvedJourney);
-      setHotels(hotelBundle);
+      setHotels({makkahHotel:makkah[0],madinahHotel:madinah[0]??makkah[0],makkahRoomId:null,madinahRoomId:null});
+      setNuiteeRooms([]);
       setQuote(null);
       setStage("hotel");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1174,20 +1248,8 @@ export function FixedDatesGenerator() {
     setHotelChoicesLoading(true);
     setHotelChoices([]);
     try {
-      const city = role === "makkah" ? "Makkah" : "Madinah";
-      const allowed = new Set(selectableHotelStarsForTier(tier));
-      const all = await fetchHotelsByCity(city);
-      const primaryStars = selectableHotelStarsForTier(tier)[0];
-      const filtered = all
-        .filter((hotel) => hotel.stars != null && allowed.has(hotel.stars))
-        .sort((a, b) => {
-          const aPrimary = a.stars === primaryStars ? 1 : 0;
-          const bPrimary = b.stars === primaryStars ? 1 : 0;
-          if (aPrimary !== bPrimary) return bPrimary - aPrimary;
-          const rating = (b.rating ?? 0) - (a.rating ?? 0);
-          return rating || a.name.localeCompare(b.name);
-        });
-      setHotelChoices(filtered);
+      if(!stay)throw Error("OFFICIAL_INVALID_STAY");
+      setHotelChoices(await officialHotelCatalog(role,tier,stay,travelers));
     } catch (requestError) {
       setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось загрузить каталог отелей. Попробуйте ещё раз.", locale), locale));
     } finally {
@@ -1200,19 +1262,13 @@ export function FixedDatesGenerator() {
     setSelectingHotel(hotel.id);
     setError("");
     try {
-      const [detail, roomId] = await Promise.all([
-        fetchHotelDetail(hotel.id),
-        resolveHotelRoom(hotel.id, travelers),
-      ]);
-      setHotels((current) => {
-        if (!current) return current;
-        return role === "makkah"
-          ? { ...current, makkahHotel: detail, makkahRoomId: roomId }
-          : { ...current, madinahHotel: detail, madinahRoomId: roomId };
-      });
-      setQuote(null);
-      setComparisons({});
-      setHotelSheet(null);
+      // Update only the hotel identity. Rates must be explicitly selected per
+      // occupied room and revalidated; never silently reuse another offerId.
+      setHotels((current) => current ? role === "makkah"
+        ? {...current,makkahHotel:hotel,makkahRoomId:null}
+        : {...current,madinahHotel:hotel,madinahRoomId:null} : current);
+      setNuiteeRooms(current=>current.filter(room=>room.city!==role));
+      setQuote(null);setComparisons({});setHotelSheet(null);setOfficialRoomCity(role);
     } catch (requestError) {
       setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось выбрать этот отель. Попробуйте ещё раз.", locale), locale));
     } finally {
@@ -1220,47 +1276,31 @@ export function FixedDatesGenerator() {
     }
   }
 
-  async function continueToTransfer() {
-    if (!journey || !hotels || !stay) return;
+  function confirmOfficialRates(city:"makkah"|"madinah", selected:NuiteeRoomSelection[],details:HotelSummary["rooms"]) {
+    setNuiteeRooms(current=>[...current.filter(room=>room.city!==city),...selected]);
+    setHotels(current=>current ? city==="makkah" ? {...current,makkahRoomId:selected[0]?.roomId??null,makkahHotel:{...current.makkahHotel,rooms:details}} : {...current,madinahRoomId:selected[0]?.roomId??null,madinahHotel:{...current.madinahHotel,rooms:details}} : current);
+    setQuote(null);setComparisons({});
+    // Auto-advance to the remaining city after selecting every room in this city.
+    if(city==="makkah"&&routeScope==="both"&&!nuiteeRooms.some(r=>r.city==="madinah"))setOfficialRoomCity("madinah");
+    else if(city==="madinah"&&!nuiteeRooms.some(r=>r.city==="makkah"))setOfficialRoomCity("makkah");
+    else setOfficialRoomCity(null);
+  }
+
+  function continueToTransfer() {
+    if (!journey || !hotels || !stay || !supplierRoomsReady) return;
     setError("");
     setStage("transfer");
     setTransferVehicle("carnival");
-    setTransferSearchSecond(0);
-    setTransferSearchDuration(20 + Math.floor(Math.random() * 21));
-    setMatching(true);
+    setQuote(null);setConfirmedQuoteSignature("");
+    // One real quote is scheduled by the transfer effect. No simulated driver search.
     window.scrollTo({ top: 0, behavior: "smooth" });
-    setQuoteLoading(true);
-    try {
-      const nextQuote = await requestPackageQuote({
-        tier, travelers, journey, stay,
-        meals: effectiveMeals,
-        transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount,
-        makkahHotelId: hotels.makkahHotel.id, makkahRoomId: hotels.makkahRoomId,
-        madinahHotelId: hotels.madinahHotel.id, madinahRoomId: hotels.madinahRoomId,
-      });
-      setQuote(nextQuote);
-    } catch (requestError) {
-      setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось обновить пакет. Попробуйте ещё раз.", locale), locale));
-    } finally { setQuoteLoading(false); }
   }
-
-  useEffect(() => {
-    if (stage !== "transfer" || !matching) return;
-    let elapsed = 0;
-    const timer = window.setInterval(() => {
-      elapsed += 1;
-      setTransferSearchSecond(Math.min(elapsed, transferSearchDuration));
-      if (elapsed >= transferSearchDuration) {
-        window.clearInterval(timer);
-        window.setTimeout(() => setMatching(false), 260);
-      }
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [stage, matching, transferSearchDuration]);
 
   const refreshTransferQuote = useCallback(async () => {
     if (!journey || !hotels || !stay || stage !== "transfer") return;
-    setQuoteLoading(true);
+    const signature=quoteSignature;
+    const sequence=++quoteRequestRef.current;
+    setQuoteLoading(true);setQuote(null);setConfirmedQuoteSignature("");
     setError("");
     try {
       const nextQuote = await requestPackageQuote({
@@ -1268,26 +1308,26 @@ export function FixedDatesGenerator() {
         meals: effectiveMeals,
         transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount,
         makkahHotelId: hotels.makkahHotel.id, makkahRoomId: hotels.makkahRoomId,
-        madinahHotelId: hotels.madinahHotel.id, madinahRoomId: hotels.madinahRoomId,
+        madinahHotelId: routeScope==="both"?hotels.madinahHotel.id:null, madinahRoomId: routeScope==="both"?hotels.madinahRoomId:null,nuiteeRooms,
       });
-      setQuote(nextQuote);
-    } catch (requestError) { setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось пересчитать пакет. Попробуйте ещё раз.", locale), locale)); }
-    finally { setQuoteLoading(false); }
-  }, [journey, hotels, stay, stage, tier, travelers, effectiveMeals, transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount, locale]);
+      if(sequence===quoteRequestRef.current){setQuote(nextQuote);setQuoteIssuedAt(new Date().toISOString());setConfirmedQuoteSignature(signature);}
+    } catch (requestError) { if(sequence===quoteRequestRef.current)setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось пересчитать пакет. Попробуйте ещё раз.", locale), locale)); }
+    finally { if(sequence===quoteRequestRef.current)setQuoteLoading(false); }
+  }, [journey, hotels, stay, stage, tier, travelers, effectiveMeals, transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount, locale, nuiteeRooms,routeScope,quoteSignature]);
 
   useEffect(() => {
-    if (stage !== "transfer" || !journey || !hotels || !stay) return;
+    if (stage !== "transfer" || !journey || !hotels || !stay || !supplierRoomsReady) return;
     let cancelled = false;
     const timer = window.setTimeout(() => { if (!cancelled) void refreshTransferQuote(); }, 180);
     return () => { cancelled = true; window.clearTimeout(timer); };
-  }, [stage, journey, hotels, stay, transferVehicle, haramainEnabled, haramainFareClass, refreshTransferQuote]);
+  }, [stage, journey, hotels, stay, transferVehicle, haramainEnabled, haramainFareClass, refreshTransferQuote,supplierRoomsReady]);
 
-  function makeDraft(optionTier: PackageTier, optionHotels: HotelBundle, optionQuote: PackageQuote): WebPackageDraft | null {
-    if (!journey || !stay) return null;
+  function makeDraft(optionTier: PackageTier, optionHotels: HotelBundle, optionQuote: PackageQuote, optionRooms:NuiteeRoomSelection[]=nuiteeRooms,issuedAt=quoteIssuedAt): WebPackageDraft | null {
+    if (!journey || !stay || !validateSupplierRooms(optionRooms,{...travelers,includeMadinah:routeScope==="both",stays:stay})) return null;
     const optionMeals = mealsForTier(optionTier, routeScope === "both", meals);
     return {
       version: 1,
-      createdAt: new Date().toISOString(),
+      createdAt: issuedAt || "",
       originCode: origin.iata,
       tier: optionTier,
       travelers,
@@ -1302,69 +1342,81 @@ export function FixedDatesGenerator() {
       madinahHotel: optionHotels.madinahHotel,
       makkahRoomId: optionHotels.makkahRoomId,
       madinahRoomId: optionHotels.madinahRoomId,
-      quote: optionQuote,
+      quote: optionQuote,nuiteeRooms:optionRooms,
     };
   }
 
   async function loadComparisons(currentDraft: WebPackageDraft) {
-    if (!journey || !stay) return;
+    if (!journey || !stay || !completeAges) return;
+    const comparisonSequence=++comparisonRequestRef.current;
     setComparisonLoading(true);
-    const initial: Partial<Record<PackageTier, ComparisonOption>> = {
-      [currentDraft.tier]: { tier: currentDraft.tier, quote: currentDraft.quote, hotels: { makkahHotel: currentDraft.makkahHotel, madinahHotel: currentDraft.madinahHotel, makkahRoomId: currentDraft.makkahRoomId, madinahRoomId: currentDraft.madinahRoomId } },
+    const initial:Partial<Record<PackageTier,ComparisonOption>>={
+      [currentDraft.tier]:{tier:currentDraft.tier,quote:currentDraft.quote,
+        hotels:{makkahHotel:currentDraft.makkahHotel,madinahHotel:currentDraft.madinahHotel,makkahRoomId:currentDraft.makkahRoomId,madinahRoomId:currentDraft.madinahRoomId},
+        nuiteeRooms:currentDraft.nuiteeRooms??[],issuedAt:currentDraft.createdAt}
     };
     setComparisons(initial);
-    const otherTiers = tiers.map((item) => item.id).filter((value) => value !== currentDraft.tier);
-    const results = await Promise.allSettled(otherTiers.map(async (otherTier) => {
-      const optionHotels = await resolveHotelsForTier(otherTier, travelers);
-      const optionQuote = await requestPackageQuote({
-        tier: otherTier, travelers, journey, stay,
-        meals: mealsForTier(otherTier, routeScope === "both", meals),
-        transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount,
-        makkahHotelId: optionHotels.makkahHotel.id, makkahRoomId: optionHotels.makkahRoomId,
-        madinahHotelId: optionHotels.madinahHotel.id, madinahRoomId: optionHotels.madinahRoomId,
-      });
-      return { tier: otherTier, quote: optionQuote, hotels: optionHotels } satisfies ComparisonOption;
-    }));
-    const merged = { ...initial };
-    for (const result of results) if (result.status === "fulfilled") merged[result.value.tier] = result.value;
-    setComparisons(merged);
-    setComparisonLoading(false);
+    const merged={...initial};
+    // Each comparison gets its own *live* Nuitee offerIds and authoritative
+    // PackageEngine quote. The old catalogue-room fallback is prohibited.
+    for(const otherTier of tiers.map(item=>item.id).filter(value=>value!==currentDraft.tier)){
+      if(comparisonSequence!==comparisonRequestRef.current)return;
+      try{
+        const [makkah,medinah]=await Promise.all([
+          officialHotelCatalog("makkah",otherTier,stay,travelers),
+          routeScope==="both"?officialHotelCatalog("madinah",otherTier,stay,travelers):Promise.resolve([]),
+        ]);
+        if(!makkah[0]||(routeScope==="both"&&!medinah[0]))continue;
+        const mkOptions=await officialRatesForHotel("makkah",makkah[0].id,stay,travelers,supplierAges);
+        const medOptions=routeScope==="both"?await officialRatesForHotel("madinah",medinah[0].id,stay,travelers,supplierAges):[];
+        const otherRooms=[...officialSelectedRooms("makkah",makkah[0].id,stay,mkOptions,mkOptions.map(()=>0)),
+          ...(routeScope==="both"?officialSelectedRooms("madinah",medinah[0].id,stay,medOptions,medOptions.map(()=>0)):[])];
+        const otherHotels:HotelBundle={makkahHotel:makkah[0],madinahHotel:medinah[0]??makkah[0],
+          makkahRoomId:otherRooms.find(room=>room.city==="makkah")?.roomId??null,
+          madinahRoomId:otherRooms.find(room=>room.city==="madinah")?.roomId??null};
+        const otherQuote=await requestPackageQuote({
+          tier:otherTier,travelers,journey,stay,meals:mealsForTier(otherTier,routeScope==="both",meals),
+          transferVehicle,haramainEnabled,haramainFareClass,haramainTicketCount,
+          makkahHotelId:otherHotels.makkahHotel.id,makkahRoomId:otherHotels.makkahRoomId,
+          madinahHotelId:routeScope==="both"?otherHotels.madinahHotel.id:null,
+          madinahRoomId:routeScope==="both"?otherHotels.madinahRoomId:null,nuiteeRooms:otherRooms,
+        });
+        if(otherQuote.bookingAllowed!==true||!otherQuote.quoteProof?.trim()||!otherQuote.quoteId?.startsWith("server-"))continue;
+        if(comparisonSequence!==comparisonRequestRef.current)return;
+        merged[otherTier]={tier:otherTier,hotels:otherHotels,quote:otherQuote,nuiteeRooms:otherRooms,issuedAt:new Date().toISOString()};
+        setComparisons({...merged});
+      }catch{ /* Supplier unavailability is not represented as a real quote. */ }
+    }
+    if(comparisonSequence===comparisonRequestRef.current)setComparisonLoading(false);
   }
 
-  async function finishPackage() {
-    if (!journey || !hotels || !stay) return;
-    setLoadingStage(true);
-    setError("");
-    try {
-      const finalQuote = await requestPackageQuote({
-        tier, travelers, journey, stay,
-        meals: effectiveMeals,
-        transferVehicle, haramainEnabled, haramainFareClass, haramainTicketCount,
-        makkahHotelId: hotels.makkahHotel.id, makkahRoomId: hotels.makkahRoomId,
-        madinahHotelId: hotels.madinahHotel.id, madinahRoomId: hotels.madinahRoomId,
-      });
-      const draft = makeDraft(tier, hotels, finalQuote);
-      if (!draft) return;
-      setQuote(finalQuote);
-      savePackageDraft(draft);
-      setStage("ready");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      void loadComparisons(draft);
-    } catch (requestError) { setError(friendlyGeneratorError(requestError, localizeGeneratorText("Не удалось собрать пакет. Попробуйте ещё раз.", locale), locale)); }
-    finally { setLoadingStage(false); }
+  function finishPackage() {
+    if (!journey || !hotels || !stay || !supplierRoomsReady || !verifiedQuote) return;
+    const draft=makeDraft(tier,hotels,verifiedQuote,nuiteeRooms,quoteIssuedAt);
+    if(!draft||!quoteReadyForBooking(draft)){
+      // The quote may have expired while reviewing transfer choices. Revalidate
+      // once, and require an explicit confirmation of the fresh price.
+      void refreshTransferQuote();return;
+    }
+    setError("");savePackageDraft(draft);setStage("ready");
+    window.scrollTo({top:0,behavior:"smooth"});void loadComparisons(draft);
   }
 
   function selectComparison(option: ComparisonOption) {
-    const draft = makeDraft(option.tier, option.hotels, option.quote);
-    if (!draft) return;
+    const draft = makeDraft(option.tier, option.hotels, option.quote, option.nuiteeRooms, option.issuedAt);
+    if (!draft || !quoteReadyForBooking(draft)) {setError("Подтверждение цены истекло. Обновите предложение.");return;}
     setTier(option.tier);
     setHotels(option.hotels);
-    setQuote(option.quote);
+    setNuiteeRooms(option.nuiteeRooms);
+    setQuote(option.quote);setQuoteIssuedAt(option.issuedAt);
+    setConfirmedQuoteSignature(JSON.stringify({journey:journey?.id,rooms:option.nuiteeRooms.map(r=>[r.city,r.hotelId,r.offerId,r.roomId,r.checkin,r.checkout,r.adults,r.children]),
+      tier:option.tier,travelers,meals:mealsForTier(option.tier,routeScope==="both",meals),transferVehicle,haramainEnabled,haramainFareClass,haramainTicketCount}));
     setMeals(mealsForTier(option.tier, routeScope === "both", meals));
     savePackageDraft(draft);
   }
 
   function back() {
+    quoteRequestRef.current+=1;comparisonRequestRef.current+=1;setQuoteLoading(false);setComparisonLoading(false);
     setError("");
     if (stage === "ready") setStage("transfer");
     else if (stage === "transfer") setStage("hotel");
@@ -1375,7 +1427,7 @@ export function FixedDatesGenerator() {
   return (
     <div className={styles.page}>
       <div className={styles.content}>
-        <GeneratorHeader key={stage} stage={stage} onBack={stage === "trip" ? () => router.push("/") : back} currentPrice={quote ? formatMoney(quote.totalPackagePrice, quote.currency) : undefined} />
+        <GeneratorHeader key={stage} stage={stage} onBack={stage === "trip" ? () => router.push("/") : back} currentPrice={verifiedQuote ? formatMoney(verifiedQuote.totalPackagePrice, verifiedQuote.currency) : undefined} />
 
         {localizeGeneratorText(stage === "trip" ? (
           <div className={`${styles.stageContent} ${styles.tripStage}`}>
@@ -1598,8 +1650,19 @@ export function FixedDatesGenerator() {
                 <Counter label={localizeGeneratorText("Взрослые", locale)} value={travelers.adults} min={1} max={9 - travelers.children - travelers.infants} onChange={(value) => updateTraveler("adults", value)} />
                 <Counter label={localizeGeneratorText("Дети", locale)} subtitle={localizeGeneratorText("2–11 лет", locale)} value={travelers.children} min={0} max={9 - travelers.adults - travelers.infants} onChange={(value) => updateTraveler("children", value)} />
                 <Counter label={localizeGeneratorText("Младенцы", locale)} subtitle={localizeGeneratorText("до 2 лет", locale)} value={travelers.infants} min={0} max={Math.min(4, travelers.adults, 9 - travelers.adults - travelers.children)} onChange={(value) => updateTraveler("infants", value)} />
-                <Counter label={localizeGeneratorText("Номера", locale)} value={travelers.rooms} min={1} max={6} onChange={(value) => updateTraveler("rooms", value)} />
+                <Counter label={localizeGeneratorText("Номера", locale)} value={travelers.rooms} min={Math.max(1,Math.ceil(travelers.adults/5))} max={Math.min(6,travelers.adults)} onChange={(value) => updateTraveler("rooms", value)} />
               </div>
+              {(travelers.children>0||travelers.infants>0)&&<div className={styles.officialAgePanel} data-guest-ages="required">
+                <strong>{localizeGeneratorText("Возраст детей для тарифа отеля",locale)}</strong>
+                <p>{localizeGeneratorText("Nuitee рассчитывает доступность каждого номера по точному возрасту ребёнка. Без возраста стоимость нельзя подтвердить.",locale)}</p>
+                {[...childAges.map((age,i)=>({age,i,infant:false})),...infantAges.map((age,i)=>({age,i,infant:true}))].map(item=><label key={`${item.infant?"infant":"child"}-${item.i}`}>
+                  {item.infant?generatorTemplate(locale)`Младенец ${item.i+1}`:generatorTemplate(locale)`Ребёнок ${item.i+1}`}
+                  <select value={item.age} onChange={e=>{const age=Number(e.target.value);if(item.infant)setInfantAges(a=>a.map((value,i)=>i===item.i?age:value));else setChildAges(a=>a.map((value,i)=>i===item.i?age:value));setNuiteeRooms([]);}}>
+                    <option value={-1}>{localizeGeneratorText("Указать возраст",locale)}</option>
+                    {(item.infant?[0,1]:Array.from({length:10},(_,i)=>i+2)).map(age=><option value={age} key={age}>{age}</option>)}
+                  </select>
+                </label>)}
+              </div>}
             </section>
 
             <section className={`${styles.card} ${styles.tripNativeCard}`}>
@@ -1673,20 +1736,31 @@ export function FixedDatesGenerator() {
                 />
               ) : null, locale)}
             </div>
+            <div className={styles.officialRoomActions} data-supplier-offers="nuitee">
+              {(["makkah",...(routeScope==="both"?["madinah"]:[])] as ("makkah"|"madinah")[]).map(city=>{
+                const selected=nuiteeRooms.filter(room=>room.city===city);
+                return <button type="button" key={city} onClick={()=>setOfficialRoomCity(city)}>
+                  <CupertinoGlyph name={selected.length===travelers.rooms?"checkmark_seal_fill":"bed_double_fill"} size={20}/>
+                  <span><strong>{city==="makkah"?localizeGeneratorText("Номера в Мекке",locale):localizeGeneratorText("Номера в Медине",locale)}</strong>
+                  <small>{selected.length===travelers.rooms?generatorTemplate(locale)`Выбрано ${selected.length} · подтверждение Nuitee`:localizeGeneratorText("Выберите реальные номера и тарифы Nuitee",locale)}</small></span>
+                  <CupertinoGlyph name="chevron_right" size={18}/>
+                </button>;
+              })}
+            </div>
+            {!supplierRoomsReady?<div className={styles.officialRoomHint}>{localizeGeneratorText("Для продолжения подтвердите тариф каждого номера в обоих городах. Непроверенные цены не используются.",locale)}</div>:null}
+
             {localizeGeneratorText(error ? <div className={styles.errorCard}>{localizeGeneratorText(error, locale)}</div> : null, locale)}
-            <PrimaryCTA onClick={() => void continueToTransfer()}>{localizeGeneratorText("Продолжить к трансферу", locale)}</PrimaryCTA>
+            <PrimaryCTA disabled={!supplierRoomsReady} onClick={() => void continueToTransfer()}>{localizeGeneratorText("Продолжить к трансферу", locale)}</PrimaryCTA>
           </div>
         ) : null, locale)}
 
         {localizeGeneratorText(stage === "transfer" && journey && hotels && stay ? (
           <div className={`${styles.stageContent} ${styles.transferStage}`}>
-            {localizeGeneratorText(matching ? (
-              <TransferSearchExperience second={transferSearchSecond} duration={transferSearchDuration} travelers={travelerCount} route={transferRouteTitle} />
-            ) : (
+            {localizeGeneratorText((
               <>
                 <section className={`${styles.intro} ${styles.transferIntro}`}>
-                  <span>{localizeGeneratorText("ТРАНСФЕР НАЙДЕН · ", locale)}{localizeGeneratorText(vehicles.findIndex((item) => item.id === transferVehicle) + 1, locale)} / {localizeGeneratorText(vehicles.length, locale)}</span>
-                  <h1>{localizeGeneratorText(transferVehicle === "yukon" ? localizeGeneratorText("VIP трансфер", locale) : localizeGeneratorText("Мы нашли свободный автомобиль", locale), locale)}</h1>
+                  <span>{localizeGeneratorText("ТРАНСФЕР · ", locale)}{localizeGeneratorText(vehicles.findIndex((item) => item.id === transferVehicle) + 1, locale)} / {localizeGeneratorText(vehicles.length, locale)}</span>
+                  <h1>{localizeGeneratorText(transferVehicle === "yukon" ? localizeGeneratorText("VIP трансфер", locale) : localizeGeneratorText("Выберите автомобиль", locale), locale)}</h1>
                   <p>{localizeGeneratorText(transferRouteTitle, locale)}{localizeGeneratorText(". Выберите подходящий автомобиль — базовый iumrah Transfer уже входит в пакет.", locale)}</p>
                 </section>
 
@@ -1699,7 +1773,7 @@ export function FixedDatesGenerator() {
                 <section className={`${styles.transferVehicleSummary} ${transferVehicle === "yukon" ? styles.transferVehicleSummaryVip : ""}`}>
                   <div className={styles.transferVehicleSummaryTop}>
                     <div><span>{localizeGeneratorText(currentVehicle.className, locale)}</span><h2>{localizeGeneratorText(currentVehicle.title, locale)}</h2></div>
-                    <span className={styles.vehicleAvailable}><CupertinoGlyph name="checkmark_circle_fill" size={14} /> {localizeGeneratorText(" Свободен на ваши даты", locale)}</span>
+                    <span className={styles.vehicleAvailable}><CupertinoGlyph name="checkmark_circle_fill" size={14} /> {localizeGeneratorText(" Выбрано", locale)}</span>
                   </div>
                   <p>{localizeGeneratorText(currentVehicle.description, locale)}</p>
                   <div className={styles.transferCoverage}>
@@ -1709,7 +1783,7 @@ export function FixedDatesGenerator() {
                   </div>
                   <div className={styles.transferPricingRow}>
                     <div><small>{localizeGeneratorText("Изменение пакета", locale)}</small><strong>{localizeGeneratorText(transferVehicleDelta(transferVehicle) ? `+$${transferVehicleDelta(transferVehicle)}` : "+$0", locale)}</strong></div>
-                    <div><small>{localizeGeneratorText("Итог сейчас", locale)}</small><strong>{localizeGeneratorText(quoteLoading ? localizeGeneratorText("Пересчитываем…", locale) : quote ? formatMoney(quote.totalPackagePrice, quote.currency) : "—", locale)}</strong></div>
+                    <div><small>{localizeGeneratorText("Итог сейчас", locale)}</small><strong>{localizeGeneratorText(quoteLoading ? localizeGeneratorText("Пересчитываем…", locale) : verifiedQuote ? formatMoney(verifiedQuote.totalPackagePrice, verifiedQuote.currency) : "—", locale)}</strong></div>
                   </div>
                 </section>
 
@@ -1723,21 +1797,22 @@ export function FixedDatesGenerator() {
                   </section>
                 ) : null, locale)}
 
-                <section className={styles.liveTotal}><div><span>{localizeGeneratorText("Текущий пакет", locale)}</span><strong>{localizeGeneratorText(quoteLoading ? localizeGeneratorText("Пересчитываем…", locale) : quote ? formatMoney(quote.totalPackagePrice, quote.currency) : "—", locale)}</strong><small>{localizeGeneratorText(quote ? generatorTemplate(locale)`${formatMoney(quote.pricePerPerson, quote.currency)} / человек` : localizeGeneratorText("Цена приходит с PackageEngine", locale), locale)}</small></div><span className={styles.verifiedPill}><Symbol name="shield" size={15} /> {localizeGeneratorText("Server price", locale)}</span></section>
+                <section className={styles.liveTotal}><div><span>{localizeGeneratorText("Текущий пакет", locale)}</span><strong>{localizeGeneratorText(quoteLoading ? localizeGeneratorText("Пересчитываем…", locale) : verifiedQuote ? formatMoney(verifiedQuote.totalPackagePrice, verifiedQuote.currency) : "—", locale)}</strong><small>{localizeGeneratorText(verifiedQuote ? generatorTemplate(locale)`${formatMoney(verifiedQuote.pricePerPerson, verifiedQuote.currency)} / человек` : localizeGeneratorText("Цена приходит с PackageEngine", locale), locale)}</small></div><span className={styles.verifiedPill}><Symbol name="shield" size={15} /> {localizeGeneratorText("Server price", locale)}</span></section>
                 {localizeGeneratorText(error ? <div className={styles.errorCard}>{localizeGeneratorText(error, locale)}</div> : null, locale)}
-                <PrimaryCTA onClick={() => void finishPackage()} disabled={!quote || quoteLoading} busy={loadingStage}>{localizeGeneratorText("Подтвердить и собрать пакет", locale)}</PrimaryCTA>
+                <PrimaryCTA onClick={() => void (verifiedQuote?finishPackage():refreshTransferQuote())} disabled={!supplierRoomsReady || quoteLoading} busy={loadingStage}>{verifiedQuote?localizeGeneratorText("Подтвердить и собрать пакет",locale):localizeGeneratorText("Повторить расчёт",locale)}</PrimaryCTA>
               </>
             ), locale)}
           </div>
         ) : null, locale)}
 
-        {localizeGeneratorText(stage === "ready" && journey && hotels && stay && quote ? (
+        {localizeGeneratorText(stage === "ready" && journey && hotels && stay && verifiedQuote && supplierRoomsReady ? (
           <FinalPackageStep
-            draft={makeDraft(tier, hotels, quote)!}
+            draft={makeDraft(tier, hotels, verifiedQuote)!}
             comparisons={comparisons}
             comparisonLoading={comparisonLoading}
             currentTier={tier}
             onSelectComparison={selectComparison}
+            onEdit={section=>{quoteRequestRef.current+=1;comparisonRequestRef.current+=1;setQuoteLoading(false);setComparisonLoading(false);setError("");setStage(section==="guests"||section==="flights"?"trip":section==="transfer"?"transfer":"hotel");window.scrollTo({top:0});}}
           />
         ) : null, locale)}
 
@@ -1861,6 +1936,14 @@ export function FixedDatesGenerator() {
             onRefundOpen={() => setHotelRefundOpen(true)}
           />
         ) : null, locale)}
+
+        {officialRoomCity && stay && hotels && completeAges ? <OfficialRateSheet
+          city={officialRoomCity}
+          hotel={officialRoomCity==="makkah"?hotels.makkahHotel:hotels.madinahHotel}
+          stay={stay} travelers={travelers} childAges={supplierAges}
+          onClose={()=>setOfficialRoomCity(null)}
+          onConfirm={(selected,details)=>confirmOfficialRates(officialRoomCity,selected,details)}
+        /> : null}
 
         {localizeGeneratorText(hotelRefundOpen ? <HotelRefundModal onClose={() => setHotelRefundOpen(false)} /> : null, locale)}
       </div>

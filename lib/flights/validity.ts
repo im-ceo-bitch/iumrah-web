@@ -25,6 +25,10 @@ const DEPARTURE_ZONES: Record<string, string> = {
   SIN: "Asia/Singapore", BKK: "Asia/Bangkok", KUL: "Asia/Kuala_Lumpur", CGK: "Asia/Jakarta", DPS: "Asia/Makassar", NRT: "Asia/Tokyo", HND: "Asia/Tokyo", KIX: "Asia/Tokyo", ICN: "Asia/Seoul", GMP: "Asia/Seoul",
 };
 
+export function airportTimeZone(airport: string): string | undefined {
+  return DEPARTURE_ZONES[airport.trim().toUpperCase()];
+}
+
 function partsInZone(instant: number, zone: string) {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: zone, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",

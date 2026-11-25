@@ -1,0 +1,25 @@
+"use strict";
+const fs=require('node:fs');const path=require('node:path');const assert=require('node:assert/strict');const vm=require('node:vm');const ts=require('typescript');
+const root=path.resolve(__dirname,'..');
+const source=fs.readFileSync(path.join(root,'lib/web-package.ts'),'utf8');
+const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const mod={exports:{}};
+vm.runInNewContext(js,{module:mod,exports:mod.exports,require:()=>({}),Date,Number,Math,Array,JSON,Map,Set,URL,URLSearchParams,Error,Intl},{filename:'web-package-runtime.js'});
+const {quoteReadyForBooking,NUITEE_QUOTE_BOOKING_SAFETY_MS}=mod.exports;
+assert.equal(NUITEE_QUOTE_BOOKING_SAFETY_MS,480000);
+const now=Date.parse('2026-11-21T09:00:00Z');
+function draft(minutesAgo,nuitee=true){return {createdAt:new Date(now-minutesAgo*60000).toISOString(),nuiteeRooms:nuitee?[{id:'room'}]:[],quote:{quoteId:'server-real',quoteProof:'q1.encrypted',bookingAllowed:true,totalPackagePrice:1300}}}
+assert.equal(quoteReadyForBooking(draft(2),now),true);
+assert.equal(quoteReadyForBooking(draft(7.99),now),true);
+assert.equal(quoteReadyForBooking(draft(8),now),false);
+assert.equal(quoteReadyForBooking(draft(19),now),false);
+assert.equal(quoteReadyForBooking(draft(-1),now),false);
+assert.equal(quoteReadyForBooking({...draft(2),quote:{quoteId:'estimate',quoteProof:'',bookingAllowed:false,totalPackagePrice:1}},now),false);
+assert.equal(quoteReadyForBooking(draft(19,false),now),true);
+const manual=fs.readFileSync(path.join(root,'lib/manual/quote.ts'),'utf8');
+assert.match(manual,/stars<=2\?'economy':stars===3\?'standard':stars===4\?'comfort':'luxury'/);
+const booking=fs.readFileSync(path.join(root,'components/generator/FinalPackageStep.tsx'),'utf8');
+assert.match(booking,/if \(!quoteReadyForBooking\(draft\)\)/);
+const smart=fs.readFileSync(path.join(root,'components/smart/SmartConfigurator.tsx'),'utf8');
+assert.match(smart,/quoteReadyForBooking\(assembled\)/);
+console.log('PASS: iOS V7 room quote freshness (8m margin, Business 10m TTL), all channels fail closed, 4-star comfort tier');

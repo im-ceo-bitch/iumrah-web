@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "node scripts/verify-core-locales.mjs && node scripts/test-ui-regressions.cjs && node scripts/test-mcp-public.cjs && node scripts/test-iumrah-routing.mjs && node scripts/test-deploy-production.cjs && eslint",
+    "lint": "node scripts/verify-core-locales.mjs && node scripts/test-ui-regressions.cjs && node scripts/test-mcp-public.cjs && node scripts/test-iumrah-routing.mjs && node scripts/test-deploy-production.cjs && npm run test:configurators && eslint",
     "test:ui-regressions": "node scripts/test-ui-regressions.cjs",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "node scripts/deploy-production.cjs",
@@ -16,7 +16,8 @@
     "test:mcp": "node scripts/test-mcp-public.cjs",
     "test:cloudflare-config": "node scripts/test-iumrah-routing.mjs && node scripts/test-deploy-production.cjs",
     "deploy:uz": "npm run deploy",
-    "build:uz": "opennextjs-cloudflare build"
+    "build:uz": "opennextjs-cloudflare build",
+    "test:configurators": "node scripts/test-ios-v7-aviasales-identity.cjs && node scripts/test-ios-v7-nuitee-quote-contract.cjs && node scripts/test-ios-v7-official-runtime.cjs && node scripts/test-ios-v7-persistent-manual.cjs && node scripts/test-ios-v7-quote-freshness.cjs && node scripts/test-ios-v7-saudi-stay.cjs && node scripts/test-ios-v7-smart-assembly-runtime.cjs && node scripts/test-ios-v7-smart-contract.cjs && node scripts/test-ios-v7-smart-server.cjs && node scripts/test-ios-v7-transactional-edits.cjs && node scripts/test-three-configurator-flows.cjs && node scripts/test-ios-v7-manual-mixed-quote.cjs && node scripts/test-ios-v7-trip-summary-price.cjs"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "latest",

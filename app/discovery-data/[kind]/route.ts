@@ -6,7 +6,7 @@ import { discoveryCatalog } from "@/lib/flights/hub-catalog";
 export const dynamic = "force-dynamic";
 // Fixed backend origin, never forward between the two public Web hostnames.
 const paths: Record<string, string> = {
-  hotels: "/api/package/nuitee/hotels", hotel: "/api/package/nuitee/hotel",
+  hotels: "/api/package/nuitee/hotels", "hotel-prices": "/api/package/nuitee/hotels", hotel: "/api/package/nuitee/hotel",
   rates: "/api/package/nuitee/rates", flights: "/api/package/flights/recommendations",
   fares: "/api/package/flights/data",
 };
@@ -35,7 +35,16 @@ export async function GET(req: NextRequest, {params}: {params:Promise<{kind:stri
     // Rates are a read-only quote. The legacy edge only serves local GET/HEAD;
     // use the provider's original POST on the server, not the public domain.
     if(!hotelId(g("hotelId"))||!date(g("checkin"))||!date(g("checkout"))||g("checkout")<=g("checkin")||span(g("checkin"),g("checkout"))>28||!integer(g("adults"),1,6))return bad();
-    return forward("rates",q,JSON.stringify({hotelId:g("hotelId"),checkin:g("checkin"),checkout:g("checkout"),adults:Number(g("adults")),children:[],language:g("language").slice(0,12)||"en"}));
+    const ages=g("children").split(",").filter(Boolean);if(ages.length>6||ages.some(a=>!integer(a,0,17)))return bad();
+    return forward("rates",q,JSON.stringify({hotelId:g("hotelId"),checkin:g("checkin"),checkout:g("checkout"),adults:Number(g("adults")),children:ages.map(Number),language:g("language").slice(0,12)||"en"}));
+  } else if(kind==="hotel-prices") {
+    if(!["makkah","madinah"].includes(g("city"))||!date(g("checkin"))||!date(g("checkout"))||g("checkout")<=g("checkin")||span(g("checkin"),g("checkout"))>28||!integer(g("adults"),1,6))return bad();
+    const ids=g("hotelIds").split(",").filter(Boolean);
+    const ages=g("children").split(",").filter(Boolean);
+    if(!ids.length||ids.length>40||new Set(ids).size!==ids.length||ids.some(id=>!hotelId(id)||id.includes(","))||ages.length>6||ages.some(a=>!integer(a,0,17)))return bad();
+    copy("city","checkin","checkout","adults");
+    q.set("hotelIds",ids.join(","));q.set("children",ages.join(","));
+    q.set("pageSize",String(ids.length));q.set("ratesOnly","1");
   } else if(kind==="hotels") {
     if(!["makkah","madinah"].includes(g("city"))||!date(g("checkin"))||!date(g("checkout"))||g("checkout")<=g("checkin")||span(g("checkin"),g("checkout"))>28||!integer(g("adults"),1,12)||!["0","1"].includes(g("catalogOnly")))return bad();
     copy("city","checkin","checkout","adults","catalogOnly");

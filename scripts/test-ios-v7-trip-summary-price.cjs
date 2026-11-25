@@ -1,0 +1,9 @@
+'use strict';
+const assert=require('node:assert/strict');const fs=require('node:fs');const ts=require('typescript');
+const holder={exports:{}};new Function('module','exports',ts.transpileModule(fs.readFileSync('lib/journey/trip-summary-price.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText)(holder,holder.exports);
+const {verifiedTripSummary}=holder.exports;
+// The same cents arithmetic and fee bases as Business trip-summary-pricing.mjs.
+const p={version:'trip-summary-v2',currency:'USD',components:[{code:'flight_roundtrip',label:'Flights',amountUsd:1000},{code:'makkah_hotel',label:'Hotel',amountUsd:500},{code:'transfers',label:'Transfer',amountUsd:500}],servicesSubtotalUsd:2000,supportRate:.09,supportAmountUsd:180,paymentRate:.02,paymentAmountUsd:44.5,roundingUsd:.5,totalUsd:2225,perPilgrimUsd:1112.5};
+const q={totalPackagePrice:2225,pricePerPerson:1112.5,currency:'USD',tripSummary:p};
+assert.equal(verifiedTripSummary(q),p);assert.equal(verifiedTripSummary({...q,tripSummary:undefined}),null);assert.equal(verifiedTripSummary({...q,totalPackagePrice:2224}),null);assert.equal(verifiedTripSummary({...q,tripSummary:{...p,supportAmountUsd:179}}),null);assert.equal(verifiedTripSummary({...q,tripSummary:{...p,paymentRate:.03}}),null);assert.equal(verifiedTripSummary({...q,tripSummary:{...p,components:[p.components[0],p.components[0]]}}),null);assert.equal(verifiedTripSummary({...q,tripSummary:{...p,components:[{...p.components[0],amountUsd:-1},...p.components.slice(1)]}}),null);assert.equal(verifiedTripSummary({...q,pricePerPerson:1000}),null);assert.equal(verifiedTripSummary({...q,tripSummary:{...p,roundingUsd:NaN}}),null);
+console.log('PASS: verified public Trip Summary price, exact reconciliation, no invented component or fee amounts');

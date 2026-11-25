@@ -26,6 +26,9 @@ import {
   type StoredWebBooking,
   type WebPackageDraft,
 } from "@/lib/web-package";
+import type { NuiteeRoomSelection } from "@/lib/nuitee/web-quote-contract";
+import { verifiedTripSummary } from "@/lib/journey/trip-summary-price";
+import { normalizedCabin, quoteReadyForBooking } from "@/lib/web-package";
 import styles from "./FinalPackageStep.module.css";
 import { guestCopy } from "@/lib/guest-booking-copy";
 import { BookingCreatedExperience } from "@/components/booking/BookingCreatedExperience";
@@ -39,7 +42,7 @@ type HotelBundleLike = {
   madinahRoomId: string | null;
 };
 
-type ComparisonOptionLike = { tier: PackageTier; quote: PackageQuote; hotels: HotelBundleLike };
+type ComparisonOptionLike = { tier: PackageTier; quote: PackageQuote; hotels: HotelBundleLike; nuiteeRooms:NuiteeRoomSelection[]; issuedAt:string };
 type TransferVehicle = "malibu" | "carnival" | "yukon";
 type SheetKind = "visa" | "guide" | "care" | "refund" | "payment" | null;
 type ExpandedService = "outbound" | "makkah" | "madinah" | "return" | "transfer" | "haramain" | "visa" | "meals" | null;
@@ -100,7 +103,7 @@ function bookingPayload(draft: WebPackageDraft, profile: BookingContactProfile, 
         from: draft.originCode,
         originCode: draft.originCode,
         arrivalAirportCode: draft.journey.outbound.destination,
-        cabinClass: draft.journey.outbound.cabin_class.toLowerCase() === "business" ? "business" : "economy",
+        cabinClass: normalizedCabin(draft.journey.outbound.cabin_class),
         preferredPlan: draft.tier,
         startDate: draft.stay.startDate,
         endDate: draft.stay.endDate,
@@ -117,6 +120,7 @@ function bookingPayload(draft: WebPackageDraft, profile: BookingContactProfile, 
       hotelNames: { makkah: draft.makkahHotel.name, madinah: draft.stay.madinahNights > 0 ? draft.madinahHotel.name : "" },
       flight: `${draft.journey.outbound.airline} ${draft.journey.outbound.flight_number} / ${draft.journey.inbound.airline} ${draft.journey.inbound.flight_number}`,
       generatorTrace: trace,
+      ...(draft.nuiteeRooms?.length ? {nuiteeRooms: draft.nuiteeRooms} : {}),
       pilgrimProfile: profile,
     },
   };
@@ -194,12 +198,16 @@ export function FinalPackageStep({
   comparisonLoading,
   currentTier,
   onSelectComparison,
+  singleMode = false,
+  onEdit,
 }: {
   draft: WebPackageDraft;
   comparisons: Partial<Record<PackageTier, ComparisonOptionLike>>;
   comparisonLoading: boolean;
   currentTier: PackageTier;
   onSelectComparison: (option: ComparisonOptionLike) => void;
+  singleMode?: boolean;
+  onEdit?: (section: "guests" | "flights" | "makkah" | "madinah" | "transfer") => void;
 }) {
   const { locale } = useSiteLocale();
   const router = useRouter();
@@ -216,9 +224,11 @@ export function FinalPackageStep({
   const [notificationAllowed, setNotificationAllowed] = useState(false);
 
   const people = draft.travelers.adults + draft.travelers.children + draft.travelers.infants;
-  const focusedOption = useMemo(() => comparisons[focusedTier] ?? (focusedTier === currentTier ? { tier: currentTier, quote: draft.quote, hotels: { makkahHotel: draft.makkahHotel, madinahHotel: draft.madinahHotel, makkahRoomId: draft.makkahRoomId, madinahRoomId: draft.madinahRoomId } } : undefined), [comparisons, focusedTier, currentTier, draft.quote, draft.makkahHotel, draft.madinahHotel, draft.makkahRoomId, draft.madinahRoomId]);
+  const focusedOption = useMemo(() => comparisons[focusedTier] ?? (focusedTier === currentTier ? { tier: currentTier, quote: draft.quote, hotels: { makkahHotel: draft.makkahHotel, madinahHotel: draft.madinahHotel, makkahRoomId: draft.makkahRoomId, madinahRoomId: draft.madinahRoomId }, nuiteeRooms: draft.nuiteeRooms ?? [], issuedAt: draft.createdAt } : undefined), [comparisons, focusedTier, currentTier, draft.quote, draft.makkahHotel, draft.madinahHotel, draft.makkahRoomId, draft.madinahRoomId, draft.nuiteeRooms, draft.createdAt]);
   const focusedMeta = tierMeta[focusedTier];
   const currentQuote = draft.quote;
+  const publicPrice = verifiedTripSummary(currentQuote);
+  const tr = (ru:string,en:string,uz:string,cy:string) => locale === "ru" ? ru : locale === "uz" ? uz : locale === "uz-Cyrl" ? cy : en;
   const differenceTarget = useMemo(() => {
     if (focusedTier !== currentTier) return focusedOption;
     const order: PackageTier[] = ["economy", "standard", "comfort", "luxury"];
@@ -290,7 +300,8 @@ export function FinalPackageStep({
     setSubmitting(true);
     setBookingError("");
     try {
-      if (draft.quote.bookingAllowed === false || !draft.quote.quoteId?.startsWith("server-") || !draft.quote.quoteProof?.trim()) throw new Error("AUTHORITATIVE_QUOTE_REQUIRED");
+      if (!quoteReadyForBooking(draft)) throw new Error("AUTHORITATIVE_QUOTE_REQUIRED");
+      if (!verifiedTripSummary(draft.quote)) throw new Error("PACKAGE_PRICE_BREAKDOWN_UNAVAILABLE");
       const response = await fetch("/api/bookings", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...bookingPayload(draft, profile, locale), telegramConsentTicket, guestRequestID:guestRequestID(draft.quote.quoteId) }) });
       const result = await response.json() as { booking?: { id?: string; createdAt?: string; status?: string; availabilityStartedAt?: string; availabilityDeadlineAt?: string }; accessToken?: string; error?: string; telegramNotification?: string; telegramConsentExpired?: boolean };
       const id = result.booking?.id ?? "";
@@ -319,20 +330,23 @@ export function FinalPackageStep({
   if (createdBooking) return <BookingCreatedExperience booking={createdBooking} celebrate telegramFailed={telegramNoticeFailed} onOpen={() => router.push("/booking")} onDone={() => router.push("/")} />;
 
   return <div className={styles.finalPage}>
-    <header className={styles.finalHeader}>
-      <span className={styles.readySeal}><Cupertino name="checkmark" size={22} /></span>
-      <span className={styles.eyebrow}>{localizeGeneratorText("ПАКЕТ ГОТОВ", locale)}</span>
-      <h1>{localizeGeneratorText("Ваша приватная Umrah собрана.", locale)}</h1>
-      <p>{localizeGeneratorText("Все компоненты проверены сервером. Сравните уровни поездки и закрепите выбранный пакет бронированием.", locale)}</p>
-    </header>
-
+    <section className={styles.nativeHero}>
+      <div className={styles.nativeHeroPhoto}><Image src="/iumrah/configurator-trip-summary-kaaba.jpeg" alt="" fill sizes="(max-width: 760px) 100vw, 760px" /></div>
+      <div className={styles.nativeHeroBody}><small>{tr("Индивидуальная умра","Individual Umrah","Individual umra","Индивидуал умра").toUpperCase()} · {tierMeta[currentTier].title.toUpperCase()}</small><h1>{tr("Ваше путешествие","Your journey","Safaringiz","Сафарингиз")}</h1><p>{draft.stay.startDate} — {draft.stay.endDate}</p><small>{draft.journey.outbound.origin} → {draft.journey.outbound.destination} · {draft.journey.inbound.origin} → {draft.journey.inbound.destination}</small>
+        <div className={styles.nativeMetrics}><div><b>{draft.stay.totalDays}</b><span>{tr("дней","days","kun","кун")}</span></div><div><b>{draft.stay.makkahNights}</b><span>{tr("ночей в Мекке","nights in Makkah","Makkada tun","Маккада тун")}</span></div>{draft.stay.madinahNights>0&&<div><b>{draft.stay.madinahNights}</b><span>{tr("ночей в Медине","nights in Madinah","Madinada tun","Мадинада тун")}</span></div>}</div>
+        <div className={styles.nativePricePair}><div><small>{tr("За всех паломников","For all pilgrims","Barcha ziyoratchilar","Барча зиёратчилар")}</small><strong>{publicPrice?formatMoney(publicPrice.totalUsd,"USD"):"—"}</strong></div><div><small>{tr("На человека","Per person","Kishi uchun","Киши учун")}</small><b>{publicPrice?formatMoney(publicPrice.perPilgrimUsd,"USD"):"—"}</b></div></div>
+      </div>
+    </section>
+    <section className={styles.nativeSurface}><div className={styles.nativeHeading}><div><h2>{tr("Паломники и размещение","Guests and rooms","Ziyoratchilar va xonalar","Зиёратчилар ва хоналар")}</h2><p>{tr(`${draft.travelers.adults} взр. · ${draft.travelers.children} дет. · ${draft.travelers.infants} млад. · ${draft.travelers.rooms} ном.`,`${draft.travelers.adults} adults · ${draft.travelers.children} children · ${draft.travelers.infants} infants · ${draft.travelers.rooms} rooms`,`${draft.travelers.adults} katta · ${draft.travelers.children} bola · ${draft.travelers.infants} chaqaloq · ${draft.travelers.rooms} xona`,`${draft.travelers.adults} катта · ${draft.travelers.children} бола · ${draft.travelers.infants} чақалоқ · ${draft.travelers.rooms} хона`)}</p></div>{onEdit&&<button type="button" className={styles.nativeChange} onClick={()=>onEdit("guests")}>{tr("Изменить","Change","O‘zgartirish","Ўзгартириш")}</button>}</div></section>
+    {!publicPrice&&<div role="alert" className={styles.error}>{tr("Сервер не вернул согласованную детализацию. Обновите расчёт перед бронированием.","The backend did not return a reconciled price breakdown. Refresh the quote before booking.","Narx tafsilotlari tasdiqlanmadi. Bronlashdan oldin hisobni yangilang.","Нарх тафсилотлари тасдиқланмади. Бронлашдан олдин ҳисобни янгиланг.")}</div>}
+    {!singleMode&&<details className={styles.nativeComparison}><summary>{tr("Сравнить категории","Compare categories","Toifalarni solishtirish","Тоифаларни солиштириш")}</summary>
     <section className={styles.tierSection}>
-      <div className={styles.sectionHeading}><h2>{localizeGeneratorText("Уровень поездки", locale)}</h2><span>{localizeGeneratorText("Свайпните для сравнения", locale)}</span></div>
+      <div className={styles.sectionHeading}><h2>{localizeGeneratorText("Уровень поездки", locale)}</h2>{!singleMode&&<span>{localizeGeneratorText("Свайпните для сравнения", locale)}</span>}</div>
       <div className={styles.carouselBleed}>
         <div className={styles.tierCarousel} ref={carouselRef} onScroll={focusFromScroll}>
-          {localizeGeneratorText((["economy", "standard", "comfort", "luxury"] as PackageTier[]).map((tier) => {
+          {localizeGeneratorText((singleMode ? [currentTier] : ["economy", "standard", "comfort", "luxury"] as PackageTier[]).map((tier) => {
             const meta = tierMeta[tier];
-            const option = comparisons[tier] ?? (tier === currentTier ? { tier, quote: draft.quote, hotels: { makkahHotel: draft.makkahHotel, madinahHotel: draft.madinahHotel, makkahRoomId: draft.makkahRoomId, madinahRoomId: draft.madinahRoomId } } : undefined);
+            const option = comparisons[tier] ?? (tier === currentTier ? { tier, quote: draft.quote, hotels: { makkahHotel: draft.makkahHotel, madinahHotel: draft.madinahHotel, makkahRoomId: draft.makkahRoomId, madinahRoomId: draft.madinahRoomId }, nuiteeRooms: draft.nuiteeRooms ?? [], issuedAt: draft.createdAt } : undefined);
             const isCurrent = tier === currentTier;
             const isFocused = tier === focusedTier;
             const delta = option ? option.quote.totalPackagePrice - currentQuote.totalPackagePrice : null;
@@ -351,8 +365,8 @@ export function FinalPackageStep({
           }), locale)}
         </div>
       </div>
-      <div className={styles.tierIndicator}>{(["economy", "standard", "comfort", "luxury"] as PackageTier[]).map((tier) => <button key={tier} type="button" data-active={tier === focusedTier ? "true" : "false"} onClick={() => scrollToTier(tier)}>{localizeGeneratorText(tierMeta[tier].title, locale)}</button>)}</div>
-      <div className={styles.fixedFlightNote}><Cupertino name="airplane" size={14} /> {localizeGeneratorText(" Выбранный авиабилет и даты не меняются при сравнении", locale)}</div>
+      {!singleMode&&<div className={styles.tierIndicator}>{(["economy", "standard", "comfort", "luxury"] as PackageTier[]).map((tier) => <button key={tier} type="button" data-active={tier === focusedTier ? "true" : "false"} onClick={() => scrollToTier(tier)}>{localizeGeneratorText(tierMeta[tier].title, locale)}</button>)}</div>}
+      {!singleMode&&<div className={styles.fixedFlightNote}><Cupertino name="airplane" size={14} /> {localizeGeneratorText(" Выбранный авиабилет и даты не меняются при сравнении", locale)}</div>}
       {localizeGeneratorText(comparisonLoading ? <div className={styles.comparisonLoading}><span /> {localizeGeneratorText(" Сравниваем уровни по Вашим датам…", locale)}</div> : null, locale)}
     </section>
 
@@ -367,6 +381,10 @@ export function FinalPackageStep({
       <div className={styles.differenceRows}><div><small>{localizeGeneratorText("Отель в Мекке", locale)}</small><p><span>{localizeGeneratorText(draft.makkahHotel.name, locale)}</span><Cupertino name="arrow_right" size={12} /><strong>{localizeGeneratorText(differenceTarget.hotels.makkahHotel.name, locale)}</strong></p></div>{localizeGeneratorText(draft.stay.madinahNights > 0 ? <div><small>{localizeGeneratorText("Отель в Медине", locale)}</small><p><span>{localizeGeneratorText(draft.madinahHotel.name, locale)}</span><Cupertino name="arrow_right" size={12} /><strong>{localizeGeneratorText(differenceTarget.hotels.madinahHotel.name, locale)}</strong></p></div> : null, locale)}<div><small>{localizeGeneratorText("Уровень проживания", locale)}</small><p><span>{localizeGeneratorText(tierMeta[currentTier].stars, locale)}</span><Cupertino name="arrow_right" size={12} /><strong>{localizeGeneratorText(tierMeta[differenceTarget.tier].stars, locale)}</strong></p></div><div><small>{localizeGeneratorText("Питание", locale)}</small><p><span>{localizeGeneratorText(currentTier === "comfort" || currentTier === "luxury" ? localizeGeneratorText("Завтрак включён", locale) : localizeGeneratorText("Питание в пакете", locale), locale)}</span><Cupertino name="arrow_right" size={12} /><strong>{localizeGeneratorText(differenceTarget.tier === "comfort" || differenceTarget.tier === "luxury" ? localizeGeneratorText("Завтрак включён", locale) : localizeGeneratorText("Питание в пакете", locale), locale)}</strong></p></div></div>
     </section> : null, locale)}
 
+    </details>}
+
+    <section className={styles.nativeGroup}><h2>{localizeGeneratorText("Авиабилеты",locale)}</h2>{([['outbound',draft.journey.outbound,tr("Рейс туда","Outbound flight","Borish reysi","Бориш рейси")],['return',draft.journey.inbound,tr("Обратный рейс","Return flight","Qaytish reysi","Қайтиш рейси")]] as const).map(([id,leg,title])=><article key={id} className={styles.nativeSurface}><div className={styles.nativeHeading}><div><small>{title} · {leg.departure_at.slice(0,10)}</small><h3>{leg.airline} · {leg.flight_number}</h3></div>{onEdit&&<button type="button" className={styles.nativeChange} onClick={()=>onEdit("flights")}>{tr("Изменить","Change","O‘zgartirish","Ўзгартириш")}</button>}</div><FlightDetail leg={leg}/><details className={styles.nativeDisclosure}><summary>{tr("Тариф и багаж","Fare and baggage","Tarif va bagaj","Тариф ва багаж")}</summary><p>{tr("Багаж и возврат — по условиям тарифа.","Baggage and refunds are subject to fare terms.","Bagaj va qaytarish tarif shartlariga muvofiq.","Багаж ва қайтариш тариф шартларига мувофиқ.")}</p></details></article>)}</section>
+    <section className={styles.nativeGroup}><h2>{tr("Проживание","Accommodation","Mehmonxonalar","Меҳмонхоналар")}</h2>{([['makkah',draft.makkahHotel,draft.makkahRoomId,draft.stay.makkahCheckIn,draft.stay.makkahCheckOut],...(draft.stay.madinahNights>0?[['madinah',draft.madinahHotel,draft.madinahRoomId,draft.stay.madinahCheckIn,draft.stay.madinahCheckOut] as const]:[])] as const).map(([city,hotel,room,checkin,checkout])=><article key={city} className={styles.nativeSurface}><div className={styles.nativeHeading}><div><small>{city==='makkah'?tr("Мекка","Makkah","Makka","Макка"):tr("Медина","Madinah","Madina","Мадина")}</small><h3>{hotel.name}</h3></div>{onEdit&&<button className={styles.nativeChange} type="button" onClick={()=>onEdit(city)}>{tr("Изменить","Change","O‘zgartirish","Ўзгартириш")}</button>}</div><HotelDetail hotel={hotel} city={hotel.city} room={roomName(hotel,room,locale)}/><div className={styles.nativeStay}><span>{tr("Заезд","Check-in","Kirish","Кириш")}<strong>{checkin}</strong></span><span>{tr("Выезд","Check-out","Chiqish","Чиқиш")}<strong>{checkout}</strong></span></div>{draft.nuiteeRooms?.filter(r=>r.city===city).map((r,i)=><p key={r.id}>{tr("Номер","Room","Xona","Хона")} {i+1} · {roomName(hotel,r.roomId,locale)} · {r.adults} {tr("взр.","adults","katta","катта")}{r.children.length>0?` · ${r.children.length} ${tr("дет.","children","bola","бола")}`:""}</p>)}</article>)}</section>
     <section className={styles.supportCard}>
       <h2>{localizeGeneratorText("Важные пояснения по поездке", locale)}</h2><p>{localizeGeneratorText("Если хотите заранее понять детали, откройте пояснения по визе, iumrah Care и iumrah Guide.", locale)}</p>
       <div className={styles.supportButtons}>
@@ -377,15 +395,9 @@ export function FinalPackageStep({
     </section>
 
     <section className={styles.includedCard}>
-      <h2>{localizeGeneratorText("Включено в пакет", locale)}</h2>
-      <ServiceRow icon="airplane" title={localizeGeneratorText("Перелёт туда", locale)} subtitle={`${draft.journey.outbound.airline} · ${draft.journey.outbound.flight_number}`} expanded={expanded === "outbound"} onToggle={() => setExpanded(expanded === "outbound" ? null : "outbound")}>
-        <FlightDetail leg={draft.journey.outbound} />
-      </ServiceRow>
-      <ServiceRow icon="building_2_fill" title={localizeGeneratorText("Отель в Мекке", locale)} subtitle={draft.makkahHotel.name} expanded={expanded === "makkah"} onToggle={() => setExpanded(expanded === "makkah" ? null : "makkah")}><HotelDetail hotel={draft.makkahHotel} city="Makkah" room={roomName(draft.makkahHotel, draft.makkahRoomId, locale)} /></ServiceRow>
-      {localizeGeneratorText(draft.stay.madinahNights > 0 ? <ServiceRow icon="building_2_fill" title={localizeGeneratorText("Отель в Медине", locale)} subtitle={draft.madinahHotel.name} expanded={expanded === "madinah"} onToggle={() => setExpanded(expanded === "madinah" ? null : "madinah")}><HotelDetail hotel={draft.madinahHotel} city="Madinah" room={roomName(draft.madinahHotel, draft.madinahRoomId, locale)} /></ServiceRow> : null, locale)}
-      <ServiceRow icon="airplane" title={localizeGeneratorText("Перелёт обратно", locale)} subtitle={`${draft.journey.inbound.airline} · ${draft.journey.inbound.flight_number}`} expanded={expanded === "return"} onToggle={() => setExpanded(expanded === "return" ? null : "return")}><FlightDetail leg={draft.journey.inbound} /></ServiceRow>
+      <div className={styles.nativeHeading}><h2>{tr("Индивидуальное обслуживание","Private services","Individual xizmatlar","Индивидуал хизматлар")}</h2>{onEdit&&<button className={styles.nativeChange} type="button" onClick={()=>onEdit("transfer")}>{tr("Изменить","Change","O‘zgartirish","Ўзгартириш")}</button>}</div>
       <ServiceRow icon="car_fill" title={localizeGeneratorText("Полный трансфер", locale)} subtitle={currentVehicle.name} expanded={expanded === "transfer"} onToggle={() => setExpanded(expanded === "transfer" ? null : "transfer")}><TransferDetail vehicle={currentVehicle} journey={draft.journey} includesMadinah={draft.stay.madinahNights > 0} train={draft.haramainEnabled} /></ServiceRow>
-      {localizeGeneratorText(draft.haramainEnabled ? <ServiceRow icon="train_style_one" title="Haramain High Speed Railway" subtitle={generatorTemplate(locale)`Мекка ↔ Медина · ${localizeGeneratorText(draft.haramainFareClass === "business" ? "Business" : "Standard", locale)} · ${draft.haramainTicketCount} бил.`} expanded={expanded === "haramain"} onToggle={() => setExpanded(expanded === "haramain" ? null : "haramain")}><HaramainDetail count={draft.haramainTicketCount} fare={draft.haramainFareClass} /></ServiceRow> : null, locale)}
+      {localizeGeneratorText(draft.haramainEnabled ? <ServiceRow icon="train_style_one" title="Haramain High Speed Railway" subtitle={generatorTemplate(locale)`Мекка ↔ Медина · ${localizeGeneratorText(draft.haramainFareClass === "business" ? "Business" : "Standard", locale)} · ${draft.haramainTicketCount} бил.`} expanded={expanded === "haramain"} onToggle={() => setExpanded(expanded === "haramain" ? null : "haramain")}><HaramainDetail count={draft.haramainTicketCount} fare={draft.haramainFareClass} amount={publicPrice?.components.find(row => row.code === "haramain_train_addon")?.amountUsd} /></ServiceRow> : null, locale)}
       <StaticService icon="location_fill" title={localizeGeneratorText("Зиярат · Мекка", locale)} />
       {localizeGeneratorText(draft.stay.madinahNights > 0 ? <StaticService icon="location_fill" title={localizeGeneratorText("Зиярат · Медина", locale)} /> : null, locale)}
       <StaticService icon="heart_fill" title="iumrah Care" />
@@ -395,6 +407,8 @@ export function FinalPackageStep({
       <div className={styles.staticService}><span className={styles.checkCircle}><Cupertino name="checkmark" size={11} /></span><Image src="/iumrah/umrah-mobile-logo.png" alt="iumrah Mobile" width={38} height={30} /><p><strong>iumrah Mobile eSIM</strong><small>{localizeGeneratorText("Включено", locale)}</small></p></div>
     </section>
 
+    <section className={styles.nativeSurface}><h2>{tr("Стоимость путешествия","Trip cost","Safar narxi","Сафар нархи")}</h2><small>{tr("За всех паломников · USD","For all pilgrims · USD","Barcha ziyoratchilar · USD","Барча зиёратчилар · USD")}</small>{publicPrice?<>{publicPrice.components.map(row=><div key={row.code} className={styles.nativeCostRow}><span>{localizeGeneratorText(row.label,locale)}</span><b>{formatMoney(row.amountUsd,"USD")}</b></div>)}{([[tr("Стоимость услуг","Services subtotal","Xizmatlar jami","Хизматлар жами"),publicPrice.servicesSubtotalUsd],[tr("Поддержка и комиссия · 9%","Support and fee · 9%","Yordam va komissiya · 9%","Ёрдам ва комиссия · 9%"),publicPrice.supportAmountUsd],[tr("Комиссия оплаты · 2%","Payment fee · 2%","To‘lov komissiyasi · 2%","Тўлов комиссияси · 2%"),publicPrice.paymentAmountUsd],[tr("Округление","Rounding","Yaxlitlash","Яхлитлаш"),publicPrice.roundingUsd]] as const).map(([label,n])=><div key={label} className={styles.nativeCostRow}><span>{label}</span><b>{formatMoney(n,"USD")}</b></div>)}<div className={styles.nativeCostRow}><strong>{tr("Итого","Total","Jami","Жами")}</strong><strong>{formatMoney(publicPrice.totalUsd,"USD")}</strong></div><details className={styles.nativeDisclosure}><summary>{tr("Диаграмма стоимости","Price distribution","Narx diagrammasi","Нарх диаграммаси")}</summary><div className={styles.nativeChart} aria-hidden="true">{publicPrice.components.filter(r=>r.amountUsd>0).map((r,i)=><span key={r.code} style={{flexGrow:r.amountUsd,opacity:Math.max(.18,.95-i*.07)}}/>)}</div></details></>:<p>{tr("Расчёт стоимости пока недоступен.","Price breakdown unavailable.","Narx tafsilotlari mavjud emas.","Нарх тафсилотлари мавжуд эмас.")}</p>}</section>
+    <section className={styles.nativeSurface}><h2>{tr("Расписание путешествия","Trip schedule","Safar jadvali","Сафар жадвали")}</h2>{Array.isArray(currentQuote.itineraryPreview)&&currentQuote.itineraryPreview.length>0?currentQuote.itineraryPreview.map(item=><div className={styles.nativeSchedule} key={item.id}><small>{item.dateLocal}{item.timeLocal?` · ${item.timeLocal}`:""}</small><strong>{localizeGeneratorText(item.title,locale)}</strong><span>{localizeGeneratorText(item.subtitle,locale)}</span></div>):<p>{tr("Расписание уточняется сервером.","The schedule is pending server confirmation.","Jadval server orqali aniqlanadi.","Жадвал сервер орқали аниқланади.")}</p>}</section>
     <button type="button" className={styles.refundCard} onClick={() => setSheet("refund")}><span><Cupertino name="arrow_uturn_left_circle_fill" size={19} /></span><p><strong>{localizeGeneratorText("Возврат Umrah-пакета", locale)}</strong><small>{localizeGeneratorText("Каждый компонент рассчитывается отдельно по своим условиям.", locale)}</small></p><Cupertino name="chevron_right" size={15} /></button>
 
     <section className={styles.paymentNotice}><span><Cupertino name="wrench_fill" size={18} /></span><div><small>{localizeGeneratorText("ПЕРВЫЕ 35 ДНЕЙ ЗАПУСКА", locale)}</small><h2>{localizeGeneratorText("Временная ручная оплата", locale)}</h2><p>{localizeGeneratorText("Платёжный провайдер проходит серверное подключение и будет включён в следующем обновлении. Пока оплата выполняется вручную только по реквизитам внутри Вашего бронирования.", locale)}</p><div className={styles.paymentChips}><span><Cupertino name="doc_text_fill" size={12} /> {localizeGeneratorText(" Инвойс", locale)}</span><span><Cupertino name="checkmark_seal_fill" size={12} /> {localizeGeneratorText(" Чек", locale)}</span></div><button type="button" onClick={() => setSheet("payment")}>{localizeGeneratorText("Как защищена ручная оплата ", locale)}<Cupertino name="chevron_right" size={12} /></button></div></section>
@@ -405,7 +419,7 @@ export function FinalPackageStep({
 
     {localizeGeneratorText(bookingError ? <div className={styles.error}>{localizeGeneratorText(bookingError, locale)}</div> : null, locale)}
 
-    {localizeGeneratorText(focusedTier === currentTier ? <button type="button" className={styles.primaryAction} onClick={() => setProfileOpen(true)} disabled={submitting}><span>{localizeGeneratorText(submitting ? localizeGeneratorText("Создаём бронирование…", locale) : localizeGeneratorText("Продолжить бронирование", locale), locale)}</span><Cupertino name="arrow_right" size={15} /></button> : focusedOption ? <button type="button" className={styles.primaryAction} onClick={() => applyComparison(focusedOption)}><span>{localizeGeneratorText("Выбрать ", locale)}{localizeGeneratorText(tierMeta[focusedTier].title, locale)}{localizeGeneratorText(focusedOption.quote ? ` · ${focusedOption.quote.totalPackagePrice >= currentQuote.totalPackagePrice ? "+" : "−"}${formatMoney(Math.abs(focusedOption.quote.totalPackagePrice - currentQuote.totalPackagePrice), focusedOption.quote.currency)}` : "", locale)}</span><Cupertino name="arrow_right" size={15} /></button> : null, locale)}
+    {localizeGeneratorText(focusedTier === currentTier ? <button type="button" className={styles.primaryAction} onClick={() => { if (quoteReadyForBooking(draft) && publicPrice) setProfileOpen(true); else setBookingError(tr("Обновите расчёт перед бронированием.","Refresh the quote before booking.","Bronlashdan oldin hisobni yangilang.","Бронлашдан олдин ҳисобни янгиланг.")); }} disabled={submitting}><span>{localizeGeneratorText(submitting ? localizeGeneratorText("Создаём бронирование…", locale) : localizeGeneratorText("Продолжить бронирование", locale), locale)}</span><Cupertino name="arrow_right" size={15} /></button> : focusedOption ? <button type="button" className={styles.primaryAction} onClick={() => applyComparison(focusedOption)}><span>{localizeGeneratorText("Выбрать ", locale)}{localizeGeneratorText(tierMeta[focusedTier].title, locale)}{localizeGeneratorText(focusedOption.quote ? ` · ${focusedOption.quote.totalPackagePrice >= currentQuote.totalPackagePrice ? "+" : "−"}${formatMoney(Math.abs(focusedOption.quote.totalPackagePrice - currentQuote.totalPackagePrice), focusedOption.quote.currency)}` : "", locale)}</span><Cupertino name="arrow_right" size={15} /></button> : null, locale)}
 
     {localizeGeneratorText(sheet ? <PackageSheet kind={sheet} onClose={() => setSheet(null)} /> : null, locale)}
     {localizeGeneratorText(profileOpen ? <ProfileSheet busy={submitting} onClose={() => setProfileOpen(false)} onContinue={(profile, ticket) => void createBooking(profile, ticket)} /> : null, locale)}
@@ -434,12 +448,12 @@ function HotelDetail({ hotel, city, room }: { hotel: HotelSummary; city: string;
 
 function TransferDetail({ vehicle, journey, includesMadinah, train }: { vehicle: { name: string; asset: string; people: number; luggage: number; label: string }; journey: DirectJourneyOption; includesMadinah: boolean; train: boolean }) {
   const { locale } = useSiteLocale();
-  return <div className={styles.transferDetail}><div className={styles.transferVisual}><Image src={vehicle.asset} alt={vehicle.name} width={700} height={430} /></div><div className={styles.transferIdentity}><span><strong>{localizeGeneratorText(vehicle.name, locale)}</strong><small>{localizeGeneratorText(vehicle.label, locale)}</small></span><em><Cupertino name="person_2_fill" size={13} /> {localizeGeneratorText(vehicle.people, locale)}</em></div><div className={styles.routeStrip}><span><Cupertino name="airplane" size={14} />{localizeGeneratorText(journey.outbound.destination, locale)}</span><i /> <span><Cupertino name="building_2_fill" size={14} />Makkah</span>{localizeGeneratorText(includesMadinah ? <><i /><span><Cupertino name={train ? "train_style_one" : "car_fill"} size={14} />{localizeGeneratorText(train ? "Train" : "Intercity", locale)}</span><i /><span><Cupertino name="building_2_fill" size={14} />Madinah</span></> : null, locale)}<i /><span><Cupertino name="airplane" size={14} />{localizeGeneratorText(journey.inbound.destination, locale)}</span></div></div>;
+  return <div className={styles.transferDetail}><div className={styles.transferVisual}><Image src={vehicle.asset} alt={vehicle.name} width={700} height={430} /></div><div className={styles.transferIdentity}><span><strong>{localizeGeneratorText(vehicle.name, locale)}</strong><small>{localizeGeneratorText(vehicle.label, locale)}</small></span><em><Cupertino name="person_2_fill" size={13} /> {localizeGeneratorText(vehicle.people, locale)}</em></div><div className={styles.routeStrip}><span><Cupertino name="airplane" size={14} />{localizeGeneratorText(journey.outbound.destination, locale)}</span><i /> <span><Cupertino name="building_2_fill" size={14} />{includesMadinah && journey.outbound.destination === "MED" ? "Madinah" : "Makkah"}</span>{localizeGeneratorText(includesMadinah ? <><i /><span><Cupertino name={train ? "train_style_one" : "car_fill"} size={14} />{localizeGeneratorText(train ? "Train" : "Intercity", locale)}</span><i /><span><Cupertino name="building_2_fill" size={14} />{journey.outbound.destination === "MED" ? "Makkah" : "Madinah"}</span></> : null, locale)}<i /><span><Cupertino name="airplane" size={14} />{localizeGeneratorText(journey.inbound.origin, locale)}</span></div></div>;
 }
 
-function HaramainDetail({ count, fare }: { count: number; fare: "economy" | "business" }) {
+function HaramainDetail({ count, fare, amount }: { count: number; fare: "economy" | "business"; amount?: number }) {
   const { locale } = useSiteLocale();
-  return <div className={styles.haramainDetail}><div className={styles.haramainGallery}>{localizeGeneratorText(["/iumrah/haramain-hero.jpg", "/iumrah/haramain-gallery-station.jpg", "/iumrah/haramain-gallery-interior.jpg", "/iumrah/haramain-gallery-train.png"].map((src) => <Image key={src} src={src} alt="" width={420} height={250} />), locale)}</div><div className={styles.detailChips}><span><Cupertino name="speedometer" size={13} />300 km/h</span><span><Cupertino name="clock_fill" size={13} />{localizeGeneratorText("≈ 2ч 20м", locale)}</span><span><Cupertino name="wifi" size={13} />Wi‑Fi</span></div><div className={styles.trainCost}><span><strong>{localizeGeneratorText(fare === "business" ? "Business" : "Standard", locale)}</strong><small>{localizeGeneratorText(count, locale)} × ${localizeGeneratorText(fare === "business" ? 200 : 150, locale)}</small></span><b>+${localizeGeneratorText(count * (fare === "business" ? 200 : 150), locale)}</b></div></div>;
+  return <div className={styles.haramainDetail}><div className={styles.haramainGallery}>{localizeGeneratorText(["/iumrah/haramain-hero.jpg", "/iumrah/haramain-gallery-station.jpg", "/iumrah/haramain-gallery-interior.jpg", "/iumrah/haramain-gallery-train.png"].map((src) => <Image key={src} src={src} alt="" width={420} height={250} />), locale)}</div><div className={styles.detailChips}><span><Cupertino name="speedometer" size={13} />300 km/h</span><span><Cupertino name="clock_fill" size={13} />{localizeGeneratorText("≈ 2ч 20м", locale)}</span><span><Cupertino name="wifi" size={13} />Wi‑Fi</span></div><div className={styles.trainCost}><span><strong>{localizeGeneratorText(fare === "business" ? "Business" : "Standard", locale)}</strong><small>{localizeGeneratorText(count, locale)}</small></span><b>{amount === undefined ? "—" : formatMoney(amount, "USD")}</b></div></div>;
 }
 
 function VisaDetail() {
