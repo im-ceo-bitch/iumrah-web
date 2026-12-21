@@ -44,3 +44,7 @@ next-env.d.ts
 
 # Generated production bindings (account-specific)
 /.iumrah-deploy.generated.jsonc
+
+# Local-only combined Worker review output
+/.unified-review/
+/wrangler.unified-review.json

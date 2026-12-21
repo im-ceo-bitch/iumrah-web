@@ -1,3 +1,4 @@
+import { backendFetch } from "@/lib/backend-server";
 // Same-origin web transport. The only business API authority is iumrah-backend.
 const BACKEND = "https://iumrah-backend.helloiumrah.workers.dev";
 export async function unifiedProxy(request: Request): Promise<Response> {
@@ -13,7 +14,7 @@ export async function unifiedProxy(request: Request): Promise<Response> {
   try {
     const init: RequestInit & {duplex?: "half"} = {method:request.method,headers,redirect:"manual",cache:"no-store"};
     if (request.method !== "GET" && request.method !== "HEAD") {init.body=request.body;init.duplex="half";}
-    const result = await fetch(target,init);
+    const result = await backendFetch(target,init);
     const responseHeaders = new Headers(result.headers);
     responseHeaders.set("cache-control","no-store");
     return new Response(result.body,{status:result.status,headers:responseHeaders});

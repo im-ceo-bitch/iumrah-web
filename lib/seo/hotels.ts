@@ -1,3 +1,4 @@
+import { backendFetch } from "@/lib/backend-server";
 import trWeb from "@/data/web-tr-overrides.json";
 import idWeb from "@/data/web-id-overrides.json";
 import msWeb from "@/data/web-ms-overrides.json";
@@ -114,7 +115,7 @@ export const HOTEL_COPY: Record<SeoLocale, {
 };
 
 export const fetchPublishedHotelDetail = cache(async (id: string): Promise<HotelSummary | null> => {
-  const response = await fetch(`https://iumrah-backend.helloiumrah.workers.dev/api/catalog/hotels/${encodeURIComponent(id)}`, {
+  const response = await backendFetch(`https://iumrah-backend.helloiumrah.workers.dev/api/catalog/hotels/${encodeURIComponent(id)}`, {
     cache: "no-store", signal: AbortSignal.timeout(10000),
   });
   if (response.status === 404 || response.status === 410) return null;

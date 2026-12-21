@@ -1,3 +1,4 @@
+import { backendFetch } from "@/lib/backend-server";
 import { cache } from "react";
 import { getStorefrontDb } from "@/lib/storefront-cache";
 import { type StorefrontPackage } from "@/lib/storefront-packages";
@@ -25,7 +26,7 @@ export async function registerSeoPackages(db: Db, items: StorefrontPackage[], up
 }
 
 export const loadSeoCatalog = cache(async (): Promise<{ groups: Map<string, SeoGroup>; known: Map<string, SeoDescriptor> }> => {
-  const response = await fetch("https://iumrah-backend.helloiumrah.workers.dev/api/seo/catalog", { cache: "no-store" });
+  const response = await backendFetch("https://iumrah-backend.helloiumrah.workers.dev/api/seo/catalog", { cache: "no-store" });
   if (!response.ok) throw new Error("SEO_DATABASE_UNAVAILABLE");
   const data = await response.json() as {groups: [string, SeoGroup][]; known: [string, SeoDescriptor][]};
   return {groups: new Map(data.groups), known: new Map(data.known)};
