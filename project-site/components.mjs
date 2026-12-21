@@ -15,11 +15,11 @@ const links = [
 const sections = ['overview', 'pilgrims', 'agencies', 'market', 'economics', 'technology', 'founder', 'contact', 'platforms'];
 const arrow = '<span class="arrow" aria-hidden="true">→</span>';
 const brand = (locale, light=false) => `<a class="brand" href="${localePath(locale)}" aria-label="iumrah"><img src="/project-assets/wordmark${light?'-white':''}.png" alt="iumrah" width="856" height="334"></a>`;
-const pageLinks = (locale,compact=false) => {
+const linksForSections = (locale,ids) => {
   const labels={overview:content[locale].nav[0],pilgrims:content[locale].nav[1],agencies:content[locale].nav[2],market:marketCopy[locale].nav,economics:financeCopy[locale].nav,technology:content[locale].technologyNav,founder:founderCopy[locale].nav,contact:founderCopy[locale].contactShort,platforms:content[locale].nav[3]};
-  const ids=compact?sections.filter(id=>['overview','market','economics','technology'].includes(id)):sections;
   return ids.map(id=>`<a href="${localePath(locale)}#${id}">${escape(labels[id])}</a>`).join('');
 };
+const pageLinks = (locale,compact=false) => linksForSections(locale,compact?sections.filter(id=>['overview','market','economics','technology'].includes(id)):sections);
 export const languageLinks = locale => Object.entries(content).map(([key,t])=>`<a href="${localePath(key)}" lang="${key}" hreflang="${key}"${key===locale?' aria-current="page"':''}>${escape(t.language)}</a>`).join('');
 export const button = (label,href,variant='primary',withArrow=true) => `<a class="pill pill--${variant}" href="${escape(href)}">${escape(label)}${withArrow?arrow:''}</a>`;
 export function header(locale) {
@@ -87,23 +87,43 @@ export function overview(t) {
 export function productSection({id,title,body,items,engine}) {
   return `<section class="section feature" id="${id}"><div class="feature-copy"><h2>${escape(title)}</h2><p>${escape(body)}</p></div><div class="feature-panel panel"><div class="feature-engine" dir="ltr">${escape(engine)}</div><ol class="feature-steps">${items.map((item,i)=>`<li><span class="step-mark" dir="ltr">${String(i+1).padStart(2,'0')}</span><strong>${escape(item)}</strong></li>`).join('')}</ol></div></section>`;
 }
-export function platforms(t) {
-  return `<section id="platforms" class="section platforms-section wrap">
-      <div class="platforms-heading">${sectionHeading(t.platformTitle,t.platformText)}<div class="carousel-controls" data-carousel-controls hidden><button type="button" data-carousel-step="-1" aria-label="${escape(t.previous)}"><span aria-hidden="true">←</span></button><button type="button" data-carousel-step="1" aria-label="${escape(t.next)}"><span aria-hidden="true">→</span></button></div></div>
-      <div class="platform-carousel" data-carousel tabindex="0" role="region" aria-label="${escape(t.platformTitle)}">${links.map(link=>`<a class="platform-card" href="${escape(link.url)}"><img src="/project-assets/${link.image}" width="64" height="64" alt="" loading="lazy"><div><span>${escape(t[link.label])}</span><strong dir="ltr">${escape(link.name)}</strong></div>${arrow}</a>`).join('')}</div>
+// Footer-specific localization keeps all existing project copy and header links unchanged.
+const footerCopy = {
+  en:{title:'The iumrah ecosystem.',subtitle:'Choose your platform',investors:'For investors',web:'Web'},
+  ru:{title:'Экосистема iumrah.',subtitle:'Выберите свою платформу',investors:'Инвесторам',web:'Веб'},
+  ar:{title:'منظومة iumrah.',subtitle:'اختر منصتك',investors:'للمستثمرين',web:'الويب'}
+};
+const footerLanguageLinks = locale => Object.entries(content).map(([key,t]) =>
+  `<a class="footer-language-pill" href="${localePath(key)}" lang="${key}" hreflang="${key}" aria-label="${escape(t.language)}"${key===locale?' aria-current="page"':''}>${key==='ar'?escape(t.language):key.toUpperCase()}</a>`
+).join('');
+export function platforms(t,locale) {
+  const copy=footerCopy[locale],ordered=[links[1],links[2],links[0],links[3]];
+  return `<section id="platforms" class="section platforms-section" aria-labelledby="footer-platform-title">
+      <div class="platforms-heading">
+        <div class="section-heading"><h2 id="footer-platform-title">${escape(copy.title)}</h2><p>${escape(copy.subtitle)}</p></div>
+        <div class="carousel-controls" data-carousel-controls hidden><button type="button" data-carousel-step="-1" aria-label="${escape(t.previous)}"><span aria-hidden="true">←</span></button><button type="button" data-carousel-step="1" aria-label="${escape(t.next)}"><span aria-hidden="true">→</span></button></div>
+      </div>
+      <div class="platform-carousel" data-carousel tabindex="0" role="region" aria-label="${escape(copy.title)}">${ordered.map(link=>`<a class="platform-card" href="${escape(link.url)}" aria-label="${escape(link.name+' · '+t[link.label])}"><span class="platform-card-top"><span class="platform-icon${link.label==='web'?'':' platform-icon--store'}"><img src="/project-assets/${link.image}" width="64" height="64" alt="" loading="lazy"></span><span class="platform-external" aria-hidden="true"></span></span><div class="platform-card-copy"><strong dir="ltr">${escape(link.name)}</strong><span>${escape(link.label==='web'?copy.web:link.label==='ios'?'iPhone':'Android')}</span></div></a>`).join('')}</div>
     </section>`;
 }
 export function footer(locale,includePlatforms) {
-  const t=content[locale];
-  return `<footer class="site-footer">${includePlatforms?platforms(t):''}
+  const t=content[locale],copy=footerCopy[locale],year=new Date().getUTCFullYear();
+  return `<footer class="site-footer">
     <div class="footer-dark"><div class="footer-main wrap">
+      ${includePlatforms?platforms(t,locale):''}
       <div class="footer-grid">
-        <div class="footer-brand">${brand(locale,true)}<p>${escape(t.footer)}</p></div>
-        <nav class="footer-column" aria-label="${escape(t.footerProject)}"><h2>${escape(t.footerProject)}</h2>${pageLinks(locale)}</nav>
-        <nav class="footer-column" aria-label="${escape(t.footerProduct)}"><h2>${escape(t.footerProduct)}</h2>${links.map(link=>`<a href="${escape(link.url)}" dir="ltr">${escape(link.name)}</a>`).join('')}</nav>
-        <nav class="footer-column" aria-label="${escape(t.footerLanguage)}"><h2>${escape(t.footerLanguage)}</h2>${languageLinks(locale)}</nav>
+        <nav class="footer-column" aria-label="${escape(t.footerProject)}"><h2>${escape(t.footerProject)}</h2>${linksForSections(locale,['overview','pilgrims','agencies','technology'])}</nav>
+        <nav class="footer-column" aria-label="${escape(copy.investors)}"><h2>${escape(copy.investors)}</h2>${linksForSections(locale,['market','economics','founder','contact'])}</nav>
+        ${includePlatforms?'':`<nav class="footer-column" aria-label="${escape(t.footerProduct)}"><h2>${escape(t.footerProduct)}</h2>${links.map(link=>`<a href="${escape(link.url)}" dir="ltr">${escape(link.name)}</a>`).join('')}</nav>`}
       </div>
-      <div class="footer-bottom"><span dir="ltr">© ${escape(t.copyright)}</span><a href="${localePath(locale)}" dir="ltr">iumrahproject.com</a><a href="#main">${escape(designCopy[locale].backTop)} <span aria-hidden="true">↑</span></a></div>
+      <div class="footer-controls">
+        <nav class="footer-languages" aria-label="${escape(t.footerLanguage)}">${footerLanguageLinks(locale)}</nav>
+        <a class="footer-back-top" href="#main" aria-label="${escape(designCopy[locale].backTop)}"><span aria-hidden="true">↑</span></a>
+      </div>
+      <div class="footer-signature">
+        <div class="footer-brand">${brand(locale,true)}<p>${escape(t.footer)}</p></div>
+        <div class="footer-bottom"><span dir="ltr">© ${year} ${escape(t.copyright)}</span></div>
+      </div>
     </div></div>
   </footer>`;
 }

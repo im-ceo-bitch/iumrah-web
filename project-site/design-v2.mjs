@@ -397,4 +397,81 @@ input{color:var(--ink);accent-color:var(--ink)}
 .live-summary:not([data-outcome])>div:last-child strong,
 .live-summary[data-outcome=positive]>div:last-child strong,
 .live-summary[data-outcome=saving]>div:last-child strong{color:var(--finance-positive)}
+
+/* Footer Architecture 3.0. Match the contact chapter's black background;
+   everything below is scoped to the project footer only. */
+.site-footer .footer-dark{background:var(--dark);color:#fff}
+.site-footer .footer-main{padding-block:clamp(12px,2vw,28px) clamp(24px,4vw,44px);border-top:0}
+.site-footer .platforms-section{padding:clamp(26px,4vw,42px) 0 clamp(30px,5vw,48px);margin:0;border-top:1px solid #333}
+.site-footer .platforms-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:24px}
+.site-footer .platforms-heading .section-heading{margin:0;text-align:start;min-width:0}
+.site-footer .platforms-heading h2{color:#fff;font-size:clamp(32px,4.7vw,52px);line-height:1.1;letter-spacing:-.045em;text-wrap:balance}
+.site-footer .platforms-heading p{color:#b5b5b5;font-size:16px;margin-top:10px}
+.site-footer .carousel-controls{gap:8px;margin:0;flex:none}
+.site-footer .carousel-controls button{width:40px;height:40px;color:#fff;background:transparent;border:1px solid #565656}
+.site-footer .carousel-controls button:not(:disabled):hover{background:#333;border-color:#888}
+.site-footer .carousel-controls button:disabled{opacity:.32}
+.site-footer .platform-carousel{
+  grid-auto-columns:minmax(180px,calc((100% - 36px)/4));
+  gap:12px;align-items:stretch;padding:4px 3px 12px;scrollbar-color:#5a5a5a transparent;
+}
+.site-footer .platform-card{
+  display:grid;grid-template-rows:auto 1fr;gap:16px;align-items:start;
+  padding:17px;min-height:130px;background:#1c1c1c;border:1px solid #343434;
+  color:#fff;border-radius:22px;transition:background .18s,border-color .18s;
+}
+.site-footer .platform-card:hover{background:#272727;border-color:#5b5b5b}
+.site-footer .platform-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.site-footer .platform-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#2c2c2c;flex:none}
+.site-footer .platform-card .platform-icon img{width:34px;height:34px;object-fit:contain}
+.site-footer .platform-icon--store img{filter:invert(1)}
+.site-footer .platform-card .platform-external{position:relative;width:16px;height:16px;color:#b5b5b5;flex:none}
+.site-footer .platform-external::before{content:"";position:absolute;top:2px;right:2px;width:8px;height:8px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor}
+.site-footer .platform-external::after{content:"";position:absolute;top:7px;left:1px;width:14px;height:1.5px;background:currentColor;transform:rotate(-45deg);border-radius:1px}
+.site-footer .platform-card-copy{display:grid;gap:5px;min-width:0;align-self:end}
+.site-footer .platform-card-copy strong{color:#fff;font-size:17px;font-weight:650;line-height:1.25;white-space:normal;overflow-wrap:anywhere;justify-self:start}
+.site-footer .platform-card-copy>span{color:#b5b5b5;font-size:13px;line-height:1.4}
+.site-footer .footer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,5vw,58px);padding-block:clamp(24px,4vw,40px);border-top:1px solid #333}
+.site-footer .footer-column{gap:12px}
+.site-footer .footer-column h2{font-size:16px;color:#fff;margin:0 0 6px;letter-spacing:normal}
+.site-footer .footer-column a{font-size:15px;color:#bdbdbd;line-height:1.45}
+.site-footer .footer-column a:hover{color:#fff}
+.site-footer .footer-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0 32px;flex-wrap:wrap}
+.site-footer .footer-languages{display:flex;align-items:center;flex-wrap:wrap;gap:8px;min-width:0}
+.site-footer .footer-language-pill,.site-footer .footer-back-top{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  border-radius:var(--radius-pill);border:1px solid #484848;color:#ccc;font-size:14px;line-height:1.3;
+}
+.site-footer .footer-language-pill{min-width:48px;padding:9px 16px;font-weight:550}
+.site-footer .footer-language-pill:hover,.site-footer .footer-back-top:hover{background:#282828;color:#fff;border-color:#737373}
+.site-footer .footer-language-pill[aria-current=page]{background:#fff;color:#111;border-color:#fff}
+.site-footer .footer-back-top{width:44px;flex:none;color:#fff;font-size:23px}
+.site-footer .footer-signature{border-top:1px solid #333;padding-top:clamp(28px,5vw,60px)}
+.site-footer .footer-brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.site-footer .footer-brand .brand{width:min(100%,460px);max-width:100%;display:block}
+.site-footer .footer-brand .brand img{display:block;width:100%;height:auto}
+.site-footer .footer-brand p{color:#b5b5b5;font-size:14px;line-height:1.5;max-width:none;margin:0}
+.site-footer .footer-bottom{justify-content:center;border:0;margin:0;padding:clamp(22px,3vw,32px) 0 0;color:#a3a3a3;font-size:12px}
+.site-footer :is(a,button,[tabindex]):focus-visible{outline:2px solid #fff;outline-offset:3px}
+:root[dir=rtl] .site-footer .platforms-heading h2{letter-spacing:normal;line-height:1.35}
+:root[dir=rtl] .site-footer .platform-external{transform:scaleX(-1)}
+@media(max-width:680px){
+  .site-footer .footer-main{padding-block:8px 30px}
+  .site-footer .platforms-heading{gap:10px;margin-bottom:20px;align-items:flex-end}
+  .site-footer .platforms-heading h2{font-size:clamp(28px,7.2vw,38px)}
+  .site-footer .platforms-heading p{font-size:14px;margin-top:8px}
+  .site-footer .carousel-controls{gap:6px}
+  .site-footer .carousel-controls button{width:38px;height:38px;font-size:19px}
+  .site-footer .platform-carousel{grid-auto-columns:clamp(152px,46vw,184px);gap:10px}
+  .site-footer .platform-card{min-height:125px;padding:14px;gap:12px;border-radius:20px}
+  .site-footer .footer-grid{gap:25px 18px;padding-block:28px}
+  .site-footer .footer-column a{font-size:14px}
+  .site-footer .footer-controls{padding-bottom:28px}
+  .site-footer .footer-brand .brand{width:min(100%,330px)}
+}
+@media(max-width:360px){
+  .site-footer .platforms-heading{flex-wrap:wrap}
+  .site-footer .footer-language-pill{padding-inline:12px}
+  .site-footer .footer-grid{column-gap:14px}
+}
 `;
