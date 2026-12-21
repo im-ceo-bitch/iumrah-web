@@ -4,7 +4,7 @@ import { financeDemoJS } from './finance-client.mjs';
 import { replacementDemoJS } from './replacement-client.mjs';
 
 // Progressive enhancement. Navigation and native horizontal scrolling work without JS.
-export const projectJS = `
+const baseProjectJS = `
 (() => {
   'use strict';
   const disclosures = [...document.querySelectorAll('.disclosure')];
@@ -53,3 +53,67 @@ export const projectJS = `
   }
 })();
 ` + packageDemoJS + agencyDemoJS + financeDemoJS + replacementDemoJS;
+
+// Mirror authoritative rendered model values into compact, sticky mobile readouts.
+// This runs after the calculators' own enhancement; it never recalculates money,
+// writes to model fields, transmits data or adds duplicate screen-reader announcements.
+const liveSummaryJS = `
+(() => {
+  'use strict';
+  const configs = [
+    {
+      root:'[data-package-demo]', controls:'.package-config fieldset',
+      after:'.package-departure', rows:[
+        ['.package-total > span','[data-package-value="total"]'],
+        ['.package-revenue > span','[data-package-value="revenue"]']
+      ]
+    },
+    {
+      root:'[data-agency-demo]', controls:'.agency-config fieldset', after:'legend',
+      rows:[['[data-agency-value="netLabel"]','[data-agency-value="netSavings"]']],
+      outcome:'[data-agency-outcome]', attribute:'data-agency-outcome'
+    },
+    {
+      root:'[data-finance-demo]', controls:'.finance-controls', after:'h3',
+      rows:[['.finance-revenue > p','[data-finance-value="revenue"]'],
+        ['.finance-operating > p','[data-finance-value="operatingResult"]']],
+      outcome:'[data-finance-result]', attribute:'data-finance-result'
+    }
+  ];
+  for (const config of configs) {
+    const root=document.querySelector(config.root);
+    const controls=root?.querySelector(config.controls);
+    const anchor=controls?.querySelector(config.after);
+    if(!anchor || controls.disabled) continue;
+    const sources=config.rows.map(([label,value])=>[root.querySelector(label),root.querySelector(value)]);
+    if(sources.some(pair=>pair.some(node=>!node))) continue;
+    const summary=document.createElement('div');
+    summary.className='live-summary';
+    summary.setAttribute('aria-hidden','true');
+    const outcome=config.outcome?root.querySelector(config.outcome):null;
+    const targets=sources.map(()=>{
+      const row=document.createElement('div');
+      const label=document.createElement('span');
+      const value=document.createElement('strong');
+      value.dir='ltr';
+      row.append(label,value); summary.append(row);
+      return [label,value];
+    });
+    const update=()=>{
+      for(let i=0;i<sources.length;i++)for(let j=0;j<2;j++){
+        const text=sources[i][j].textContent;
+        if(targets[i][j].textContent!==text)targets[i][j].textContent=text;
+      }
+      if(outcome) summary.dataset.outcome=outcome.getAttribute(config.attribute);
+    };
+    const observer=new MutationObserver(update);
+    for(const pair of sources)for(const source of pair)
+      observer.observe(source,{childList:true,characterData:true,subtree:true});
+    if(outcome)observer.observe(outcome,{attributes:true,attributeFilter:[config.attribute]});
+    update();
+    anchor.after(summary);
+  }
+})();
+`;
+
+export const projectJS = baseProjectJS + liveSummaryJS;

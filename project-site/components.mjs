@@ -1,7 +1,8 @@
 import { content, localePath } from './content.mjs';
 import { marketCopy } from './market-copy.mjs';
 import { financeCopy } from './finance-copy.mjs';
-import { founderCopy } from './founder-copy.mjs';
+import { designCopy } from './design-v2-copy.mjs';
+import { founderCopy, founderWhatsApp } from './founder-copy.mjs';
 
 export const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 export const platform = 'https://iumrah.app/';
@@ -13,7 +14,7 @@ const links = [
 ];
 const sections = ['overview', 'pilgrims', 'agencies', 'market', 'economics', 'technology', 'founder', 'contact', 'platforms'];
 const arrow = '<span class="arrow" aria-hidden="true">→</span>';
-const brand = locale => `<a class="brand" href="${localePath(locale)}" aria-label="iumrah"><img src="/project-assets/wordmark.png" alt="iumrah" width="856" height="334"></a>`;
+const brand = (locale, light=false) => `<a class="brand" href="${localePath(locale)}" aria-label="iumrah"><img src="/project-assets/wordmark${light?'-white':''}.png" alt="iumrah" width="856" height="334"></a>`;
 const pageLinks = (locale,compact=false) => {
   const labels={overview:content[locale].nav[0],pilgrims:content[locale].nav[1],agencies:content[locale].nav[2],market:marketCopy[locale].nav,economics:financeCopy[locale].nav,technology:content[locale].technologyNav,founder:founderCopy[locale].nav,contact:founderCopy[locale].contactShort,platforms:content[locale].nav[3]};
   const ids=compact?sections.filter(id=>['overview','market','economics','technology'].includes(id)):sections;
@@ -24,31 +25,50 @@ export const button = (label,href,variant='primary',withArrow=true) => `<a class
 export function header(locale) {
   const t=content[locale];
   return `<a class="skip" href="#main">${escape(t.skip)}</a>
-  <header class="site-header wrap">
+  <header class="site-header wrap" id="site-navigation">
     ${brand(locale)}
     <nav class="desktop-nav" aria-label="${escape(t.navigation)}">${pageLinks(locale,true)}</nav>
     <div class="header-actions">
       <details class="language-menu disclosure"><summary aria-label="${escape(t.languageLabel)}"><span class="locale-code" dir="ltr">${locale.toUpperCase()}</span><span class="chevron" aria-hidden="true"></span></summary><nav class="dropdown" aria-label="${escape(t.languageLabel)}">${languageLinks(locale)}</nav></details>
       ${button(founderCopy[locale].contactShort,localePath(locale)+'#contact','primary',false)}
-      <details class="mobile-nav disclosure"><summary aria-label="${escape(t.menu)}"><span class="hamburger" aria-hidden="true"></span></summary><nav class="dropdown" aria-label="${escape(t.navigation)}">${pageLinks(locale)}${button(t.platform,platform)}</nav></details>
+      <details class="mobile-nav disclosure"><summary aria-label="${escape(t.menu)}"><span class="hamburger" aria-hidden="true"></span></summary><nav class="dropdown" aria-label="${escape(t.navigation)}">${pageLinks(locale)}${button(designCopy[locale].talk,founderWhatsApp(locale))}${button(t.platform,platform,'secondary')}</nav></details>
     </div>
   </header>`;
 }
 export const sectionHeading = (title,body='')=>`<div class="section-heading"><h2>${escape(title)}</h2>${body?`<p>${escape(body)}</p>`:''}</div>`;
 export const metric = (value,note)=>`<div class="metric"><strong dir="ltr">${escape(value)}</strong><p>${escape(note)}</p></div>`;
-export function productPreview(t) {
-  return `<figure class="product-preview">
-    <div class="preview-layout">
-      <div class="preview-photo"><img src="/project-assets/kaaba.jpeg" width="736" height="1308" alt="${escape(t.heroAlt)}" fetchpriority="high"><div class="photo-caption"><strong>${escape(t.route)}</strong><span>${escape(t.routeText)}</span></div></div>
-      <div class="preview-panel">
+export function productPreview(t,locale) {
+  const d=designCopy[locale];
+  return `<figure class="product-preview hero-showcase">
+    <div class="showcase-stage">
+      <div class="showcase-scenic">
+        <img src="/project-assets/kaaba.jpeg" width="736" height="1308" alt="${escape(d.heroImageAlt)}" fetchpriority="high">
+        <div class="showcase-caption"><span>${escape(t.route)}</span><strong>${escape(d.heroCaption)}</strong></div>
+      </div>
+      <div class="showcase-product">
+        <a class="showcase-device" href="${platform}" aria-label="${escape(t.platform)}">
+          <div class="showcase-screen">
+            <img src="/project-assets/platform-home.png" width="706" height="1536" alt="${escape(d.screenshotAlt)}" fetchpriority="high">
+          </div>
+        </a>
+        <p class="showcase-label">${escape(d.screenshot)}</p>
+      </div>
+      <div class="showcase-route">
         <h2>${escape(t.preview)}</h2>
         <ul class="preview-list">${t.components.map(item=>`<li><span class="component-dot" aria-hidden="true"></span>${escape(item)}</li>`).join('')}</ul>
-        <div class="engine-small" dir="ltr">iumrah Engine</div>
         <div class="preview-result"><span class="checkmark" aria-hidden="true">✓</span><strong>${escape(t.oneBooking)}</strong></div>
       </div>
     </div>
-    <figcaption>${escape(t.previewNote)}</figcaption>
+    <figcaption>${escape(t.previewNote)} · <a href="${platform}">${escape(t.platform)} <span aria-hidden="true" class="arrow">→</span></a></figcaption>
   </figure>`;
+}
+export function productMedia(locale) {
+  const d=designCopy[locale];
+  return `<div class="product-media">
+    <h3>${escape(d.pilgrimage)}</h3>
+    <div class="product-media-grid">${d.media.map(([title,description,asset])=>`<figure><img src="/project-assets/${asset}" alt="" width="600" height="400" loading="lazy" decoding="async"><figcaption><strong>${escape(title)}</strong><span>${escape(description)}</span></figcaption></figure>`).join('')}</div>
+    <p class="media-note">${escape(d.mediaNote)}</p>
+  </div>`;
 }
 export function overview(t) {
   return `<section class="section" id="overview">
@@ -59,7 +79,7 @@ export function overview(t) {
       <div class="branch-line" aria-hidden="true"></div>
       <div class="business-grid">
         <article class="business-card"><div class="business-type" dir="ltr">B2C</div><h3>${escape(t.pilgrims)}</h3><p>${escape(t.pilgrimsText)}</p>${metric(t.fee,t.feeNote)}<a class="text-link" href="#pilgrims">${escape(t.nav[1])}${arrow}</a></article>
-        <article class="business-card"><div class="business-type" dir="ltr">B2B</div><h3>${escape(t.agencies)}</h3><p>${escape(t.agenciesText)}</p>${metric(t.model,t.modelNote)}<a class="text-link" href="#agencies">${escape(t.nav[2])}${arrow}</a></article>
+        <article class="business-card"><div class="business-type" dir="ltr">B2B</div><h3>${escape(t.agenciesShort ?? t.agencies)}</h3><p>${escape(t.agenciesText)}</p>${metric(t.model,t.modelNote)}<a class="text-link" href="#agencies">${escape(t.nav[2])}${arrow}</a></article>
       </div>
     </div>
   </section>`;
@@ -76,14 +96,14 @@ export function platforms(t) {
 export function footer(locale,includePlatforms) {
   const t=content[locale];
   return `<footer class="site-footer">${includePlatforms?platforms(t):''}
-    <div class="footer-main wrap">
+    <div class="footer-dark"><div class="footer-main wrap">
       <div class="footer-grid">
-        <div class="footer-brand">${brand(locale)}<p>${escape(t.footer)}</p></div>
+        <div class="footer-brand">${brand(locale,true)}<p>${escape(t.footer)}</p></div>
         <nav class="footer-column" aria-label="${escape(t.footerProject)}"><h2>${escape(t.footerProject)}</h2>${pageLinks(locale)}</nav>
         <nav class="footer-column" aria-label="${escape(t.footerProduct)}"><h2>${escape(t.footerProduct)}</h2>${links.map(link=>`<a href="${escape(link.url)}" dir="ltr">${escape(link.name)}</a>`).join('')}</nav>
         <nav class="footer-column" aria-label="${escape(t.footerLanguage)}"><h2>${escape(t.footerLanguage)}</h2>${languageLinks(locale)}</nav>
       </div>
-      <div class="footer-bottom"><span dir="ltr">© ${escape(t.copyright)}</span><a href="${localePath(locale)}" dir="ltr">iumrahproject.com</a></div>
-    </div>
+      <div class="footer-bottom"><span dir="ltr">© ${escape(t.copyright)}</span><a href="${localePath(locale)}" dir="ltr">iumrahproject.com</a><a href="#main">${escape(designCopy[locale].backTop)} <span aria-hidden="true">↑</span></a></div>
+    </div></div>
   </footer>`;
 }

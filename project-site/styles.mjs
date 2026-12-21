@@ -1,3 +1,4 @@
+import { designV2 } from './design-v2.mjs';
 // Standalone design tokens. Never import the booking application CSS.
 export const projectCSS = `
 :root{
@@ -686,4 +687,4 @@ figcaption{color:var(--muted);font-size:12px;text-align:center;padding-top:13px;
  .founder-mission{gap:12px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
-`;
+` + designV2;
