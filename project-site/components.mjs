@@ -1,0 +1,89 @@
+import { content, localePath } from './content.mjs';
+import { marketCopy } from './market-copy.mjs';
+import { financeCopy } from './finance-copy.mjs';
+import { founderCopy } from './founder-copy.mjs';
+
+export const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+export const platform = 'https://iumrah.app/';
+const links = [
+  { name: 'iumrah.app', label: 'web', url: platform, image: 'app-icon.png' },
+  { name: 'App Store', label: 'ios', url: 'https://apps.apple.com/uz/app/iumrah-%D0%BF%D1%80%D0%B8%D0%B2%D0%B0%D1%82%D0%BD%D0%B0%D1%8F-%D1%83%D0%BC%D1%80%D0%B0/id6759577859?l=ru', image: 'apple.png' },
+  { name: 'Google Play', label: 'android', url: 'https://play.google.com/store/apps/details?id=com.iumrah.app&pcampaignid=web_share', image: 'google-play.png' },
+  { name: 'iumrah.uz', label: 'web', url: 'https://iumrah.uz/', image: 'app-icon.png' },
+];
+const sections = ['overview', 'pilgrims', 'agencies', 'market', 'economics', 'technology', 'founder', 'contact', 'platforms'];
+const arrow = '<span class="arrow" aria-hidden="true">→</span>';
+const brand = locale => `<a class="brand" href="${localePath(locale)}" aria-label="iumrah"><img src="/project-assets/wordmark.png" alt="iumrah" width="856" height="334"></a>`;
+const pageLinks = (locale,compact=false) => {
+  const labels={overview:content[locale].nav[0],pilgrims:content[locale].nav[1],agencies:content[locale].nav[2],market:marketCopy[locale].nav,economics:financeCopy[locale].nav,technology:content[locale].technologyNav,founder:founderCopy[locale].nav,contact:founderCopy[locale].contactShort,platforms:content[locale].nav[3]};
+  const ids=compact?sections.filter(id=>['overview','market','economics','technology'].includes(id)):sections;
+  return ids.map(id=>`<a href="${localePath(locale)}#${id}">${escape(labels[id])}</a>`).join('');
+};
+export const languageLinks = locale => Object.entries(content).map(([key,t])=>`<a href="${localePath(key)}" lang="${key}" hreflang="${key}"${key===locale?' aria-current="page"':''}>${escape(t.language)}</a>`).join('');
+export const button = (label,href,variant='primary',withArrow=true) => `<a class="pill pill--${variant}" href="${escape(href)}">${escape(label)}${withArrow?arrow:''}</a>`;
+export function header(locale) {
+  const t=content[locale];
+  return `<a class="skip" href="#main">${escape(t.skip)}</a>
+  <header class="site-header wrap">
+    ${brand(locale)}
+    <nav class="desktop-nav" aria-label="${escape(t.navigation)}">${pageLinks(locale,true)}</nav>
+    <div class="header-actions">
+      <details class="language-menu disclosure"><summary aria-label="${escape(t.languageLabel)}"><span class="locale-code" dir="ltr">${locale.toUpperCase()}</span><span class="chevron" aria-hidden="true"></span></summary><nav class="dropdown" aria-label="${escape(t.languageLabel)}">${languageLinks(locale)}</nav></details>
+      ${button(founderCopy[locale].contactShort,localePath(locale)+'#contact','primary',false)}
+      <details class="mobile-nav disclosure"><summary aria-label="${escape(t.menu)}"><span class="hamburger" aria-hidden="true"></span></summary><nav class="dropdown" aria-label="${escape(t.navigation)}">${pageLinks(locale)}${button(t.platform,platform)}</nav></details>
+    </div>
+  </header>`;
+}
+export const sectionHeading = (title,body='')=>`<div class="section-heading"><h2>${escape(title)}</h2>${body?`<p>${escape(body)}</p>`:''}</div>`;
+export const metric = (value,note)=>`<div class="metric"><strong dir="ltr">${escape(value)}</strong><p>${escape(note)}</p></div>`;
+export function productPreview(t) {
+  return `<figure class="product-preview">
+    <div class="preview-layout">
+      <div class="preview-photo"><img src="/project-assets/kaaba.jpeg" width="736" height="1308" alt="${escape(t.heroAlt)}" fetchpriority="high"><div class="photo-caption"><strong>${escape(t.route)}</strong><span>${escape(t.routeText)}</span></div></div>
+      <div class="preview-panel">
+        <h2>${escape(t.preview)}</h2>
+        <ul class="preview-list">${t.components.map(item=>`<li><span class="component-dot" aria-hidden="true"></span>${escape(item)}</li>`).join('')}</ul>
+        <div class="engine-small" dir="ltr">iumrah Engine</div>
+        <div class="preview-result"><span class="checkmark" aria-hidden="true">✓</span><strong>${escape(t.oneBooking)}</strong></div>
+      </div>
+    </div>
+    <figcaption>${escape(t.previewNote)}</figcaption>
+  </figure>`;
+}
+export function overview(t) {
+  return `<section class="section" id="overview">
+    ${sectionHeading(t.overviewTitle,t.overviewText)}
+    <div class="architecture panel">
+      <div class="architecture-brand"><img src="/project-assets/wordmark.png" alt="iumrah" width="856" height="334" loading="lazy"><p>${escape(t.footer)}</p></div>
+      <div class="engine-node" dir="ltr">iumrah Engine</div>
+      <div class="branch-line" aria-hidden="true"></div>
+      <div class="business-grid">
+        <article class="business-card"><div class="business-type" dir="ltr">B2C</div><h3>${escape(t.pilgrims)}</h3><p>${escape(t.pilgrimsText)}</p>${metric(t.fee,t.feeNote)}<a class="text-link" href="#pilgrims">${escape(t.nav[1])}${arrow}</a></article>
+        <article class="business-card"><div class="business-type" dir="ltr">B2B</div><h3>${escape(t.agencies)}</h3><p>${escape(t.agenciesText)}</p>${metric(t.model,t.modelNote)}<a class="text-link" href="#agencies">${escape(t.nav[2])}${arrow}</a></article>
+      </div>
+    </div>
+  </section>`;
+}
+export function productSection({id,title,body,items,engine}) {
+  return `<section class="section feature" id="${id}"><div class="feature-copy"><h2>${escape(title)}</h2><p>${escape(body)}</p></div><div class="feature-panel panel"><div class="feature-engine" dir="ltr">${escape(engine)}</div><ol class="feature-steps">${items.map((item,i)=>`<li><span class="step-mark" dir="ltr">${String(i+1).padStart(2,'0')}</span><strong>${escape(item)}</strong></li>`).join('')}</ol></div></section>`;
+}
+export function platforms(t) {
+  return `<section id="platforms" class="section platforms-section wrap">
+      <div class="platforms-heading">${sectionHeading(t.platformTitle,t.platformText)}<div class="carousel-controls" data-carousel-controls hidden><button type="button" data-carousel-step="-1" aria-label="${escape(t.previous)}"><span aria-hidden="true">←</span></button><button type="button" data-carousel-step="1" aria-label="${escape(t.next)}"><span aria-hidden="true">→</span></button></div></div>
+      <div class="platform-carousel" data-carousel tabindex="0" role="region" aria-label="${escape(t.platformTitle)}">${links.map(link=>`<a class="platform-card" href="${escape(link.url)}"><img src="/project-assets/${link.image}" width="64" height="64" alt="" loading="lazy"><div><span>${escape(t[link.label])}</span><strong dir="ltr">${escape(link.name)}</strong></div>${arrow}</a>`).join('')}</div>
+    </section>`;
+}
+export function footer(locale,includePlatforms) {
+  const t=content[locale];
+  return `<footer class="site-footer">${includePlatforms?platforms(t):''}
+    <div class="footer-main wrap">
+      <div class="footer-grid">
+        <div class="footer-brand">${brand(locale)}<p>${escape(t.footer)}</p></div>
+        <nav class="footer-column" aria-label="${escape(t.footerProject)}"><h2>${escape(t.footerProject)}</h2>${pageLinks(locale)}</nav>
+        <nav class="footer-column" aria-label="${escape(t.footerProduct)}"><h2>${escape(t.footerProduct)}</h2>${links.map(link=>`<a href="${escape(link.url)}" dir="ltr">${escape(link.name)}</a>`).join('')}</nav>
+        <nav class="footer-column" aria-label="${escape(t.footerLanguage)}"><h2>${escape(t.footerLanguage)}</h2>${languageLinks(locale)}</nav>
+      </div>
+      <div class="footer-bottom"><span dir="ltr">© ${escape(t.copyright)}</span><a href="${localePath(locale)}" dir="ltr">iumrahproject.com</a></div>
+    </div>
+  </footer>`;
+}

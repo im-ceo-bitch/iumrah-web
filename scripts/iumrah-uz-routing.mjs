@@ -1,3 +1,5 @@
+import { PROJECT_HOST, routeProject, isProjectAsset } from '../project-site/router.mjs';
+import { platformAsset } from './iumrah-platform-assets.mjs';
 // Both custom domains are the same worker. Never proxy a request to the other domain.
 const HOSTS=new Set(['iumrah.uz','iumrah.app','iumrah.us']);
 const disabled=/^\/(?:api\/mcp(?:-secure)?(?:\/|$)|oauth(?:\/|$)|iumrah-plugin-auth(?:\/|$)|integrations\/chatgpt(?:\/|$)|\.well-known\/(?:oauth-authorization-server|oauth-protected-resource|openai-apps-challenge)(?:\/|$))/i;
@@ -5,10 +7,14 @@ const direct=/^\/(?:api\/package(?:\/|$)|api\/catalog\/(?:hotels|ziyarats)(?:\/|
 const unavailable=(status,error)=>Response.json({ok:false,error},{status,headers:{'cache-control':'no-store'}});
 export async function routeUz(request,env,ctx,local) {
   const url=new URL(request.url);
+  if(url.hostname===PROJECT_HOST)return routeProject(request,env);
   if(!HOSTS.has(url.hostname))return unavailable(421,'WRONG_HOST');
   if(/%(?:2f|5c|00)/i.test(url.pathname)||url.pathname.startsWith('//'))return unavailable(400,'INVALID_PATH');
   let pathname;try{pathname=decodeURIComponent(url.pathname)}catch{return unavailable(400,'INVALID_PATH')}
   if(/%(?:2f|5c|00)/i.test(pathname)||pathname.includes('\\')||pathname.includes('\0'))return unavailable(400,'INVALID_PATH');
+  if(isProjectAsset(pathname))return unavailable(404,'NOT_FOUND');
+  const asset=await platformAsset(request,env,pathname);
+  if(asset)return asset;
   if(disabled.test(pathname))return unavailable(503,'MCP_TEMPORARILY_DISABLED');
   if(!['GET','HEAD','OPTIONS'].includes(request.method)){
     const origin=request.headers.get('origin');

@@ -1,13 +1,18 @@
 // Deploy one frontend to the configured Cloudflare custom domains on the same account.
+// The investment host has its own read-only site; booking discovery checks stay on the two platform hosts.
 // iumrah.us remains supported by the Worker router, but must not be published
 // until its DNS zone is onboarded to this Cloudflare account.
-// No Cloudflare zone discovery, cross-account D1 IDs, provisioning or migrations.
+// No cross-account D1 IDs, provisioning or database migrations.
+// The recovery helper inspects only the exact project domain if a stale route blocks cutover.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync, execFileSync } = require('node:child_process');
+const { retireLegacyProjectRoutes } = require('./retire-project-legacy-routes.cjs');
 const HOST = 'iumrah.uz';
 const HOSTS = [HOST,'iumrah.app'];
+const PROJECT_HOST = 'iumrahproject.com';
+const CUSTOM_DOMAINS = [...HOSTS,PROJECT_HOST];
 const ACCOUNT = 'c773a3908d44d06095342849b9ef61f8';
 const WORKER = 'iumrah-web';
 const CONFIG = 'wrangler.uz.jsonc';
@@ -19,10 +24,10 @@ function validateTarget(config, account) {
   assert.equal(config.main, 'scripts/iumrah-uz-worker.mjs');
   assert.equal(config.assets?.directory, '.open-next/assets');
   assert.equal(config.assets?.binding, 'ASSETS');
-  assert(config.assets.run_worker_first.includes('/'));
+  assert.equal(config.assets.run_worker_first,true,'All requests must pass the domain boundary before shared assets are served');
   assert.equal(config.workers_dev, false);
   assert.equal(config.keep_vars, true);
-  assert.deepEqual(config.routes, HOSTS.map(pattern=>({pattern,custom_domain:true})));
+  assert.deepEqual(config.routes, CUSTOM_DOMAINS.map(pattern=>({pattern,custom_domain:true})));
   assert.deepEqual(config.services,[{binding:"IUMRAH_BACKEND",service:"iumrah-backend"}]);
   assert(!config.d1_databases && !config.secrets && !config.vars, 'This frontend must not provision DBs or secrets');
 }
@@ -33,18 +38,43 @@ async function verifyRelease(commit, fetcher = fetch, attempts = 10, delay = 500
       const response=await fetcher(`https://${host}/?iumrah-release=${commit}&verify=${Date.now()}`, {cache:'no-store',headers:{'cache-control':'no-cache'},signal:AbortSignal.timeout(20000),redirect:'error'});
       const actual=response.headers.get('x-iumrah-release');
       const html=await response.text();
-      if (response.ok && actual===commit && /<html[\s>]/i.test(html)) {
+      const isProject=response.headers.get('x-iumrah-site')==='project' && html.includes('data-iumrah-site="project"');
+      const correctSite=host===PROJECT_HOST?isProject:response.headers.get('x-iumrah-site')!=='project'&&!html.includes('data-iumrah-site="project"');
+      if (response.ok && actual===commit && correctSite && /<html[\s>]/i.test(html)) {
         const marker=await fetcher(`https://${host}/${releaseAsset(commit)}?verify=${Date.now()}`, {cache:'no-store',headers:{'cache-control':'no-cache'},signal:AbortSignal.timeout(20000),redirect:'error'});
         const metadata=await marker.json();
         if(marker.ok && metadata.commit===commit && metadata.target===HOST) {
           console.log(`[iumrah] VERIFIED ${host} homepage and build asset: ${commit}`); return;
         }
       }
-      reason=`HTTP ${response.status}; homepage release ${actual || 'missing'}`;
+      reason=`HTTP ${response.status}; homepage release ${actual || 'missing'}; ${correctSite?'site correct':'wrong site (check domain/route ownership)'}`;
     } catch (error) { reason=error.message; }
     if(n+1<attempts) await new Promise(r=>setTimeout(r,delay));
   }
   throw new Error(`Published homepage was not verified on ${host}: ${reason}`);
+}
+// Read-only public checks catch a stale legacy route or cross-host page/API exposure.
+async function verifyProjectIsolation(commit,fetcher=fetch) {
+  const {projectMedia}=await import('../project-site/media.mjs');
+  const checks=[['/ru',200,'text/html'],['/ar',200,'text/html'],['/project-assets/site.css',200,'text/css'],['/project-assets/site.js',200,'text/javascript'],...Object.entries(projectMedia).map(([p,m])=>[p,200,m.type]),['/robots.txt',200,'text/plain'],['/sitemap.xml',200,'application/xml'],['/booking',410,'text/html'],['/api/package/health',410,'text/html'],['/package-engine-system-demo.html',410,'text/html'],['/iumrah-logo-brand-black.png',404,'text/html'],['/investor-model.html',404,'text/html'],['/private-investor/model.mjs',404,'text/html']];
+  for(const [pathname,status,type] of checks){
+    const res=await fetcher(`https://${PROJECT_HOST}${pathname}?verify=${Date.now()}`,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
+    assert.equal(res.status,status,`Investment host ${pathname}: stale or unexpected route`);
+    assert.equal(res.headers.get('x-iumrah-site'),'project',`Investment host ${pathname}: wrong site`);
+    assert.equal(res.headers.get('x-iumrah-release'),commit,`Investment host ${pathname}: wrong release`);
+    assert((res.headers.get('content-type')||'').startsWith(type),`Investment host ${pathname}: wrong content type`);
+    const body=await res.arrayBuffer();
+    assert(body.byteLength>0,`Investment host ${pathname}: empty response`);
+  }
+  for(const host of HOSTS){
+    const publicAsset=await fetcher(`https://${host}/iumrah-logo-brand-black.png?verify=${Date.now()}`,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
+    assert.equal(publicAsset.status,200,`Booking host ${host} must still serve shared public assets`);
+    assert((publicAsset.headers.get('content-type')||'').startsWith('image/png'),`Booking host ${host} returned an invalid static asset`);
+    assert((await publicAsset.arrayBuffer()).byteLength>0);
+    const blocked=await fetcher(`https://${host}/project-assets/site.js?verify=${Date.now()}`,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(20000)});
+    assert.equal(blocked.status,404,`Booking host ${host} must not serve the project site bundle`);
+  }
+  console.log('[iumrah] VERIFIED project locales, all assets, SEO, retired/private routes and booking asset isolation');
 }
 // A release check and an inventory check are separate. Never confuse an
 // empty, successful database query with an OpenNext publication failure.
@@ -89,6 +119,7 @@ async function main() {
   assert.deepEqual(JSON.parse(fs.readFileSync('wrangler.jsonc','utf8')),config,'Default Wrangler config must also target .uz');
   assert(fs.existsSync(config.main) && fs.statSync(config.main).isFile(), `Missing Wrangler entry point: ${config.main}`);
   assert(fs.existsSync('scripts/iumrah-uz-routing.mjs'), 'Missing shared Worker routing module');
+  assert(fs.existsSync('project-site/router.mjs'), 'Missing investment site routing module');
   const commit=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
   assert(/^[a-f0-9]{40}$/.test(commit),'Invalid commit');
   const env={...process.env,CLOUDFLARE_ACCOUNT_ID:ACCOUNT};
@@ -107,7 +138,16 @@ async function main() {
   // Use the same Wrangler account/domain that successfully deployed the old proxy.
   run('wrangler',['deploy','--config',CONFIG,'--var',`IUMRAH_WEB_RELEASE:${commit}`]);
   for (const host of HOSTS) await verifyRelease(commit,fetch,10,5000,host);
+  try { await verifyRelease(commit,fetch,10,5000,PROJECT_HOST); }
+  catch (error) {
+    console.warn(`[iumrah] Project cutover verification failed: ${error.message}`);
+    const retired=await retireLegacyProjectRoutes(env.CLOUDFLARE_API_TOKEN);
+    if(!retired.length)throw error;
+    await verifyRelease(commit,fetch,10,5000,PROJECT_HOST);
+  }
+  // An asset/locale/SEO failure is not permission to retire a route.
+  await verifyProjectIsolation(commit);
   await verifyDiscovery();
 }
 if(require.main===module) main().catch(error=>{console.error('[iumrah] '+error.message);process.exitCode=1;});
-module.exports={main,validateTarget,verifyRelease,verifyDiscovery,HOST,HOSTS,ACCOUNT,WORKER};
+module.exports={main,validateTarget,verifyRelease,verifyDiscovery,verifyProjectIsolation,HOST,HOSTS,PROJECT_HOST,CUSTOM_DOMAINS,ACCOUNT,WORKER};

@@ -1,3 +1,5 @@
+import { PROJECT_HOST, routeProject, isProjectAsset } from '../project-site/router.mjs';
+import { platformAsset } from './iumrah-platform-assets.mjs';
 // Single production Worker for both domains. Native API requests go directly to
 // the backend service binding; public pages and Web API adapters stay local.
 export const HOSTS = ['iumrah.app', 'iumrah.uz', 'iumrah.us'];
@@ -9,10 +11,19 @@ const nativeLink = /^\/(?:hotel|h)\/[^/]+$/;
 function failure(status, error) { return Response.json({ok:false,error},{status,headers:{'cache-control':'no-store'}}); }
 export async function routeRequest(request, env, ctx, local) {
   const url = new URL(request.url);
+  if(url.hostname===PROJECT_HOST)return routeProject(request,env);
   if (!HOSTS.includes(url.hostname)) return failure(421,'WRONG_HOST');
   let pathname;
   try { pathname = decodeURIComponent(url.pathname); } catch { return failure(400,'INVALID_PATH'); }
   if (url.pathname.startsWith('//') || /%(?:2f|5c|00)/i.test(url.pathname) || /%(?:2f|5c|00)/i.test(pathname) || pathname.includes('\\') || pathname.includes('\0')) return failure(400,'INVALID_PATH');
+  if(isProjectAsset(pathname))return failure(404,'NOT_FOUND');
+  const asset=await platformAsset(request,env,pathname);
+  if(asset){
+    const release=env?.IUMRAH_WEB_RELEASE;
+    if(!/^[a-f0-9]{40}$/.test(release??''))return asset;
+    const headers=new Headers(asset.headers);headers.set('x-iumrah-release',release);
+    return new Response(asset.body,{status:asset.status,statusText:asset.statusText,headers});
+  }
   const method = request.method.toUpperCase();
   const read = ['GET','HEAD','OPTIONS'].includes(method);
   if (!read && native.test(pathname)) {

@@ -13,6 +13,10 @@
     {
       "pattern": "iumrah.app",
       "custom_domain": true
+    },
+    {
+      "pattern": "iumrahproject.com",
+      "custom_domain": true
     }
   ],
   "observability": {
@@ -26,21 +30,7 @@
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
-    "run_worker_first": [
-      "/",
-      "/api",
-      "/api/*",
-      "/oauth",
-      "/oauth/*",
-      "/iumrah-plugin-auth",
-      "/iumrah-plugin-auth/*",
-      "/.well-known/*",
-      "/integrations/chatgpt",
-      "/integrations/chatgpt/*",
-      "/discovery-data",
-      "/discovery-data/*",
-      "/offer/*"
-    ]
+    "run_worker_first": true
   },
   "services": [
     {
