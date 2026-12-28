@@ -1,0 +1,599 @@
+name: iumrah unified website release
+on:
+  workflow_run:
+    workflows: ["Iumrah ZIP Update Installer"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: iumrah-unified-production
+  cancel-in-progress: false
+jobs:
+  release:
+    if: ${{ (github.event_name == 'workflow_dispatch' && github.ref_name == 'main') || (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout latest applied main
+        uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Verify successful ZIP apply and pin main
+        shell: bash
+        env:
+          ZIP_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          # Always build the checked-out applied main, not workflow_run.head_sha (the ZIP inbox commit).
+          HEAD_SHA="$(git rev-parse HEAD)"
+          REMOTE_HEAD="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          test "$HEAD_SHA" = "$REMOTE_HEAD" || { echo "::error::main advanced before verification; run latest release."; exit 1; }
+
+          if [ "${GITHUB_EVENT_NAME}" = workflow_run ]; then
+            [[ "$ZIP_HEAD_SHA" =~ ^[a-f0-9]{40}$ ]] || { echo "::error::Missing triggering commit."; exit 1; }
+            git merge-base --is-ancestor "$ZIP_HEAD_SHA" "$HEAD_SHA" || { echo "::error::Triggering ZIP commit is not on main."; exit 1; }
+            mapfile -t ZIP_FILES < <(git ls-tree --name-only "$ZIP_HEAD_SHA" | grep -E '^iumrah-update(-[A-Za-z0-9._-]+)?\.zip$' || true)
+            if [ "${#ZIP_FILES[@]}" -ne 1 ]; then echo "::error::Could not identify the single input ZIP from the successful installer."; exit 1; fi
+            ZIP_FILE="${ZIP_FILES[0]}"
+            # Installer's verified apply commit deletes the inbox ZIP, regardless of its optional custom commit message.
+            mapfile -t APPLIED < <(git log --format='%H|%an|%ae' --diff-filter=D "$ZIP_HEAD_SHA..$HEAD_SHA" -- "$ZIP_FILE")
+            FOUND=''
+            for ITEM in "${APPLIED[@]}"; do
+              IFS='|' read -r COMMIT AUTHOR EMAIL <<< "$ITEM"
+              if [[ "$AUTHOR" == iumrah-update-bot && "$EMAIL" == '41898282+github-actions[bot]@users.noreply.github.com' ]]; then
+                FOUND="$COMMIT"
+                break
+              fi
+            done
+            if [[ -z "$FOUND" ]]; then echo "::error::No verified installer apply commit found on main."; exit 1; fi
+            echo "Verified applied commit: $FOUND"
+          fi
+
+          if git ls-tree --name-only "$HEAD_SHA" | grep -Eq '^iumrah-update(-[A-Za-z0-9._-]+)?\.zip$'; then
+            echo "::error::Unapplied ZIP remains on main; release is waiting for its successful installer."
+            exit 1
+          fi
+
+          echo "Pinned main for release: $HEAD_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build and validate OpenNext without deploying
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run lint
+          npx tsc --noEmit
+          if [ -f project-site/motion-experience.test.mjs ]; then node project-site/motion-experience.test.mjs; fi
+          npm run build:uz
+          npx --no-install wrangler deploy --dry-run --config wrangler.uz.jsonc --outdir .unified-frontend
+          test -s .unified-frontend/iumrah-uz-worker.js
+          git diff --exit-code
+          git diff --cached --exit-code
+      - name: Install universal deployment adapter (1/3)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .unified-release
+          cat > '.unified-release/publish-unified.mjs' <<'UNIFIED_RELEASE_EOF'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs/promises';
+          import path from 'node:path';
+          import {createHash} from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          import {pathToFileURL} from 'node:url';
+          
+          const host='iumrahproject.com',worker='iumrah-backend';
+          const requiredHosts=['iumrah.app','iumrah.uz',host];
+          const entryName='entry.mjs',prefix='project-only/';
+          const hook='     return frontend.fetch(request,webEnv,ctx);';
+          const begin='/* IUMRAH_PROJECT_ONLY_BEGIN */',end='/* IUMRAH_PROJECT_ONLY_END */';
+          const importLine='import { routeProject as isolatedProjectRoute } from "./project-only/router.mjs";\n';
+          const accepted=new Set(['application/javascript+module','text/javascript+module','application/wasm','application/source-map','application/octet-stream','text/plain']);
+          const digest=b=>createHash('sha256').update(b).digest('hex');
+          const canon=x=>Array.isArray(x)?x.map(canon):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canon(x[k])])):x;
+          const equal=(a,b)=>assert.deepEqual(canon(a),canon(b));
+          const sortBindings=v=>[...v.resources.bindings].sort((a,b)=>a.name.localeCompare(b.name));
+          
+          export async function readParts(response){
+            assert.match(response.headers.get('content-type')||'',/^multipart\/form-data\b/i,'Expected deployed multipart ES modules');
+            const mainModule=response.headers.get('cf-entrypoint');
+            assert(mainModule,'Missing live entrypoint header');
+            const source=await response.formData(),out=new Map();
+            for(const [key,part] of source){
+              assert(part instanceof Blob,'Unexpected string field: '+key);
+              const name=part.name||key;
+              assert.equal(key,name,'Part name mismatch');
+              assert(/^[A-Za-z0-9_.-]+(?:\/[A-Za-z0-9_.-]+)*$/.test(name)&&!name.split('/').some(s=>s==='.'||s==='..'),'Unsafe module name');
+              assert(accepted.has(part.type),'Unrecognized module type: '+name+' ('+part.type+')');
+              assert(!out.has(name),'Duplicate module '+name);
+              const bytes=new Uint8Array(await part.arrayBuffer());
+              assert(bytes.length,'Empty module '+name);
+              if(part.type==='application/wasm')assert.deepEqual([...bytes.slice(0,4)],[0,97,115,109],'Invalid WASM magic');
+              out.set(name,{type:part.type,bytes});
+            }
+            for(const name of [entryName,'index.js','iumrah-uz-worker.js'])assert(out.has(name),'Missing deployed module '+name);
+            const main=out.get(mainModule);
+            assert(main&&['application/javascript+module','text/javascript+module'].includes(main.type),'Missing or invalid deployed main module '+mainModule);
+            // Preserve the production native wrapper (or any subsequent wrapper importing the web entry).
+            if(mainModule!==entryName)assert(
+              /\bfrom\s*['"]\.\/entry\.mjs['"]/.test(decode(main.bytes)),
+              'Live main module does not import the existing web entry: '+mainModule);
+            out.mainModule=mainModule;
+            return out;
+          }
+          const decode=b=>new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(b);
+          const encode=s=>new TextEncoder().encode(s);
+          export function unpatchEntry(source){
+            let s=source;
+            if(s.includes(begin)||s.includes(end)||s.includes(importLine)){
+              assert.equal(s.split(begin).length,2,'Prior project hook mismatch');
+              assert.equal(s.split(end).length,2,'Prior project hook mismatch');
+              assert(s.startsWith(importLine),'Prior project import mismatch');
+              const a=s.indexOf(begin),b=s.indexOf(end,a)+end.length;
+              assert(b>a&&s.slice(b,b+1)==='\n','Prior project hook boundary mismatch');
+              s=s.slice(importLine.length,a)+s.slice(b+1);
+            }
+            assert.equal(s.split(hook).length,2,'Live frontend hook changed; review before deploy');
+            assert(s.includes("const webHosts = new Set(['iumrah.app','iumrah.uz','iumrah.us','iumrahproject.com']);"),'Live host mapping changed; review before deploy');
+            assert(s.includes('env.TELEGRAM_ASSETS.fetch(req)'),'Live asset boundary changed');
+            return s;
+          }
+          export function patchEntry(source,sha){
+            assert(/^[a-f0-9]{40}$/.test(sha),'Invalid release SHA');
+            const s=unpatchEntry(source);
+            const addition=begin+'\n'+
+              "     if(new URL(request.url).hostname==='iumrahproject.com'){\n"+
+              "       let projectPath;try{projectPath=decodeURIComponent(new URL(request.url).pathname)}catch{}\n"+
+              "       if(['/', '/ru', '/ar', '/project-assets/site.css', '/project-assets/site.js'].includes(projectPath)){\n"+
+              "         const result=await isolatedProjectRoute(request,webEnv);\n"+
+              "         const headers=new Headers(result.headers);headers.set('x-iumrah-project-release','"+sha+"');\n"+
+              "         return new Response(result.body,{status:result.status,statusText:result.statusText,headers});\n"+
+              "       }\n     }\n"+end+'\n';
+            return importLine+s.replace(hook,addition+hook);
+          }
+          export function updatePublicPaths(source,paths){
+            const s=unpatchEntry(source);
+            const start='export default compose(backend,frontend,';
+            assert.equal(s.split(start).length,2,'Unknown frontend asset allowlist boundary');
+            const i=s.indexOf(start)+start.length;
+            const suffix=s.slice(i);
+            const match=suffix.match(/^(\[[\s\S]*\])\);(\s*)$/);
+            assert(match,'Unknown asset list suffix');
+            const prior=JSON.parse(match[1]);
+            assert(Array.isArray(prior)&&prior.every(x=>typeof x==='string'&&x.startsWith('/')),'Invalid active web asset list');
+            assert(paths.length>0&&new Set(paths).size===paths.length&&paths.every(x=>x.startsWith('/')),'Invalid new web assets');
+            return s.slice(0,i)+JSON.stringify([...paths].sort())+');'+match[2];
+          }
+          export function verifyVersion(base,candidate,release=null){
+            const before=sortBindings(base),after=sortBindings(candidate);
+            if(release){
+              assert.equal(after.find(x=>x.name==='IUMRAH_WEB_RELEASE')?.type,'plain_text');
+              assert.equal(after.find(x=>x.name==='IUMRAH_WEB_RELEASE')?.text,release);
+              equal(before.filter(x=>x.name!=='IUMRAH_WEB_RELEASE'),after.filter(x=>x.name!=='IUMRAH_WEB_RELEASE'));
+            }else equal(before,after);
+            equal(base.resources.script_runtime,candidate.resources.script_runtime);
+            equal([...base.resources.script.handlers].sort(),[...candidate.resources.script.handlers].sort());
+            equal([...base.resources.script.named_handlers||[]].sort((a,b)=>a.name.localeCompare(b.name)),[...candidate.resources.script.named_handlers||[]].sort((a,b)=>a.name.localeCompare(b.name)));
+          }
+          export function versionMetadata(base,sha,scope,assetJwt=null,mainModule=entryName){
+            const r=base.resources;
+            assert(r.bindings.some(b=>b.name==='TELEGRAM_ASSETS'&&b.type==='assets'),'Missing shared asset binding');
+            assert(r.bindings.some(b=>b.name==='IUMRAH_WEB_RELEASE'&&b.type==='plain_text'),'Missing website release binding');
+            const oldAsset=r.script_runtime.assets;
+            assert(oldAsset&&oldAsset.raw_run_worker_first===true,'Unexpected shared asset configuration');
+            const config={run_worker_first:oldAsset.raw_run_worker_first};
+            for(const k of ['base_path','html_handling','not_found_handling'])if(oldAsset[k]!==undefined&&!(k==='base_path'&&oldAsset[k]==='/'))config[k]=oldAsset[k];
+            if(scope==='all')assert(typeof assetJwt==='string'&&assetJwt.length,'Missing upload completion token');
+            return {main_module:mainModule,compatibility_date:r.script_runtime.compatibility_date,
+              compatibility_flags:r.script_runtime.compatibility_flags||[],
+              usage_model:r.script_runtime.usage_model||'standard',
+              ...(scope==='project'?{keep_assets:true}:{assets:{jwt:assetJwt,config}}),
+              bindings:r.bindings.map(b=>b.type==='assets'?{name:b.name,type:'assets'}:
+                scope==='all'&&b.name==='IUMRAH_WEB_RELEASE'?{name:b.name,type:'plain_text',text:sha}:{name:b.name,type:'inherit'}),
+              annotations:{'workers/message':'iumrah unified web; scope='+scope+'; base='+base.id+'; commit='+sha,'workers/tag':'unified-web-'+sha}};
+          }
+          
+          export async function sourceModules(){
+            const root=path.resolve('project-site'),seen=new Map();
+            async function collect(name){
+              if(seen.has(name))return;
+              assert(/^[A-Za-z0-9-]+\.mjs$/.test(name)&&!name.endsWith('.test.mjs'),'Unexpected project module '+name);
+              const bytes=new Uint8Array(await fs.readFile(path.join(root,name))),text=decode(bytes);
+              seen.set(name,{type:'application/javascript+module',bytes});
+              // Every project's static import is a flat relative .mjs file. Reject any external import.
+              for(const m of text.matchAll(/^\s*(?:import|export)\s+[^\n]*?\bfrom\s*['"]([^'"]+)['"]/gm)){
+                assert(m[1].startsWith('./'),'External project module '+m[1]);
+                await collect(m[1].slice(2));
+              }
+            }
+            await collect('router.mjs');
+            assert(seen.has('render.mjs')&&seen.has('styles.mjs')&&seen.has('client.mjs'),'Incomplete project website');
+            return seen;
+          }
+          const active=d=>{const x=d.deployments?.[0];assert(x?.versions?.length===1&&x.versions[0].percentage===100,'Expected single active production version');return {id:x.id,version:x.versions[0].version_id};};
+          const latest=v=>{const items=v.items||v.versions||v;assert(Array.isArray(items)&&items.length,'Empty versions');return items[0].id;};
+          
+          export function classifyPaths(paths){
+            const meaningful=paths.filter(p=>!p.startsWith('.github/workflows/'));
+            return meaningful.length>0&&meaningful.every(p=>p.startsWith('project-site/')&&!['project-site/router.mjs','project-site/media.mjs'].includes(p))?'project':'all';
+          }
+          function chooseScope(base,sha){
+            const prior=base.resources.bindings.find(x=>x.name==='IUMRAH_WEB_RELEASE')?.text;
+            if(!/^[a-f0-9]{40}$/.test(prior||''))return 'all';
+            try{
+              execFileSync('git',['merge-base','--is-ancestor',prior,sha],{stdio:'ignore'});
+              return classifyPaths(execFileSync('git',['diff','--name-only','-z',prior,sha],{encoding:'utf8'}).split('\0').filter(Boolean));
+            }catch{return 'all';}
+          }
+          const safeAssetPath=p=>p.startsWith('/')&&!/[\\\x00-\x1f?#%]/.test(p)&&!p.split('/').some(s=>s==='.'||s==='..');
+          async function collectAssets(root,dir=root,out=new Map()){
+            for(const entry of await fs.readdir(dir,{withFileTypes:true})){
+              const file=path.join(dir,entry.name),key='/'+path.relative(root,file).split(path.sep).join('/');
+              assert(!entry.isSymbolicLink()&&safeAssetPath(key),'Unsafe asset '+key);
+              if(entry.isDirectory())await collectAssets(root,file,out);
+              else{
+                assert(entry.isFile()&&!entry.name.startsWith('.')&&!['__worker.js','_worker.js','_headers','_redirects','.assetsignore'].includes(entry.name),'Unexpected asset '+key);
+                const bytes=await fs.readFile(file);assert(bytes.length<=25*1024*1024,'Asset too large '+key);
+                assert(!out.has(key));out.set(key,bytes);
+              }
+            }
+            return out;
+          }
+          const mandatoryTelegram=[
+          '/telegram/mini-asset/care-chat-avatar.png','/telegram/mini-asset/care-mark.png','/telegram/mini-asset/care-price-support.jpg','/telegram/mini-asset/care-showcase.jpg','/telegram/mini-asset/care-team-hero.jpg','/telegram/mini-asset/cupertino-icons.ttf','/telegram/mini-asset/esim-logo.png','/telegram/mini-asset/wordmark-dark.png','/telegram/mini-asset/wordmark-light.png',
+          '/telegram/status-image/checking.webp','/telegram/status-image/completed.webp','/telegram/status-image/docs.webp','/telegram/status-image/in_trip.webp','/telegram/status-image/new.webp','/telegram/status-image/paid.webp','/telegram/status-image/payment_pending.webp',
+          '/telegram/support-image/booking_not_linked.png','/telegram/support-image/call.jpg','/telegram/support-image/care.png','/telegram/support-image/sync_error.png','/telegram/support-image/telegram.jpg'];
+          export function discoverBackendAssets(modules){
+            const result=new Set();let assetReferences=0;
+            for(const [name,m] of modules){
+          UNIFIED_RELEASE_EOF
+      - name: Install universal deployment adapter (2/3)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat >> '.unified-release/publish-unified.mjs' <<'UNIFIED_RELEASE_EOF'
+              if(name===entryName||name==='iumrah-uz-worker.js'||name.startsWith(prefix)||!['application/javascript+module','text/javascript+module'].includes(m.type))continue;
+              const s=decode(m.bytes);
+              const refs=[...s.matchAll(/\bTELEGRAM_ASSETS\b/g)].length;
+              assetReferences+=refs;
+              // The live legacy Telegram adapter currently exposes one shared static binding.
+              // Discover all literal Telegram file routes; refuse an unknown new binding consumer.
+              if(refs)assert.equal(name,'index.js','New backend asset consumer '+name+'; review its manifest');
+              for(const m of s.matchAll(/\/telegram\/(?:mini-asset|status-image|support-image)\/[A-Za-z0-9_.-]+\.(?:png|jpe?g|webp|ttf|svg|woff2?)/g))result.add(m[0]);
+            }
+            assert.equal(assetReferences,1,'Changed backend asset contract; do not discard unknown resources');
+            for(const key of mandatoryTelegram)assert(result.has(key),'Missing known backend asset route '+key);
+            return [...result].sort();
+          }
+          const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.gif':'image/gif','.svg':'image/svg+xml','.ico':'image/x-icon','.mp4':'video/mp4','.wav':'audio/wav','.mp3':'audio/mpeg','.ttf':'font/ttf','.woff':'font/woff','.woff2':'font/woff2','.wasm':'application/wasm','.xml':'application/xml; charset=utf-8','.map':'application/json; charset=utf-8','.avif':'image/avif','.pdf':'application/pdf','.webmanifest':'application/manifest+json','.m4a':'audio/mp4'};
+          const mime=p=>types[path.extname(p).toLowerCase()]||'application/octet-stream';
+          async function staticBackendAsset(key){
+            const response=await fetch('https://iumrah-backend.helloiumrah.workers.dev'+key,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});
+            assert(response.ok,'Backend asset unavailable '+key+' HTTP '+response.status);
+            const type=response.headers.get('content-type')||'';
+            const expected=mime(key).split(';')[0];
+            assert(type.startsWith(expected)||type.startsWith('application/octet-stream')||(expected==='font/ttf'&&/^(application\/x-font-ttf|font\/sfnt)/.test(type)),'Unexpected backend asset MIME '+key);
+            const bytes=Buffer.from(await response.arrayBuffer());
+            assert(bytes.length>0&&bytes.length<=25*1024*1024,'Invalid backend asset '+key);
+            // Older uploads used application/octet-stream for some images. Validate actual bytes.
+            const ext=path.extname(key).toLowerCase();
+            const magic=bytes.subarray(0,4).toString('hex');
+            if(ext==='.png')assert.equal(bytes.subarray(0,8).toString('hex'),'89504e470d0a1a0a','PNG signature '+key);
+            if(ext==='.jpg'||ext==='.jpeg')assert(magic.startsWith('ffd8ff'),'JPEG signature '+key);
+            if(ext==='.webp')assert(bytes.subarray(0,4).toString()==='RIFF'&&bytes.subarray(8,12).toString()==='WEBP','WebP signature '+key);
+            if(ext==='.ttf')assert(['00010000','4f54544f','74746366','74727565'].includes(magic),'Font signature '+key);
+            return bytes;
+          }
+          async function uploadAssets(request,p,files){
+            const {blake3}=await import('@noble/hashes/blake3');
+            const manifest={},byHash=new Map();
+            for(const [key,bytes] of files){
+              assert(safeAssetPath(key));
+              const hash=Buffer.from(blake3(Buffer.from(bytes.toString('base64')+path.extname(key).slice(1)))).toString('hex').slice(0,32);
+              manifest[key]={hash,size:bytes.length};
+              if(byHash.has(hash))assert(byHash.get(hash).bytes.equals(bytes),'Asset hash collision');
+              else byHash.set(hash,{key,bytes});
+            }
+            const session=await request(p+'/assets-upload-session',{method:'POST',body:{manifest}});
+            assert(typeof session.jwt==='string'&&Array.isArray(session.buckets),'Invalid assets session');
+            let completion=session.buckets.length===0?session.jwt:null;
+            for(const bucket of session.buckets){
+              assert(Array.isArray(bucket)&&bucket.length);
+              const body=new FormData();
+              for(const hash of bucket){const asset=byHash.get(hash);assert(asset,'Unknown requested hash');body.append(hash,new Blob([asset.bytes.toString('base64')],{type:mime(asset.key)}),hash);}
+              const response=await request('/workers/assets/upload?base64=true',{method:'POST',auth:session.jwt,body});
+              if(response?.jwt)completion=response.jwt;
+            }
+            assert(completion,'No completion JWT');return completion;
+          }
+          function removePriorProjectModules(modules,source){
+            const names=[...modules.keys()].filter(n=>n.startsWith(prefix));
+            if(names.length){assert(source.includes(begin)&&source.includes(importLine),'Unrecognized module namespace');for(const name of names)modules.delete(name);}
+          }
+          function requireMainUnchanged(sha){
+            const remote=execFileSync('git',['ls-remote','origin','refs/heads/main'],{encoding:'utf8'}).trim().split(/\s+/)[0];
+            assert.equal(remote,sha,'main advanced during release; no stale deployment');
+          }
+          async function run(){
+            assert(/^[a-f0-9]{32}$/.test(process.env.CLOUDFLARE_ACCOUNT_ID||''),'Invalid Cloudflare account');
+            assert(process.env.CLOUDFLARE_API_TOKEN,'Missing API token');
+            const sha=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+            assert(/^[a-f0-9]{40}$/.test(sha));
+            const api='https://api.cloudflare.com/client/v4/accounts/'+process.env.CLOUDFLARE_ACCOUNT_ID,p='/workers/scripts/'+worker;
+            const request=async (url,{method='GET',body,raw=false,auth=process.env.CLOUDFLARE_API_TOKEN}={})=>{
+              const json=body&&!(body instanceof FormData);
+              const res=await fetch(api+url,{method,redirect:'error',headers:{Authorization:'Bearer '+auth,...(json?{'Content-Type':'application/json'}:{})},body:json?JSON.stringify(body):body,signal:AbortSignal.timeout(180000)});
+              if(!res.ok){let codes=[];try{codes=(await res.json()).errors?.map(e=>e.code)||[]}catch{}throw Error(method+' '+url.split('?')[0]+' HTTP '+res.status+' codes '+codes.join(','));}
+              if(raw)return res;
+              const j=await res.json();assert(j.success===true,'Cloudflare operation failed');return j.result;
+            };
+            const current=()=>request(p+'/deployments').then(active);
+            const newest=()=>request(p+'/versions?per_page=1').then(latest);
+            const baseState=await current(),base=await request(p+'/versions/'+baseState.version);
+            const ensureActive=async()=>equal(await current(),baseState);
+            const domains=await request('/workers/domains');
+            for(const h of requiredHosts)assert(domains.some(x=>x.hostname===h&&x.service===worker),'Unexpected domain assignment '+h);
+            const hosts=[...new Set(domains.filter(x=>x.service===worker&&[...requiredHosts,'iumrah.us'].includes(x.hostname)).map(x=>x.hostname))];
+            let scope=chooseScope(base,sha);
+            const priorVersion=await newest();
+            if(priorVersion!==base.id){
+              const prior=await request(p+'/versions/'+priorVersion);
+              const tag=prior.annotations?.['workers/tag']||'';
+              const message=prior.annotations?.['workers/message']||'';
+              let match=message.match(/^iumrah unified web; scope=(project|all); base=([a-f0-9-]{36}); commit=([a-f0-9]{40})$/);
+              let expectedTag=match?'unified-web-'+match[3]:'';
+              if(!match){const old=message.match(/^iumrahproject\.com only; base=([a-f0-9-]{36}); commit=([a-f0-9]{40})$/);if(old){match=[old[0],'project',old[1],old[2]];expectedTag='project-only-'+old[2];}}
+              assert(match&&match[2]===base.id&&tag===expectedTag,'Latest unpublished version is not a known candidate from current production; stop');
+              verifyVersion(base,prior,match[1]==='all'?match[3]:null);
+              // If a previous full candidate changed the asset set, rebuild all assets.
+              // Never use keep_assets against an unreviewed latest version.
+              if(match[1]==='all')scope='all';
+              console.log('Recovering from prior non-active candidate; scope '+scope);
+            }
+            console.log('Release scope: '+scope+'; commit '+sha+'; active '+base.id);
+            const original=await readParts(await request(p+'/content/v2',{raw:true}));
+            const modules=new Map(original);
+            const entry=original.get(entryName),source=decode(entry.bytes);
+            assert(['application/javascript+module','text/javascript+module'].includes(entry.type));
+            removePriorProjectModules(modules,source);
+            let assetJwt=null,projectModules=null;
+            if(scope==='project'){
+              try{projectModules=await sourceModules()}catch(e){console.log('Project module graph needs full web bundling; switching to full release');scope='all';}
+            }
+            if(scope==='project'){
+              modules.set(entryName,{type:entry.type,bytes:encode(patchEntry(source,sha))});
+              for(const [name,m] of projectModules)modules.set(prefix+name,m);
+            }else{
+              const files=await collectAssets(path.resolve('.open-next/assets'));
+              assert(files.size>0&&[...files.keys()].some(n=>n.startsWith('/_next/static/')),'Missing OpenNext assets');
+              files.set('/iumrah-release-'+sha+'.json',Buffer.from(JSON.stringify({commit:sha,target:'iumrah.uz'})));
+              const webPaths=[...files.keys()];
+              for(const key of discoverBackendAssets(original)){
+                assert(!files.has(key),'Backend asset collision '+key);
+                files.set(key,await staticBackendAsset(key));
+              }
+              console.log('Uploading '+files.size+' combined assets ('+webPaths.length+' web)');
+              await ensureActive();assert.equal(await newest(),priorVersion,'Concurrent upload');
+              requireMainUnchanged(sha);
+              assetJwt=await uploadAssets(request,p,files);
+              modules.set(entryName,{type:entry.type,bytes:encode(updatePublicPaths(source,webPaths))});
+              const previous=modules.get('iumrah-uz-worker.js');
+              const bytes=new Uint8Array(await fs.readFile('.unified-frontend/iumrah-uz-worker.js'));
+              assert(bytes.length>1000,'Frontend build missing');
+              modules.set('iumrah-uz-worker.js',{type:previous.type,bytes});
+            }
+            for(const [name,m] of original){
+              if(name===entryName||name.startsWith(prefix)||(scope==='all'&&name==='iumrah-uz-worker.js'))continue;
+              const preserved=modules.get(name);
+              assert.equal(preserved.type,m.type);assert.equal(digest(preserved.bytes),digest(m.bytes),'Deployed module changed: '+name);
+            }
+            const metadata=versionMetadata(base,sha,scope,assetJwt,original.mainModule);
+            console.log('Preserving deployed main module: '+original.mainModule);
+            const form=new FormData();
+            form.append('metadata',new Blob([JSON.stringify(metadata)],{type:'application/json'}),'metadata.json');
+            for(const [name,m] of modules)form.append(name,new Blob([m.bytes],{type:m.type}),name);
+            await ensureActive();assert.equal(await newest(),priorVersion,'Concurrent version upload');
+            requireMainUnchanged(sha);
+            const uploaded=await request(p+'/versions?bindings_inherit=strict',{method:'POST',body:form});
+            const candidate=await request(p+'/versions/'+uploaded.id);
+            verifyVersion(base,candidate,scope==='all'?sha:null);
+            console.log('Verified candidate '+candidate.id+'; all native/WASM modules retained');
+            async function smoke(verifyRelease=false){
+              for(const h of hosts){
+                for(const pathname of h===host?['/','/ru','/ar']:['/']){
+                  const r=await fetch('https://'+h+pathname+'?verify='+Date.now(),{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});
+                  assert(r.ok,'HTTP '+r.status+' '+h+pathname);
+                  assert.match(r.headers.get('content-type')||'',/text\/html/);
+                  const html=await r.text();assert(/<html\b/i.test(html),'Invalid HTML '+h);
+                  if(h===host)assert(html.includes('data-iumrah-site="project"'),'Wrong site '+h);
+                  if(verifyRelease){
+          UNIFIED_RELEASE_EOF
+      - name: Install universal deployment adapter (3/3)
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat >> '.unified-release/publish-unified.mjs' <<'UNIFIED_RELEASE_EOF'
+                    if(scope==='all'){assert.equal(r.headers.get('x-iumrah-release'),sha,'Wrong release '+h);assert(!r.headers.has('x-iumrah-project-release'),'Old project override active');}
+                    else if(h===host)assert.equal(r.headers.get('x-iumrah-project-release'),sha,'Wrong project release');
+                    else{assert.equal(r.headers.get('x-iumrah-release'),base.resources.bindings.find(b=>b.name==='IUMRAH_WEB_RELEASE').text,'Shared booking release changed');assert(!r.headers.has('x-iumrah-project-release'),'Project leaked');}
+                  }
+                }
+              }
+              for(const [url,field] of [['https://iumrah-backend.helloiumrah.workers.dev/health','database_connected'],['https://iumrah.app/api/package/health','ok']]){
+                const r=await fetch(url,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});
+                assert(r.ok,'Health unavailable '+url);assert.equal((await r.json())[field],true,'Backend/database health failed '+url);
+              }
+              if(verifyRelease){
+                for(const name of ['site.css','site.js']){
+                  const r=await fetch('https://'+host+'/project-assets/'+name+'?verify='+Date.now(),{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(30000)});
+                  assert(r.ok);assert.equal(r.headers.get(scope==='all'?'x-iumrah-release':'x-iumrah-project-release'),sha);assert((await r.arrayBuffer()).byteLength>100);
+                }
+                if(scope==='all'){const r=await fetch('https://iumrah.uz/iumrah-release-'+sha+'.json',{cache:'no-store',redirect:'error'});assert(r.ok);assert.equal((await r.json()).commit,sha);}
+              }
+            }
+            await smoke();
+            await ensureActive();assert.equal(await newest(),candidate.id,'Concurrent upload before activation');
+            requireMainUnchanged(sha);
+            const deployment=await request(p+'/deployments',{method:'POST',body:{strategy:'percentage',versions:[{version_id:candidate.id,percentage:100}]}});
+            try{
+              let last;
+              for(let i=0;i<4;i++){try{await smoke(true);last=null;break}catch(e){last=e;await new Promise(r=>setTimeout(r,5000));}}
+              if(last)throw last;
+              console.log('Activated verified unified release '+candidate.id+' ('+scope+')');
+            }catch(e){
+              const now=await current();
+              if(now.id===deployment.id&&now.version===candidate.id){
+                await request(p+'/deployments',{method:'POST',body:{strategy:'percentage',versions:[{version_id:base.id,percentage:100}]}});
+                await smoke();throw Error('Smoke failed; production rollback performed: '+e.message);
+              }
+              throw Error('Concurrent deployment detected; refusing rollback');
+            }
+          }
+          if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href)run().catch(e=>{console.error(e.message);process.exitCode=1});
+          UNIFIED_RELEASE_EOF
+      - name: Test universal deployment adapter
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > '.unified-release/publish-unified.test.mjs' <<'UNIFIED_TEST_EOF'
+          import assert from 'node:assert/strict';
+          import {test} from 'node:test';
+          import {readParts,patchEntry,verifyVersion,versionMetadata} from './publish-unified.mjs';
+          const sha='a'.repeat(40),sha2='b'.repeat(40);
+          const source="const webHosts = new Set(['iumrah.app','iumrah.uz','iumrah.us','iumrahproject.com']);\nconst x='env.TELEGRAM_ASSETS.fetch(req)';\nexport async function compose(request,webEnv,ctx){\n     return frontend.fetch(request,webEnv,ctx);\n}\n";
+          test('binary-safe multipart retains original WASM module and MIME',async()=>{
+            const wasm=Uint8Array.from([0,97,115,109,1,0,0,0,255,128,254]);
+            const f=new FormData();
+            for(const name of ['entry.mjs','index.js','iumrah-uz-worker.js','kepler-native/index.js','kepler-business-release.mjs'])f.append(name,new Blob(['export default {};'],{type:'application/javascript+module'}),name);
+            f.append('kepler-native/index_bg.wasm',new Blob([wasm],{type:'application/wasm'}),'kepler-native/index_bg.wasm');
+            const response=new Response(f,{headers:{'cf-entrypoint':'entry.mjs'}});
+            const parts=await readParts(response);
+            assert.equal(parts.size,6);
+            assert.equal(parts.get('kepler-native/index_bg.wasm').type,'application/wasm');
+            assert.deepEqual(parts.get('kepler-native/index_bg.wasm').bytes,wasm);
+          });
+          test('production Kepler wrapper remains the main module and stays byte-identical',async()=>{
+            const f=new FormData();
+            const wrapper="import legacy from './entry.mjs';\nimport rust from './kepler-native/index.js';\nexport default {fetch: legacy.fetch,scheduled: legacy.scheduled};";
+            for(const name of ['entry.mjs','index.js','iumrah-uz-worker.js','kepler-native/index.js'])f.append(name,new Blob(['export default {};'],{type:'application/javascript+module'}),name);
+            f.append('kepler-business-release.mjs',new Blob([wrapper],{type:'application/javascript+module'}),'kepler-business-release.mjs');
+            f.append('kepler-native/966d769311c70d7df54183356456722c5ebfce7e-index_bg.wasm',new Blob([Uint8Array.of(0,97,115,109,1,0,0,0)],{type:'application/wasm'}),'kepler-native/966d769311c70d7df54183356456722c5ebfce7e-index_bg.wasm');
+            const parts=await readParts(new Response(f,{headers:{'cf-entrypoint':'kepler-business-release.mjs'}}));
+            assert.equal(parts.mainModule,'kepler-business-release.mjs');
+            assert.equal(new TextDecoder().decode(parts.get(parts.mainModule).bytes),wrapper);
+            for(const scope of ['project','all'])assert.equal(versionMetadata(base,sha,scope,scope==='all'?'jwt':null,parts.mainModule).main_module,parts.mainModule);
+            await assert.rejects(readParts(new Response(f,{headers:{'cf-entrypoint':'wrong.mjs'}})),/Missing or invalid deployed main module/);
+          });
+          test('entry patch is exact, idempotent, rejects unfamiliar entry',()=>{
+            const a=patchEntry(source,sha),b=patchEntry(a,sha2);
+            assert.equal(patchEntry(source,sha2),b);
+            assert.equal(patchEntry(a,sha),a);
+            assert(b.includes("hostname==='iumrahproject.com'"));
+            assert(b.includes("['/', '/ru', '/ar', '/project-assets/site.css', '/project-assets/site.js']"));
+            assert(b.includes('return frontend.fetch(request,webEnv,ctx);'));
+            assert.throws(()=>patchEntry(source.replace('return frontend.fetch','return other.fetch'),sha));
+            assert.throws(()=>patchEntry(source+'/* IUMRAH_PROJECT_ONLY_BEGIN */',sha));
+          });
+          const base={id:'base',resources:{script_runtime:{compatibility_date:'2026-11-10',compatibility_flags:['nodejs_compat'],usage_model:'standard',assets:{raw_run_worker_first:true}},bindings:[{name:'DB',type:'d1',database_id:'db'},{name:'SECRET',type:'secret_text'},{name:'TELEGRAM_ASSETS',type:'assets'},{name:'IUMRAH_WEB_RELEASE',type:'plain_text',text:'old'}],script:{handlers:['fetch','scheduled'],named_handlers:[{name:'HotelImportWorkflow',handlers:['__workflow_entrypoint','run']}]}}};
+          test('binding inheritance and asset preservation; reject drift',()=>{
+            const m=versionMetadata(base,sha,"project");
+            assert(m.keep_assets);
+            assert.equal(m.bindings.find(x=>x.name==='DB').type,'inherit');
+            assert.equal(m.bindings.find(x=>x.name==='SECRET').type,'inherit');
+            assert.equal(m.bindings.find(x=>x.name==='TELEGRAM_ASSETS').type,'assets');
+            assert.equal(m.bindings.find(x=>x.name==='IUMRAH_WEB_RELEASE').type,'inherit');
+            assert(!JSON.stringify(m).includes('database_id'));
+            verifyVersion(base,structuredClone(base));
+            for(const mutate of [c=>c.resources.bindings[0].database_id='new',c=>c.resources.bindings.pop(),c=>c.resources.script_runtime.assets.raw_run_worker_first=false,c=>c.resources.script.named_handlers.pop()]){
+              const c=structuredClone(base);mutate(c);assert.throws(()=>verifyVersion(base,c));
+            }
+          });
+          test('malformed WASM and unknown MIME are rejected without uploading',async()=>{
+           const f=new FormData();f.append('x.wasm',new Blob(['not wasm'],{type:'application/wasm'}),'x.wasm');
+           await assert.rejects(readParts(new Response(f,{headers:{'cf-entrypoint':'entry.mjs'}})),/WASM/);
+           const g=new FormData();g.append('unknown',new Blob(['x'],{type:'application/x-custom'}),'unknown');
+           await assert.rejects(readParts(new Response(g,{headers:{'cf-entrypoint':'entry.mjs'}})),/Unrecognized module type: unknown/);
+          });
+          test('project-only import graph from repository is complete',async()=>{
+            const {sourceModules}=await import('./publish-unified.mjs');
+            const graph=await sourceModules();
+            for(const name of ['router.mjs','render.mjs','styles.mjs','client.mjs','package-model.mjs','agency-model.mjs','finance-model.mjs','media.mjs'])assert(graph.has(name),name);
+            assert([...graph.keys()].every(name=>!name.endsWith('.test.mjs')));
+          });
+          test('patched entry serves new project content only; other hosts use untouched frontend',async()=>{
+            const fs=await import('node:fs/promises'),os=await import('node:os'),path=await import('node:path'),url=await import('node:url');
+            const {sourceModules}=await import('./publish-unified.mjs');
+            const dir=await fs.mkdtemp(path.join(os.tmpdir(),'project-only-test-'));
+            try{
+              await fs.mkdir(path.join(dir,'project-only'));
+              for(const [name,m] of await sourceModules())await fs.writeFile(path.join(dir,'project-only',name),m.bytes);
+              const fixture="const webHosts = new Set(['iumrah.app','iumrah.uz','iumrah.us','iumrahproject.com']);\nconst frontend={fetch:async()=>new Response('old shared frontend')};\nexport default {async fetch(request,env,ctx){\n if(!webHosts.has(new URL(request.url).hostname))return new Response('old API');\n const webEnv={IUMRAH_WEB_RELEASE:'c'.repeat(40),ASSETS:{fetch:req=>env.TELEGRAM_ASSETS.fetch(req)}};\n     return frontend.fetch(request,webEnv,ctx);\n}};";
+              await fs.writeFile(path.join(dir,'entry.mjs'),patchEntry(fixture,sha));
+              const worker=(await import(url.pathToFileURL(path.join(dir,'entry.mjs')).href)).default;
+              const env={TELEGRAM_ASSETS:{fetch:async()=>new Response('unchanged asset')}};
+              for(const locale of ['/','/ru','/ar']){
+                const r=await worker.fetch(new Request('https://iumrahproject.com'+locale),env,{});
+                assert.equal(r.status,200);assert.equal(r.headers.get('x-iumrah-project-release'),sha);
+                assert.equal(r.headers.get('x-iumrah-release'),'c'.repeat(40));assert((await r.text()).includes('data-iumrah-site="project"'));
+              }
+              for(const asset of ['/project-assets/site.css','/project-assets/site.js']){
+                const r=await worker.fetch(new Request('https://iumrahproject.com'+asset),env,{});
+                assert.equal(r.status,200);assert.equal(r.headers.get('x-iumrah-project-release'),sha);
+              }
+              for(const domain of ['iumrah.app','iumrah.uz','iumrah.us']){
+                const r=await worker.fetch(new Request('https://'+domain+'/'),env,{});
+                assert.equal(await r.text(),'old shared frontend');assert.equal(r.headers.has('x-iumrah-project-release'),false);
+              }
+              const legacy=await worker.fetch(new Request('https://iumrahproject.com/project-assets/kaaba.jpeg'),env,{});
+              assert.equal(await legacy.text(),'old shared frontend');
+              const api=await worker.fetch(new Request('https://iumrah-backend.helloiumrah.workers.dev/health'),env,{});
+              assert.equal(await api.text(),'old API');
+            }finally{await fs.rm(dir,{recursive:true,force:true});}
+          });
+          
+          test('universal routing scope resolves project-only, common web, media and configuration changes',async()=>{
+           const {classifyPaths}=await import('./publish-unified.mjs');
+           assert.equal(classifyPaths(['project-site/render.mjs','.github/workflows/iumrah-cloudflare-deploy-v2.yml']),'project');
+           for(const paths of [['app/page.tsx'],['components/home/Hero.tsx','project-site/render.mjs'],['public/iumrah/project-showcase/new.png'],['project-site/media.mjs'],['project-site/router.mjs'],['package.json']])assert.equal(classifyPaths(paths),'all');
+          });
+          test('full release updates shared assets and release marker but retains all other bindings',async()=>{
+           const {updatePublicPaths}=await import('./publish-unified.mjs');
+           const current=source+'export default compose(backend,frontend,["/old.js"]);';
+           const full=updatePublicPaths(patchEntry(current,sha),['/new.js','/image.webp']);
+           assert(!full.includes('IUMRAH_PROJECT_ONLY_BEGIN'));
+           assert(full.endsWith('export default compose(backend,frontend,["/image.webp","/new.js"]);'));
+           const m=versionMetadata(base,sha,'all','jwt-test');
+           assert.equal(m.assets.jwt,'jwt-test');
+           assert.equal(m.assets.config.run_worker_first,true);
+           assert(!m.keep_assets);
+           assert.equal(m.bindings.find(x=>x.name==='IUMRAH_WEB_RELEASE').text,sha);
+           const v=structuredClone(base);v.resources.bindings.find(x=>x.name==='IUMRAH_WEB_RELEASE').text=sha;
+           verifyVersion(base,v,sha);
+           assert.throws(()=>verifyVersion(base,v));
+           assert.throws(()=>updatePublicPaths(source,['/x']));
+          });
+          test('native asset discovery preserves exact current backend routes and fails closed for unknown consumers',async()=>{
+           const {discoverBackendAssets}=await import('./publish-unified.mjs');
+           const keys=[
+          '/telegram/mini-asset/care-chat-avatar.png','/telegram/mini-asset/care-mark.png','/telegram/mini-asset/care-price-support.jpg','/telegram/mini-asset/care-showcase.jpg','/telegram/mini-asset/care-team-hero.jpg','/telegram/mini-asset/cupertino-icons.ttf','/telegram/mini-asset/esim-logo.png','/telegram/mini-asset/wordmark-dark.png','/telegram/mini-asset/wordmark-light.png','/telegram/status-image/checking.webp','/telegram/status-image/completed.webp','/telegram/status-image/docs.webp','/telegram/status-image/in_trip.webp','/telegram/status-image/new.webp','/telegram/status-image/paid.webp','/telegram/status-image/payment_pending.webp','/telegram/support-image/booking_not_linked.png','/telegram/support-image/call.jpg','/telegram/support-image/care.png','/telegram/support-image/sync_error.png','/telegram/support-image/telegram.jpg'];
+           const make=s=>({type:'application/javascript+module',bytes:new TextEncoder().encode(s)});
+           const modules=new Map([['index.js',make('env.TELEGRAM_ASSETS;'+JSON.stringify(keys))],['kepler-business-release.mjs',make('some code')]]);
+           assert.deepEqual(discoverBackendAssets(modules),[...keys].sort());
+           modules.set('new-native.mjs',make('env.TELEGRAM_ASSETS'));
+           assert.throws(()=>discoverBackendAssets(modules),/New backend asset consumer/);
+          });
+          UNIFIED_TEST_EOF
+          node --test .unified-release/publish-unified.test.mjs
+      - name: Upload, verify and automatically activate unified release
+        shell: bash
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node .unified-release/publish-unified.mjs
