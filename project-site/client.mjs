@@ -2,7 +2,6 @@ import { packageDemoJS } from './package-client.mjs';
 import { agencyDemoJS } from './agency-client.mjs';
 import { financeDemoJS } from './finance-client.mjs';
 import { replacementDemoJS } from './replacement-client.mjs';
-import { motionExperienceJS } from './motion-client.mjs';
 
 // Progressive enhancement. Navigation and native horizontal scrolling work without JS.
 const baseProjectJS = `
@@ -117,4 +116,4 @@ const liveSummaryJS = `
 })();
 `;
 
-export const projectJS = baseProjectJS + liveSummaryJS + motionExperienceJS;
+export const projectJS = baseProjectJS + liveSummaryJS;
