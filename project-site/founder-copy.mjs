@@ -1,38 +1,45 @@
-// Public founder-approved biographical facts; the cost model is explicitly illustrative.
-export const founderCopy={
-ru:{
- nav:'Основатель',contactShort:'Связаться',title:'Создано человеком, который знает путь паломника',intro:'Опыт работы с паломниками в Саудовской Аравии стал основой iumrah.',
- name:'Абдулазиз',role:'Основатель iumrah',location:'Мекка, Саудовская Аравия',photoAlt:'Вид на Каабу и паломников в Заповедной мечети',
- facts:[['3 года','Учёбы в университете Аль-Азхар, Египет'],['4 года','Жизни и работы в Саудовской Аравии'],['1+ год','Ежедневной работы над инфраструктурой iumrah']],
- bio:'Гражданин Узбекистана, 23 года (в 2026 году). Учился в Аль-Азхаре, затем жил в Саудовской Аравии. Работал гидом, обслуживал паломников и сотрудничал с туристическими агентствами. Владеет арабским на разговорном уровне.',
- missionTitle:'Почему появилась iumrah',mission:'Самостоятельное паломничество не заканчивается покупкой авиабилета и бронированием отеля. Нужны надёжные перевозчики, сопровождение, зияраты и организация всей поездки. Агентствам нужна единая операционная система для этой работы. Именно эти две задачи решает iumrah. Основатель намерен лично руководить развитием бизнеса.',
- readiness:'От разработки — к запуску',readinessText:'По оценке основателя, инфраструктура готова примерно на 95%. Следующий этап — коммерческий запуск, подключение партнёров и развитие рынка.',readinessNote:'Самооценка, не результат независимого технического аудита. Работоспособность реальных интеграций, сборок и производственных сред требует проверки.',demo:'Попробовать демонстрации',
- valueTitle:'Сколько может стоить создание такой инфраструктуры с нуля?',valueIntro:'Оцените гипотетическую стоимость воспроизводства команды и технологий через трудозатраты и почасовую ставку. Это отдельный вопрос от стоимости бизнеса.',
- scenario:'Иллюстративная модель стоимости разработки, USD',hours:'Трудозатраты команды, часов',rate:'Расчётная ставка, $/час',total:'Расчётная стоимость труда',rates:['$55/час','$75/час','$100/час'],presetLabel:'Сценарии ставки',reset:'Сбросить расчёт',scope:'Что входит в рассматриваемый объём',items:['Серверная архитектура и алгоритмы пакетирования','Нативные интерфейсы паломника и агентства','Веб-платформа и интеграции','Тестирование, инфраструктура и подготовка к запуску'],method:'Часы — условное допущение, не учёт фактически отработанного времени. Ставки не являются индивидуальными предложениями на разработку Rust или SwiftUI. Расчёт не включает лицензии, операционные расходы и налоги, не определяет цену компании или размер инвестиций.',sources:'Контекст для рыночных ставок',source1:'Clutch — ставки компаний по разработке, различаются по стране и специализации.',source2:'BLS — зарплаты разработчиков в США, не тарифы подрядчиков.',noScript:'Показан исходный расчёт. Для изменения параметров включите JavaScript.',
- contactTitle:'Давайте обсудим будущее iumrah',contactIntro:'Ищу партнёра, заинтересованного в развитии инфраструктуры умры и в долгосрочном сотрудничестве на принципах исламского финансирования. Условия обсуждаются лично.',contactMain:'Обсудить проект в WhatsApp',contactModel:'Запросить подробную финансовую модель',contactNote:'Общение напрямую с основателем. Подробный калькулятор и материалы передаются лично после контакта. Сообщение отправляете только вы.',hello:'Здравствуйте, Абдулазиз! Я изучил проект iumrah и хотел бы обсудить инвестиционное партнёрство.',modelHello:'Здравствуйте, Абдулазиз! Я изучил проект iumrah и хотел бы получить подробную финансовую модель для обсуждения.'
-},
-en:{
- nav:'Founder',contactShort:'Contact',title:'Built by someone who knows the pilgrim’s journey',intro:'Experience serving pilgrims in Saudi Arabia became the foundation of iumrah.',
- name:'Abdulaziz',role:'Founder of iumrah',location:'Makkah, Saudi Arabia',photoAlt:'View of the Kaaba and pilgrims in the Grand Mosque',
- facts:[['3 years','Studying at Al-Azhar University, Egypt'],['4 years','Living and working in Saudi Arabia'],['1+ year','Daily work on the iumrah infrastructure']],
- bio:'A citizen of Uzbekistan, aged 23 in 2026. Studied at Al-Azhar before living in Saudi Arabia, working as a guide, serving pilgrims and working with travel agencies. Speaks conversational Arabic.',
- missionTitle:'Why iumrah exists',mission:'Independent pilgrimage does not end with finding a flight and a hotel. It requires reliable transport, guidance, ziyarat and coordination across the entire journey. Agencies need one operating system for that work. iumrah addresses both needs. The founder intends to lead the business personally.',
- readiness:'From development to launch',readinessText:'The founder estimates the infrastructure is approximately 95% complete. Commercial launch, partner onboarding and market development are the next priorities.',readinessNote:'Founder assessment, not an independent technical audit. Actual integrations, builds and production environments require verification.',demo:'Explore the demonstrations',
- valueTitle:'What could it cost to rebuild this infrastructure?',valueIntro:'Explore a hypothetical labor replacement cost based on team effort and hourly rates. This is separate from the value of the business.',
- scenario:'Illustrative development-cost model, USD',hours:'Team effort, hours',rate:'Assumed hourly rate, USD',total:'Modeled labor cost',rates:['$55/h','$75/h','$100/h'],presetLabel:'Rate scenarios',reset:'Reset calculation',scope:'Scope considered',items:['Backend architecture and package orchestration','Native pilgrim and agency interfaces','Web platform and integrations','Testing, infrastructure and launch preparation'],method:'Hours are hypothetical, not a record of actual time worked. Rates are not project-specific Rust or SwiftUI quotations. This excludes licensing, operating expenses and taxes; it is not a company valuation or funding request.',sources:'Market rate context',source1:'Clutch — development company rates vary by country and specialty.',source2:'BLS — US developer wages, not contractor billing rates.',noScript:'Initial calculation shown. Enable JavaScript to adjust inputs.',
- contactTitle:'Let’s discuss the future of iumrah',contactIntro:'I am looking for a partner interested in building Umrah infrastructure and long-term cooperation consistent with Islamic financing principles. Terms are discussed personally.',contactMain:'Discuss the project on WhatsApp',contactModel:'Request the detailed financial model',contactNote:'Contact the founder directly. The extended calculator and materials are shared personally after contact. Only you send the WhatsApp message.',hello:'Hello Abdulaziz! I explored iumrah and would like to discuss an investment partnership.',modelHello:'Hello Abdulaziz! I explored iumrah and would like to request the detailed financial model for discussion.'
-},
-ar:{
- nav:'المؤسس',contactShort:'تواصل معنا',title:'من خبرة حقيقية في خدمة المعتمرين',intro:'كانت خبرة خدمة المعتمرين في المملكة العربية السعودية أساس بناء iumrah.',
- name:'عبد العزيز',role:'مؤسس iumrah',location:'مكة المكرمة، المملكة العربية السعودية',photoAlt:'منظر للكعبة والمعتمرين في المسجد الحرام',
- facts:[['3 سنوات','دراسة في جامعة الأزهر بمصر'],['4 سنوات','إقامة وعمل في المملكة العربية السعودية'],['أكثر من سنة','عمل يومي على البنية التحتية للمشروع']],
- bio:'مواطن أوزبكستاني، يبلغ 23 عامًا في عام 2026. درس في جامعة الأزهر ثم عاش في المملكة العربية السعودية، وعمل مرشدًا وفي خدمة المعتمرين والتعاون مع وكالات السفر. يتحدث العربية بمستوى المحادثة.',
- missionTitle:'لماذا تأسست iumrah',mission:'لا تقتصر العمرة المستقلة على حجز تذكرة الطيران والفندق، بل تحتاج إلى نقل موثوق وإرشاد وزيارات وتنسيق الرحلة بأكملها. وتحتاج الوكالات إلى نظام تشغيلي موحد لهذه المهام. تستجيب iumrah لهاتين الحاجتين، ويعتزم المؤسس قيادة تطوير الشركة بنفسه.',
- readiness:'من التطوير إلى الإطلاق',readinessText:'يقدّر المؤسس أن البنية التحتية مكتملة بنسبة تقارب 95%. وتشمل الأولويات التالية الإطلاق التجاري وضم الشركاء وتطوير السوق.',readinessNote:'تقدير المؤسس وليس تقرير تدقيق تقني مستقل. تتطلب التكاملات والإصدارات وبيئات الإنتاج الفعلية التحقق.',demo:'استكشف النماذج التفاعلية',
- valueTitle:'ما التكلفة المحتملة لإعادة بناء هذه البنية التحتية؟',valueIntro:'استكشف تكلفة العمل الافتراضية بناءً على ساعات عمل الفريق والأجر بالساعة، وهي منفصلة عن تقييم الشركة.',
- scenario:'نموذج توضيحي لتكلفة التطوير بالدولار الأمريكي',hours:'ساعات عمل الفريق',rate:'سعر الساعة المفترض بالدولار',total:'تكلفة العمل المحسوبة',rates:['$55/h','$75/h','$100/h'],presetLabel:'سيناريوهات سعر الساعة',reset:'إعادة ضبط الحساب',scope:'نطاق العمل المفترض',items:['البنية الخلفية وخوارزميات تكوين الباقات','واجهات المعتمرين والوكالات الأصلية','منصة الويب والتكاملات','الاختبارات والبنية التحتية والتحضير للإطلاق'],method:'عدد الساعات افتراضي وليس سجلًا لساعات العمل الفعلية. الأسعار ليست عروضًا خاصة بتطوير Rust أو SwiftUI. لا يشمل الحساب التراخيص أو المصاريف التشغيلية أو الضرائب، وليس تقييمًا للشركة أو طلب تمويل.',sources:'سياق أسعار السوق',source1:'Clutch — أسعار شركات التطوير حسب الدولة والتخصص.',source2:'BLS — أجور المطورين في الولايات المتحدة وليست أسعار التعاقد.',noScript:'يظهر الحساب الأولي. فعّل JavaScript لتعديل المدخلات.',
- contactTitle:'لنتناقش حول مستقبل iumrah',contactIntro:'أبحث عن شريك مهتم بتطوير البنية التحتية للعمرة وبالتعاون طويل الأمد وفق مبادئ التمويل الإسلامي. تُناقش الشروط بصورة شخصية.',contactMain:'ناقش المشروع عبر واتساب',contactModel:'اطلب النموذج المالي المفصل',contactNote:'تواصل مباشرة مع المؤسس. تُشارك الحاسبة الموسعة والمواد شخصيًا بعد التواصل. أنت وحدك من يرسل رسالة واتساب.',hello:'السلام عليكم عبد العزيز، اطلعت على مشروع iumrah وأرغب في مناقشة الشراكة الاستثمارية.',modelHello:'السلام عليكم عبد العزيز، اطلعت على مشروع iumrah وأرغب في الحصول على النموذج المالي المفصل للمناقشة.'
-}
-};
+// Keep the two WhatsApp intents explicit. No auto-send or model data in links.
 export const founderPhone='998508898856';
-export const founderWhatsApp=(locale,intent='project')=>`https://wa.me/${founderPhone}?text=${encodeURIComponent(founderCopy[locale][intent==='model'?'modelHello':'hello'])}`;
+export const founderCopy={
+  ru:{
+    nav:'Основатель',contactShort:'Связаться',title:'От работы гидом до iumrah',
+    name:'Абдулазиз',role:'Основатель iumrah',
+    facts:[['4 года','жил в Саудовской Аравии'],['3 года','учился в университете Аль-Азхар в Египте'],['Больше года','ежедневно работает над iumrah']],
+    bio:'Я из Узбекистана. Работал гидом в Саудовской Аравии, сопровождал паломников и сотрудничал с турагентствами. Говорю по-арабски.',
+    mission:'Когда меняется рейс, семье нужно понимать, кто её встретит и как она доберётся до отеля. Я создаю iumrah, чтобы паломник видел весь путь, а организатор мог согласовать каждый этап поездки.',
+    contactTitle:'Обсудим запуск в Узбекистане?',
+    contactIntro:'Ищу партнёра для пилотных поездок и подключения первых агентств. На встрече разберём расходы на один заказ, бюджет запуска и условия сотрудничества на принципах исламского финансирования.',
+    contactMain:'Обсудить запуск в WhatsApp',contactModel:'Запросить подробную модель',
+    contactNote:'Откроется чат с Абдулазизом. Текст можно изменить перед отправкой. Подробная модель на 12 месяцев доступна по личному запросу.',
+    hello:'Здравствуйте, Абдулазиз! Хочу обсудить запуск iumrah в Узбекистане и расчёт одной поездки. Когда удобно созвониться?',
+    modelHello:'Здравствуйте, Абдулазиз! Пришлите, пожалуйста, подробную модель iumrah на 12 месяцев. Хочу обсудить расходы, привлечение клиентов и бюджет запуска.',
+  },
+  en:{
+    nav:'Founder',contactShort:'Contact',title:'From guiding pilgrims to founding iumrah',
+    name:'Abdulaziz',role:'Founder of iumrah',
+    facts:[['4 years','living in Saudi Arabia'],['3 years','studying at Al-Azhar University in Egypt'],['Over a year','working on iumrah every day']],
+    bio:'I’m from Uzbekistan. I worked as a guide in Saudi Arabia, accompanied pilgrims and worked with travel agencies. I speak conversational Arabic.',
+    mission:'When a flight changes, a family needs to know who will meet them and how they will reach the hotel. I’m building iumrah so pilgrims can see the whole trip and organisers can coordinate each step.',
+    contactTitle:'Let’s discuss the launch in Uzbekistan.',
+    contactIntro:'I’m looking for a partner to pilot the first trips and bring agencies on board. We can review the cost of one booking, the launch budget and partnership terms based on Islamic finance principles.',
+    contactMain:'Discuss the launch on WhatsApp',contactModel:'Request the detailed model',
+    contactNote:'This opens a chat with Abdulaziz. Edit the message before sending. The detailed 12-month model is available on request.',
+    hello:'Hello Abdulaziz! I would like to discuss the iumrah launch in Uzbekistan and the numbers behind one booking. When would be a good time to talk?',
+    modelHello:'Hello Abdulaziz! Could you share the detailed 12-month iumrah model? I would like to discuss costs, customer acquisition and the launch budget.',
+  },
+  ar:{
+    nav:'المؤسس',contactShort:'تواصل',title:'من إرشاد المعتمرين إلى تأسيس iumrah',
+    name:'عبد العزيز',role:'مؤسس iumrah',
+    facts:[['٤ سنوات','من الإقامة في المملكة العربية السعودية'],['٣ سنوات','من الدراسة في جامعة الأزهر بمصر'],['أكثر من عام','من العمل اليومي على تطوير iumrah']],
+    bio:'أنا من أوزبكستان. عملت مرشدًا في السعودية، ورافقت المعتمرين وتعاونت مع شركات السياحة. وأتحدث العربية.',
+    mission:'عندما يتغيّر موعد رحلة الطيران تحتاج العائلة إلى معرفة من سيستقبلها وكيف ستصل إلى الفندق. لهذا أعمل على تطوير iumrah ليرى المعتمر رحلته كاملة ويتمكن المنظّم من تنسيق كل مرحلة.',
+    contactTitle:'لنتحدث عن الانطلاق في أوزبكستان',
+    contactIntro:'أبحث عن شريك لتنفيذ الرحلات التجريبية الأولى وضمّ شركات العمرة. نناقش معًا تكلفة الحجز الواحد وميزانية الإطلاق وشروط الشراكة وفق مبادئ التمويل الإسلامي.',
+    contactMain:'ناقش الإطلاق عبر واتساب',contactModel:'اطلب النموذج المالي المفصّل',
+    contactNote:'ستفتح محادثة مع عبد العزيز. يمكنك تعديل الرسالة قبل إرسالها وطلب النموذج المفصّل لمدة 12 شهرًا مباشرة منه.',
+    hello:'السلام عليكم عبد العزيز، أود مناقشة إطلاق iumrah في أوزبكستان وتكاليف الحجز الواحد. ما الوقت المناسب للاتصال؟',
+    modelHello:'السلام عليكم عبد العزيز، أرجو إرسال النموذج المالي المفصّل لمشروع iumrah لمدة 12 شهرًا لمناقشة المصاريف وتكاليف اكتساب العملاء وميزانية الإطلاق.',
+  },
+};
+export const founderWhatsApp=(locale,intent='project')=>
+  `https://wa.me/${founderPhone}?text=${encodeURIComponent(founderCopy[locale][intent==='model'?'modelHello':'hello'])}`;

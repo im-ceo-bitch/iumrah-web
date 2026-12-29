@@ -4,7 +4,14 @@ import { agencyCopy } from '../project-site/agency-copy.mjs';
 import { agencyDemoJS } from '../project-site/agency-client.mjs';
 import { renderProject } from '../project-site/render.mjs';
 
-const d=agencyConfig.defaults,base=agencyModel.calculate();
+// Start with no cuts to payroll. Retain the old 20-position case as a stress test.
+const initial=agencyModel.calculate();
+assert.equal(initial.input.releasedStaff,0);
+assert.equal(initial.staffBefore,initial.staffAfter);
+assert.equal(initial.grossSavings,0);
+assert.equal(initial.netSavings,-50000);
+assert.equal(initial.monthlyRevenue,500000);
+const d={...agencyConfig.defaults,releasedStaff:20},base=agencyModel.calculate(d);
 assert.equal(base.staffBefore,50);
 assert.equal(base.staffAfter,30);
 assert.equal(base.retainedStaff,24);
@@ -34,8 +41,8 @@ const lean=agencyModel.calculate({...d,releasedStaff:43});
 assert.equal(lean.retainedStaff,1);
 assert.equal(lean.staffAfter,7);
 assert.equal(lean.netSavings,2100000);
-assert.deepEqual(agencyModel.normalize(null),d);
-assert.deepEqual(agencyModel.normalize({clientStaff:'6',operationsStaff:NaN,releasedStaff:3.1,staffCost:Infinity,subscription:{},extraCost:undefined,accounts:'10'}),d);
+assert.deepEqual(agencyModel.normalize(null),agencyConfig.defaults);
+assert.deepEqual(agencyModel.normalize({clientStaff:'6',operationsStaff:NaN,releasedStaff:3.1,staffCost:Infinity,subscription:{},extraCost:undefined,accounts:'10'}),agencyConfig.defaults);
 assert.deepEqual(agencyModel.normalize({clientStaff:-100,operationsStaff:1000,releasedStaff:1000,staffCost:-1,subscription:123456,extraCost:-1,accounts:999}),{clientStaff:1,operationsStaff:60,releasedStaff:59,staffCost:10000,subscription:120000,extraCost:0,accounts:10});
 const clients=agencyModel.calculate({...d,clientStaff:20});
 assert.equal(clients.netSavings,base.netSavings);
@@ -83,10 +90,9 @@ for(const locale of ['en','ru','ar']){
   const t=agencyCopy[locale];
   assert.deepEqual(Object.keys(t),Object.keys(agencyCopy.en));
   for(const key of ['fields','result','scale'])assert.deepEqual(Object.keys(t[key]),Object.keys(agencyCopy.en[key]));
-  assert.equal(t.tasks.length,6);
-  assert.equal(t.recipients.length,3);
-  assert.equal(t.traditionalSteps.length,5);
-  const v=agencyModel.display(base,locale,t);
+  const v=agencyModel.display(initial,locale,t);
+  assert.equal(v.netLabel,t.result.increase);
+  assert.equal(agencyModel.display(base,locale,t).netLabel,t.result.savings);
   for(const sample of [base,loss,equal,smallest,lean,accounts]){
     const display=agencyModel.display(sample,locale,t);
     for(const val of Object.values(display))assert(!/\{|undefined|NaN/.test(val),val);
@@ -98,11 +104,22 @@ for(const locale of ['en','ru','ar']){
   assert(html.includes('id="agency-demo" data-agency-demo'));
   assert(html.includes('data-agency-controls'));
   assert(html.includes('data-agency-scale-controls'));
-  assert(html.includes('data-agency-outcome="saving"'));
+  assert(html.includes('data-agency-outcome="loss"'));
+  const section=html.match(/<section [^>]*id="agencies"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert(section.includes(t.intro)&&section.includes(t.scenario));
+  assert(section.includes(t.ready)&&section.includes(t.pending));
+  assert(section.includes('data-example-value="subscription">$500</dd>'));
+  assert(!section.includes(agencyModel.money(locale,base.netSavings)));
+  assert(!/Business Engine|B2B|API|backend/i.test(section));
+  assert.match(section,/<details class="agency-demo" id="agency-demo" data-agency-demo data-locale="[a-z]{2}">\s*<summary/);
+  assert(section.includes(t.calculatorTitle)&&section.includes(t.transfer));
+  assert(section.includes('data-agency-transfer hidden'));
+  assert(agencyDemoJS.includes("new CustomEvent('iumrah:example'"));
   assert.equal((html.match(/data-agency-field="/g)||[]).length,7);
   assert.equal((html.match(/data-agency-meter="/g)||[]).length,2);
   for(const key of ['netSavings','grossSavings','annualSavings','monthlyRevenue','annualRevenue'])assert(html.includes(`data-agency-value="${key}">${v[key]}</strong>`));
-  assert(html.includes('max="2200000" value="1250000"'));
+  assert(html.includes('max="2250000" value="2200000"'));
+  assert(html.includes('max="2250000" value="2250000"'));
   assert(html.includes(t.approval));assert(html.includes(t.notes));assert(html.includes(t.scale.note));
   assert(!/<form\b|on(?:click|input|change)=|\/api\/booking/i.test(html));
 }

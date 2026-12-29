@@ -2,15 +2,7 @@ import { escape, sectionHeading } from './components.mjs';
 import { marketCopy } from './market-copy.mjs';
 import { marketEvidence, marketSources, formatNumber } from './market-data.mjs';
 
-const sourceLink=(id,label)=>`<a class="market-source" href="${escape(marketSources[id].url)}">${escape(label)}</a>`;
-
-export function challengesSection(locale) {
-  const t=marketCopy[locale];
-  return `<section class="section" id="challenge">
-    ${sectionHeading(t.challengesTitle,t.challengesText)}
-    <div class="challenge-grid">${t.challenges.map(item=>`<article class="narrative-card"><h3>${escape(item.title)}</h3><p>${escape(item.problem)}</p><div class="narrative-response"><span>${escape(t.solution)}</span><p>${escape(item.solution)}</p></div></article>`).join('')}</div>
-  </section>`;
-}
+const sourceLink=(id,label)=>`<a class="market-source" href="${escape(marketSources[id].url)}" target="_blank" rel="noopener noreferrer">${escape(label)}</a>`;
 
 function internationalChart(locale,t) {
   const {actual,target,report,targetSource}=marketEvidence.international;
@@ -25,32 +17,59 @@ function internationalChart(locale,t) {
   </figure>`;
 }
 
-function localMarket(locale,t) {
+function marketHighlights(locale,t) {
   const {pilgrims,licensedOrganizers}=marketEvidence.uzbekistan;
-  return `<div class="local-market">
-    <h3>${escape(t.localTitle)}</h3>
-    <article class="local-market-card"><strong class="market-number" dir="ltr" data-market-stat="uz-pilgrims">&gt;${escape(formatNumber(locale,pilgrims.lowerBound))}</strong><h4>${escape(t.pilgrimsLabel)}</h4><p>${escape(t.pilgrimsNote)}</p>${sourceLink(pilgrims.source,t.sourcePresident)}</article>
-    <article class="local-market-card"><strong class="market-number" dir="ltr" data-market-stat="uz-agencies">${licensedOrganizers.count}</strong><h4>${escape(t.organizersLabel)}</h4><p>${escape(t.organizersNote)}</p>${sourceLink(licensedOrganizers.source,t.sourceLicensed)}</article>
-  </div>`;
+  const year2025=marketEvidence.international.actual.find(row=>row.year===2025);
+  const stats=[
+    ['uz-pilgrims','>'+formatNumber(locale,pilgrims.lowerBound),t.pilgrimsLabel],
+    ['uz-agencies',formatNumber(locale,licensedOrganizers.count),t.organizersLabel],
+    ['international',formatNumber(locale,year2025.value),t.internationalLabel],
+  ];
+  return `<ul class="market-highlights" role="list">${stats.map(([id,value,label])=>
+    `<li><strong class="market-number" dir="ltr" data-market-stat="${id}">${escape(value)}</strong><span>${escape(label)}</span></li>`
+  ).join('')}</ul>`;
+}
+
+function marketSourcesPanel(locale,t) {
+  const {pilgrims,licensedOrganizers,tourismTravel}=marketEvidence.uzbekistan;
+  const context=t.context.replace('{tourism}',formatNumber(locale,tourismTravel.count));
+  return `<details class="market-context" id="market-sources">
+    <summary>${escape(t.contextTitle)}</summary>
+    <div class="market-grid">
+      ${internationalChart(locale,t)}
+      <div class="market-methods">
+        <h3>${escape(t.localTitle)}</h3>
+        <p>${escape(context)}</p>
+        <p>${escape(t.compliance)}</p>
+        <div class="market-source-list">
+          ${sourceLink(pilgrims.source,t.sourcePresident)}
+          ${sourceLink(tourismTravel.source,t.sourceStat)}
+          ${sourceLink(licensedOrganizers.source,t.sourceLicensed)}
+          ${sourceLink('uz-registry',t.sourceRegistry)}
+          ${sourceLink(marketEvidence.directUmrah.source,t.sourceNusuk)}
+        </div>
+      </div>
+    </div>
+  </details>`;
 }
 
 export function marketSection(locale) {
   const t=marketCopy[locale];
   return `<section class="section" id="market">
     ${sectionHeading(t.marketTitle,t.marketIntro)}
-    <div class="market-grid">${internationalChart(locale,t)}${localMarket(locale,t)}</div>
-    <details class="market-context"><summary>${escape(t.contextTitle)}</summary><p>${escape(t.context.replace('{tourism}',formatNumber(locale,marketEvidence.uzbekistan.tourismTravel.count)))}</p>${sourceLink(marketEvidence.uzbekistan.tourismTravel.source,t.sourceStat)}</details>
+    ${marketHighlights(locale,t)}
+    <p class="market-model-note">${escape(t.modelNote)}</p>
+    ${marketSourcesPanel(locale,t)}
   </section>`;
 }
 
 export function positioningSection(locale) {
   const t=marketCopy[locale];
-  return `<section class="section" id="positioning">
-    ${sectionHeading(t.positionTitle,t.positionText)}
-    <div class="position-grid">
-      ${t.channels.map((item,i)=>`<article class="position-card ${i===2?'position-card--iumrah':''}"><h3>${escape(item.name)}</h3><p>${escape(item.description)}</p>${i===0?sourceLink(marketEvidence.directUmrah.source,t.sourceNusuk):''}</article>`).join('')}
-    </div>
-    <aside class="market-compliance"><p>${escape(t.compliance)}</p>${sourceLink('uz-registry',t.sourceRegistry)}</aside>
+  return `<section class="section market-fit" id="positioning">
+    <div class="market-question"><h2>${escape(t.positionTitle)}</h2><p>${escape(t.positionText)}</p></div>
+    <div class="market-tests">${t.hypotheses.map(item=>
+      `<article><h3>${escape(item.title)}</h3><p>${escape(item.text)}</p></article>`
+    ).join('')}</div>
   </section>`;
 }
 
@@ -58,7 +77,9 @@ export function rolloutSection(locale) {
   const t=marketCopy[locale];
   return `<section class="section rollout panel" id="rollout">
     ${sectionHeading(t.rolloutTitle,t.rolloutText)}
-    <ol class="rollout-steps">${t.stages.map(item=>`<li><div class="rollout-dot" aria-hidden="true"></div><h3>${escape(item.title)}</h3><p>${escape(item.text)}</p></li>`).join('')}</ol>
+    <ol class="rollout-steps" role="list">${t.stages.map(item=>
+      `<li><span class="rollout-dot" aria-hidden="true"></span><span class="rollout-period">${escape(item.period)}</span><h3>${escape(item.title)}</h3><p>${escape(item.text)}</p></li>`
+    ).join('')}</ol>
     <p class="rollout-note">${escape(t.rolloutNote)}</p>
   </section>`;
 }

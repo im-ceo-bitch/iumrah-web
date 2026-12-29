@@ -16,8 +16,7 @@ assert.equal(marketEvidence.uzbekistan.tourismTravel.count,366251);
 for(const source of Object.values(marketSources)) assert.equal(new URL(source.url).protocol,'https:');
 for(const locale of ['en','ru','ar']) {
   assert.deepEqual(Object.keys(marketCopy[locale]),Object.keys(marketCopy.en));
-  assert.equal(marketCopy[locale].challenges.length,3);
-  assert.equal(marketCopy[locale].channels.length,3);
+  assert.equal(marketCopy[locale].hypotheses.length,2);
   assert.equal(marketCopy[locale].stages.length,3);
 }
 const commit='2'.repeat(40);
@@ -31,7 +30,7 @@ for(const route of [routeUz,routeRequest]){
   const visit=(p,init)=>route(new Request(`https://${PROJECT_HOST}${p}`,init),env,{},never);
   for(const [p,lang,dir] of [['/','en','ltr'],['/ru','ru','ltr'],['/ar','ar','rtl']]){
     const response=await visit(p);assert.equal(response.status,200);assert.equal(response.headers.get('x-iumrah-site'),'project');assert.equal(response.headers.get('x-iumrah-release'),commit);assert.equal(response.headers.has('set-cookie'),false);assert.match(response.headers.get('content-security-policy'),/frame-ancestors 'none'/);assert.match(response.headers.get('content-security-policy'),/connect-src 'none'/);assert.equal(response.headers.get('x-frame-options'),'DENY');const html=await response.text();assert(html.includes(`<html lang="${lang}" dir="${dir}">`));assert(html.includes('data-iumrah-site="project"'));assert(html.includes('https://iumrah.app/'));assert(!html.includes('/api/booking'));assert(html.includes('https://iumrahproject.com'));assert(html.includes('/project-assets/site.js'));
-    for(const id of ['main','challenge','overview','pilgrims','package-demo','agencies','agency-demo','market','positioning','rollout','economics','technology','readiness','founder','development-value','contact','platforms']) assert(html.includes(`id="${id}"`),id);
+    for(const id of ['main','overview','pilgrims','package-demo','agencies','agency-demo','market','market-sources','positioning','rollout','economics','readiness','founder','contact','platforms']) assert(html.includes(`id="${id}"`),id);
     for(const match of html.matchAll(/href="(?:\/|\/ru|\/ar)?#([^"]+)"/g)) assert(html.includes(`id="${match[1]}"`),`Broken local anchor: ${match[1]}`);
     const chartRows=[...html.matchAll(/data-market-kind="(actual|target)"/g)].map(m=>m[1]);assert.deepEqual(chartRows,['actual','actual','actual','target']);
     for(const value of [13.56,16.92,18.03,30]) assert(html.includes(`max="30" value="${value}"`));
@@ -42,7 +41,7 @@ for(const route of [routeUz,routeRequest]){
     assert(html.includes(formatNumber(lang,366251)));assert(!html.includes('{tourism}'));
     assert(html.includes(marketCopy[lang].rolloutNote));assert(html.includes(marketCopy[lang].compliance));
     assert(html.includes('property="og:image"'));assert(html.includes(`rel="canonical" href="https://iumrahproject.com${p}"`));
-    assert(html.includes('data-finance-demo'));assert(html.includes('data-finance-value="operatingResult"'));assert(html.includes('data-finance-meter'));assert(html.includes('data-agency-demo'));assert(html.includes('data-agency-value="netSavings"'));assert(html.includes('data-agency-meter'));assert(html.includes('data-package-demo'));assert(html.includes('data-package-value="total"'));assert(html.includes('data-package-meter'));assert(html.includes('class="architecture panel"'));assert(html.includes('data-carousel'));assert(html.includes('class="mobile-nav disclosure"'));assert(html.includes('https://apps.apple.com/'));assert(html.includes('https://play.google.com/'));
+    assert(html.includes('data-finance-demo'));assert(html.includes('data-finance-value="operatingResult"'));assert(html.includes('data-finance-meter'));assert(html.includes('data-agency-demo'));assert(html.includes('data-agency-value="netSavings"'));assert(html.includes('data-agency-meter'));assert(html.includes('data-package-demo'));assert(html.includes('data-package-value="total"'));assert(html.includes('data-package-meter'));assert(html.includes('class="income-preview"'));assert(html.includes('data-carousel'));assert(html.includes('class="mobile-nav disclosure"'));assert(html.includes('https://apps.apple.com/'));assert(html.includes('https://play.google.com/'));
     assert(!/<(?:form|iframe)\b|on(?:click|load)=|<script(?![^>]*src=)/i.test(html));
   }
   assert.equal((await visit('/en?from=demo')).headers.get('location'),'https://iumrahproject.com/?from=demo');

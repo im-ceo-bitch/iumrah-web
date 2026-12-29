@@ -11,6 +11,7 @@ export function connectAgencyDemo(model,copies){
     const values=[...root.querySelectorAll('[data-agency-value]')];
     const moneyKeys=['staffCost','subscription','extraCost'];
     // Object methods stay self-contained when Wrangler serializes the factory.
+    const price=root.closest('section').querySelector('[data-example-value="subscription"]');
     const ui={
       read(){return Object.fromEntries(Object.entries(fields).map(([key,el])=>[key,Number(el.value)*(moneyKeys.includes(key)?100:1)]));},
       render(raw,announce){
@@ -21,6 +22,7 @@ export function connectAgencyDemo(model,copies){
           if(el.tagName==='INPUT'&&el.type==='range')el.setAttribute('aria-valuetext',v[key]);
           if(el.tagName==='INPUT'&&el.type==='range')el.disabled=key==='releasedStaff'&&q.input.operationsStaff===1;
         }
+        price.textContent=v.subscription;
         for(const node of values)node.textContent=v[node.dataset.agencyValue];
         for(const meter of root.querySelectorAll('[data-agency-meter]')){
           const k=meter.dataset.agencyMeter;
@@ -41,6 +43,14 @@ export function connectAgencyDemo(model,copies){
       el.addEventListener('input',()=>ui.render(ui.read(),true));
       el.addEventListener('change',()=>ui.render(ui.read(),true));
     }
+    const transfer=root.querySelector('[data-agency-transfer]');
+    transfer.querySelector('button').addEventListener('click',()=>{
+      const {subscription,accounts}=model.normalize(ui.read());
+      window.dispatchEvent(new CustomEvent('iumrah:example',{detail:{
+        source:'agency',subscription,agencies:accounts,
+      }}));
+    });
+    transfer.hidden=false;
     reset.addEventListener('click',()=>ui.render(model.config.defaults,true));
   }
 }

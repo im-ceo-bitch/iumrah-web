@@ -80,22 +80,35 @@ export function createPackageModel(config) {
     interpolate(pattern,values) {
       return pattern.replace(/\{([a-zA-Z]+)\}/g,(match,key)=>Object.hasOwn(values,key)?String(values[key]):match);
     },
+    quantity(locale,t,unit,count) {
+      const forms=t.units[unit],category=new Intl.PluralRules(locale).select(count);
+      return this.interpolate(forms[category]??forms.other,{n:this.number(locale,count)});
+    },
+    scenario(quote,locale,t) {
+      const cities=quote.cities.map(city=>t.places[city]+' — '+this.quantity(locale,t,'nights',quote.input[city+'Nights']));
+      return [t.scenario,...cities].join(' · ');
+    },
+    // Use a method so the browser copy stays self-contained in a bundled Worker.
+    inlineMoney(locale,amount) {
+      const value=this.money(locale,amount);
+      return locale==='ar'?'\u2066'+value+'\u2069':value;
+    },
     breakdown(quote,locale,t) {
-      const n=this.number.bind(this,locale);
-      const m=this.money.bind(this,locale);
+      const unit=this.quantity.bind(this,locale,t);
+      const m=this.inlineMoney.bind(this,locale);
       const fill=this.interpolate.bind(this);
       return [
-        {key:'flight',label:t.costLabels.flight,amount:quote.costs.flight,note:fill(t.costNotes.flight,{rate:m(quote.flightRate),guests:n(quote.input.guests)})},
-        {key:'hotel',label:t.costLabels.hotel,amount:quote.costs.hotel,note:fill(t.costNotes.hotel,{rate:m(quote.hotelRate),nights:n(quote.nights),rooms:n(quote.rooms)})},
+        {key:'flight',label:t.costLabels.flight,amount:quote.costs.flight,note:fill(t.costNotes.flight,{rate:m(quote.flightRate),guests:unit('guests',quote.input.guests)})},
+        {key:'hotel',label:t.costLabels.hotel,amount:quote.costs.hotel,note:fill(t.costNotes.hotel,{rate:m(quote.hotelRate),nights:unit('nights',quote.nights),rooms:unit('rooms',quote.rooms)})},
         {key:'transfers',label:t.costLabels.transfers,amount:quote.costs.transfers,note:fill(quote.input.route==='both'?t.costNotes.transfersBoth:t.costNotes.transfersOne,{airport:m(config.transferRates.airport),intercity:m(config.transferRates.intercity)})},
         {key:'guide',label:t.costLabels.guide,amount:quote.costs.guide,note:t.costNotes.guide},
-        {key:'ziyarat',label:t.costLabels.ziyarat,amount:quote.costs.ziyarat,note:quote.visitCount?fill(t.costNotes.ziyarat,{rate:m(config.ziyaratRate),visits:n(quote.visitCount)}):t.costNotes.omitted},
+        {key:'ziyarat',label:t.costLabels.ziyarat,amount:quote.costs.ziyarat,note:quote.visitCount?fill(t.costNotes.ziyarat,{rate:m(config.ziyaratRate),visits:unit('visits',quote.visitCount)}):t.costNotes.omitted},
       ];
     },
     describe(segment,locale,t) {
-      const n=this.number.bind(this,locale);
+      const unit=this.quantity.bind(this,locale,t);
       const fill=this.interpolate.bind(this);
-      if(segment.kind==='stay')return {title:t.places[segment.city],detail:fill(t.itinerary.stay,{nights:n(segment.nights),rooms:n(segment.rooms)})};
+      if(segment.kind==='stay')return {title:t.places[segment.city],detail:fill(t.itinerary.stay,{nights:unit('nights',segment.nights),rooms:unit('rooms',segment.rooms)})};
       if(segment.kind==='guide'||segment.kind==='ziyarat')return {title:t.itinerary[segment.kind],detail:t.places[segment.city]};
       if(segment.kind==='flightOut'||segment.kind==='flightBack'){
         return {title:t.itinerary[segment.kind],detail:fill(t.itinerary.flight,{from:t.places[segment.from],to:t.places[segment.to]})};

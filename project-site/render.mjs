@@ -1,13 +1,14 @@
 import { content, localePath, projectOrigin } from './content.mjs';
-import { escape, button, header, footer, platform, productPreview, overview, productMedia } from './components.mjs';
-import { challengesSection, marketSection, positioningSection, rolloutSection } from './market.mjs';
+import { escape, button, header, footer } from './components.mjs';
+import { marketSection, positioningSection, rolloutSection } from './market.mjs';
 import { packageSection } from './package-section.mjs';
 import { agencySection } from './agency-section.mjs';
 import { financeSection } from './finance-section.mjs';
-import { founderSection, replacementSection, contactSection } from './founder-section.mjs';
+import { founderSection, contactSection } from './founder-section.mjs';
 import { founderWhatsApp } from './founder-copy.mjs';
 import { designCopy } from './design-v2-copy.mjs';
-import { technologySection } from './technology.mjs';
+import { investorQuestions } from './technology.mjs';
+import { overview, sampleIncome } from './overview.mjs';
 
 function layout(locale, main, status=200) {
   const t=content[locale];
@@ -22,16 +23,18 @@ export function renderProject(locale='en') {
   const t=content[locale],d=designCopy[locale];
   return layout(locale,`<main id="main" data-iumrah-site="project" data-design="2.0">
     <div class="wrap hero-wrap"><section class="hero">
-      <div class="hero-copy"><h1>${t.hero.map(line=>`<span>${escape(line)}</span>`).join('')}</h1><p>${escape(t.intro)}</p><div class="hero-actions">${button(t.explore,'#overview')}${button(d.talk,founderWhatsApp(locale),'secondary')}</div></div>
-      ${productPreview(t,locale)}
+      <div class="hero-copy"><h1>${t.hero.map(line=>`<span>${escape(line)}</span>`).join(' ')}</h1>
+        <p>${escape(t.intro)}</p>
+        ${sampleIncome(locale)}
+        <div class="hero-actions">${button(t.explore,'#economics')}${button(d.talk,founderWhatsApp(locale),'secondary')}</div>
+      </div>
+      ${overview(locale)}
     </section></div>
-    ${chapter('white',overview(t)+challengesSection(locale))}
-    ${chapter('sand',productMedia(locale)+packageSection(locale))}
-    ${chapter('white',agencySection(locale))}
-    ${chapter('sage',marketSection(locale)+positioningSection(locale)+rolloutSection(locale))}
     ${chapter('white',financeSection(locale))}
-    ${chapter('sand',technologySection(locale))}
-    ${chapter('white',founderSection(locale)+replacementSection(locale))}
+    ${chapter('sand',packageSection(locale)+agencySection(locale))}
+    ${chapter('white',marketSection(locale)+positioningSection(locale))}
+    ${chapter('sage',founderSection(locale))}
+    ${chapter('white',rolloutSection(locale)+investorQuestions(locale))}
     ${chapter('ink',contactSection(locale))}
   </main>`);
 }

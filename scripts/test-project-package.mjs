@@ -85,14 +85,44 @@ for(const locale of ['en','ru','ar']){
   const t=packageCopy[locale];
   assert.deepEqual(Object.keys(t),Object.keys(packageCopy.en));
   assert.deepEqual(Object.keys(t.labels),Object.keys(packageCopy.en.labels));
-  assert.equal(t.components.length,8);
+  assert.deepEqual(Object.keys(t.units),['guests','nights','rooms','visits']);
+  for(const [unit,counts] of Object.entries({guests:packageConfig.guests,nights:[1,2,3,4,5,7,10,11,17],rooms:[1,2],visits:[1,2]})){
+    for(const count of counts){
+      const text=packageModel.quantity(locale,t,unit,count);
+      assert(!/\{|undefined/.test(text));
+      assert.equal(reconstructed.quantity(locale,t,unit,count),text);
+    }
+  }
+  const simple=packageModel.breakdown(baseline,locale,t);
+  if(locale==='en'){
+    assert.equal(simple[0].note,'$600 × 1 round-trip ticket');
+    assert.equal(simple[1].note,'$100 × 5 nights × 1 room');
+    assert.equal(packageModel.breakdown(party,locale,t)[1].note,'$75 × 5 nights × 2 rooms');
+  } else if(locale==='ru'){
+    assert.equal(simple[1].note,'$100 × 5 ночей × 1 номер');
+    assert.equal(packageModel.quantity(locale,t,'nights',3),'3 ночи');
+  } else {
+    assert(simple[1].note.includes('5 ليالٍ × غرفة واحدة'));
+    assert.equal(packageModel.quantity(locale,t,'nights',2),'ليلتان');
+    assert.equal(packageModel.quantity(locale,t,'nights',11),'11 ليلة');
+  }
   assert.equal(packageModel.breakdown(baseline,locale,t).length,5);
   for(const row of packageModel.breakdown(baseline,locale,t)) assert(!/\{|undefined/.test(row.label+row.note));
   for(const segment of baseline.itinerary) assert(!/\{|undefined/.test(Object.values(packageModel.describe(segment,locale,t)).join(' ')));
   const html=renderProject(locale);
   assert(html.includes('id="pilgrims"'));
   assert(html.includes('id="package-demo" data-package-demo'));
-  assert.equal((html.match(/class="package-component"/g)||[]).length,8);
+  const section=html.match(/<section [^>]*id="pilgrims"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert(section.includes(t.intro));
+  assert(section.includes(packageModel.scenario(baseline,locale,t)));
+  assert(!packageModel.scenario(only,locale,t).includes(t.places.madinah));
+  assert(packageModel.scenario(party,locale,t).includes(packageModel.quantity(locale,t,'nights',3)));
+  assert.match(section,/<details class="package-demo" id="package-demo" data-package-demo data-locale="[a-z]{2}">\s*<summary/);
+  assert(!/Package Engine|B2C|API|backend/i.test(section));
+  assert(section.includes(t.demoTitle)&&section.includes(t.transfer));
+  assert(section.includes('data-package-transfer hidden'));
+  assert(packageDemoJS.includes("new CustomEvent('iumrah:example'"));
+  for(const k of ['subtotal','revenue','total'])assert(section.includes(`data-example-value="${k}">${packageModel.money(locale,baseline[k])}</dd>`));
   assert.equal((html.match(/data-package-field="/g)||[]).length,9);
   assert(html.includes('data-package-controls disabled'));
   assert(html.includes('data-package-fee-controls disabled'));

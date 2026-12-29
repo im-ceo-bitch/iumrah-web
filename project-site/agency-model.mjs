@@ -1,7 +1,7 @@
 // Investor presentation only. All money is integer USD cents. No actual customer,
 // staffing, revenue or payroll data is collected or implied by these assumptions.
 export const agencyConfig={
-  defaults:{clientStaff:6,operationsStaff:44,releasedStaff:20,staffCost:50000,subscription:50000,extraCost:0,accounts:10},
+  defaults:{clientStaff:6,operationsStaff:44,releasedStaff:0,staffCost:50000,subscription:50000,extraCost:0,accounts:10},
   ranges:{clientStaff:[1,20,1],operationsStaff:[1,60,1],releasedStaff:[0,59,1],staffCost:[10000,200000,5000],subscription:[10000,200000,10000],extraCost:[0,200000,10000]},
   accountChoices:[1,5,10,25,50,100,250,500],
 };
@@ -63,7 +63,7 @@ export function createAgencyModel(config){
         percentLabel:q.netSavings<0?t.result.percentIncrease:t.result.percentSavings,
         breakEven:q.breakEvenPossible?f(t.result.breakEven,{count:n(q.breakEvenStaff)}):f(t.result.noBreakEven,{count:n(q.breakEvenStaff)}),
         monthlyRevenue:m(q.monthlyRevenue),annualRevenue:m(q.annualRevenue),
-        accountEquation:f(t.scale.equation,{accounts:n(i.accounts),subscription:m(i.subscription)}),
+        accountEquation:f(t.scale.equation,{accounts:n(i.accounts),subscription:locale==='ar'?'\u2066'+m(i.subscription)+'\u2069':m(i.subscription)}),
         announcement:f(t.result.announcement,{outcome:q.netSavings<0?t.result.increase:t.result.savings,value:m(Math.abs(q.netSavings)),staff:n(q.staffAfter)}),
       };
     },

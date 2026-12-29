@@ -1,12 +1,28 @@
 import { packageDemoJS } from './package-client.mjs';
 import { agencyDemoJS } from './agency-client.mjs';
 import { financeDemoJS } from './finance-client.mjs';
-import { replacementDemoJS } from './replacement-client.mjs';
 
 // Progressive enhancement. Navigation and native horizontal scrolling work without JS.
 const baseProjectJS = `
 (() => {
   'use strict';
+  // Existing bookmarks survive the shorter site. Open the chosen calculator
+  // even on a second click after the visitor has manually closed its details.
+  const aliases = {technology:'readiness', 'development-value':'rollout', challenge:'pilgrims'};
+  const reveal = hash => {
+    const key=hash.slice(1);
+    const to=Object.hasOwn(aliases,key)?aliases[key]:key;
+    const target=document.getElementById(to);
+    if(!target)return;
+    if(target.matches('details'))target.open=true;
+    if(to!==key)target.scrollIntoView({block:'start'});
+  };
+  window.addEventListener('hashchange',()=>reveal(location.hash));
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('a[href^="#"]');
+    if(link && !event.ctrlKey && !event.metaKey && !event.shiftKey)reveal(link.hash);
+  });
+  reveal(location.hash);
   const disclosures = [...document.querySelectorAll('.disclosure')];
   for (const item of disclosures) {
     item.addEventListener('toggle', () => {
@@ -52,7 +68,7 @@ const baseProjectJS = `
     bounds();
   }
 })();
-` + packageDemoJS + agencyDemoJS + financeDemoJS + replacementDemoJS;
+` + packageDemoJS + agencyDemoJS + financeDemoJS;
 
 // Mirror authoritative rendered model values into compact, sticky mobile readouts.
 // This runs after the calculators' own enhancement; it never recalculates money,

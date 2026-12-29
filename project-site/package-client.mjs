@@ -9,6 +9,8 @@ export function connectPackageDemo(model,copies) {
     const elements=Object.fromEntries([...root.querySelectorAll('[data-package-field]')].map(el=>[el.dataset.packageField,el]));
     const values=Object.fromEntries([...root.querySelectorAll('[data-package-value]')].map(el=>[el.dataset.packageValue,el]));
     const notes=Object.fromEntries([...root.querySelectorAll('[data-package-note]')].map(el=>[el.dataset.packageNote,el]));
+    const summary=root.closest('section').querySelectorAll('[data-example-value]');
+    const routeLabel=root.closest('section').querySelector('[data-example-label]');
     const ui={
       read(){
         return model.normalize({
@@ -37,6 +39,7 @@ export function connectPackageDemo(model,copies) {
           notes[row.key].textContent=row.note;
         }
         for(const key of ['subtotal','revenue','total']) values[key].textContent=money(q[key]);
+        for(const el of summary)el.textContent=money(q[el.dataset.exampleValue]);
         values.perGuest.textContent=money(Math.round(q.total/q.input.guests));
         root.querySelector('[data-package-per-guest]').hidden=q.input.guests===1;
         const fee=q.input.fee+'%';
@@ -46,6 +49,7 @@ export function connectPackageDemo(model,copies) {
         meter.max=q.total;
         meter.value=q.subtotal;
         meter.setAttribute('aria-valuetext',t.suppliers+': '+money(q.subtotal)+'; '+t.platformShare+': '+money(q.revenue));
+        routeLabel.textContent=model.scenario(q,locale,t);
         if(refreshItinerary){
           const list=root.querySelector('[data-package-itinerary]');
           const fragment=document.createDocumentFragment();
@@ -85,6 +89,14 @@ export function connectPackageDemo(model,copies) {
     // Keyboard/platform change events are covered, including range changes
     // that commit without an input event; no needless itinerary rerender.
     elements.fee.addEventListener('change',()=>ui.render(true,false));
+    const transfer=root.querySelector('[data-package-transfer]');
+    transfer.querySelector('button').addEventListener('click',()=>{
+      const q=model.calculate(ui.read());
+      window.dispatchEvent(new CustomEvent('iumrah:example',{detail:{
+        source:'package',componentCost:q.subtotal,fee:q.input.fee,
+      }}));
+    });
+    transfer.hidden=false;
     root.querySelector('[data-package-reset]').addEventListener('click',()=>ui.reset());
   }
 }

@@ -23,12 +23,12 @@ for(const locale of ['en','ru','ar']){
  const t=founderCopy[locale],html=renderProject(locale);
  assert.deepEqual(Object.keys(t),Object.keys(founderCopy.en));
  assert.equal(t.facts.length,3);
- for(const id of ['founder','development-value','contact'])assert(html.includes('id="'+id+'"'));
- assert(html.includes('~95%'));assert(html.includes(t.readinessNote));
- assert(html.includes('/project-assets/founder-makkah.jpeg'));
- assert(html.includes(replacementModel.format(locale,defaults.total,true)));
- assert(html.includes('https://clutch.co/developers/pricing'));
- assert(html.includes('https://www.bls.gov/ooh/computer-and-information-technology/software-developers.htm'));
+ for(const id of ['founder','rollout','readiness','contact'])assert(html.includes('id="'+id+'"'));
+ for(const [years,detail] of t.facts)assert(html.includes(years)&&html.includes(detail));
+ assert(html.includes(t.name)&&html.includes(t.contactTitle)&&html.includes(t.contactIntro));
+ assert(!html.includes('95%')&&!html.includes('/project-assets/founder-makkah.jpeg'));
+ assert(!html.includes('id="development-value"')&&!html.includes('data-replacement-field'));
+ assert(!/clutch\.co|bls\.gov|data-replacement-demo/.test(html));
  for(const [intent,msg] of [['project',t.hello],['model',t.modelHello]]){
   const url=new URL(founderWhatsApp(locale,intent));assert.equal(url.origin,'https://wa.me');assert.equal(url.pathname,'/'+founderPhone);assert.equal(url.searchParams.get('text'),msg);assert(html.includes(url.href));
  }

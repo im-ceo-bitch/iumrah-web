@@ -1,29 +1,8 @@
-import { escape, sectionHeading, button, platform } from './components.mjs';
-import { content } from './content.mjs';
+import {content} from './content.mjs';
+import { escape, sectionHeading, platform } from './components.mjs';
+import { exampleStrip, demoSummary, transferAction } from './demos-view.mjs';
 import { packageConfig, packageModel } from './package-model.mjs';
 import { packageCopy } from './package-copy.mjs';
-
-// Decorative, compact line-art for the component diagram. Labels carry meaning.
-const iconPaths=[
-  '<path d="M3 11.5 21 3l-8.5 18-2-7.5L3 11.5Z"/><path d="m10.5 13.5 5-5"/>',
-  '<path d="M3 12h18v7H3zM5 12V7h14v5M3 19v2m18-2v2M12 7v5"/>',
-  '<path d="M3 12h18v7H3zM5 12V7h14v5M3 19v2m18-2v2M12 7v5"/>',
-  '<path d="m6 7 2-3h8l2 3 3 4v6H3v-6l3-4ZM3 12h18M5 17v3m14-3v3M7 14h2m6 0h2"/>',
-  '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
-  '<path d="M12 22s8-7 8-13a8 8 0 0 0-16 0c0 6 8 13 8 13Z"/><circle cx="12" cy="9" r="2.5"/>',
-  '<circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h6.5"/>',
-  '<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 9h6m-6 4h6m-6 4h3"/>',
-];
-const icon=index=>`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${iconPaths[index]}</svg>`;
-const arrowDown='<span class="package-connector" aria-hidden="true"></span>';
-
-function diagram(t){
-  return `<div class="package-diagram panel">
-    <div class="package-components">${t.components.map((label,i)=>`<div class="package-component">${icon(i)}<strong>${escape(label)}</strong></div>`).join('')}</div>
-    ${arrowDown}<div class="package-engine"><h3><bdi dir="ltr">${escape(t.engine)}</bdi></h3><p>${escape(t.engineText)}</p></div>
-    ${arrowDown}<div class="package-outcome"><span class="checkmark" aria-hidden="true">✓</span><div><h3>${escape(t.outcome)}</h3><p>${escape(t.outcomeText)}</p></div></div>
-  </div>`;
-}
 
 function selectField({key,label,options,value,wide=false,wrapper=false}){
   const id='package-'+key;
@@ -89,25 +68,25 @@ function costs(locale,t,q){
       <div class="package-per-guest" data-package-per-guest${q.input.guests===1?' hidden':''}><span>${escape(t.perGuest)}</span>${val('perGuest',Math.round(q.total/q.input.guests))}</div>
     </div>
     <p class="package-small">${escape(t.feeNote)}</p>
+    ${transferAction('package',t)}
     <p role="status" class="package-visually-hidden" data-package-announcement></p>
   </div>`;
 }
 export function packageSection(locale){
-  const t=packageCopy[locale];
-  const q=packageModel.calculate(packageConfig.defaults);
-  return `<section class="section" id="pilgrims">
+  const t=packageCopy[locale],q=packageModel.calculate();
+  const items=['subtotal','revenue','total'].map(key=>[t[key],packageModel.money(locale,q[key]),key]);
+  return `<section class="section investor-example" id="pilgrims">
     ${sectionHeading(t.title,t.intro)}
-    ${diagram(t)}
-    <div class="package-demo" id="package-demo" data-package-demo data-locale="${escape(locale)}">
-      ${sectionHeading(t.demoTitle,t.demoIntro)}
-      <p class="package-scenario">${escape(t.scenario)}</p>
+    ${exampleStrip(packageModel.scenario(q,locale,t),items)}
+    <details class="package-demo" id="package-demo" data-package-demo data-locale="${escape(locale)}">
+      ${demoSummary(t.demoTitle)}
       <div class="package-workspace">
         ${controls(locale,t,q)}
         ${costs(locale,t,q)}
         ${itinerary(locale,t,q)}
       </div>
       <p class="package-disclaimer">${escape(t.disclaimer)}</p>
-      <div class="package-action">${button(content[locale].platform,platform,'secondary')}</div>
-    </div>
+    </details>
+    <p class="product-visit"><a class="visit-platform" href="${platform}">${escape(content[locale].platform)}</a></p>
   </section>`;
 }
